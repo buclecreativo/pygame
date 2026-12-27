@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Introducción al Desarrollo de Videojuegos con Pygame</title>
+<meta name="description" content="Experiencia educativa interactiva sobre Pygame para bachillerato ecuatoriano. Aprender, experimentar, reflexionar y crear.">
+<style>
+/* ============================================================
+   BUCLE CREATIVO · SISTEMA DE DISEÑO
+   ============================================================ */
+:root{
+  --bg:#0b1020;
+  --bg-2:#111a33;
+  --surface:#16203d;
+  --surface-2:#1d2a4d;
+  --line:#2a3a66;
+  --text:#e8ecf8;
+  --muted:#a3b0d0;
+  --accent:#4ade80;      /* verde pygame */
+  --accent-2:#60a5fa;    /* azul */
+  --accent-3:#f472b6;    /* magenta */
+  --accent-4:#fbbf24;    /* ámbar */
+  --danger:#f87171;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(244,114,182,.14), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, rgba(74,222,128,.10), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== Encabezado institucional ===== */
+.site-header{
+  position:sticky;top:0;z-index:1000;
+  backdrop-filter:blur(14px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:1.25rem;
+  box-shadow:0 0 0 3px rgba(74,222,128,.15);
+}
+.brand h1{font-size:1.1rem;letter-spacing:.3px;line-height:1.1}
+.brand small{display:block;font-size:.68rem;color:var(--muted);font-weight:400;letter-spacing:.2px}
+.nav-toggle{
+  margin-left:auto;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;
+  font-size:1.1rem;display:none;
+}
+.main-nav{margin-left:auto}
+.main-nav ul{display:flex;gap:.25rem;list-style:none;flex-wrap:wrap}
+.main-nav a{
+  display:block;padding:.45rem .7rem;border-radius:9px;
+  color:var(--muted);font-size:.86rem;transition:.18s;
+}
+.main-nav a:hover,.main-nav a.active{background:var(--surface-2);color:var(--text);text-decoration:none}
+.progress-track{height:4px;background:var(--surface-2)}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
+
+/* ===== Portada ===== */
+.hero{
+  position:relative;overflow:hidden;
+  padding:5.5rem 1.2rem 4rem;
+  max-width:1200px;margin:0 auto;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(96,165,250,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(96,165,250,.06) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(circle at 50% 40%,black,transparent 78%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center;position:relative}
+.kicker{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);
+  color:var(--accent);padding:.35rem .8rem;border-radius:999px;
+  font-size:.78rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;
+}
+.hero h2{
+  font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:1rem 0 .8rem;
+  background:linear-gradient(120deg,#fff 10%,var(--accent-2) 55%,var(--accent) 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lead{font-size:1.06rem;color:var(--muted);max-width:56ch}
+.hero-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.8rem 1.4rem;border-radius:12px;border:none;
+  font-weight:600;font-size:.95rem;transition:.18s;text-decoration:none;
+}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#22c55e);color:#04210f;box-shadow:0 8px 22px rgba(74,222,128,.25)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--surface);transform:translateY(-2px);text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+
+/* Mockup de ventana de juego */
+.hero-art{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;transform:rotate(1.2deg);
+}
+.window-bar{
+  display:flex;align-items:center;gap:.4rem;padding:.6rem .8rem;
+  background:var(--surface-2);border-bottom:1px solid var(--line);
+  font-size:.72rem;color:var(--muted);
+}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.window-bar span{margin-left:.4rem}
+.scene{
+  position:relative;height:230px;
+  background:linear-gradient(180deg,#0f172a 0%,#14213d 60%,#1b3a2a 60%,#1b3a2a 100%);
+  overflow:hidden;
+}
+.scene .coin{
+  position:absolute;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff6b0,#fbbf24 60%,#b45309);
+  box-shadow:0 0 10px rgba(251,191,36,.7);
+  animation:float 3s ease-in-out infinite;
+}
+.scene .coin:nth-child(1){left:22%;top:34%;animation-delay:0s}
+.scene .coin:nth-child(2){left:48%;top:26%;animation-delay:.6s}
+.scene .coin:nth-child(3){left:72%;top:38%;animation-delay:1.2s}
+.scene .player{
+  position:absolute;left:12%;bottom:14%;width:34px;height:44px;border-radius:8px 8px 6px 6px;
+  background:linear-gradient(160deg,var(--accent-2),#1d4ed8);
+  box-shadow:0 0 18px rgba(96,165,250,.6);
+  animation:bob 2.4s ease-in-out infinite;
+}
+.scene .player::before,.scene .player::after{
+  content:"";position:absolute;top:8px;width:5px;height:5px;border-radius:50%;background:#e8ecf8;
+}
+.scene .player::before{left:7px}.scene .player::after{right:7px}
+.scene .hud{
+  position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:.72rem;
+  color:#c7f9cc;background:rgba(0,0,0,.35);padding:.2rem .5rem;border-radius:6px;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* ===== Secciones generales ===== */
+main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+section{
+  padding:3.2rem 0 1rem;
+  border-top:1px solid rgba(42,58,102,.55);
+  scroll-margin-top:88px;
+}
+section:first-of-type{border-top:none}
+.sec-head{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.6rem}
+.sec-num{
+  flex:none;width:46px;height:46px;border-radius:14px;
+  background:linear-gradient(135deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line);display:grid;place-items:center;
+  font-family:var(--mono);font-weight:700;color:var(--accent);
+}
+.sec-head h3{font-size:clamp(1.4rem,3vw,2rem);line-height:1.2}
+.sec-head p{color:var(--muted);font-size:.95rem;margin-top:.2rem}
+h4{font-size:1.15rem;margin:1.8rem 0 .6rem;color:#fff}
+h5{font-size:1rem;margin:1.2rem 0 .5rem;color:var(--accent-2)}
+p{margin-bottom:.9rem;color:#d7def2}
+ul,ol{margin:0 0 1rem 1.3rem;color:#d7def2}
+li{margin-bottom:.4rem}
+strong{color:#fff}
+code.inline{
+  font-family:var(--mono);font-size:.88em;background:rgba(96,165,250,.14);
+  color:#bfdbfe;padding:.1rem .4rem;border-radius:6px;border:1px solid rgba(96,165,250,.25);
+}
+
+/* ===== Tarjetas ===== */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:1.2rem 0}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.2rem;box-shadow:var(--shadow);transition:.2s;
+}
+.card:hover{transform:translateY(-3px);border-color:var(--accent-2)}
+.card h5{margin-top:0;color:var(--accent);font-size:1rem}
+.card p{font-size:.92rem;color:var(--muted);margin-bottom:0}
+.card .ico{font-size:1.5rem;margin-bottom:.5rem;display:block}
+
+/* ===== Paneles desplegables ===== */
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:.9rem 1.1rem;margin:.6rem 0;transition:.2s;
+}
+details[open]{border-color:var(--accent-2);background:var(--surface-2)}
+summary{cursor:pointer;font-weight:600;color:#fff;list-style:none;display:flex;align-items:center;gap:.6rem}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--accent);transition:.2s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+details > *:not(summary){margin-top:.8rem}
+details p:last-child,details ul:last-child{margin-bottom:0}
+
+/* ===== Microaprendizajes ===== */
+.micro{
+  border-left:4px solid var(--accent);background:rgba(74,222,128,.07);
+  padding:.8rem 1rem;border-radius:0 12px 12px 0;margin:1rem 0;font-size:.93rem;
+}
+.micro strong{display:inline-block;font-size:.74rem;letter-spacing:.7px;text-transform:uppercase;margin-bottom:.2rem}
+.micro.idea{border-color:var(--accent-2);background:rgba(96,165,250,.08)}
+.micro.idea strong{color:var(--accent-2)}
+.micro.vida{border-color:var(--accent-4);background:rgba(251,191,36,.08)}
+.micro.vida strong{color:var(--accent-4)}
+.micro.ojo{border-color:var(--danger);background:rgba(248,113,113,.08)}
+.micro.ojo strong{color:var(--danger)}
+.micro.piensa{border-color:var(--accent-3);background:rgba(244,114,182,.08)}
+.micro.piensa strong{color:var(--accent-3)}
+.micro.digital{border-color:#22d3ee;background:rgba(34,211,238,.08)}
+.micro.digital strong{color:#22d3ee}
+.micro.mente{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.micro.mente strong{color:#a78bfa}
+.micro.reto{border-color:#fb923c;background:rgba(251,146,60,.08)}
+.micro.reto strong{color:#fb923c}
+
+/* ===== Tablas ===== */
+.table-wrap{overflow-x:auto;margin:1rem 0;border-radius:var(--radius-sm);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:480px}
+th,td{padding:.75rem .9rem;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);color:var(--accent);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(96,165,250,.06)}
+
+/* ===== Código ===== */
+.code-block{
+  background:#0a0f1f;border:1px solid var(--line);border-radius:var(--radius-sm);
+  overflow:hidden;margin:1rem 0;box-shadow:var(--shadow);
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem .9rem;background:var(--surface-2);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:.75rem;color:var(--muted);
+}
+.copy-btn{
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  padding:.2rem .6rem;border-radius:6px;font-size:.72rem;transition:.18s;
+}
+.copy-btn:hover{background:var(--surface);color:var(--text)}
+pre{
+  padding:1rem;overflow-x:auto;font-family:var(--mono);font-size:.84rem;
+  line-height:1.6;color:#d7def2;margin:0;
+}
+pre .kw{color:#c084fc}
+pre .fn{color:#60a5fa}
+pre .st{color:#86efac}
+pre .cm{color:#64748b;font-style:italic}
+pre .nm{color:#fbbf24}
+
+/* ===== Actividades / diagnóstico ===== */
+.activity{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;margin:1.4rem 0;box-shadow:var(--shadow);
+}
+.activity h4{margin-top:0;display:flex;align-items:center;gap:.5rem}
+.badge-tag{
+  display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.7px;
+  text-transform:uppercase;padding:.2rem .55rem;border-radius:6px;
+  background:rgba(96,165,250,.18);color:var(--accent-2);border:1px solid rgba(96,165,250,.35);
+}
+.quiz-option{
+  display:block;width:100%;text-align:left;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  padding:.7rem .9rem;border-radius:10px;margin:.4rem 0;transition:.18s;font-size:.92rem;
+}
+.quiz-option:hover:not(:disabled){border-color:var(--accent-2);transform:translateX(4px)}
+.quiz-option:disabled{cursor:default;opacity:.9}
+.quiz-option.correct{border-color:var(--accent);background:rgba(74,222,128,.15);color:#bbf7d0}
+.quiz-option.wrong{border-color:var(--danger);background:rgba(248,113,113,.15);color:#fecaca}
+.feedback{margin-top:.8rem;padding:.8rem;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4);color:#bbf7d0}
+.feedback.bad{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca}
+
+/* ===== Laboratorio interactivo ===== */
+.lab-box{
+  background:#0a0f1f;border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.2rem;margin:1.2rem 0;box-shadow:var(--shadow);
+}
+.lab-controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-end;margin-bottom:1rem}
+.lab-controls label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:.3rem}
+.lab-controls input[type=range]{width:160px;accent-color:var(--accent)}
+.lab-controls input[type=color]{width:50px;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:2px;cursor:pointer}
+.lab-controls select,.lab-controls input[type=number]{
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  padding:.45rem .6rem;border-radius:8px;font-family:inherit;font-size:.88rem;
+}
+#pygameStage{
+  width:100%;height:340px;border-radius:12px;background:#0f172a;
+  border:1px solid var(--line);position:relative;overflow:hidden;
+}
+#pygameStage canvas{display:block;width:100%;height:100%}
+.lab-readout{
+  margin-top:.8rem;font-family:var(--mono);font-size:.8rem;color:var(--accent);
+  background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);
+  padding:.5rem .7rem;border-radius:8px;
+}
+
+/* ===== Rúbrica ===== */
+.rubric-table td:first-child{font-weight:600;color:#fff}
+
+/* ===== Cuestionario final ===== */
+.quiz-final{
+  background:linear-gradient(160deg,var(--surface),var(--bg-2));
+  border:1px solid var(--accent-2);border-radius:var(--radius);
+  padding:1.6rem;box-shadow:var(--shadow);
+}
+.quiz-progress{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:.8rem 0 1.2rem}
+.quiz-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.quiz-counter{font-family:var(--mono);font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between}
+.quiz-question{font-size:1.08rem;font-weight:600;color:#fff;margin:.6rem 0 1rem}
+.quiz-result{text-align:center;padding:1.5rem;display:none}
+.quiz-result.show{display:block}
+.quiz-score{font-size:3rem;font-weight:800;background:linear-gradient(120deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== Diario ===== */
+.diary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin:1rem 0}
+.diary-grid textarea{
+  width:100%;min-height:100px;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--text);border-radius:10px;padding:.7rem;font-family:inherit;font-size:.9rem;resize:vertical;
+}
+.diary-grid textarea:focus{outline:2px solid var(--accent-2);border-color:transparent}
+.diary-grid label{display:block;font-size:.84rem;color:var(--accent);font-weight:600;margin-bottom:.4rem}
+
+/* ===== Panel docente ===== */
+.teacher-panel{
+  background:linear-gradient(160deg,rgba(167,139,250,.1),rgba(96,165,250,.08));
+  border:1px dashed #a78bfa;border-radius:var(--radius);padding:1.4rem;margin:1.4rem 0;
+}
+.teacher-panel summary{color:#c4b5fd}
+
+/* ===== Cierre ===== */
+.closing{
+  background:linear-gradient(135deg,rgba(74,222,128,.12),rgba(96,165,250,.12));
+  border:1px solid rgba(74,222,128,.35);border-radius:var(--radius);
+  padding:2rem;margin:2rem 0;text-align:center;
+}
+.closing h3{font-size:1.6rem;margin-bottom:.6rem}
+.closing p{max-width:60ch;margin:0 auto .8rem}
+
+/* ===== Footer ===== */
+footer{
+  border-top:1px solid var(--line);padding:2rem 1.2rem;text-align:center;
+  color:var(--muted);font-size:.86rem;background:rgba(11,16,32,.6);
+}
+footer strong{color:var(--accent)}
+
+/* ===== Responsive ===== */
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:1.8rem}
+  .hero-art{transform:none;max-width:420px;margin:0 auto}
+  .nav-toggle{display:block}
+  .main-nav{display:none;width:100%;margin-left:0;order:3}
+  .main-nav.open{display:block}
+  .main-nav ul{flex-direction:column;gap:.15rem;padding:.5rem 0}
+  .main-nav a{padding:.6rem .8rem}
+}
+@media(max-width:560px){
+  .header-inner{padding:.6rem .9rem}
+  .brand h1{font-size:.95rem}
+  .hero{padding:3.5rem 1rem 2.5rem}
+  main{padding:0 .9rem 3rem}
+  .sec-num{width:38px;height:38px;font-size:.85rem}
+  section{padding:2.2rem 0 .8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== ENCABEZADO ===================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🎮</div>
+      <div>
+        <h1>Bucle creativo</h1>
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+      <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#objetivo">Objetivo</a></li>
+        <li><a href="#activacion">Activación</a></li>
+        <li><a href="#diagnostico">Diagnóstico</a></li>
+        <li><a href="#contenido">Contenido</a></li>
+        <li><a href="#laboratorio">Laboratorio</a></li>
+        <li><a href="#desafio">Desafío</a></li>
+        <li><a href="#evaluacion">Evaluación</a></li>
+        <li><a href="#diario">Diario</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<!-- ===================== PORTADA ===================== -->
+<div class="hero" id="inicio">
+  <div class="hero-grid">
+    <div>
+      <span class="kicker">Capítulo 1 · Pygame</span>
+      <h2>Introducción al desarrollo de videojuegos con Pygame</h2>
+      <p class="lead">
+        Detrás de cada videojuego hay una historia, un reto y una mente que decidió construirlo.
+        Hoy tú serás esa mente. Aprenderás a usar <strong>Pygame</strong> con Python para crear ventanas,
+        mover personajes, detectar colisiones y dar vida a tus propias ideas. No necesitas ser experto:
+        necesitas curiosidad, disciplina y ganas de intentarlo.
+      </p>
+      <div class="hero-cta">
+        <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+        <a href="#contenido" class="btn btn-ghost">Explorar contenidos</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="window-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span>mi_primer_juego.py — Pygame</span>
+      </div>
+      <div class="scene">
+        <div class="hud">PUNTOS: 03</div>
+        <div class="coin"></div><div class="coin"></div><div class="coin"></div>
+        <div class="player"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <h3>Objetivo de aprendizaje</h3>
+      <p>Lo que lograrás al finalizar este taller.</p>
+    </div>
+  </div>
+  <div class="activity">
+    <p>
+      <strong>Diseñar y construir</strong> de forma progresiva una aplicación interactiva con Pygame utilizando el lenguaje Python,
+      <strong>comprendiendo</strong> el funcionamiento de sus módulos, el ciclo principal de un videojuego, los componentes visuales,
+      interactivos y sonoros, y los recursos multimedia necesarios, para <strong>planificar y proponer</strong> una idea original de
+      videojuego 2D contextualizada en tu entorno, aplicando pensamiento crítico, creatividad, autonomía, perseverancia y
+      responsabilidad ética en el uso de la tecnología.
+    </p>
+    <div class="micro idea">
+      <strong>🔑 IDEA CLAVE</strong>
+      No se trata solo de escribir código: se trata de aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <h3>Competencia a desarrollar</h3>
+      <p>Conocimientos, habilidades, aplicación y ética digital integrados.</p>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="ico">🧠</span><h5>Conocimientos conceptuales</h5><p>Identifica qué es Pygame, sus módulos, los géneros de videojuegos y los componentes del ciclo principal.</p></div>
+    <div class="card"><span class="ico">🛠️</span><h5>Habilidades técnicas</h5><p>Manipula ventanas, imágenes, eventos, movimientos y colisiones básicas con código Python funcional.</p></div>
+    <div class="card"><span class="ico">🎯</span><h5>Aplicación práctica</h5><p>Planifica y construye un prototipo de videojuego 2D con objetivo claro, controles y condiciones de victoria.</p></div>
+    <div class="card"><span class="ico">🧩</span><h5>Resolución de problemas</h5><p>Descompone retos en pasos, prueba soluciones, corrige errores y explica por qué funcionan.</p></div>
+    <div class="card"><span class="ico">⚖️</span><h5>Responsabilidad y ética digital</h5><p>Respeta licencias de recursos, cuida la privacidad y valora el trabajo propio y ajeno.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div>
+      <h3>Activación de conocimientos previos</h3>
+      <p>Conecta el tema con tu realidad.</p>
+    </div>
+  </div>
+  <div class="activity">
+    <h4>🎮 La historia de Mateo y el recreo</h4>
+    <p>
+      Mateo es un estudiante de bachillerato en una ciudad del Ecuador. Un día, en el recreo, sus amigos discutían
+      sobre cuál sería el mejor juego para jugar en los celulares del curso. Uno quería uno de carreras, otro de laberintos,
+      y Mateo, en voz baja, pensó: <em>"¿y si en lugar de solo jugar, yo pudiera hacer mi propio juego?"</em>.
+    </p>
+    <p>
+      Mateo ya conoce algo de Python por las clases de informática. Ha escuchado que existe una biblioteca llamada <strong>Pygame</strong>
+      que permite crear juegos en dos dimensiones. Pero todavía no sabe bien qué es, cómo funciona ni por dónde empezar.
+      Hoy se sienta frente a su computadora con una idea: <strong>un personaje que recoge monedas mientras esquiva obstáculos</strong>,
+      inspirado en el patio de su colegio.
+    </p>
+    <div class="micro piensa">
+      <strong>🤔 PIENSA UN MOMENTO</strong>
+      ¿Qué necesitaría Mateo para convertir su idea en un videojuego real? ¿Qué pasos crees que debería seguir antes de escribir la primera línea de código?
+    </div>
+    <div class="micro vida">
+      <strong>🌎 EN LA VIDA REAL</strong>
+      Los videojuegos están en computadoras, teléfonos, consolas y otros dispositivos. Detrás de cada uno hay personajes, escenarios, imágenes, sonidos, reglas y un proceso de desarrollo. Tú puedes ser parte de ese proceso.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div>
+      <h3>Diagnóstico inicial</h3>
+      <p>Identifica tu punto de partida. No hay calificación punitiva: solo una brújula.</p>
+    </div>
+  </div>
+  <div class="activity" id="diagnosticActivity">
+    <div id="diagQuestions"></div>
+    <div id="diagSummary" class="feedback"></div>
+    <button class="btn btn-ghost" id="diagReset" style="margin-top:1rem;display:none">🔄 Intentar de nuevo</button>
+  </div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div>
+      <h3>Contenido y construcción del conocimiento</h3>
+      <p>Los conceptos fundamentales del capítulo, explicados paso a paso.</p>
+    </div>
+  </div>
+
+  <!-- 5.1 ¿Qué es Pygame? -->
+  <h4>5.1 · ¿Qué es Pygame y para qué se utiliza?</h4>
+  <p>
+    <strong>Pygame</strong> es una biblioteca de Python diseñada para facilitar la creación de videojuegos y aplicaciones
+    multimedia interactivas. Proporciona herramientas para controlar elementos visuales, reproducir sonidos, detectar las
+    acciones del jugador y gestionar el funcionamiento general de un videojuego.
+  </p>
+  <p>
+    Su característica principal es que permite desarrollar videojuegos en <strong>dos dimensiones (2D)</strong> sin tener que
+    construir desde cero todos los componentes para representar imágenes, controlar dispositivos o reproducir sonidos.
+  </p>
+  <div class="micro idea">
+    <strong>🔑 IDEA CLAVE</strong>
+    Pygame no es un editor gráfico ni un motor 3D: es una biblioteca que pone en tus manos las piezas para construir juegos 2D con código Python.
+  </div>
+
+  <h5>¿Qué procesos ocurren en un videojuego de plataformas?</h5>
+  <div class="cards">
+    <div class="card"><span class="ico">🧍</span><h5>Personaje</h5><p>Aparece representado mediante una imagen.</p></div>
+    <div class="card"><span class="ico">⌨️</span><h5>Teclado</h5><p>Permite controlar sus movimientos.</p></div>
+    <div class="card"><span class="ico">🗺️</span><h5>Escenarios</h5><p>Muestran los lugares por donde puede desplazarse.</p></div>
+    <div class="card"><span class="ico">💥</span><h5>Colisiones</h5><p>Detectan cuándo toca un obstáculo.</p></div>
+    <div class="card"><span class="ico">🎞️</span><h5>Animaciones</h5><p>Representan sus movimientos.</p></div>
+    <div class="card"><span class="ico">🔊</span><h5>Sonidos</h5><p>Acompañan las acciones realizadas.</p></div>
+    <div class="card"><span class="ico">🏆</span><h5>Puntuación</h5><p>Registra los objetos recolectados.</p></div>
+  </div>
+  <p>Pygame proporciona herramientas para implementar todas estas características.</p>
+
+  <details>
+    <summary>Características principales de Pygame (9 puntos)</summary>
+    <ul>
+      <li><strong>Desarrollo de videojuegos en 2D:</strong> personajes, objetos, escenarios, fondos y elementos gráficos sobre una pantalla.</li>
+      <li><strong>Gestión de imágenes:</strong> carga, visualización, transformación y manipulación de imágenes.</li>
+      <li><strong>Control de eventos:</strong> detecta acciones del teclado, ratón y otros dispositivos.</li>
+      <li><strong>Movimiento de personajes y objetos:</strong> actualiza posiciones y representa desplazamientos.</li>
+      <li><strong>Animación de personajes:</strong> secuencias de imágenes, hojas de sprites y actualizaciones temporizadas.</li>
+      <li><strong>Detección de colisiones:</strong> identifica cuándo dos elementos entran en contacto.</li>
+      <li><strong>Reproducción de sonidos y música:</strong> efectos sonoros, música ambiental y sonidos asociados a acciones.</li>
+      <li><strong>Control del tiempo:</strong> administración de fotogramas por segundo, temporizadores y duraciones.</li>
+      <li><strong>Creación de interfaces:</strong> menús, botones, indicadores, mensajes y pantallas informativas.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>¿Para qué se utiliza Pygame? Aplicaciones</summary>
+    <ul>
+      <li>Videojuegos arcade.</li>
+      <li>Juegos de plataformas.</li>
+      <li>Videojuegos de disparos.</li>
+      <li>Juegos de carreras.</li>
+      <li>Juegos de laberintos.</li>
+      <li>Juegos de rompecabezas.</li>
+      <li>Videojuegos de aventuras.</li>
+      <li>Simulaciones interactivas.</li>
+      <li>Aplicaciones educativas.</li>
+      <li>Animaciones gráficas interactivas.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Pygame como herramienta de aprendizaje</summary>
+    <p>Pygame es especialmente útil en el ámbito educativo porque permite observar de manera visual los resultados de la programación. En lugar de trabajar únicamente con resultados de texto, los estudiantes pueden construir escenarios, controlar personajes, diseñar niveles y comprobar cómo responden los elementos del videojuego ante las acciones del jugador.</p>
+    <p>Esto favorece:</p>
+    <ul>
+      <li>La creatividad en el diseño de videojuegos.</li>
+      <li>La experimentación con elementos gráficos.</li>
+      <li>La resolución de problemas relacionados con el movimiento y las colisiones.</li>
+      <li>La comprensión del funcionamiento de aplicaciones interactivas.</li>
+      <li>La construcción progresiva de proyectos personales.</li>
+    </ul>
+  </details>
+
+  <div class="activity">
+    <h4>🔍 Actividad de exploración 1.1</h4>
+    <p class="badge-tag">Observa e identifica</p>
+    <p>Imagina un videojuego desarrollado con Pygame. Responde en tu cuaderno:</p>
+    <ol>
+      <li>¿Qué elementos representan personajes?</li>
+      <li>¿Qué objetos podrían ser recolectables?</li>
+      <li>¿Qué elementos podrían funcionar como obstáculos?</li>
+      <li>¿Qué acciones podría realizar el jugador?</li>
+      <li>¿Qué sonidos podrían incorporarse a este videojuego?</li>
+    </ol>
+  </div>
+
+  <!-- 5.2 Módulos -->
+  <h4>5.2 · Características y posibilidades de Pygame</h4>
+  <p>
+    Pygame dispone de diferentes <strong>módulos especializados</strong> que permiten desarrollar las funcionalidades de un
+    videojuego. Cada módulo proporciona herramientas para trabajar con una parte específica de la aplicación. Por ejemplo,
+    el módulo encargado de gestionar la pantalla permite crear ventanas y actualizar su contenido, mientras que otros módulos
+    se utilizan para reproducir sonidos, detectar eventos o administrar sprites.
+  </p>
+
+  <h5>Principales módulos de Pygame</h5>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Módulo</th><th>Funcionalidad</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">pygame.display</code></td><td>Creación y administración de ventanas.</td></tr>
+        <tr><td><code class="inline">pygame.draw</code></td><td>Dibujo de figuras geométricas.</td></tr>
+        <tr><td><code class="inline">pygame.image</code></td><td>Carga y manipulación de imágenes.</td></tr>
+        <tr><td><code class="inline">pygame.font</code></td><td>Representación de textos.</td></tr>
+        <tr><td><code class="inline">pygame.event</code></td><td>Gestión de eventos del videojuego.</td></tr>
+        <tr><td><code class="inline">pygame.key</code></td><td>Control del teclado.</td></tr>
+        <tr><td><code class="inline">pygame.mouse</code></td><td>Control del ratón.</td></tr>
+        <tr><td><code class="inline">pygame.time</code></td><td>Control del tiempo y FPS.</td></tr>
+        <tr><td><code class="inline">pygame.sprite</code></td><td>Administración de sprites.</td></tr>
+        <tr><td><code class="inline">pygame.transform</code></td><td>Transformación de imágenes.</td></tr>
+        <tr><td><code class="inline">pygame.mixer</code></td><td>Reproducción de sonidos y música.</td></tr>
+        <tr><td><code class="inline">pygame.joystick</code></td><td>Administración de mandos de juego.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="micro ojo">
+    <strong>⚠️ OJO CON ESTO</strong>
+    Un error frecuente es confundir <code class="inline">pygame.display</code> (ventanas) con <code class="inline">pygame.draw</code> (dibujo de figuras). Display <em>muestra</em>; draw <em>dibuja</em>.
+  </div>
+
+  <details>
+    <summary>Posibilidades gráficas</summary>
+    <ul>
+      <li>Personajes principales.</li>
+      <li>Enemigos.</li>
+      <li>Objetos recolectables.</li>
+      <li>Fondos y paisajes.</li>
+      <li>Plataformas.</li>
+      <li>Obstáculos.</li>
+      <li>Proyectiles.</li>
+      <li>Botones.</li>
+      <li>Indicadores de puntuación.</li>
+      <li>Barras de energía.</li>
+      <li>Elementos decorativos.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Posibilidades de interacción</summary>
+    <ul>
+      <li>Mover personajes con las teclas del teclado.</li>
+      <li>Seleccionar opciones mediante el ratón.</li>
+      <li>Disparar proyectiles.</li>
+      <li>Saltar obstáculos.</li>
+      <li>Recoger objetos.</li>
+      <li>Activar mecanismos.</li>
+      <li>Cambiar de escenario.</li>
+      <li>Pausar y reanudar una partida.</li>
+      <li>Controlar el videojuego mediante un mando compatible.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Posibilidades de audio</summary>
+    <ul>
+      <li>Música de fondo.</li>
+      <li>Sonidos de movimiento.</li>
+      <li>Efectos de salto.</li>
+      <li>Sonidos de colisión.</li>
+      <li>Efectos de disparos.</li>
+      <li>Sonidos de explosiones.</li>
+      <li>Música para diferentes niveles.</li>
+      <li>Efectos asociados con la victoria y la derrota.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Limitaciones y alcance de Pygame</summary>
+    <p>Pygame está orientado principalmente al desarrollo de videojuegos bidimensionales. Es una herramienta adecuada para proyectos educativos, juegos arcade, plataformas y aplicaciones interactivas.</p>
+    <p>No es un motor especializado en videojuegos tridimensionales complejos ni proporciona de manera integrada todos los sistemas avanzados que ofrecen algunos motores comerciales. Sin embargo, sus funcionalidades permiten construir videojuegos completos, originales y funcionales.</p>
+  </details>
+
+  <!-- 5.3 Tipos de videojuegos -->
+  <h4>5.3 · Tipos de videojuegos que pueden desarrollarse con Pygame</h4>
+  <p>
+    Una de las ventajas de Pygame es que permite desarrollar videojuegos de diferentes géneros. Cada género presenta
+    características particulares y requiere implementar determinadas mecánicas.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="ico">👾</span><h5>Arcade</h5>
+      <p>Partidas dinámicas, objetivos sencillos y desafíos progresivos. Movimiento rápido, puntuaciones, obstáculos, enemigos, recompensas y niveles de dificultad.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> recoger monedas evitando obstáculos.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🏃</span><h5>Plataformas</h5>
+      <p>Personajes que se desplazan, saltan y atraviesan escenarios. Movimiento horizontal, saltos, gravedad, plataformas, obstáculos, enemigos, objetos recolectables y niveles.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> superar obstáculos y alcanzar una meta.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🚀</span><h5>Disparos</h5>
+      <p>Uso de proyectiles para eliminar enemigos u objetivos. Naves, proyectiles, enemigos, explosiones, colisiones, puntuación y vidas.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> nave espacial que destruye enemigos.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🏎️</span><h5>Carreras</h5>
+      <p>Controlar vehículos en una pista. Vehículos, pistas, movimiento, dirección, aceleración, obstáculos, colisiones, cronómetros y clasificaciones.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> carrera de vehículos vista desde arriba.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🌀</span><h5>Laberintos</h5>
+      <p>Recorridos para encontrar una salida, recoger objetos o evitar enemigos. Mapas, paredes, caminos, personajes, llaves, puertas, enemigos y temporizadores.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> encontrar una llave para abrir la salida.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🧩</span><h5>Puzzles</h5>
+      <p>Resolver desafíos manipulando piezas u objetos. Cuadrículas, piezas, selección de elementos, combinaciones, desafíos, puntuaciones y niveles.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> combinación de piezas con el ratón.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🗺️</span><h5>Aventuras</h5>
+      <p>Explorar escenarios, interactuar con personajes y completar misiones. Diálogos, objetos, misiones, enemigos, inventarios y niveles.</p>
+      <p style="margin-top:.5rem;color:var(--accent-2)"><strong>Aplicación:</strong> explorar, recoger objetos y completar una misión.</p>
+    </div>
+  </div>
+
+  <!-- 5.4 Componentes -->
+  <h4>5.4 · Componentes principales de un videojuego desarrollado con Pygame</h4>
+  <p>
+    Un videojuego está formado por diferentes componentes que trabajan de manera coordinada. Cada uno cumple una función
+    específica dentro de la experiencia de juego. Conocer estos componentes permite comprender cómo se organiza un proyecto
+    y cómo se relacionan sus diferentes elementos.
+  </p>
+
+  <details>
+    <summary>1. Ventana del videojuego</summary>
+    <p>Espacio visual donde se representa el contenido del videojuego: personajes, escenarios, objetos, textos y demás elementos gráficos.</p>
+    <ul>
+      <li>Dimensiones.</li><li>Título.</li><li>Icono.</li><li>Color de fondo.</li><li>Área de visualización.</li><li>Modo de pantalla.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>2. Personaje principal</summary>
+    <p>Elemento que representa al jugador dentro del videojuego. Puede ser un personaje humano, un animal, un vehículo, una nave espacial o cualquier otro elemento controlable.</p>
+    <ul>
+      <li>Apariencia gráfica.</li><li>Posición.</li><li>Movimiento.</li><li>Animaciones.</li><li>Acciones.</li><li>Estado de vida.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>3. Enemigos y personajes secundarios</summary>
+    <p>Elementos que interactúan con el personaje principal. Los enemigos pueden perseguirlo, atacarlo o impedir que alcance sus objetivos. Los personajes secundarios pueden proporcionar información, recompensas o misiones.</p>
+  </details>
+  <details>
+    <summary>4. Escenarios y fondos</summary>
+    <p>Espacios donde se desarrolla la partida: paisajes, edificios, plataformas, caminos, habitaciones, laberintos y otros elementos.</p>
+  </details>
+  <details>
+    <summary>5. Objetos y elementos interactivos</summary>
+    <p>Elementos que el jugador puede recoger, activar, utilizar o evitar:</p>
+    <ul>
+      <li>Monedas.</li><li>Llaves.</li><li>Puertas.</li><li>Armas.</li><li>Botiquines.</li><li>Cofres.</li><li>Interruptores.</li><li>Obstáculos.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>6. Sistema de control</summary>
+    <p>Conjunto de mecanismos que permiten al jugador interactuar con el videojuego. Pygame permite utilizar teclado, ratón y mandos de videojuegos compatibles.</p>
+  </details>
+  <details>
+    <summary>7. Sistema de colisiones</summary>
+    <p>Componente encargado de detectar el contacto entre diferentes elementos del videojuego. Por ejemplo:</p>
+    <ul>
+      <li>Un personaje toca una moneda.</li>
+      <li>Un proyectil alcanza a un enemigo.</li>
+      <li>Un vehículo choca contra un obstáculo.</li>
+      <li>Un personaje cae sobre una plataforma.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>8. Sistema de puntuación y vidas</summary>
+    <p>Permite registrar el progreso del jugador: puntos obtenidos, vidas disponibles, energía, tiempo restante, objetos recolectados y nivel alcanzado.</p>
+  </details>
+  <details>
+    <summary>9. Sistema de audio</summary>
+    <p>Se encarga de reproducir la música y los efectos sonoros del videojuego.</p>
+  </details>
+  <details>
+    <summary>10. Interfaz de usuario</summary>
+    <p>Conjunto de elementos gráficos que permiten mostrar información y controlar las opciones del videojuego: menús, botones, indicadores, mensajes y pantallas de configuración.</p>
+  </details>
+
+  <!-- 5.5 Ciclo principal -->
+  <h4>5.5 · Funcionamiento general: el ciclo principal (Game Loop)</h4>
+  <p>
+    Un videojuego desarrollado con Pygame funciona mediante un proceso continuo en el que se reciben las acciones del jugador,
+    se actualizan los elementos del escenario y se representa el resultado en la pantalla. Este proceso se conoce como
+    <strong>ciclo principal del videojuego</strong> o <em>Game Loop</em>.
+  </p>
+
+  <div class="activity" style="background:linear-gradient(160deg,var(--surface-2),var(--bg-2))">
+    <h4>🔁 El ciclo principal, paso a paso</h4>
+    <ol style="font-size:.95rem">
+      <li><strong>Inicialización:</strong> preparar ventana, imágenes, sonidos y personajes.</li>
+      <li><strong>Procesar eventos:</strong> detectar las acciones del jugador.</li>
+      <li><strong>Actualizar elementos:</strong> actualizar movimientos, animaciones y colisiones.</li>
+      <li><strong>Dibujar en pantalla:</strong> representar los elementos actualizados.</li>
+      <li><strong>Repetir mientras el juego esté activo.</strong></li>
+    </ol>
+    <div class="micro digital">
+      <strong>🔌 CONEXIÓN DIGITAL</strong>
+      Este mismo patrón (entrada → proceso → salida) aparece en videojuegos, aplicaciones móviles y sistemas interactivos. Comprenderlo te sirve más allá de Pygame.
+    </div>
+  </div>
+
+  <details>
+    <summary>Inicialización del videojuego</summary>
+    <p>Antes de comenzar una partida es necesario preparar los componentes que se utilizarán:</p>
+    <ul>
+      <li>Inicializar los módulos de Pygame.</li>
+      <li>Crear la ventana.</li>
+      <li>Cargar imágenes.</li>
+      <li>Preparar sonidos.</li>
+      <li>Configurar los personajes.</li>
+      <li>Establecer las posiciones iniciales.</li>
+      <li>Preparar los elementos del escenario.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Recepción de eventos</summary>
+    <p>El videojuego debe detectar las acciones realizadas por el jugador: pulsar una tecla, mover el ratón, hacer clic en un botón, cerrar la ventana, presionar un botón del mando. Estos eventos permiten modificar el comportamiento del videojuego.</p>
+  </details>
+  <details>
+    <summary>Actualización de los elementos</summary>
+    <p>Después de procesar los eventos, se actualizan los elementos: cambiar la posición del personaje, actualizar el movimiento de los enemigos, avanzar las animaciones, comprobar las colisiones, actualizar la puntuación y controlar el tiempo de partida.</p>
+  </details>
+  <details>
+    <summary>Representación gráfica</summary>
+    <p>Una vez actualizados los elementos, Pygame representa el nuevo estado del videojuego en la pantalla: fondos, escenarios, personajes, enemigos, objetos, textos e indicadores.</p>
+  </details>
+  <details>
+    <summary>Finalización del videojuego</summary>
+    <p>Cuando el jugador decide salir o se produce un evento de cierre, el videojuego debe finalizar correctamente: detener la ejecución del ciclo principal, finalizar los módulos de Pygame, liberar los recursos utilizados y cerrar la aplicación.</p>
+  </details>
+
+  <h5>Ejemplo de funcionamiento: un personaje que recoge monedas</h5>
+  <ol style="font-size:.95rem">
+    <li>El videojuego muestra el escenario y el personaje.</li>
+    <li>El jugador presiona una tecla para mover al personaje.</li>
+    <li>Pygame detecta la acción realizada.</li>
+    <li>El personaje cambia de posición.</li>
+    <li>Se comprueba si el personaje ha tocado una moneda.</li>
+    <li>Si existe una colisión, la moneda desaparece.</li>
+    <li>La puntuación aumenta.</li>
+    <li>La pantalla se actualiza para mostrar el nuevo estado del juego.</li>
+  </ol>
+  <p>Todos estos procesos se repiten mientras el videojuego permanece activo.</p>
+
+  <!-- 5.6 Recursos -->
+  <h4>5.6 · Recursos necesarios: imágenes, sonidos y fuentes</h4>
+  <p>
+    Además de la biblioteca Pygame, un videojuego necesita diferentes recursos multimedia que permiten construir su apariencia
+    y mejorar la experiencia del jugador. Estos recursos pueden crearse mediante herramientas de diseño o descargarse de
+    bancos de recursos que permitan su utilización en proyectos educativos.
+  </p>
+
+  <details>
+    <summary>Recursos gráficos</summary>
+    <p>Elementos visuales que aparecen durante el videojuego: personajes, enemigos, fondos, escenarios, objetos, iconos, botones y hojas de sprites.</p>
+    <p>Los formatos de imagen que se utilizan habitualmente incluyen <strong>PNG, JPG y BMP</strong>. El formato PNG resulta especialmente útil para personajes y objetos que necesitan transparencias.</p>
+  </details>
+  <details>
+    <summary>Recursos de sonido</summary>
+    <p>Permiten incorporar efectos y música: música ambiental, efectos de movimiento, sonidos de disparos, explosiones, sonidos de colisiones, efectos de victoria y derrota.</p>
+    <p>Los formatos habituales incluyen <strong>WAV, OGG y MP3</strong>, dependiendo de la compatibilidad de la versión de Pygame y de las bibliotecas multimedia disponibles.</p>
+  </details>
+  <details>
+    <summary>Recursos tipográficos</summary>
+    <p>Las fuentes permiten representar textos dentro del videojuego: títulos, puntuaciones, instrucciones, mensajes, menús, indicadores y nombres de personajes.</p>
+    <p>Es recomendable utilizar fuentes que sean legibles y mantengan coherencia con el estilo gráfico del videojuego.</p>
+  </details>
+
+  <h5>Herramientas para preparar recursos</h5>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Herramienta</th><th>Utilidad</th></tr></thead>
+      <tbody>
+        <tr><td>Piskel</td><td>Creación de personajes y sprites pixel art.</td></tr>
+        <tr><td>LibreSprite</td><td>Diseño y animación de sprites.</td></tr>
+        <tr><td>GIMP</td><td>Edición de imágenes.</td></tr>
+        <tr><td>Audacity</td><td>Edición de sonidos.</td></tr>
+        <tr><td>Inkscape</td><td>Creación de gráficos vectoriales.</td></tr>
+        <tr><td>Tiled</td><td>Diseño de mapas y escenarios mediante mosaicos.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h5>Organización de los recursos del videojuego</h5>
+  <p>Para mantener un proyecto ordenado es conveniente separar los archivos según su función. Una estructura de carpetas puede ser la siguiente:</p>
+  <div class="code-block">
+    <div class="code-head"><span>Estructura de carpetas</span><button class="copy-btn" data-copy="MiVideojuego/">Copiar</button></div>
+<pre>MiVideojuego/
+├── main.py
+├── imagenes/
+│   ├── personaje.png
+│   ├── enemigo.png
+│   └── fondo.png
+├── sonidos/
+│   ├── musica.ogg
+│   ├── salto.wav
+│   └── moneda.wav
+└── fuentes/
+    └── arcade.ttf</pre>
+  </div>
+  <p>Esta organización facilita localizar los archivos y mantener el proyecto preparado para futuras modificaciones.</p>
+
+  <!-- 5.7 Organización del proceso -->
+  <h4>5.7 · Organización del proceso de creación de un videojuego</h4>
+  <p>Crear un videojuego requiere planificar diferentes aspectos antes de comenzar su implementación. Aunque los proyectos pequeños pueden desarrollarse rápidamente, es recomendable seguir un proceso organizado.</p>
+
+  <details>
+    <summary>1. Definición de la idea del videojuego</summary>
+    <p>Establecer qué tipo de videojuego se desea desarrollar. Es importante determinar:</p>
+    <ul>
+      <li>Nombre provisional.</li><li>Género.</li><li>Objetivo principal.</li><li>Personaje protagonista.</li><li>Escenario.</li><li>Obstáculos.</li><li>Reglas de juego.</li><li>Condiciones de victoria y derrota.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>2. Diseño de los elementos del videojuego</summary>
+    <p>Una vez definida la idea, se identifican los elementos que formarán parte de la aplicación. Por ejemplo, en un videojuego de recolección pueden existir: un personaje principal, monedas, obstáculos, un escenario, un contador de puntos y un temporizador.</p>
+  </details>
+  <details>
+    <summary>3. Selección de recursos</summary>
+    <p>Se seleccionan las imágenes, sonidos y fuentes necesarias. Es importante verificar que los recursos sean compatibles con Pygame y que sus licencias permitan utilizarlos.</p>
+  </details>
+  <details>
+    <summary>4. Desarrollo de las funcionalidades</summary>
+    <p>Se implementan progresivamente las características del videojuego:</p>
+    <ol>
+      <li>Creación de la ventana.</li>
+      <li>Representación del escenario.</li>
+      <li>Incorporación del personaje.</li>
+      <li>Control del movimiento.</li>
+      <li>Detección de colisiones.</li>
+      <li>Incorporación de objetos.</li>
+      <li>Sistema de puntuación.</li>
+      <li>Sonidos y animaciones.</li>
+      <li>Menús y pantallas finales.</li>
+    </ol>
+  </details>
+  <details>
+    <summary>5. Pruebas y corrección de errores</summary>
+    <p>Durante el desarrollo es necesario ejecutar el videojuego para comprobar que funciona correctamente. Se deben revisar: movimiento de los personajes, respuesta del teclado, detección de colisiones, reproducción de sonidos, actualización de puntuaciones y funcionamiento de los menús.</p>
+  </details>
+  <details>
+    <summary>6. Presentación del videojuego</summary>
+    <p>Finalmente, se prepara una versión funcional que permita demostrar las características del proyecto. Esta versión debe incluir los recursos necesarios, una interfaz comprensible y las instrucciones básicas para jugar.</p>
+  </details>
+
+  <div class="activity">
+    <h4>✍️ Actividad de diseño 1.2 · Planifica tu primer videojuego</h4>
+    <p class="badge-tag">Diseño</p>
+    <p>Imagina que debes desarrollar un videojuego utilizando Pygame. Completa los siguientes elementos en tu cuaderno:</p>
+    <ul>
+      <li>Nombre del videojuego.</li>
+      <li>Género.</li>
+      <li>Personaje principal.</li>
+      <li>Objetivo del juego.</li>
+      <li>Escenario.</li>
+      <li>Enemigos u obstáculos.</li>
+      <li>Objetos recolectables.</li>
+      <li>Controles.</li>
+      <li>Condiciones para ganar.</li>
+      <li>Condiciones para perder.</li>
+    </ul>
+    <p><strong>Reto:</strong> realiza un boceto de la pantalla principal del videojuego e identifica dónde aparecerán los personajes, los obstáculos y los indicadores de puntuación.</p>
+  </div>
+
+  <!-- 5.8 Primeros proyectos -->
+  <h4>5.8 · Primer acercamiento: proyectos progresivos</h4>
+  <p>Antes de comenzar a desarrollar un videojuego completo, es conveniente identificar las características que tendrá el primer proyecto práctico. Se propone construir progresivamente una pequeña aplicación interactiva que permita comprender cómo se relacionan los elementos visuales y los dispositivos de entrada.</p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="ico">🪟</span><h5>Proyecto 1 · Ventana interactiva</h5>
+      <p>Ventana de dimensiones definidas, título personalizado, fondo de color, una figura geométrica y un mecanismo para cerrar la aplicación.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🔵</span><h5>Proyecto 2 · Figuras geométricas</h5>
+      <p>Círculos, rectángulos, diferentes colores, posicionamiento de figuras e interacción mediante el ratón.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🕹️</span><h5>Proyecto 3 · Personaje controlable</h5>
+      <p>Carga de una imagen, posicionamiento inicial, movimiento horizontal y vertical, control por teclado y restricción dentro de la ventana.</p>
+    </div>
+    <div class="card">
+      <span class="ico">🪙</span><h5>Proyecto 4 · Recolección de objetos</h5>
+      <p>Personaje controlable, objetos recolectables, movimiento por teclado, detección de colisiones, sistema de puntuación y mensajes informativos.</p>
+    </div>
+  </div>
+
+  <div class="micro mente">
+    <strong>🧠 MENTALIDAD DE PROGRAMADOR</strong>
+    Cada proyecto es un peldaño. No saltes del primero al cuarto: construye, prueba, rompe, arregla y comprende. Ahí está el verdadero aprendizaje.
+  </div>
+
+  <!-- Actividades de aprendizaje -->
+  <h4>Actividades de aprendizaje del capítulo</h4>
+  <div class="activity">
+    <h4>Actividad 1 · Identificación de componentes</h4>
+    <p>Observa un videojuego de tu preferencia e identifica: personaje principal, enemigos, escenarios, objetos interactivos, controles, sistema de puntuación, efectos de sonido y condiciones de victoria y derrota.</p>
+    <p><strong>Producto:</strong> ficha de identificación de los componentes del videojuego.</p>
+  </div>
+  <div class="activity">
+    <h4>Actividad 2 · Clasificación de videojuegos</h4>
+    <p>Investiga o selecciona cinco videojuegos de diferentes géneros y completa la siguiente tabla:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Videojuego</th><th>Género</th><th>Personaje principal</th><th>Objetivo</th></tr></thead>
+        <tbody>
+          <tr><td>Videojuego 1</td><td>Arcade</td><td></td><td></td></tr>
+          <tr><td>Videojuego 2</td><td>Plataformas</td><td></td><td></td></tr>
+          <tr><td>Videojuego 3</td><td>Carreras</td><td></td><td></td></tr>
+          <tr><td>Videojuego 4</td><td>Laberintos</td><td></td><td></td></tr>
+          <tr><td>Videojuego 5</td><td>Puzzle</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Producto:</strong> tabla comparativa de géneros de videojuegos.</p>
+  </div>
+  <div class="activity">
+    <h4>Actividad 3 · Diseño de un videojuego original</h4>
+    <p>Diseña una propuesta de videojuego que pueda desarrollarse utilizando Pygame. Incluye: nombre, género, objetivo, personajes, escenarios, obstáculos, recursos gráficos, recursos sonoros y controles.</p>
+    <p><strong>Producto:</strong> ficha de diseño y boceto del videojuego.</p>
+  </div>
+  <div class="activity">
+    <h4>Actividad 4 · Reconocimiento de los módulos de Pygame</h4>
+    <p>Relaciona cada módulo con su funcionalidad:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Módulo</th><th>Funcionalidad</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">pygame.display</code></td><td>B. Gestión de ventanas.</td></tr>
+          <tr><td><code class="inline">pygame.image</code></td><td>C. Carga de imágenes.</td></tr>
+          <tr><td><code class="inline">pygame.mixer</code></td><td>A. Reproducción de sonidos.</td></tr>
+          <tr><td><code class="inline">pygame.event</code></td><td>D. Gestión de eventos.</td></tr>
+          <tr><td><code class="inline">pygame.sprite</code></td><td>E. Administración de sprites.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Producto:</strong> tabla de correspondencias.</p>
+  </div>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <div class="sec-head">
+    <div class="sec-num">06</div>
+    <div>
+      <h3>Laboratorio práctico</h3>
+      <p>Experimenta con los conceptos del ciclo principal y la interacción.</p>
+    </div>
+  </div>
+
+  <div class="activity">
+    <h4>🧪 Laboratorio 1 · Simulador del ciclo principal</h4>
+    <p><strong>Contextualización:</strong> Mateo quiere entender cómo se mueve un personaje y cómo se detectan las colisiones antes de escribir código real. Este simulador reproduce el comportamiento básico de un videojuego Pygame.</p>
+    <p><strong>Objetivo:</strong> observar cómo los eventos del teclado modifican la posición del personaje, cómo se detectan las colisiones con las monedas y cómo se actualiza la puntuación en cada ciclo.</p>
+    <p><strong>Recursos:</strong> el panel interactivo de abajo. Usa las flechas del teclado o los botones para mover el personaje.</p>
+    <p><strong>Procedimiento:</strong></p>
+    <ol>
+      <li>Mueve el personaje con las flechas ← ↑ ↓ → del teclado.</li>
+      <li>Recoge las monedas doradas.</li>
+      <li>Observa el contador de puntos y el número de fotogramas.</li>
+      <li>Cambia la velocidad y el color del personaje con los controles.</li>
+      <li>Pulsa «Reiniciar» para volver a empezar.</li>
+    </ol>
+  </div>
+
+  <div class="lab-box">
+    <div class="lab-controls">
+      <label>Velocidad <input type="range" id="speedRange" min="1" max="8" value="4"></label>
+      <label>Color del personaje <input type="color" id="colorPicker" value="#60a5fa"></label>
+      <label>Mostrar colisiones
+        <select id="showCollision">
+          <option value="yes">Sí</option>
+          <option value="no">No</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost" id="resetLab">🔄 Reiniciar</button>
+    </div>
+    <div id="pygameStage">
+      <canvas id="labCanvas" width="800" height="340" aria-label="Simulador del ciclo principal de Pygame"></canvas>
+    </div>
+    <div class="lab-readout" id="labReadout">Puntos: 0 · FPS: 60 · Posición: (400, 170)</div>
+  </div>
+
+  <div class="micro reto">
+    <strong>⚡ RETO RÁPIDO</strong>
+    ¿Qué ocurre si el personaje se mueve muy rápido? ¿La colisión se detecta igual? Experimenta y anota tu conclusión.
+  </div>
+
+  <h5>Análisis de resultados</h5>
+  <ul>
+    <li>¿Qué componente del ciclo principal se representa cuando presionas una tecla?</li>
+    <li>¿Qué ocurre en el momento en que el personaje toca una moneda?</li>
+    <li>¿Cómo se refleja la actualización de la puntuación en la pantalla?</li>
+    <li>¿Por qué el personaje no puede salir del área visible?</li>
+  </ul>
+  <p><strong>Reflexión final:</strong> explica con tus palabras cómo este simulador reproduce el ciclo: eventos → actualización → representación.</p>
+
+  <h4>🧪 Laboratorio 2 · Código real de Pygame</h4>
+  <p>Ahora observa el código real que implementa una ventana interactiva con un personaje controlable. Este es el tercer proyecto del capítulo.</p>
+  <div class="code-block">
+    <div class="code-head"><span>proyecto3_personaje.py</span><button class="copy-btn" data-copy="codigo1">Copiar</button></div>
+<pre id="codigo1"><span class="cm"># Proyecto 3: Personaje controlado por el teclado</span>
+<span class="kw">import</span> pygame
+<span class="kw">import</span> sys
+
+<span class="cm"># 1. Inicialización</span>
+pygame.<span class="fn">init</span>()
+ANCHO, ALTO = <span class="nm">800</span>, <span class="nm">600</span>
+pantalla = pygame.display.<span class="fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="fn">set_caption</span>(<span class="st">"Mi primer personaje"</span>)
+reloj = pygame.time.<span class="fn">Clock</span>()
+
+<span class="cm"># 2. Personaje (un rectángulo por ahora)</span>
+x, y = ANCHO // <span class="nm">2</span>, ALTO // <span class="nm">2</span>
+velocidad = <span class="nm">5</span>
+tam = <span class="nm">40</span>
+
+<span class="cm"># 3. Ciclo principal</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="cm"># 3.1 Procesar eventos</span>
+    <span class="kw">for</span> evento <span class="kw">in</span> pygame.event.<span class="fn">get</span>():
+        <span class="kw">if</span> evento.type == pygame.QUIT:
+            pygame.<span class="fn">quit</span>()
+            sys.<span class="fn">exit</span>()
+
+    teclas = pygame.key.<span class="fn">get_pressed</span>()
+    <span class="kw">if</span> teclas[pygame.K_LEFT]:  x -= velocidad
+    <span class="kw">if</span> teclas[pygame.K_RIGHT]: x += velocidad
+    <span class="kw">if</span> teclas[pygame.K_UP]:    y -= velocidad
+    <span class="kw">if</span> teclas[pygame.K_DOWN]:  y += velocidad
+
+    <span class="cm"># 3.2 Restringir dentro de la ventana</span>
+    x = <span class="fn">max</span>(<span class="nm">0</span>, <span class="fn">min</span>(x, ANCHO - tam))
+    y = <span class="fn">max</span>(<span class="nm">0</span>, <span class="fn">min</span>(y, ALTO - tam))
+
+    <span class="cm"># 3.3 Dibujar</span>
+    pantalla.<span class="fn">fill</span>((<span class="nm">15</span>, <span class="nm">23</span>, <span class="nm">42</span>))
+    pygame.draw.<span class="fn">rect</span>(pantalla, (<span class="nm">96</span>, <span class="nm">165</span>, <span class="nm">250</span>), (x, y, tam, tam))
+    pygame.display.<span class="fn">flip</span>()
+
+    <span class="cm"># 3.4 Controlar FPS</span>
+    reloj.<span class="fn">tick</span>(<span class="nm">60</span>)</pre>
+  </div>
+  <p><strong>Explicación:</strong> observa cómo se cumplen las cuatro fases del ciclo principal: inicialización (<code class="inline">pygame.init()</code> y <code class="inline">set_mode</code>), procesamiento de eventos (<code class="inline">event.get()</code> y <code class="inline">key.get_pressed()</code>), actualización (mover <code class="inline">x</code> e <code class="inline">y</code> y restringir) y representación (<code class="inline">fill</code>, <code class="inline">draw.rect</code>, <code class="inline">flip</code>). El <code class="inline">reloj.tick(60)</code> controla los fotogramas por segundo.</p>
+  <div class="micro ojo">
+    <strong>⚠️ OJO CON ESTO</strong>
+    Si olvidas <code class="inline">pygame.display.flip()</code>, la pantalla nunca se actualizará y verás una ventana en blanco. Es uno de los errores más comunes al empezar.
+  </div>
+  <p><strong>Experimentación:</strong> cambia <code class="inline">velocidad</code> a 10 y observa. Cambia el color del rectángulo. Agrega una moneda como segundo rectángulo y comprueba si sus posiciones se superponen.</p>
+</section>
+
+<!-- ===================== DESAFÍO ===================== -->
+<section id="desafio">
+  <div class="sec-head">
+    <div class="sec-num">07</div>
+    <div>
+      <h3>Desafío integrador</h3>
+      <p>Un proyecto que reúne todo lo aprendido.</p>
+    </div>
+  </div>
+  <div class="activity">
+    <h4>🏆 Desafío: «Recolector del patio»</h4>
+    <p><strong>Problema:</strong> Mateo quiere crear un videojuego donde un personaje recorre el patio de su colegio recogiendo monedas mientras evita obstáculos. Necesita planificarlo y construir un prototipo funcional con Pygame.</p>
+    <p><strong>Objetivo:</strong> diseñar y construir un prototipo de videojuego 2D de recolección con personaje controlable, objetos recolectables, detección de colisiones y sistema de puntuación.</p>
+    <p><strong>Producto esperado:</strong> un archivo <code class="inline">.py</code> funcional que abra una ventana, permita mover un personaje con el teclado, detecte colisiones con monedas, actualice una puntuación visible y muestre un mensaje al alcanzar la meta. Acompañado de una ficha de diseño.</p>
+
+    <h5>Instrucciones</h5>
+    <ol>
+      <li>Completa la ficha de diseño: nombre, género, objetivo, personajes, escenario, obstáculos, objetos recolectables, controles y condiciones de victoria/derrota.</li>
+      <li>Crea la carpeta <code class="inline">MiVideojuego</code> con la estructura estudiada (imagenes/, sonidos/, fuentes/).</li>
+      <li>Implementa progresivamente: ventana → personaje → movimiento → monedas → colisiones → puntuación → mensaje final.</li>
+      <li>Prueba cada avance antes de pasar al siguiente.</li>
+      <li>Documenta en un breve informe qué errores encontraste y cómo los resolviste.</li>
+    </ol>
+
+    <h5>Requisitos técnicos</h5>
+    <ul>
+      <li>Ventana de al menos 640×480 con título personalizado.</li>
+      <li>Personaje controlable con las cuatro flechas del teclado.</li>
+      <li>Al menos tres objetos recolectables.</li>
+      <li>Detección de colisiones funcional.</li>
+      <li>Puntuación visible en pantalla.</li>
+      <li>Restricción del personaje dentro de la ventana.</li>
+      <li>Cierre correcto de la aplicación.</li>
+    </ul>
+
+    <h5>Evidencias</h5>
+    <ul>
+      <li>Archivo <code class="inline">.py</code> funcional.</li>
+      <li>Ficha de diseño.</li>
+      <li>Captura de pantalla del juego en ejecución.</li>
+      <li>Breve informe de errores y soluciones.</li>
+    </ul>
+
+    <h5>Criterios de evaluación</h5>
+    <p>Consulta la rúbrica de la sección siguiente. La evaluación valora comprensión conceptual, aplicación técnica, resolución de problemas, creatividad e innovación, y responsabilidad y presentación.</p>
+
+    <h5>Preguntas de reflexión</h5>
+    <ul>
+      <li>¿Por qué elegiste ese escenario y ese personaje?</li>
+      <li>¿Qué fue lo más difícil de implementar y cómo lo resolviste?</li>
+      <li>¿Cómo comprobaste que la colisión funcionaba correctamente?</li>
+      <li>Si tuvieras que añadir sonidos, ¿en qué momentos los ubicarías y por qué?</li>
+    </ul>
+  </div>
+
+  <h4>Rúbrica de evaluación por competencias</h4>
+  <div class="table-wrap">
+    <table class="rubric-table">
+      <thead>
+        <tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Comprensión conceptual (20%)</td>
+          <td>Explica con claridad qué es Pygame, sus módulos y el ciclo principal, y lo relaciona con su proyecto.</td>
+          <td>Explica los conceptos principales con apoyo del material.</td>
+          <td>Reconoce algunos conceptos pero con imprecisiones.</td>
+          <td>Muestra dificultad para identificar los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30%)</td>
+          <td>El juego funciona, cumple todos los requisitos y el código está organizado.</td>
+          <td>El juego funciona y cumple la mayoría de los requisitos.</td>
+          <td>El juego funciona parcialmente; faltan requisitos.</td>
+          <td>El juego no funciona o no se evidencia implementación.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20%)</td>
+          <td>Identifica errores, los corrige y explica la solución.</td>
+          <td>Corrige la mayoría de errores con apoyo.</td>
+          <td>Corrige algunos errores con ayuda constante.</td>
+          <td>No evidencia corrección de errores.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15%)</td>
+          <td>Propone una idea original, contextualizada y coherente.</td>
+          <td>Propone una idea propia con elementos contextualizados.</td>
+          <td>Propone una idea poco original o poco contextualizada.</td>
+          <td>Reproduce un ejemplo sin aportes propios.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15%)</td>
+          <td>Entrega completa, ordenada, con recursos respetando licencias.</td>
+          <td>Entrega completa y ordenada.</td>
+          <td>Entrega incompleta o desordenada.</td>
+          <td>No entrega o entrega sin orden.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== EVALUACIÓN LÚDICA ===================== -->
+<section id="evaluacion">
+  <div class="sec-head">
+    <div class="sec-num">08</div>
+    <div>
+      <h3>Evaluación lúdica final</h3>
+      <p>Cinco preguntas para demostrar lo aprendido.</p>
+    </div>
+  </div>
+
+  <div class="quiz-final" id="finalQuiz">
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+    <div class="quiz-counter"><span id="quizCounter">Pregunta 1 de 5</span><span id="quizScore">Puntos: 0</span></div>
+    <div id="quizBody"></div>
+    <div class="quiz-result" id="quizResult"></div>
+  </div>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario">
+  <div class="sec-head">
+    <div class="sec-num">09</div>
+    <div>
+      <h3>Diario de aprendizaje</h3>
+      <p>Espacio voluntario de reflexión. No se guarda en ningún servidor.</p>
+    </div>
+  </div>
+  <div class="activity">
+    <p>Escribe tus reflexiones en los campos. Al recargar la página se borrarán: si quieres conservarlas, cópialas en tu cuaderno.</p>
+    <div class="diary-grid">
+      <div><label for="d1">¿Qué aprendí?</label><textarea id="d1" placeholder="Hoy descubrí que..."></textarea></div>
+      <div><label for="d2">¿Qué fue lo más difícil?</label><textarea id="d2" placeholder="Lo que más me costó fue..."></textarea></div>
+      <div><label for="d3">¿Qué error cometí y cómo lo solucioné?</label><textarea id="d3" placeholder="Al principio... luego..."></textarea></div>
+      <div><label for="d4">¿Qué puedo mejorar?</label><textarea id="d4" placeholder="La próxima vez intentaré..."></textarea></div>
+      <div><label for="d5">¿Cómo aplicaría este conocimiento?</label><textarea id="d5" placeholder="Podría usarlo para..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- Panel docente -->
+  <details class="teacher-panel">
+    <summary>👩‍🏫 Panel docente · Orientaciones, planificación y evaluación</summary>
+    <h5>Orientaciones metodológicas</h5>
+    <p><strong>Propósito:</strong> introducir al estudiante en el desarrollo de videojuegos con Pygame desde una perspectiva activa y contextualizada, integrando conceptos técnicos con planificación de proyectos.</p>
+    <p><strong>Recomendaciones:</strong> acompañar la lectura con demostraciones en vivo del ciclo principal; permitir que el estudiante experimente con el laboratorio antes de leer el código real; promover el diálogo sobre errores frecuentes.</p>
+    <p><strong>Estrategias de acompañamiento:</strong> modelar el proceso de depuración en voz alta; usar preguntas guía; fomentar la explicación entre pares.</p>
+
+    <h5>Planificación estimada</h5>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Momento</th><th>Contenido</th><th>Tiempo</th></tr></thead>
+        <tbody>
+          <tr><td>Sesión 1</td><td>Activación, diagnóstico, ¿qué es Pygame?, módulos</td><td>45 min</td></tr>
+          <tr><td>Sesión 2</td><td>Tipos de videojuegos, componentes, ciclo principal</td><td>45 min</td></tr>
+          <tr><td>Sesión 3</td><td>Recursos, organización del proyecto, laboratorio interactivo</td><td>45 min</td></tr>
+          <tr><td>Sesión 4</td><td>Desafío integrador, evaluación final, diario</td><td>45 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h5>Evaluación</h5>
+    <p>Diagnóstico inicial no punitivo, actividades formativas a lo largo del recorrido, desafío integrador con rúbrica de cuatro niveles y cuestionario final de cinco preguntas con retroalimentación inmediata.</p>
+
+    <h5>Adaptaciones</h5>
+    <ul>
+      <li>Estudiantes que requieren mayor acompañamiento: trabajar el laboratorio guiado paso a paso y el código real comentado.</li>
+      <li>Contextos con conectividad limitada: el archivo funciona sin conexión una vez descargado; los recursos visuales se generan con CSS y canvas, sin dependencias externas.</li>
+      <li>Ampliación: incorporar sonidos con <code class="inline">pygame.mixer</code>, imágenes con <code class="inline">pygame.image</code> y sprites con <code class="inline">pygame.sprite</code>.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<div class="closing">
+  <h3>🎉 Cierre pedagógico</h3>
+  <p>
+    Has recorrido el capítulo 1 completo: comprendiste qué es Pygame, identificaste sus módulos, diferenciaste géneros de
+    videojuegos, reconociste los componentes de un juego, entendiste el ciclo principal y planificaste tu propio proyecto.
+  </p>
+  <p>
+    <strong>Habilidades desarrolladas:</strong> pensamiento computacional, descomposición de problemas, experimentación,
+    documentación y comunicación de soluciones.
+  </p>
+  <p>
+    <strong>Actividad de transferencia:</strong> observa una aplicación interactiva que uses a diario (una app, un cajero,
+    un videojuego) e identifica en ella el ciclo eventos → actualización → representación.
+  </p>
+  <p style="color:var(--accent);font-weight:600;margin-top:1.2rem">
+    La programación no consiste solamente en escribir instrucciones para una computadora.
+    También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.
+    Sigue creando. Sigue experimentando. Sigue reflexionando.
+  </p>
+</div>
+
+</main>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p style="margin-top:.4rem">Diseñado por: <strong>Edwin Méndez J.</strong></p>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO · INTERACTIVIDAD
+   ============================================================ */
+
+/* ---------- Navegación móvil ---------- */
+const navToggle = document.getElementById('navToggle');
+const mainNav = document.getElementById('mainNav');
+navToggle.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', open);
+});
+mainNav.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    mainNav.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ---------- Barra de progreso de desplazamiento ---------- */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ---------- Resaltar enlace activo ---------- */
+const sections = document.querySelectorAll('main section[id]');
+const navLinks = document.querySelectorAll('.main-nav a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ---------- Copiar código ---------- */
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.copy;
+    let text = '';
+    if(targetId === 'codigo1'){
+      text = document.getElementById('codigo1').innerText;
+    } else {
+      text = targetId;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = '¡Copiado!';
+      setTimeout(() => btn.textContent = original, 1500);
+    }).catch(() => {
+      btn.textContent = 'No disponible';
+      setTimeout(() => btn.textContent = 'Copiar', 1500);
+    });
+  });
+});
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL
+   ============================================================ */
+const diagData = [
+  {
+    q: '¿Qué es Python?',
+    options: ['Un lenguaje de programación.', 'Un editor de imágenes.', 'Un sistema operativo.', 'Una marca de computadoras.'],
+    correct: 0,
+    fb: 'Python es un lenguaje de programación. Sobre él se construye Pygame.'
+  },
+  {
+    q: '¿Has utilizado alguna vez una biblioteca en programación?',
+    options: ['Sí, sé lo que es.', 'He escuchado la palabra.', 'No estoy seguro/a.', 'No, nunca.'],
+    correct: null,
+    fb: 'No hay respuesta incorrecta: este diagnóstico solo busca conocer tu punto de partida.'
+  },
+  {
+    q: '¿Qué crees que hace falta para crear un videojuego?',
+    options: ['Solo dibujar personajes.', 'Programar, diseñar y planificar.', 'Solo tener una computadora.', 'Nada especial.'],
+    correct: 1,
+    fb: 'Crear un videojuego combina creatividad, imaginación, planificación y programación.'
+  },
+  {
+    q: '¿Qué es un ciclo en programación?',
+    options: ['Una instrucción que se repite.', 'Un dibujo.', 'Un tipo de archivo.', 'Un error del programa.'],
+    correct: 0,
+    fb: 'Un ciclo repite instrucciones. El ciclo principal de un videojuego se repite mientras está activo.'
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagSummary = document.getElementById('diagSummary');
+const diagReset = document.getElementById('diagReset');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+function renderDiag(){
+  diagQuestions.innerHTML = '';
+  diagAnswered = 0;
+  diagCorrect = 0;
+  diagSummary.classList.remove('show');
+  diagReset.style.display = 'none';
+
+  diagData.forEach((item, idx) => {
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '1.2rem';
+    const q = document.createElement('p');
+    q.style.fontWeight = '600';
+    q.style.color = '#fff';
+    q.textContent = (idx + 1) + '. ' + item.q;
+    wrap.appendChild(q);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+
+    item.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if(btn.disabled) return;
+        wrap.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+        if(item.correct === null){
+          btn.classList.add('correct');
+          fb.className = 'feedback show ok';
+          fb.textContent = item.fb;
+        } else if(i === item.correct){
+          btn.classList.add('correct');
+          fb.className = 'feedback show ok';
+          fb.textContent = '✅ ' + item.fb;
+          diagCorrect++;
+        } else {
+          btn.classList.add('wrong');
+          wrap.querySelectorAll('.quiz-option')[item.correct].classList.add('correct');
+          fb.className = 'feedback show bad';
+          fb.textContent = '❌ ' + item.fb;
+        }
+        diagAnswered++;
+        if(diagAnswered === diagData.length){
+          diagSummary.className = 'feedback show ok';
+          diagSummary.innerHTML = '<strong>Interpretación:</strong> has respondido ' + diagCorrect + ' de 3 preguntas con respuesta correcta. ' +
+            (diagCorrect >= 2 ? 'Tienes una buena base para comenzar.' : 'No te preocupes: este taller está diseñado para construir desde cero.') +
+            ' Recuerda que este diagnóstico no tiene calificación punitiva.';
+          diagReset.style.display = 'inline-flex';
+        }
+      });
+      wrap.appendChild(btn);
+    });
+    wrap.appendChild(fb);
+    diagQuestions.appendChild(wrap);
+  });
+}
+diagReset.addEventListener('click', renderDiag);
+renderDiag();
+
+/* ============================================================
+   LABORATORIO · SIMULADOR DEL CICLO PRINCIPAL
+   ============================================================ */
+const canvas = document.getElementById('labCanvas');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('pygameStage');
+const labReadout = document.getElementById('labReadout');
+const speedRange = document.getElementById('speedRange');
+const colorPicker = document.getElementById('colorPicker');
+const showCollision = document.getElementById('showCollision');
+const resetLab = document.getElementById('resetLab');
+
+let player = {x: 400, y: 170, size: 34};
+let coins = [];
+let score = 0;
+let keys = {};
+let fps = 60;
+let lastTime = performance.now();
+let frameCount = 0;
+let fpsTimer = 0;
+
+function resetGame(){
+  player = {x: 400, y: 170, size: 34};
+  coins = [
+    {x: 160, y: 90, r: 12, collected: false},
+    {x: 600, y: 100, r: 12, collected: false},
+    {x: 220, y: 240, r: 12, collected: false},
+    {x: 620, y: 250, r: 12, collected: false},
+    {x: 400, y: 60, r: 12, collected: false}
+  ];
+  score = 0;
+  updateReadout();
+}
+
+function updateReadout(){
+  labReadout.textContent = `Puntos: ${score} · FPS: ${fps} · Posición: (${Math.round(player.x)}, ${Math.round(player.y)})`;
+}
+
+function resizeCanvas(){
+  const rect = stage.getBoundingClientRect();
+  canvas.width = Math.max(320, Math.floor(rect.width));
+  canvas.height = Math.max(220, Math.floor(rect.height));
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+document.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();
+  }
+});
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+function drawGame(){
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Fondo tipo escenario
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#0f172a');
+  grad.addColorStop(0.62, '#14213d');
+  grad.addColorStop(0.62, '#1b3a2a');
+  grad.addColorStop(1, '#1b3a2a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Rejilla sutil
+  ctx.strokeStyle = 'rgba(96,165,250,.06)';
+  ctx.lineWidth = 1;
+  for(let x = 0; x < w; x += 44){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for(let y = 0; y < h; y += 44){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Monedas
+  coins.forEach(c => {
+    if(c.collected) return;
+    const pulse = 1 + Math.sin(performance.now() / 300) * 0.08;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(pulse, pulse);
+    const cg = ctx.createRadialGradient(-4, -4, 2, 0, 0, c.r);
+    cg.addColorStop(0, '#fff6b0');
+    cg.addColorStop(0.6, '#fbbf24');
+    cg.addColorStop(1, '#b45309');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Personaje
+  const pColor = colorPicker.value;
+  ctx.fillStyle = pColor;
+  ctx.shadowColor = pColor;
+  ctx.shadowBlur = 16;
+  const half = player.size / 2;
+  ctx.beginPath();
+  ctx.roundRect(player.x - half, player.y - half, player.size, player.size, 8);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Ojos
+  ctx.fillStyle = '#e8ecf8';
+  ctx.beginPath();
+  ctx.arc(player.x - 7, player.y - 4, 3, 0, Math.PI * 2);
+  ctx.arc(player.x + 7, player.y - 4, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // HUD
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillRect(10, 10, 130, 28);
+  ctx.fillStyle = '#c7f9cc';
+  ctx.font = '13px monospace';
+  ctx.fillText('PUNTOS: ' + String(score).padStart(2, '0'), 20, 29);
+}
+
+function updateGame(dt){
+  const speed = parseFloat(speedRange.value) * 55; // px por segundo
+  if(keys['ArrowLeft'])  player.x -= speed * dt;
+  if(keys['ArrowRight']) player.x += speed * dt;
+  if(keys['ArrowUp'])    player.y -= speed * dt;
+  if(keys['ArrowDown'])  player.y += speed * dt;
+
+  const half = player.size / 2;
+  player.x = Math.max(half, Math.min(canvas.width - half, player.x));
+  player.y = Math.max(half, Math.min(canvas.height - half, player.y));
+
+  // Colisiones
+  coins.forEach(c => {
+    if(c.collected) return;
+    const dx = player.x - c.x;
+    const dy = player.y - c.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if(dist < half + c.r){
+      c.collected = true;
+      score++;
+      updateReadout();
+      if(showCollision.value === 'yes'){
+        c.flash = 20;
+      }
+    }
+  });
+}
+
+function loop(now){
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  frameCount++;
+  fpsTimer += dt;
+  if(fpsTimer >= 0.5){
+    fps = Math.round(frameCount / fpsTimer);
+    frameCount = 0;
+    fpsTimer = 0;
+    updateReadout();
+  }
+
+  updateGame(dt);
+  drawGame();
+  requestAnimationFrame(loop);
+}
+
+resetLab.addEventListener('click', resetGame);
+resetGame();
+requestAnimationFrame(loop);
+
+/* ============================================================
+   EVALUACIÓN LÚDICA FINAL (5 preguntas)
+   ============================================================ */
+const finalQuestions = [
+  {
+    q: '¿Qué es Pygame?',
+    options: [
+      'Un editor de imágenes.',
+      'Una biblioteca de Python para desarrollar videojuegos y aplicaciones multimedia.',
+      'Un sistema operativo.',
+      'Un lenguaje de programación distinto a Python.'
+    ],
+    correct: 1,
+    explanation: 'Pygame es una biblioteca de Python diseñada para facilitar la creación de videojuegos y aplicaciones multimedia interactivas.'
+  },
+  {
+    q: '¿Cuál es la principal orientación gráfica de Pygame?',
+    options: [
+      'Videojuegos 2D.',
+      'Modelado 3D profesional.',
+      'Edición de documentos.',
+      'Análisis de datos estadísticos.'
+    ],
+    correct: 0,
+    explanation: 'Pygame está orientado principalmente al desarrollo de videojuegos bidimensionales (2D).'
+  },
+  {
+    q: '¿Qué módulo permite administrar las ventanas del videojuego?',
+    options: ['pygame.mixer', 'pygame.display', 'pygame.font', 'pygame.draw'],
+    correct: 1,
+    explanation: 'pygame.display se encarga de la creación y administración de ventanas.'
+  },
+  {
+    q: '¿Qué módulo permite gestionar los sonidos y la música?',
+    options: ['pygame.draw', 'pygame.image', 'pygame.mixer', 'pygame.sprite'],
+    correct: 2,
+    explanation: 'pygame.mixer se utiliza para la reproducción de sonidos y música.'
+  },
+  {
+    q: '¿Qué es el ciclo principal de un videojuego?',
+    options: [
+      'Una imagen de fondo.',
+      'Un proceso continuo de eventos, actualización y representación.',
+      'Un archivo de sonido.',
+      'Una función que solo se ejecuta una vez al inicio.'
+    ],
+    correct: 1,
+    explanation: 'El ciclo principal o Game Loop repite continuamente: procesar eventos, actualizar elementos y representar en pantalla.'
+  }
+];
+
+const quizBody = document.getElementById('quizBody');
+const quizResult = document.getElementById('quizResult');
+const quizProgressFill = document.getElementById('quizProgressFill');
+const quizCounter = document.getElementById('quizCounter');
+const quizScore = document.getElementById('quizScore');
+
+let currentQ = 0;
+let quizScoreValue = 0;
+let quizLocked = false;
+
+function renderQuestion(){
+  quizBody.innerHTML = '';
+  if(currentQ >= finalQuestions.length){
+    showResult();
+    return;
+  }
+  const item = finalQuestions[currentQ];
+  quizCounter.textContent = `Pregunta ${currentQ + 1} de ${finalQuestions.length}`;
+  quizScore.textContent = `Puntos: ${quizScoreValue}`;
+  quizProgressFill.style.width = ((currentQ) / finalQuestions.length * 100) + '%';
+
+  const q = document.createElement('p');
+  q.className = 'quiz-question';
+  q.textContent = item.q;
+  quizBody.appendChild(q);
+
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-primary';
+  nextBtn.textContent = currentQ === finalQuestions.length - 1 ? 'Ver resultado' : 'Siguiente →';
+  nextBtn.style.display = 'none';
+  nextBtn.addEventListener('click', () => {
+    currentQ++;
+    renderQuestion();
+  });
+
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if(quizLocked) return;
+      quizLocked = true;
+      quizBody.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+
+      if(i === item.correct){
+        btn.classList.add('correct');
+        quizScoreValue++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '<strong>✅ ¡Correcto!</strong><br>' + item.explanation;
+      } else {
+        btn.classList.add('wrong');
+        quizBody.querySelectorAll('.quiz-option')[item.correct].classList.add('correct');
+        fb.className = 'feedback show bad';
+        fb.innerHTML = '<strong>❌ Respuesta incorrecta.</strong><br>' + item.explanation;
+      }
+      quizScore.textContent = `Puntos: ${quizScoreValue}`;
+      nextBtn.style.display = 'inline-flex';
+    });
+    quizBody.appendChild(btn);
+  });
+
+  quizBody.appendChild(fb);
+  quizBody.appendChild(nextBtn);
+  quizLocked = false;
+}
+
+function showResult(){
+  quizBody.innerHTML = '';
+  quizProgressFill.style.width = '100%';
+  quizCounter.textContent = 'Evaluación completada';
+  quizResult.classList.add('show');
+
+  let msg = '';
+  if(quizScoreValue === 5){
+    msg = '¡Excelente! Dominas los conceptos fundamentales de Pygame. Ahora el reto es construir tu propio proyecto.';
+  } else if(quizScoreValue === 4){
+    msg = '¡Muy bien! Solo te falta reforzar un detalle. Revisa la explicación de la pregunta fallada y vuelve a intentarlo.';
+  } else if(quizScoreValue === 3){
+    msg = 'Buen trabajo. Tienes una base sólida; repasa el ciclo principal y los módulos antes de continuar.';
+  } else {
+    msg = 'No te desanimes. Cada error es una oportunidad para aprender. Vuelve a recorrer el contenido y prueba de nuevo.';
+  }
+
+  quizResult.innerHTML = `
+    <p style="color:var(--muted);font-size:.9rem">Tu resultado</p>
+    <div class="quiz-score">${quizScoreValue} / 5</div>
+    <p style="max-width:52ch;margin:.8rem auto;color:#d7def2">${msg}</p>
+    <button class="btn btn-primary" id="restartQuiz">🔄 Intentar de nuevo</button>
+  `;
+
+  document.getElementById('restartQuiz').addEventListener('click', () => {
+    currentQ = 0;
+    quizScoreValue = 0;
+    quizLocked = false;
+    quizResult.classList.remove('show');
+    quizResult.innerHTML = '';
+    quizProgressFill.style.width = '0%';
+    renderQuestion();
+  });
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

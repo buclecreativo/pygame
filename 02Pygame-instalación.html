@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Instalación y Configuración de Pygame en Thonny</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --bg2:#121a33;
+    --surface:#182241;
+    --surface2:#1f2c52;
+    --ink:#eef2ff;
+    --muted:#a9b4d6;
+    --line:#2a3a6b;
+    --accent:#6ea8ff;
+    --accent2:#7ef0c4;
+    --accent3:#ffb86b;
+    --danger:#ff7b8a;
+    --ok:#5ee6a8;
+    --radius:18px;
+    --shadow:0 14px 40px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--font);color:var(--ink);
+    background:radial-gradient(1200px 700px at 15% -10%,#1b2a5a 0%,transparent 60%),
+               radial-gradient(900px 600px at 110% 10%,#123a45 0%,transparent 55%),
+               var(--bg);
+    line-height:1.65;
+  }
+  a{color:var(--accent)}
+  img{max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* ---------- HEADER ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(10px);
+    background:rgba(11,16,32,.82);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar{display:flex;align-items:center;gap:16px;padding:12px 20px;max-width:1180px;margin:0 auto}
+  .brand{display:flex;flex-direction:column;line-height:1.15}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .nav a{
+    text-decoration:none;color:var(--muted);font-size:.85rem;
+    padding:8px 10px;border-radius:10px;transition:.2s;
+  }
+  .nav a:hover{color:var(--ink);background:var(--surface)}
+  .burger{display:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:8px 12px;font-size:1.1rem;cursor:pointer}
+  .progressbar{height:4px;background:var(--surface);width:100%}
+  .progressbar > i{display:block;height:100%;width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+  /* ---------- PORTADA ---------- */
+  .hero{
+    padding:70px 0 40px;position:relative;overflow:hidden;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+  .kicker{
+    display:inline-block;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent2);border:1px solid var(--line);padding:5px 12px;border-radius:999px;
+    background:rgba(126,240,196,.06);
+  }
+  h1{font-size:clamp(1.9rem,4vw,3rem);margin:16px 0 10px;line-height:1.15}
+  h1 em{font-style:normal;color:var(--accent)}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:56ch}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:none;border-radius:14px;padding:13px 22px;font-size:.95rem;font-weight:600;
+    background:linear-gradient(135deg,var(--accent),#4d7fe0);color:#fff;
+    box-shadow:0 8px 24px rgba(110,168,255,.35);transition:transform .15s,box-shadow .15s;
+    text-decoration:none;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(110,168,255,.45)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+  .btn.ghost:hover{background:var(--surface)}
+  .btn.small{padding:9px 14px;font-size:.82rem;border-radius:11px}
+  .hero-art{
+    background:linear-gradient(160deg,var(--surface),var(--bg2));
+    border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);
+  }
+  .hero-art .win{
+    background:#0a0f1e;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  }
+  .win-bar{display:flex;gap:6px;padding:9px 12px;background:var(--surface2);border-bottom:1px solid var(--line)}
+  .win-bar i{width:11px;height:11px;border-radius:50%;display:block}
+  .win-bar i:nth-child(1){background:#ff6b6b}
+  .win-bar i:nth-child(2){background:#ffd166}
+  .win-bar i:nth-child(3){background:#5ee6a8}
+  .win-body{padding:14px;font-family:var(--mono);font-size:.78rem;color:#cfe0ff;white-space:pre;overflow:auto}
+  .tag{color:#7ef0c4}.cmt{color:#6b7aa8}.kw{color:#ffb86b}.str{color:#9ad1ff}
+  /* ---------- SECCIONES ---------- */
+  section{padding:56px 0;border-top:1px solid rgba(42,58,107,.5)}
+  section h2{font-size:clamp(1.4rem,2.6vw,2rem);margin:0 0 6px}
+  section h2 .num{
+    display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;
+    border-radius:12px;background:var(--surface2);border:1px solid var(--line);
+    font-size:.95rem;color:var(--accent2);margin-right:10px;vertical-align:middle;
+  }
+  section p.sub{color:var(--muted);margin:0 0 26px;max-width:75ch}
+  .card{
+    background:linear-gradient(160deg,var(--surface),var(--bg2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    box-shadow:var(--shadow);
+  }
+  .grid{display:grid;gap:18px}
+  .grid.g2{grid-template-columns:repeat(2,1fr)}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  .grid.g4{grid-template-columns:repeat(4,1fr)}
+  h3{margin:0 0 10px;font-size:1.12rem}
+  h4{margin:18px 0 8px;font-size:1rem;color:var(--accent2)}
+  .muted{color:var(--muted)}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:7px 0 7px 26px;position:relative;border-bottom:1px dashed rgba(42,58,107,.5)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"▸";position:absolute;left:4px;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:14px 0}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:var(--surface2);color:var(--accent2);font-weight:600}
+  tr:nth-child(even) td{background:rgba(31,44,82,.35)}
+  code.inline{font-family:var(--mono);background:var(--surface2);padding:2px 7px;border-radius:7px;font-size:.85em;color:#9ad1ff;border:1px solid var(--line)}
+  pre.code{
+    font-family:var(--mono);font-size:.82rem;background:#0a0f1e;border:1px solid var(--line);
+    border-radius:14px;padding:16px;overflow:auto;line-height:1.55;color:#dbe6ff;
+  }
+  /* ---------- CÁPSULAS ---------- */
+  .capsule{
+    border-radius:14px;padding:14px 16px;border:1px solid var(--line);
+    background:var(--surface);margin:14px 0;font-size:.9rem;
+  }
+  .capsule b{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+  .c-idea{border-left:5px solid var(--accent)} .c-idea b{color:var(--accent)}
+  .c-vida{border-left:5px solid var(--accent2)} .c-vida b{color:var(--accent2)}
+  .c-ojo{border-left:5px solid var(--danger)} .c-ojo b{color:var(--danger)}
+  .c-piensa{border-left:5px solid var(--accent3)} .c-piensa b{color:var(--accent3)}
+  .c-digital{border-left:5px solid #b48cff} .c-digital b{color:#b48cff}
+  .c-mente{border-left:5px solid #ff8fd0} .c-mente b{color:#ff8fd0}
+  .c-reto{border-left:5px solid #7ef0c4} .c-reto b{color:#7ef0c4}
+  /* ---------- ACORDEONES ---------- */
+  details.acc{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:0;margin:12px 0;overflow:hidden;
+  }
+  details.acc summary{
+    cursor:pointer;padding:15px 18px;font-weight:600;list-style:none;
+    display:flex;align-items:center;gap:10px;user-select:none;
+  }
+  details.acc summary::-webkit-details-marker{display:none}
+  details.acc summary::after{content:"＋";margin-left:auto;color:var(--accent);font-size:1.1rem}
+  details.acc[open] summary::after{content:"－"}
+  details.acc .acc-body{padding:0 18px 18px;border-top:1px solid var(--line);padding-top:14px}
+  /* ---------- DIAGNÓSTICO ---------- */
+  .quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+  .quiz-q p.q{font-weight:600;margin:0 0 10px}
+  .opt{
+    display:block;width:100%;text-align:left;cursor:pointer;margin:6px 0;
+    background:var(--surface2);border:1px solid var(--line);color:var(--ink);
+    padding:10px 14px;border-radius:11px;font-size:.9rem;transition:.15s;
+  }
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(94,230,168,.12)}
+  .opt.wrong{border-color:var(--danger);background:rgba(255,123,138,.12)}
+  .opt:disabled{cursor:default;opacity:.85}
+  .fb{font-size:.86rem;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(94,230,168,.1);border:1px solid var(--ok);color:#bff5dd}
+  .fb.no{background:rgba(255,123,138,.1);border:1px solid var(--danger);color:#ffd0d6}
+  /* ---------- LAB ---------- */
+  .lab{background:linear-gradient(160deg,#0e1730,#0a1122);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+  .lab-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .lab-head .dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+  .lab-head h4{margin:0;color:var(--ink)}
+  .lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  textarea.editor{
+    width:100%;min-height:230px;font-family:var(--mono);font-size:.82rem;
+    background:#070b16;color:#dbe6ff;border:1px solid var(--line);border-radius:12px;
+    padding:14px;resize:vertical;line-height:1.55;
+  }
+  .sim{
+    background:#070b16;border:1px solid var(--line);border-radius:12px;padding:0;
+    display:flex;flex-direction:column;min-height:230px;overflow:hidden;
+  }
+  .sim-head{background:var(--surface2);padding:8px 12px;font-size:.75rem;color:var(--muted);
+    display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .sim-canvas{
+    flex:1;display:flex;align-items:center;justify-content:center;position:relative;
+    font-family:var(--mono);font-size:.8rem;color:var(--muted);padding:10px;
+    background:repeating-linear-gradient(45deg,#070b16,#070b16 12px,#0a1122 12px,#0a1122 24px);
+  }
+  .sim-window{
+    width:70%;height:70%;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-weight:600;color:#0a1122;transition:.3s;
+  }
+  .log{
+    font-family:var(--mono);font-size:.78rem;background:#070b16;border:1px solid var(--line);
+    border-radius:10px;padding:12px;margin-top:12px;color:#9ad1ff;min-height:60px;white-space:pre-wrap;
+  }
+  .log .err{color:var(--danger)} .log .ok{color:var(--ok)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  label.field{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  input[type=text],input[type=number],select{
+    font-family:var(--font);background:var(--surface2);border:1px solid var(--line);
+    color:var(--ink);padding:9px 12px;border-radius:10px;font-size:.88rem;
+  }
+  input[type=color]{width:52px;height:38px;border:1px solid var(--line);background:var(--surface2);border-radius:10px;padding:3px}
+  input[type=range]{accent-color:var(--accent)}
+  /* ---------- EVALUACIÓN FINAL ---------- */
+  .qfinal{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+  .qfinal .prog{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .qfinal .bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .qfinal .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.3s}
+  .qfinal h3{font-size:1.05rem}
+  .qfinal .opts{display:grid;gap:8px;margin-top:10px}
+  .score-big{font-size:2.4rem;font-weight:800;color:var(--accent2);line-height:1}
+  /* ---------- RÚBRICA ---------- */
+  .rubric td:first-child{font-weight:600;color:var(--accent2)}
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);padding:34px 0;text-align:center;color:var(--muted);
+    font-size:.88rem;background:rgba(10,15,30,.6);
+  }
+  footer strong{color:var(--ink)}
+  .toast{
+    position:fixed;bottom:22px;right:22px;background:var(--surface2);border:1px solid var(--accent);
+    color:var(--ink);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);
+    font-size:.88rem;z-index:99;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+    .grid.g3,.grid.g4{grid-template-columns:1fr 1fr}
+    .lab-grid{grid-template-columns:1fr}
+  }
+  @media(max-width:640px){
+    .nav{position:fixed;inset:56px 0 auto 0;flex-direction:column;background:var(--bg2);
+      padding:10px;border-bottom:1px solid var(--line);display:none}
+    .nav.open{display:flex}
+    .burger{display:block}
+    .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}
+    section{padding:40px 0}
+  }
+  .skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:10px;z-index:100}
+  .skip:focus{left:10px}
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site">
+  <div class="topbar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <div class="progressbar"><i id="progress"></i></div>
+</header>
+
+<main id="contenido">
+
+<!-- ============ PORTADA ============ -->
+<section class="hero" id="portada">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Capítulo 2 · Entorno de desarrollo</span>
+      <h1>Instalación y configuración de <em>Pygame</em> en Thonny</h1>
+      <p class="lead">Antes de que tu primer videojuego cobre vida, hay un paso silencioso y decisivo: preparar el taller. Aquí aprenderás a instalar, verificar y poner en marcha Pygame dentro de Thonny, y a construir tu primera ventana funcional. Sin prisas, con método, como un artesano que afila sus herramientas antes de crear.</p>
+      <div class="row">
+        <a class="btn" href="#objetivo">Comenzar el recorrido →</a>
+        <a class="btn ghost" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+      <div class="capsule c-idea" style="margin-top:22px">
+        <b>Idea clave</b>
+        Un entorno bien configurado no es un requisito burocrático: es la base sobre la que se sostiene todo lo que construirás después. Instalar bien hoy te ahorra horas de errores mañana.
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i></div>
+        <div class="win-body"><span class="cmt"># comprobar_pygame.py</span>
+<span class="kw">import</span> pygame
+<span class="kw">print</span>(<span class="str">"Pygame se ha instalado correctamente"</span>)
+<span class="kw">print</span>(<span class="str">"Versión:"</span>, pygame.version.ver)
+
+<span class="cmt"># Salida en consola:</span>
+<span class="tag">Pygame se ha instalado correctamente</span>
+<span class="tag">Versión: 2.x.x</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <div class="wrap">
+    <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+    <p class="sub">Lo que perseguimos al finalizar este capítulo.</p>
+    <div class="card">
+      <p style="font-size:1.05rem;margin:0">
+        <strong>Instalar, configurar y verificar</strong> el entorno de desarrollo Thonny con la biblioteca Pygame, mediante la aplicación rigurosa del administrador de paquetes y la consola, para <strong>crear, ejecutar y organizar</strong> un primer proyecto de videojuego bidimensional que integre una ventana funcional, la estructura de carpetas de recursos y la resolución autónoma de errores frecuentes de instalación y ejecución, fortaleciendo el pensamiento computacional, la perseverancia ante el error y la responsabilidad en el uso del entorno técnico.
+      </p>
+    </div>
+
+    <h3 style="margin-top:28px">Competencia a desarrollar</h3>
+    <div class="card">
+      <p style="margin:0">
+        El estudiante <strong>configura el entorno Thonny con Pygame</strong>, <strong>comprueba</strong> la disponibilidad de la biblioteca y sus módulos principales, <strong>construye</strong> una ventana funcional con parámetros personalizables y <strong>organiza</strong> la estructura de archivos de un proyecto de videojuego, <strong>diagnosticando y resolviendo</strong> errores frecuentes de instalación y ejecución con autonomía, criterio técnico y responsabilidad ética sobre el uso de herramientas de desarrollo.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <div class="wrap">
+    <h2><span class="num">02</span>Activación de conocimientos previos</h2>
+    <p class="sub">Antes de instalar, conectemos el tema con tu realidad.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Mateo y su taller</h3>
+        <p>Mateo vive en Ambato y quiere crear un videojuego sobre un saltador que esquiva obstáculos en el Chimborazo. Tiene su idea clara, su cuaderno lleno de dibujos… pero cuando abre Thonny y escribe <code class="inline">import pygame</code>, aparece un mensaje que no entiende: <em>No module named 'pygame'</em>.</p>
+        <p>Mateo cree que su computadora está dañada. En realidad, lo que falta es <strong>preparar el taller</strong>: instalar la biblioteca en el intérprete correcto. Como un carpintero que no puede cortar madera sin haber montado la sierra.</p>
+        <p class="muted">¿Te ha pasado algo similar al instalar un programa o una librería? ¿Qué hiciste?</p>
+      </div>
+      <div class="card">
+        <h3>Situación contextualizada</h3>
+        <p>Imagina que tu institución te pide crear un videojuego educativo sobre el respeto al espacio público en tu ciudad. Tienes las ideas, los personajes y el mensaje. Pero antes de dibujar el primer píxel, necesitas <strong>un entorno listo</strong>.</p>
+        <div class="capsule c-piensa">
+          <b>Piensa un momento</b>
+          ¿Qué pasaría si intentaras crear la ventana del juego sin haber instalado Pygame? ¿Qué mensaje crees que aparecería y por qué?
+        </div>
+        <div class="capsule c-vida">
+          <b>En la vida real</b>
+          Configurar un entorno de desarrollo es como preparar la cocina antes de cocinar: lavar, ordenar, tener los ingredientes a mano. Si falta algo, la receta se detiene.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO INICIAL ============ -->
+<section id="diagnostico">
+  <div class="wrap">
+    <h2><span class="num">03</span>Diagnóstico inicial</h2>
+    <p class="sub">No es un examen: es un mapa para saber desde dónde partes. Responde con calma; cada respuesta te dará retroalimentación inmediata.</p>
+    <div id="diagnostico-box"></div>
+    <div id="diagnostico-res" class="card" style="display:none;margin-top:16px"></div>
+  </div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <div class="wrap">
+    <h2><span class="num">04</span>Contenido y construcción del conocimiento</h2>
+    <p class="sub">Recorremos todos los conceptos del capítulo: Thonny, su interfaz, la instalación de Pygame, la comprobación, los módulos, el primer proyecto, la organización de archivos y la solución de errores. Cada bloque está pensado para que aprendas haciendo.</p>
+
+    <!-- 4.1 Thonny -->
+    <details class="acc" open>
+      <summary>4.1 · ¿Qué es Thonny y por qué usarlo con Pygame?</summary>
+      <div class="acc-body">
+        <p>Thonny es un <strong>entorno de desarrollo integrado (IDE)</strong> diseñado para facilitar la creación y ejecución de programas en Python. Su interfaz sencilla permite trabajar con proyectos de programación sin necesidad de herramientas demasiado complejas.</p>
+        <div class="capsule c-idea">
+          <b>Idea clave</b>
+          Un IDE es como una mesa de trabajo completa: reúne editor, consola, depurador y gestor de paquetes en un solo lugar. Thonny es una mesa ordenada, ideal para aprender.
+        </div>
+        <h4>Áreas de trabajo de Thonny</h4>
+        <table>
+          <thead><tr><th>Área</th><th>Utilidad en el desarrollo de videojuegos</th></tr></thead>
+          <tbody>
+            <tr><td>Editor de código</td><td>Escribir y modificar el código de los videojuegos.</td></tr>
+            <tr><td>Consola de Python</td><td>Visualizar resultados, mensajes y errores.</td></tr>
+            <tr><td>Panel de variables</td><td>Observar los valores durante la ejecución.</td></tr>
+            <tr><td>Herramientas de depuración</td><td>Ejecutar paso a paso e identificar problemas.</td></tr>
+            <tr><td>Administrador de paquetes</td><td>Instalar bibliotecas externas como Pygame.</td></tr>
+            <tr><td>Explorador de archivos</td><td>Organizar los recursos del proyecto.</td></tr>
+          </tbody>
+        </table>
+        <h4>Ventajas de utilizar Thonny con Pygame</h4>
+        <ul class="clean">
+          <li>Interfaz sencilla y adecuada para estudiantes.</li>
+          <li>Editor de código integrado.</li>
+          <li>Consola para identificar errores.</li>
+          <li>Herramientas de depuración.</li>
+          <li>Administrador de paquetes integrado.</li>
+          <li>Ejecución directa de aplicaciones.</li>
+          <li>Organización de archivos y proyectos.</li>
+          <li>Compatibilidad con bibliotecas externas.</li>
+        </ul>
+        <div class="capsule c-mente">
+          <b>Mentalidad de programador</b>
+          Dominar tu herramienta es parte de programar. Quien conoce su IDE pierde menos tiempo y comete menos errores.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.2 Instalación Thonny -->
+    <details class="acc">
+      <summary>4.2 · Instalación y configuración de Thonny</summary>
+      <div class="acc-body">
+        <p>Antes de instalar Pygame es necesario disponer de Thonny en el equipo. Thonny puede instalarse en Windows, Linux y macOS.</p>
+        <h4>Descarga y selección del instalador</h4>
+        <p>Se debe acceder al <strong>sitio oficial de Thonny</strong> y seleccionar la versión correspondiente al sistema operativo: Windows, macOS o Linux. Es recomendable descargar desde el sitio oficial para evitar archivos modificados o distribuciones no confiables.</p>
+        <h4>Instalación en Windows (pasos)</h4>
+        <ol>
+          <li>Descargar el instalador desde el sitio oficial.</li>
+          <li>Localizar el archivo descargado.</li>
+          <li>Ejecutar el instalador.</li>
+          <li>Seguir las instrucciones del asistente.</li>
+          <li>Aceptar las condiciones de instalación.</li>
+          <li>Seleccionar las opciones de instalación disponibles.</li>
+          <li>Finalizar el proceso.</li>
+          <li>Abrir Thonny desde el menú de aplicaciones.</li>
+        </ol>
+        <h4>Primer inicio y selección del intérprete</h4>
+        <p>Al abrir Thonny por primera vez puede aparecer una ventana de configuración inicial: idioma de la interfaz, intérprete de Python, configuración inicial del entorno y opciones de visualización. Para comenzar, se recomienda usar la configuración predeterminada cuando no exista una necesidad específica de modificarla.</p>
+        <p>Thonny necesita un <strong>intérprete de Python</strong> para ejecutar los programas. La opción habitual es utilizar el intérprete administrado por Thonny, siempre que esté disponible y sea compatible con los paquetes que se instalarán.</p>
+        <div class="capsule c-ojo">
+          <b>Ojo con esto</b>
+          El intérprete es el "motor" que ejecuta tu código. Si instalas Pygame en un intérprete y Thonny usa otro, el programa fallará con <code class="inline">No module named 'pygame'</code>. Instalar en el intérprete correcto es tan importante como instalar.
+        </div>
+        <h4>Comprobación de Thonny</h4>
+        <p>Una vez instalado, verifica que se muestran correctamente: el editor, la consola de Python, el menú principal, las opciones de ejecución y el administrador de paquetes.</p>
+        <div class="capsule c-reto">
+          <b>Reto rápido</b>
+          Abre Thonny y localiza los cinco elementos anteriores. ¿Cuánto tardaste en encontrarlos todos?
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.3 Instalación Pygame -->
+    <details class="acc">
+      <summary>4.3 · Instalación de Pygame desde el administrador de paquetes</summary>
+      <div class="acc-body">
+        <p>Pygame es una <strong>biblioteca externa</strong>, por lo que debe instalarse en el entorno de Python que utiliza Thonny. La forma más sencilla es mediante el administrador de paquetes integrado.</p>
+        <h4>Procedimiento</h4>
+        <ol>
+          <li>Inicia Thonny.</li>
+          <li>Localiza el menú <strong>Herramientas</strong>.</li>
+          <li>Selecciona <strong>Gestionar paquetes…</strong> o <em>Manage packages…</em>.</li>
+          <li>Espera a que aparezca la ventana del administrador.</li>
+          <li>En el campo de búsqueda escribe: <code class="inline">pygame</code>.</li>
+          <li>Selecciona el paquete <strong>pygame</strong> y comprueba que corresponde a la biblioteca deseada.</li>
+          <li>Presiona <strong>Instalar</strong>.</li>
+          <li>No cierres Thonny durante el proceso; espera el mensaje de instalación completada.</li>
+        </ol>
+        <h4>Instalación mediante la consola</h4>
+        <p>También es posible instalar Pygame mediante la herramienta de instalación de paquetes de Python, en una terminal asociada al mismo intérprete que utiliza Thonny:</p>
+        <pre class="code">python -m pip install pygame</pre>
+        <p>En algunos sistemas, puede ser necesario utilizar:</p>
+        <pre class="code">python3 -m pip install pygame</pre>
+        <div class="capsule c-ojo">
+          <b>Ojo con esto</b>
+          La instalación debe realizarse en el <strong>mismo entorno de Python</strong> que utiliza Thonny. Instalar Pygame en otro intérprete no garantiza que pueda importarse desde el editor.
+        </div>
+        <div class="capsule c-digital">
+          <b>Conexión digital</b>
+          El administrador de paquetes de Thonny se conecta a repositorios oficiales de paquetes. Esa misma lógica de "buscar, seleccionar, instalar" la usarás en cualquier entorno profesional.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.4 Comprobación -->
+    <details class="acc">
+      <summary>4.4 · Comprobación de la instalación de Pygame</summary>
+      <div class="acc-body">
+        <p>Después de instalar la biblioteca, es necesario comprobar que se encuentra disponible y puede utilizarse correctamente. Esta verificación permite detectar posibles problemas antes de comenzar a desarrollar videojuegos.</p>
+        <h4>Archivo de comprobación</h4>
+        <p>En Thonny: abre un archivo nuevo, selecciona <strong>Guardar como</strong>, escribe el nombre <code class="inline">comprobar_pygame.py</code> y guárdalo en una carpeta de trabajo. Luego escribe:</p>
+        <pre class="code">import pygame
+print("Pygame se ha instalado correctamente")
+print("Versión:", pygame.version.ver)</pre>
+        <p>Este programa realiza dos operaciones: importa la biblioteca Pygame y muestra un mensaje y la versión instalada.</p>
+        <h4>Ejecución e interpretación</h4>
+        <p>Guarda los cambios, presiona el botón <strong>Ejecutar</strong> de Thonny, espera a que finalice y observa los resultados en la consola. Si Pygame está instalado correctamente, aparecerá algo similar a:</p>
+        <pre class="code">Pygame se ha instalado correctamente
+Versión: 2.x.x</pre>
+        <p>El número exacto dependerá de la versión instalada. Si aparece este resultado, Python puede localizar e importar la biblioteca.</p>
+        <h4>Comprobación de los módulos principales</h4>
+        <pre class="code">import pygame
+print("Versión:", pygame.version.ver)
+print("Módulos disponibles:")
+print("Display:", pygame.display)
+print("Draw:", pygame.draw)
+print("Image:", pygame.image)
+print("Font:", pygame.font)
+print("Event:", pygame.event)
+print("Sprite:", pygame.sprite)
+print("Mixer:", pygame.mixer)</pre>
+        <div class="capsule c-piensa">
+          <b>Piensa un momento</b>
+          ¿Por qué crees que es útil comprobar los módulos principales antes de escribir el primer videojuego?
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.5 Módulos -->
+    <details class="acc">
+      <summary>4.5 · Importación y utilización de los módulos de Pygame</summary>
+      <div class="acc-body">
+        <p>Pygame está formada por diferentes <strong>módulos especializados</strong> que se utilizan según las necesidades del videojuego.</p>
+        <pre class="code">import pygame          # Importar la biblioteca
+pygame.init()          # Inicializar los módulos
+pygame.quit()          # Finalizar Pygame</pre>
+        <h4>Instrucciones principales</h4>
+        <table>
+          <thead><tr><th>Instrucción</th><th>Aplicación</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">import pygame</code></td><td>Importar la biblioteca.</td></tr>
+            <tr><td><code class="inline">pygame.init()</code></td><td>Inicializar los módulos.</td></tr>
+            <tr><td><code class="inline">pygame.quit()</code></td><td>Finalizar Pygame.</td></tr>
+            <tr><td><code class="inline">pygame.display.set_mode()</code></td><td>Crear una ventana.</td></tr>
+            <tr><td><code class="inline">pygame.display.set_caption()</code></td><td>Establecer el título de la ventana.</td></tr>
+            <tr><td><code class="inline">pygame.display.flip()</code></td><td>Actualizar la pantalla.</td></tr>
+            <tr><td><code class="inline">pygame.event.get()</code></td><td>Obtener los eventos.</td></tr>
+            <tr><td><code class="inline">pygame.time.Clock()</code></td><td>Controlar los fotogramas por segundo.</td></tr>
+          </tbody>
+        </table>
+        <h4>Módulos específicos</h4>
+        <ul class="clean">
+          <li><strong>pygame.display:</strong> administración de ventanas.</li>
+          <li><strong>pygame.draw:</strong> dibujo de figuras.</li>
+          <li><strong>pygame.image:</strong> carga de imágenes.</li>
+          <li><strong>pygame.font:</strong> representación de textos.</li>
+          <li><strong>pygame.sprite:</strong> administración de personajes y objetos.</li>
+          <li><strong>pygame.mixer:</strong> reproducción de sonidos.</li>
+        </ul>
+        <p>No es necesario utilizar todos los módulos en cada proyecto. Se incorporarán según las funcionalidades que requiera el videojuego.</p>
+      </div>
+    </details>
+
+    <!-- 4.6 Primer proyecto -->
+    <details class="acc">
+      <summary>4.6 · Creación del primer proyecto Pygame en Thonny</summary>
+      <div class="acc-body">
+        <p>Ahora que Pygame está instalado y comprobado, realizaremos el primer proyecto práctico: una ventana que represente el espacio de trabajo de un videojuego.</p>
+        <h4>Estructura inicial</h4>
+        <ol>
+          <li>Crea una carpeta llamada <code class="inline">Primer_Proyecto_Pygame</code>.</li>
+          <li>Abre Thonny y crea un archivo nuevo.</li>
+          <li>Guárdalo como <code class="inline">main.py</code> dentro de la carpeta.</li>
+        </ol>
+        <h4>Código del primer programa</h4>
+        <pre class="code">import pygame
+
+# Inicializar Pygame
+pygame.init()
+
+# Configurar las dimensiones de la ventana
+ANCHO = 800
+ALTO = 600
+
+# Crear la ventana
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+
+# Establecer el título
+pygame.display.set_caption("Mi primer videojuego")
+
+# Definir el color de fondo
+BLANCO = (255, 255, 255)
+
+# Mantener activa la ventana
+ejecutando = True
+while ejecutando:
+    # Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Pintar el fondo
+    pantalla.fill(BLANCO)
+    # Actualizar la pantalla
+    pygame.display.flip()
+
+# Finalizar Pygame
+pygame.quit()</pre>
+        <h4>Reconocimiento de los elementos del programa</h4>
+        <table>
+          <thead><tr><th>Elemento</th><th>Función dentro del proyecto</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">pygame.init()</code></td><td>Prepara los módulos de Pygame.</td></tr>
+            <tr><td><code class="inline">set_mode()</code></td><td>Crea la ventana.</td></tr>
+            <tr><td><code class="inline">set_caption()</code></td><td>Establece el título.</td></tr>
+            <tr><td><code class="inline">fill()</code></td><td>Pinta el fondo.</td></tr>
+            <tr><td><code class="inline">event.get()</code></td><td>Obtiene los eventos.</td></tr>
+            <tr><td><code class="inline">pygame.QUIT</code></td><td>Detecta el cierre de la ventana.</td></tr>
+            <tr><td><code class="inline">display.flip()</code></td><td>Actualiza la pantalla.</td></tr>
+            <tr><td><code class="inline">pygame.quit()</code></td><td>Finaliza la biblioteca.</td></tr>
+          </tbody>
+        </table>
+        <h4>Ejecución</h4>
+        <ol>
+          <li>Guarda el archivo <code class="inline">main.py</code>.</li>
+          <li>Presiona el botón Ejecutar.</li>
+          <li>Espera a que aparezca la ventana.</li>
+          <li>Comprueba que la ventana tiene el título indicado.</li>
+          <li>Comprueba que el fondo es de color blanco.</li>
+          <li>Cierra la ventana para finalizar el programa.</li>
+        </ol>
+        <div class="capsule c-reto">
+          <b>Reto rápido</b>
+          Personaliza el primer proyecto: cambia el título de la ventana, modifica el ancho y alto, cambia el color de fondo y prueba diferentes combinaciones de colores. Ejecuta nuevamente el programa.
+        </div>
+        <p class="muted"><strong>Reto del documento:</strong> crea una ventana con un fondo de color azul oscuro y un tamaño de 1000 × 700 píxeles.</p>
+      </div>
+    </details>
+
+    <!-- 4.7 Ejecución -->
+    <details class="acc">
+      <summary>4.7 · Ejecución y detención de aplicaciones desde Thonny</summary>
+      <div class="acc-body">
+        <h4>Botón Ejecutar</h4>
+        <p>El botón Ejecutar permite iniciar el programa que se encuentra abierto en el editor. También se puede utilizar la tecla <strong>F5</strong>, según la configuración del editor.</p>
+        <h4>Detención de un videojuego</h4>
+        <p>Cuando un videojuego está en ejecución, se puede detener utilizando el botón de interrupción de Thonny. Sin embargo, cuando sea posible, es recomendable cerrar la ventana del videojuego mediante su propio mecanismo de salida.</p>
+        <h4>Guardado de cambios</h4>
+        <p>Antes de ejecutar una versión modificada del videojuego, es recomendable guardar el archivo. Esto permite evitar que se ejecuten versiones anteriores del proyecto.</p>
+        <h4>Problemas durante la ejecución</h4>
+        <ul class="clean">
+          <li>La ventana no aparece.</li>
+          <li>El programa termina inmediatamente.</li>
+          <li>Aparece un mensaje de error.</li>
+          <li>No se encuentra un archivo de imagen.</li>
+          <li>No se reproduce un sonido.</li>
+          <li>Se ejecuta una versión anterior del archivo.</li>
+        </ul>
+        <p>Para resolverlos, revisa el código, comprueba las rutas de los recursos y analiza los mensajes de la consola.</p>
+      </div>
+    </details>
+
+    <!-- 4.8 Organización -->
+    <details class="acc">
+      <summary>4.8 · Organización de carpetas y archivos de un proyecto</summary>
+      <div class="acc-body">
+        <p>A medida que los videojuegos incorporan más personajes, escenarios, imágenes y sonidos, resulta necesario organizar correctamente los archivos del proyecto. Una buena organización facilita el desarrollo, evita confusiones y permite localizar rápidamente los recursos.</p>
+        <h4>Estructura recomendada</h4>
+        <pre class="code">Mi_Primer_Videojuego/
+│
+├── main.py
+├── imagenes/
+│   ├── jugador.png
+│   ├── enemigo.png
+│   └── escenario.png
+├── sonidos/
+│   ├── musica.ogg
+│   ├── salto.wav
+│   └── impacto.wav
+├── fuentes/
+│   └── videojuego.ttf
+└── niveles/
+    ├── nivel1.txt
+    └── nivel2.txt</pre>
+        <h4>Importancia de los nombres de archivos</h4>
+        <ul class="clean">
+          <li>Utilizar nombres relacionados con la función del archivo.</li>
+          <li>Evitar nombres demasiado largos.</li>
+          <li>Evitar espacios y caracteres especiales.</li>
+          <li>Mantener una nomenclatura uniforme.</li>
+          <li>Utilizar extensiones adecuadas para cada recurso.</li>
+        </ul>
+        <table>
+          <thead><tr><th>Nombre recomendado</th><th>Recurso</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">jugador.png</code></td><td>Personaje principal.</td></tr>
+            <tr><td><code class="inline">enemigo.png</code></td><td>Imagen de un enemigo.</td></tr>
+            <tr><td><code class="inline">fondo.png</code></td><td>Fondo del escenario.</td></tr>
+            <tr><td><code class="inline">salto.wav</code></td><td>Efecto de salto.</td></tr>
+            <tr><td><code class="inline">musica.ogg</code></td><td>Música del videojuego.</td></tr>
+            <tr><td><code class="inline">titulo.ttf</code></td><td>Fuente tipográfica.</td></tr>
+          </tbody>
+        </table>
+        <h4>Rutas de acceso a los recursos</h4>
+        <p>Cuando un videojuego utiliza imágenes, sonidos o fuentes, necesita localizar los archivos correspondientes. Si una imagen se encuentra dentro de la carpeta <code class="inline">imagenes</code>, su ruta relativa será:</p>
+        <pre class="code">imagenes/jugador.png</pre>
+        <h4>Recomendaciones para mantener organizado un proyecto</h4>
+        <ol>
+          <li>Crear una carpeta principal para cada videojuego.</li>
+          <li>Guardar el archivo principal dentro de dicha carpeta.</li>
+          <li>Separar las imágenes de los sonidos.</li>
+          <li>Mantener organizadas las fuentes tipográficas.</li>
+          <li>Evitar duplicar archivos innecesariamente.</li>
+          <li>Comprobar las rutas de los recursos.</li>
+          <li>Mantener copias de seguridad de los proyectos.</li>
+        </ol>
+        <div class="capsule c-vida">
+          <b>En la vida real</b>
+          Un proyecto desordenado es como una mochila sin compartimentos: pierdes tiempo buscando y se dañan las cosas. Organizar es una forma de respetar tu propio trabajo.
+        </div>
+      </div>
+    </details>
+
+    <!-- 4.9 Errores -->
+    <details class="acc">
+      <summary>4.9 · Identificación y solución de errores frecuentes</summary>
+      <div class="acc-body">
+        <h4>Error: No module named 'pygame'</h4>
+        <p>Aparece cuando Python no puede encontrar la biblioteca Pygame. Posibles causas: Pygame no está instalado; se instaló en otro intérprete; Thonny usa un entorno diferente; la instalación no terminó correctamente.</p>
+        <p><strong>Soluciones:</strong> abrir el administrador de paquetes de Thonny, buscar pygame, comprobar si está instalado, instalarlo si no aparece, verificar que Thonny utiliza el intérprete correcto y volver a ejecutar el programa.</p>
+
+        <h4>Error: No se encuentra el archivo de imagen</h4>
+        <p>Aparece cuando el videojuego intenta cargar una imagen que no se encuentra en la ruta indicada. Causas: nombre incorrecto, extensión que no coincide, imagen en otra carpeta, ruta incorrecta.</p>
+        <p><strong>Soluciones:</strong> comprobar que el archivo existe, revisar su nombre, verificar su extensión, comprobar la ubicación de la carpeta y utilizar rutas relativas correctas.</p>
+
+        <h4>Error: No se puede crear la ventana</h4>
+        <p>Causas: problemas con el entorno gráfico, inicialización incorrecta, conflictos con la configuración del sistema, errores durante la creación de la ventana.</p>
+        <p><strong>Soluciones:</strong> comprobar que Pygame está instalado correctamente, verificar que se ejecuta en un entorno con soporte gráfico, revisar las instrucciones de inicialización, cerrar otras instancias del programa y reiniciar Thonny si es necesario.</p>
+
+        <h4>Error: El programa no responde</h4>
+        <p>Causas: no se procesan los eventos de Pygame, existe una operación que bloquea la ejecución, el ciclo principal contiene un error, se realizan demasiadas operaciones en cada actualización.</p>
+        <p><strong>Soluciones:</strong> comprobar el procesamiento de eventos, revisar el ciclo principal, evitar operaciones innecesariamente prolongadas, utilizar el control de FPS y revisar los mensajes de error de Thonny.</p>
+
+        <h4>Error: La música o los sonidos no se reproducen</h4>
+        <p>Causas: el archivo de audio no existe, el formato no es compatible, el volumen está configurado incorrectamente, el módulo de audio no se inicializó, la ruta del archivo es incorrecta.</p>
+        <p><strong>Soluciones:</strong> comprobar el archivo de sonido, verificar su formato, revisar el volumen, comprobar la inicialización de <code class="inline">pygame.mixer</code> y probar con otro archivo de audio compatible.</p>
+
+        <h4>Tabla de errores frecuentes</h4>
+        <table>
+          <thead><tr><th>Mensaje o problema</th><th>Posible solución</th></tr></thead>
+          <tbody>
+            <tr><td>No module named 'pygame'</td><td>Instalar Pygame en el intérprete utilizado por Thonny.</td></tr>
+            <tr><td>FileNotFoundError</td><td>Revisar la ubicación del archivo.</td></tr>
+            <tr><td>La ventana no aparece</td><td>Revisar la inicialización y el entorno gráfico.</td></tr>
+            <tr><td>El videojuego se bloquea</td><td>Comprobar el ciclo principal y los eventos.</td></tr>
+            <tr><td>No se reproduce el sonido</td><td>Revisar el módulo de audio y el archivo.</td></tr>
+            <tr><td>La imagen no aparece</td><td>Comprobar la carga y representación de la superficie.</td></tr>
+          </tbody>
+        </table>
+        <div class="capsule c-idea">
+          <b>Idea clave</b>
+          La consola de Thonny es tu mejor aliada: indica tipo de error, archivo, línea y descripción. Leer el mensaje completo antes de modificar el programa ahorra tiempo y evita soluciones improvisadas.
+        </div>
+        <div class="capsule c-mente">
+          <b>Mentalidad de programador</b>
+          Equivocarse es parte del proceso. Cada error es una pista, no un fracaso. La resiliencia técnica se entrena leyendo mensajes, probando hipótesis y documentando soluciones.
+        </div>
+      </div>
+    </details>
+
+    <!-- Microaprendizajes extra -->
+    <h3 style="margin-top:30px">Cápsulas de microaprendizaje</h3>
+    <div class="grid g2">
+      <div class="capsule c-digital"><b>Conexión digital</b>El intérprete de Python es como el motor de un vehículo: puedes tener la mejor carrocería, pero si el motor no está conectado, no avanza.</div>
+      <div class="capsule c-vida"><b>En la vida real</b>Instalar una biblioteca es como suscribirse a una caja de herramientas especializada: pagas/descargas una vez y luego la tienes disponible para todos tus proyectos.</div>
+      <div class="capsule c-piensa"><b>Piensa un momento</b>¿Qué diferencia hay entre inicializar y finalizar Pygame? ¿Por qué es importante hacerlo en el orden correcto?</div>
+      <div class="capsule c-ojo"><b>Ojo con esto</b>Ejecutar el programa sin guardar los cambios puede llevarte a creer que el código no funciona, cuando en realidad estás ejecutando una versión anterior.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESARROLLO DE ACTIVIDADES ============ -->
+<section id="actividades">
+  <div class="wrap">
+    <h2><span class="num">05</span>Desarrollo de actividades</h2>
+    <p class="sub">Cada tema del capítulo se convierte aquí en práctica guiada, pregunta de análisis y pequeño desafío.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>Actividad 1 · Instalación de Pygame en Thonny</h3>
+        <p><strong>Objetivo:</strong> instalar correctamente Pygame utilizando el administrador de paquetes de Thonny.</p>
+        <ol>
+          <li>Abrir Thonny.</li>
+          <li>Acceder al administrador de paquetes.</li>
+          <li>Buscar <code class="inline">pygame</code>.</li>
+          <li>Instalar la biblioteca.</li>
+          <li>Comprobar que aparece entre los paquetes instalados.</li>
+          <li>Registrar la versión instalada.</li>
+        </ol>
+        <p class="muted"><strong>Producto esperado:</strong> Pygame instalado y disponible en Thonny.</p>
+        <div class="capsule c-reto"><b>Reto rápido</b>¿Qué mensaje aparece si intentas importar pygame antes de instalarlo? Anótalo en tu diario.</div>
+      </div>
+
+      <div class="card">
+        <h3>Actividad 2 · Comprobación de Pygame</h3>
+        <p><strong>Objetivo:</strong> verificar que la biblioteca puede importarse correctamente.</p>
+        <p>Crea un archivo denominado <code class="inline">verificar_instalacion.py</code> y escribe:</p>
+        <pre class="code">import pygame
+pygame.init()
+print("================================")
+print("     COMPROBACION DE PYGAME")
+print("================================")
+print("Pygame instalado correctamente")
+print("Version:", pygame.version.ver)
+pygame.quit()</pre>
+        <p class="muted"><strong>Producto esperado:</strong> mensaje de confirmación y versión de Pygame en la consola.</p>
+      </div>
+
+      <div class="card">
+        <h3>Actividad 3 · Creación de la primera ventana</h3>
+        <p><strong>Objetivo:</strong> crear una ventana básica utilizando Pygame.</p>
+        <pre class="code">import pygame
+pygame.init()
+# Dimensiones de la ventana
+ANCHO = 800
+ALTO = 600
+# Crear ventana
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+# Titulo
+pygame.display.set_caption("Mi primer proyecto")
+# Color de fondo
+AZUL = (30, 100, 200)
+# Control de ejecucion
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    pantalla.fill(AZUL)
+    pygame.display.flip()
+pygame.quit()</pre>
+        <p class="muted"><strong>Producto esperado:</strong> una ventana de 800 × 600 píxeles con fondo azul.</p>
+      </div>
+
+      <div class="card">
+        <h3>Actividad 4 · Personalización de la ventana</h3>
+        <p><strong>Objetivo:</strong> modificar las características visuales de una ventana Pygame.</p>
+        <ol>
+          <li>Cambia el título por el nombre de tu videojuego.</li>
+          <li>Establece un ancho de 1000 píxeles.</li>
+          <li>Establece un alto de 700 píxeles.</li>
+          <li>Cambia el fondo a color verde.</li>
+          <li>Ejecuta el programa.</li>
+          <li>Comprueba los resultados.</li>
+        </ol>
+        <p class="muted"><strong>Producto esperado:</strong> una ventana personalizada.</p>
+      </div>
+
+      <div class="card">
+        <h3>Actividad 5 · Organización de un proyecto</h3>
+        <p><strong>Objetivo:</strong> crear la estructura de carpetas de un videojuego.</p>
+        <p>Crea una carpeta llamada <code class="inline">Mi_Videojuego</code> y organiza su contenido:</p>
+        <ul class="clean">
+          <li>Archivo principal.</li>
+          <li>Carpeta de imágenes.</li>
+          <li>Carpeta de sonidos.</li>
+          <li>Carpeta de fuentes.</li>
+          <li>Carpeta de niveles.</li>
+        </ul>
+        <p class="muted"><strong>Producto esperado:</strong> estructura organizada de un proyecto Pygame.</p>
+      </div>
+
+      <div class="card">
+        <h3>Actividad de diagnóstico de errores</h3>
+        <p>Realiza las siguientes comprobaciones:</p>
+        <ol>
+          <li>Verifica que Pygame está instalado.</li>
+          <li>Ejecuta el programa de comprobación.</li>
+          <li>Comprueba que se crea la ventana.</li>
+          <li>Modifica temporalmente el nombre de un archivo de imagen utilizado en un proyecto de prueba.</li>
+          <li>Ejecuta el programa y observa el error.</li>
+          <li>Recupera el nombre correcto del archivo.</li>
+          <li>Ejecuta nuevamente el proyecto.</li>
+        </ol>
+        <p class="muted"><strong>Producto:</strong> registro de los errores encontrados, sus causas y las soluciones aplicadas.</p>
+      </div>
+    </div>
+
+    <div class="capsule c-piensa" style="margin-top:20px">
+      <b>Reflexión metacognitiva</b>
+      Después de estas actividades, responde: ¿Qué fue lo más difícil de configurar? ¿Qué error cometiste y cómo lo resolviste? ¿Qué estrategia te ayudó a avanzar?
+    </div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO PRÁCTICO ============ -->
+<section id="laboratorio">
+  <div class="wrap">
+    <h2><span class="num">06</span>Laboratorio práctico interactivo</h2>
+    <p class="sub">Aquí puedes experimentar con los parámetros de tu primera ventana Pygame sin necesidad de instalar nada: modifica el ancho, alto, título y color, y observa una simulación visual del resultado. Luego contrasta con el código real que ejecutarás en Thonny.</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="dot"></span><h4>Simulador de ventana Pygame</h4></div>
+      <div class="lab-grid">
+        <div>
+          <label class="field">Título de la ventana
+            <input type="text" id="sim-title" value="Mi primer videojuego" maxlength="40">
+          </label>
+          <div class="row">
+            <label class="field">Ancho (px)
+              <input type="number" id="sim-w" value="800" min="300" max="1200" step="50">
+            </label>
+            <label class="field">Alto (px)
+              <input type="number" id="sim-h" value="600" min="200" max="900" step="50">
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">Color de fondo
+              <input type="color" id="sim-color" value="#ffffff">
+            </label>
+            <label class="field">Mostrar código
+              <select id="sim-mode">
+                <option value="full">Código completo</option>
+                <option value="mini">Código mínimo</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn small" id="sim-run">▶ Generar código y simular</button>
+            <button class="btn ghost small" id="sim-reset">↺ Reiniciar</button>
+          </div>
+        </div>
+        <div>
+          <div class="sim">
+            <div class="sim-head">▣ Simulación visual de la ventana</div>
+            <div class="sim-canvas">
+              <div class="sim-window" id="sim-window" style="background:#ffffff;color:#0a1122">800 × 600</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 style="margin-top:18px">Código generado (cópialo a Thonny para ejecutarlo de verdad)</h4>
+      <pre class="code" id="sim-code">import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Mi primer videojuego")
+BLANCO = (255, 255, 255)
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    pantalla.fill(BLANCO)
+    pygame.display.flip()
+pygame.quit()</pre>
+
+      <div class="log" id="sim-log">// Esperando acción... Ajusta los parámetros y presiona "Generar código y simular".</div>
+
+      <h4>Preguntas de análisis</h4>
+      <ul class="clean">
+        <li>¿Qué ocurre en la simulación cuando cambias el ancho y el alto? ¿Cómo se refleja en el código?</li>
+        <li>¿Por qué el color se representa como una tupla <code class="inline">(R, G, B)</code> y no como un nombre?</li>
+        <li>¿Qué sucedería si olvidas <code class="inline">pygame.init()</code> antes de crear la ventana?</li>
+        <li>¿Qué función cumple el bucle <code class="inline">while ejecutando</code> y por qué es indispensable en un videojuego?</li>
+      </ul>
+
+      <div class="capsule c-piensa">
+        <b>Reflexión final del laboratorio</b>
+        ¿Qué parámetro te resultó más interesante de modificar y por qué? ¿Cómo aplicarías esta personalización en un proyecto real de tu institución?
+      </div>
+    </div>
+
+    <!-- Laboratorio 2: comprobación de instalación -->
+    <div class="lab" style="margin-top:26px">
+      <div class="lab-head"><span class="dot" style="background:var(--accent3);box-shadow:0 0 12px var(--accent3)"></span><h4>Simulador de comprobación de Pygame</h4></div>
+      <p class="muted">Selecciona una opción para observar el resultado que aparecería en la consola de Thonny.</p>
+      <div class="row">
+        <button class="btn ghost small" data-check="ok">✔ Pygame instalado correctamente</button>
+        <button class="btn ghost small" data-check="missing">✘ Pygame no instalado</button>
+        <button class="btn ghost small" data-check="wrong">✘ Instalado en otro intérprete</button>
+        <button class="btn ghost small" data-check="mods">✔ Comprobar módulos principales</button>
+      </div>
+      <div class="log" id="check-log">// Selecciona una opción para ver la salida de la consola.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO INTEGRADOR ============ -->
+<section id="desafio">
+  <div class="wrap">
+    <h2><span class="num">07</span>Desafío integrador</h2>
+    <p class="sub">Un proyecto que reúne todo lo aprendido en el capítulo.</p>
+    <div class="card">
+      <h3>Proyecto: “Mi espacio de desarrollo listo para crear”</h3>
+      <h4>Problema</h4>
+      <p>Tu institución te ha encargado preparar el entorno para un futuro videojuego educativo. Necesitas demostrar que el taller está listo: Pygame instalado, ventana funcional, estructura organizada y capacidad de diagnosticar errores.</p>
+      <h4>Objetivo</h4>
+      <p>Configurar Thonny con Pygame y construir un proyecto inicial que incluya verificación de la biblioteca, una ventana personalizada y la estructura de carpetas de recursos.</p>
+      <h4>Producto esperado</h4>
+      <ul class="clean">
+        <li>Archivo <code class="inline">verificar_instalacion.py</code> con salida correcta en consola.</li>
+        <li>Archivo <code class="inline">main.py</code> que cree una ventana personalizada (título, dimensiones y color).</li>
+        <li>Carpeta <code class="inline">Mi_Videojuego</code> con subcarpetas <code class="inline">imagenes/</code>, <code class="inline">sonidos/</code>, <code class="inline">fuentes/</code> y <code class="inline">niveles/</code>.</li>
+        <li>Registro escrito de al menos un error provocado y su solución.</li>
+      </ul>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Instala Pygame desde el administrador de paquetes de Thonny.</li>
+        <li>Ejecuta el archivo de verificación y captura la salida.</li>
+        <li>Crea <code class="inline">main.py</code> con una ventana de 900 × 600, título propio y color de fondo personalizado.</li>
+        <li>Organiza la estructura de carpetas.</li>
+        <li>Provoca un error (por ejemplo, cambiando el nombre de una imagen) y documenta causa y solución.</li>
+        <li>Ejecuta nuevamente y verifica el cierre correcto.</li>
+      </ol>
+      <h4>Requisitos técnicos</h4>
+      <ul class="clean">
+        <li>Uso de <code class="inline">pygame.init()</code> y <code class="inline">pygame.quit()</code>.</li>
+        <li>Manejo del evento <code class="inline">pygame.QUIT</code>.</li>
+        <li>Nombres de archivo descriptivos, sin espacios ni caracteres especiales.</li>
+        <li>Rutas relativas correctas.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="clean">
+        <li>Captura de la consola con la versión de Pygame.</li>
+        <li>Captura de la ventana funcionando.</li>
+        <li>Árbol de carpetas del proyecto.</li>
+        <li>Registro del error y su solución.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Se evalúan con la rúbrica por competencias de la sección 10: comprensión conceptual, aplicación técnica, resolución de problemas, creatividad e innovación, responsabilidad y presentación.</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="clean">
+        <li>¿Qué fue lo más complejo de configurar y por qué?</li>
+        <li>¿Cómo comprobaste que Pygame está en el intérprete correcto?</li>
+        <li>¿Qué aprendiste al provocar y resolver un error intencional?</li>
+        <li>¿Cómo aplicarías esta organización en un proyecto más grande?</li>
+      </ul>
+    </div>
+
+    <!-- RETOS DE APRENDIZAJE -->
+    <h3 style="margin-top:30px">Retos de aprendizaje</h3>
+    <div class="grid g3">
+      <div class="card">
+        <h3>Reto 1 · Mi primera ventana personalizada</h3>
+        <ul class="clean">
+          <li>Título original.</li>
+          <li>Dimensiones de 900 × 600 píxeles.</li>
+          <li>Fondo de color personalizado.</li>
+          <li>Cierre mediante el botón de la ventana.</li>
+        </ul>
+        <p class="muted"><strong>Condición:</strong> el programa debe funcionar sin errores.</p>
+      </div>
+      <div class="card">
+        <h3>Reto 2 · Ventana con diferentes colores</h3>
+        <p>Personaliza tu ventana para que represente un escenario de videojuego:</p>
+        <ul class="clean">
+          <li>Selecciona tres colores.</li>
+          <li>Diseña un fondo.</li>
+          <li>Incorpora figuras geométricas.</li>
+          <li>Organiza los elementos visualmente.</li>
+        </ul>
+        <p class="muted"><strong>Condición:</strong> utilizar herramientas gráficas de Pygame.</p>
+      </div>
+      <div class="card">
+        <h3>Reto 3 · Mi primer espacio de desarrollo</h3>
+        <p>Organiza un proyecto en Thonny que incluya:</p>
+        <ul class="clean">
+          <li>Una carpeta principal.</li>
+          <li>Un archivo <code class="inline">main.py</code>.</li>
+          <li>Carpeta para imágenes.</li>
+          <li>Carpeta para sonidos.</li>
+          <li>Carpeta para fuentes.</li>
+        </ul>
+        <p class="muted"><strong>Condición:</strong> el proyecto debe estar preparado para incorporar nuevos elementos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN LÚDICA FINAL ============ -->
+<section id="evaluacion">
+  <div class="wrap">
+    <h2><span class="num">08</span>Evaluación lúdica final</h2>
+    <p class="sub">Cinco preguntas, cuatro alternativas cada una, una sola respuesta correcta. Con retroalimentación inmediata, puntuación y posibilidad de reiniciar. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+    <div id="final-quiz"></div>
+  </div>
+</section>
+
+<!-- ============ RÚBRICA ============ -->
+<section id="rubrica">
+  <div class="wrap">
+    <h2><span class="num">09</span>Rúbrica de evaluación por competencias</h2>
+    <p class="sub">Orientada a la mejora, no solo a la calificación. Aplica al desafío integrador y al proyecto final del capítulo.</p>
+    <div class="card">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión qué es Thonny, Pygame, el intérprete y la diferencia entre inicializar y finalizar.</td>
+            <td>Explica los conceptos principales con alguna imprecisión menor.</td>
+            <td>Reconoce términos pero no los relaciona entre sí.</td>
+            <td>No distingue los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Instala Pygame, ejecuta verificación y crea ventana personalizada sin errores.</td>
+            <td>Completa la instalación y la ventana con apoyo puntual.</td>
+            <td>Instala pero tiene dificultades para ejecutar la ventana.</td>
+            <td>No logra instalar o ejecutar correctamente.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Diagnostica y resuelve errores con autonomía y documenta el proceso.</td>
+            <td>Resuelve errores con orientación breve.</td>
+            <td>Identifica el error pero necesita ayuda para resolverlo.</td>
+            <td>No identifica la causa del error.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Personaliza ventana y estructura con decisiones propias y funcionales.</td>
+            <td>Personaliza correctamente siguiendo el modelo.</td>
+            <td>Realiza personalizaciones mínimas.</td>
+            <td>No personaliza o lo hace sin funcionalidad.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Entrega organizada, nombres descriptivos, rutas correctas y registro reflexivo.</td>
+            <td>Entrega ordenada con detalles menores por mejorar.</td>
+            <td>Entrega parcialmente desordenada.</td>
+            <td>Entrega incompleta o sin organización.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CIERRE PEDAGÓGICO ============ -->
+<section id="cierre">
+  <div class="wrap">
+    <h2><span class="num">10</span>Cierre pedagógico</h2>
+    <p class="sub">Una síntesis para llevar contigo, una transferencia para aplicar y un mensaje para seguir.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <ul class="clean">
+          <li><strong>Thonny</strong> es un IDE sencillo que integra editor, consola, depurador y administrador de paquetes.</li>
+          <li><strong>Pygame</strong> es una biblioteca externa que se instala en el intérprete que usa Thonny.</li>
+          <li>El <strong>administrador de paquetes</strong> es la vía más sencilla de instalación; la consola con <code class="inline">pip</code> es la alternativa.</li>
+          <li>La <strong>verificación</strong> con <code class="inline">pygame.version.ver</code> confirma la disponibilidad de la biblioteca.</li>
+          <li>Los <strong>módulos</strong> de Pygame se importan y utilizan según las necesidades del videojuego.</li>
+          <li>El primer proyecto crea una <strong>ventana</strong> con <code class="inline">set_mode()</code>, título con <code class="inline">set_caption()</code>, fondo con <code class="inline">fill()</code> y actualización con <code class="inline">flip()</code>.</li>
+          <li>La <strong>organización de carpetas</strong> y los nombres descriptivos facilitan el desarrollo y la localización de recursos.</li>
+          <li>Los <strong>errores frecuentes</strong> se diagnostican leyendo la consola y verificando intérprete, rutas y eventos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="clean">
+          <li>Instalación y configuración de entornos de desarrollo.</li>
+          <li>Verificación de bibliotecas y módulos.</li>
+          <li>Escritura y ejecución de código Pygame básico.</li>
+          <li>Organización de proyectos y recursos.</li>
+          <li>Diagnóstico y resolución de errores.</li>
+          <li>Pensamiento computacional y autonomía técnica.</li>
+          <li>Perseverancia y responsabilidad digital.</li>
+        </ul>
+        <h4>Aplicaciones prácticas</h4>
+        <p>Preparar el entorno para cualquier proyecto en Python, organizar recursos de videojuegos educativos, documentar errores y soluciones, y sentar las bases para los siguientes capítulos de desarrollo.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Actividad de transferencia</h3>
+      <p>Piensa en un videojuego educativo que te gustaría crear para tu institución o comunidad. Escribe tres ideas y, para cada una, indica qué módulos de Pygame necesitarías (display, draw, image, font, sprite, mixer) y por qué. Luego crea la estructura de carpetas de ese proyecto.</p>
+      <h3 style="margin-top:18px">Reflexión final</h3>
+      <p>¿Qué aprendiste hoy que no sabías al comenzar? ¿Qué error te enseñó algo valioso? ¿Cómo aplicarás esta preparación del entorno en tu próximo proyecto?</p>
+      <div class="capsule c-idea" style="margin-top:16px">
+        <b>Mensaje inspirador</b>
+        Configurar un entorno parece un paso pequeño, pero es el gesto de quien se toma en serio su creación. Cada biblioteca instalada, cada carpeta ordenada, cada error comprendido, es una pieza más del taller donde nacerán tus videojuegos. Sigue construyendo: el siguiente capítulo te espera con la ventana ya abierta.
+      </div>
+    </div>
+
+    <!-- DIARIO DE APRENDIZAJE -->
+    <h3 style="margin-top:30px">Diario de aprendizaje <span class="muted" style="font-size:.8rem;font-weight:400">(opcional)</span></h3>
+    <div class="card">
+      <p class="muted">Escribe tus reflexiones. No se almacenan en ningún servidor: quedan solo en tu navegador mientras escribes.</p>
+      <label class="field">¿Qué aprendí?
+        <textarea class="editor" id="diario1" style="min-height:80px" placeholder="Escribe aquí..."></textarea>
+      </label>
+      <label class="field" style="margin-top:10px">¿Qué fue lo más difícil?
+        <textarea class="editor" id="diario2" style="min-height:80px" placeholder="Escribe aquí..."></textarea>
+      </label>
+      <label class="field" style="margin-top:10px">¿Qué error cometí y cómo lo solucioné?
+        <textarea class="editor" id="diario3" style="min-height:80px" placeholder="Escribe aquí..."></textarea>
+      </label>
+      <label class="field" style="margin-top:10px">¿Cómo aplicaría este conocimiento?
+        <textarea class="editor" id="diario4" style="min-height:80px" placeholder="Escribe aquí..."></textarea>
+      </label>
+      <div class="row">
+        <button class="btn small" id="diario-save">Guardar en este navegador</button>
+        <button class="btn ghost small" id="diario-clear">Limpiar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL DOCENTE ============ -->
+<section id="docente">
+  <div class="wrap">
+    <h2><span class="num">11</span>Recursos de apoyo para el docente</h2>
+    <p class="sub">Panel complementario. No interfiere con la experiencia del estudiante.</p>
+
+    <details class="acc">
+      <summary>Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante configure su entorno con autonomía y comprenda que la preparación técnica es parte integral del desarrollo de software.</p>
+        <p><strong>Recomendaciones:</strong> acompañar la instalación paso a paso en la primera sesión; promover que los estudiantes documenten errores en un registro compartido; fomentar la ayuda entre pares sin resolver el problema por ellos; insistir en la lectura completa de los mensajes de consola.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> modelado inicial, práctica guiada, práctica autónoma y socialización de soluciones. Utilizar el laboratorio interactivo como puente antes de ejecutar código real.</p>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th><th>Recursos</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico inicial</td><td>15 min</td><td>Sección 02 y 03 de la página</td></tr>
+            <tr><td>2</td><td>Thonny: características e instalación</td><td>30 min</td><td>Sección 04.1 y 04.2</td></tr>
+            <tr><td>3</td><td>Instalación de Pygame</td><td>30 min</td><td>Sección 04.3 y actividad 1</td></tr>
+            <tr><td>4</td><td>Comprobación y módulos</td><td>25 min</td><td>Sección 04.4, 04.5 y actividad 2</td></tr>
+            <tr><td>5</td><td>Primer proyecto y laboratorio</td><td>40 min</td><td>Sección 04.6, 06 y actividades 3–4</td></tr>
+            <tr><td>6</td><td>Organización y errores</td><td>30 min</td><td>Sección 04.8, 04.9 y actividad 5</td></tr>
+            <tr><td>7</td><td>Desafío integrador</td><td>45 min</td><td>Sección 07</td></tr>
+            <tr><td>8</td><td>Evaluación final y cierre</td><td>25 min</td><td>Sección 08, 09 y 10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+      <div class="acc-body">
+        <p>La rúbrica de la sección 09 orienta la evaluación del desafío integrador. Evidencias clave: captura de consola con versión de Pygame, captura de ventana funcionando, árbol de carpetas, registro de error y solución, y reflexión escrita.</p>
+        <p>Indicadores observables: instala Pygame en el intérprete correcto; ejecuta verificación sin errores; crea ventana con título, dimensiones y color; organiza carpetas; diagnostica al menos un error con autonomía.</p>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Adaptaciones y estrategias de inclusión</summary>
+      <div class="acc-body">
+        <ul class="clean">
+          <li><strong>Mayor acompañamiento:</strong> proporcionar plantillas de código con comentarios, guías paso a paso impresas y tutoría entre pares.</li>
+          <li><strong>Conectividad limitada:</strong> descargar previamente el instalador de Thonny y el paquete de Pygame; usar el laboratorio interactivo offline incluido en esta página.</li>
+          <li><strong>Ritmos diversos:</strong> niveles Explora, Experimenta y Crea; permitir que estudiantes avanzados apoyen a quienes necesitan refuerzo.</li>
+          <li><strong>Accesibilidad:</strong> navegación por teclado, contraste alto, textos alternativos, instrucciones secuenciadas.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc">
+      <summary>Extensiones y conexiones futuras</summary>
+      <div class="acc-body">
+        <p>Este capítulo prepara el terreno para: dibujo de figuras con <code class="inline">pygame.draw</code>, carga de imágenes con <code class="inline">pygame.image</code>, manejo de eventos y movimiento, sprites, sonido con <code class="inline">pygame.mixer</code> y control de FPS con <code class="inline">pygame.time.Clock()</code>. Se sugiere vincular con Matemáticas (coordenadas, dimensiones) y con Emprendimiento (videojuegos educativos para la comunidad).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+    <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+    <p>Diseñado por: Edwin Méndez J.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO · CAPÍTULO 2 · JS
+   ============================================================ */
+(function(){
+  'use strict';
+
+  /* ---------- Utilidades ---------- */
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+  const toast = (msg) => {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+  };
+
+  /* ---------- Menú móvil ---------- */
+  const burger = $('#burger');
+  const nav = $('#nav');
+  burger.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $$('#nav a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open');
+    burger.setAttribute('aria-expanded','false');
+  }));
+
+  /* ---------- Barra de progreso de lectura ---------- */
+  const progress = $('#progress');
+  const updateProgress = () => {
+    const h = document.documentElement;
+    const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    progress.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+  };
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ============================================================
+     DIAGNÓSTICO INICIAL (3–5 preguntas)
+     ============================================================ */
+  const diagData = [
+    {
+      q: "¿Qué es Thonny?",
+      opts: ["Un motor de videojuegos 3D", "Un entorno de desarrollo integrado para Python", "Una biblioteca de sonidos", "Un lenguaje de programación"],
+      correct: 1,
+      fb: "Thonny es un IDE: reúne editor, consola, depurador y administrador de paquetes para trabajar con Python."
+    },
+    {
+      q: "¿Para qué sirve el administrador de paquetes de Thonny?",
+      opts: ["Para guardar archivos", "Para cerrar ventanas", "Para instalar bibliotecas externas como Pygame", "Para cambiar el color de la interfaz"],
+      correct: 2,
+      fb: "El administrador de paquetes permite buscar e instalar bibliotecas externas en el intérprete que usa Thonny."
+    },
+    {
+      q: "Si escribes import pygame y aparece 'No module named pygame', ¿qué significa?",
+      opts: ["Que el código está mal escrito", "Que Python no encuentra la biblioteca Pygame", "Que la ventana está bloqueada", "Que falta guardar el archivo"],
+      correct: 1,
+      fb: "Ese mensaje indica que Python no localiza la biblioteca, generalmente porque no está instalada en el intérprete correcto."
+    },
+    {
+      q: "¿Qué instrucción crea una ventana en Pygame?",
+      opts: ["pygame.init()", "pygame.quit()", "pygame.display.set_mode()", "pygame.event.get()"],
+      correct: 2,
+      fb: "set_mode() crea la ventana con las dimensiones indicadas."
+    },
+    {
+      q: "¿Dónde deberían guardarse las imágenes de un proyecto?",
+      opts: ["En la carpeta sonidos", "En la carpeta imagenes", "En la carpeta fuentes", "En la raíz sin orden"],
+      correct: 1,
+      fb: "Cada tipo de recurso va en su carpeta: imágenes en imagenes/, sonidos en sonidos/, fuentes en fuentes/."
+    }
+  ];
+
+  const diagBox = $('#diagnostico-box');
+  const diagRes = $('#diagnostico-res');
+  let diagAnswered = new Array(diagData.length).fill(false);
+  let diagCorrect = 0;
+
+  diagData.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<p class="q">${idx+1}. ${item.q}</p><div class="opts"></div><div class="fb" id="diag-fb-${idx}"></div>`;
+    const optsDiv = div.querySelector('.opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = String.fromCharCode(65+oi) + '. ' + opt;
+      b.addEventListener('click', () => {
+        if (diagAnswered[idx]) return;
+        diagAnswered[idx] = true;
+        $$('.opt', optsDiv).forEach(x => x.disabled = true);
+        const fb = div.querySelector('#diag-fb-'+idx);
+        if (oi === item.correct) {
+          b.classList.add('correct');
+          fb.className = 'fb ok show';
+          fb.textContent = '✔ Correcto. ' + item.fb;
+          diagCorrect++;
+        } else {
+          b.classList.add('wrong');
+          $$('.opt', optsDiv)[item.correct].classList.add('correct');
+          fb.className = 'fb no show';
+          fb.textContent = '✘ Revisa: ' + item.fb;
+        }
+        if (diagAnswered.every(Boolean)) {
+          diagRes.style.display = 'block';
+          let msg;
+          if (diagCorrect >= 4) msg = 'Excelente punto de partida. Puedes avanzar con confianza y profundizar en los detalles técnicos.';
+          else if (diagCorrect >= 2) msg = 'Buen punto de partida. Este capítulo te ayudará a consolidar los conceptos clave.';
+          else msg = 'Este es un punto de partida ideal: recorreremos juntos cada concepto paso a paso.';
+          diagRes.innerHTML = `<h3>Interpretación general</h3><p>Acertaste <strong>${diagCorrect} de ${diagData.length}</strong>. ${msg}</p><p class="muted">Este diagnóstico no tiene calificación punitiva: solo nos ayuda a saber desde dónde comenzamos.</p>`;
+        }
+      });
+      optsDiv.appendChild(b);
+    });
+    diagBox.appendChild(div);
+  });
+
+  /* ============================================================
+     LABORATORIO 1 · SIMULADOR DE VENTANA
+     ============================================================ */
+  const simTitle = $('#sim-title');
+  const simW = $('#sim-w');
+  const simH = $('#sim-h');
+  const simColor = $('#sim-color');
+  const simMode = $('#sim-mode');
+  const simWindow = $('#sim-window');
+  const simCode = $('#sim-code');
+  const simLog = $('#sim-log');
+
+  function hexToRgb(hex){
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return m ? [parseInt(m[1],16), parseInt(m[2],16), parseInt(m[3],16)] : [255,255,255];
+  }
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function generateSim(){
+    let w = parseInt(simW.value,10) || 800;
+    let h = parseInt(simH.value,10) || 600;
+    w = Math.max(300, Math.min(1200, w));
+    h = Math.max(200, Math.min(900, h));
+    const title = (simTitle.value || 'Mi primer videojuego').trim();
+    const rgb = hexToRgb(simColor.value);
+
+    // Simulación visual proporcional
+    const maxW = 300, maxH = 200;
+    const scale = Math.min(maxW/w, maxH/h);
+    const vw = Math.max(80, Math.round(w*scale));
+    const vh = Math.max(60, Math.round(h*scale));
+    simWindow.style.width = vw + 'px';
+    simWindow.style.height = vh + 'px';
+    simWindow.style.background = simColor.value;
+    const lum = (0.299*rgb[0] + 0.587*rgb[1] + 0.114*rgb[2]);
+    simWindow.style.color = lum > 140 ? '#0a1122' : '#eef2ff';
+    simWindow.textContent = w + ' × ' + h;
+
+    const code =
+`import pygame
+
+pygame.init()
+
+ANCHO = ${w}
+ALTO = ${h}
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("${escapeHtml(title).replace(/"/g,'\\"')}")
+
+COLOR_FONDO = (${rgb[0]}, ${rgb[1]}, ${rgb[2]})
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    pantalla.fill(COLOR_FONDO)
+    pygame.display.flip()
+
+pygame.quit()`;
+
+    const mini =
+`import pygame
+pygame.init()
+pantalla = pygame.display.set_mode((${w}, ${h}))
+pygame.display.set_caption("${escapeHtml(title).replace(/"/g,'\\"')}")
+COLOR_FONDO = (${rgb[0]}, ${rgb[1]}, ${rgb[2]})
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    pantalla.fill(COLOR_FONDO)
+    pygame.display.flip()
+pygame.quit()`;
+
+    simCode.textContent = (simMode.value === 'mini') ? mini : code;
+    simLog.innerHTML = `<span class="ok">✔ Simulación actualizada.</span>\nVentana: ${w} × ${h} px · Título: "${escapeHtml(title)}" · Fondo RGB(${rgb.join(', ')})`;
+    updateProgress();
+  }
+
+  $('#sim-run').addEventListener('click', generateSim);
+  $('#sim-reset').addEventListener('click', () => {
+    simTitle.value = 'Mi primer videojuego';
+    simW.value = 800;
+    simH.value = 600;
+    simColor.value = '#ffffff';
+    simMode.value = 'full';
+    generateSim();
+    toast('Simulador reiniciado');
+  });
+  [simTitle, simW, simH, simColor, simMode].forEach(el => {
+    el.addEventListener('input', generateSim);
+    el.addEventListener('change', generateSim);
+  });
+  generateSim();
+
+  /* ============================================================
+     LABORATORIO 2 · COMPROBACIÓN
+     ============================================================ */
+  const checkLog = $('#check-log');
+  const checkMessages = {
+    ok: `<span class="ok">Pygame se ha instalado correctamente</span>\nVersión: 2.x.x\n\n# Python pudo localizar e importar la biblioteca.`,
+    missing: `<span class="err">Traceback (most recent call last):</span>\n  File "comprobar_pygame.py", line 1, in &lt;module&gt;\n    import pygame\n<span class="err">ModuleNotFoundError: No module named 'pygame'</span>\n\n# Solución: instalar Pygame desde el administrador de paquetes de Thonny o con python -m pip install pygame en el intérprete correcto.`,
+    wrong: `<span class="ok">En la consola de Python sí aparece la versión...</span>\n<span class="err">Pero al ejecutar main.py en Thonny: ModuleNotFoundError: No module named 'pygame'</span>\n\n# Causa: Pygame se instaló en otro intérprete. Verifica que Thonny use el mismo entorno donde instalaste la biblioteca.`,
+    mods: `<span class="ok">Versión: 2.x.x</span>\nMódulos disponibles:\nDisplay: &lt;module 'pygame.display' ...&gt;\nDraw: &lt;module 'pygame.draw' ...&gt;\nImage: &lt;module 'pygame.image' ...&gt;\nFont: &lt;module 'pygame.font' ...&gt;\nEvent: &lt;module 'pygame.event' ...&gt;\nSprite: &lt;module 'pygame.sprite' ...&gt;\nMixer: &lt;module 'pygame.mixer' ...&gt;\n\n<span class="ok">✔ Los módulos principales están accesibles.</span>`
+  };
+  $$('[data-check]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      checkLog.innerHTML = checkMessages[btn.dataset.check] || '// Sin datos';
+    });
+  });
+
+  /* ============================================================
+     EVALUACIÓN LÚDICA FINAL · 5 preguntas, 4 opciones
+     ============================================================ */
+  const finalQuestions = [
+    {
+      q: "¿Qué es Thonny?",
+      opts: [
+        "Un motor de videojuegos 3D.",
+        "Un entorno de desarrollo integrado para Python.",
+        "Una biblioteca de sonidos.",
+        "Un lenguaje de programación distinto a Python."
+      ],
+      correct: 1,
+      fb: "Thonny es un IDE: integra editor, consola, depurador y administrador de paquetes para trabajar con Python."
+    },
+    {
+      q: "¿Desde qué opción de Thonny se puede instalar Pygame?",
+      opts: [
+        "Guardar archivo.",
+        "Cerrar ventana.",
+        "Gestionar paquetes.",
+        "Cambiar el tema de la interfaz."
+      ],
+      correct: 2,
+      fb: "Herramientas → Gestionar paquetes… abre el administrador donde se busca e instala pygame."
+    },
+    {
+      q: "¿Cuál es el nombre del paquete que se debe buscar en el administrador?",
+      opts: [
+        "pygame-editor",
+        "game-python",
+        "pygame",
+        "pygame3d"
+      ],
+      correct: 2,
+      fb: "El paquete oficial se llama simplemente pygame."
+    },
+    {
+      q: "¿Qué instrucción permite inicializar Pygame?",
+      opts: [
+        "pygame.quit()",
+        "pygame.init()",
+        "pygame.display.flip()",
+        "pygame.event.get()"
+      ],
+      correct: 1,
+      fb: "pygame.init() inicializa los módulos que requieren preparación antes de usarse."
+    },
+    {
+      q: "¿Qué instrucción permite finalizar Pygame y liberar recursos?",
+      opts: [
+        "pygame.start()",
+        "pygame.close()",
+        "pygame.quit()",
+        "pygame.end()"
+      ],
+      correct: 2,
+      fb: "pygame.quit() finaliza los módulos de Pygame y libera los recursos asociados."
+    }
+  ];
+
+  const finalBox = $('#final-quiz');
+  let qIndex = 0;
+  let score = 0;
+  let locked = false;
+  let answeredThis = false;
+
+  function renderQuestion(){
+    if (qIndex >= finalQuestions.length) { renderFinal(); return; }
+    const item = finalQuestions[qIndex];
+    locked = false;
+    answeredThis = false;
+    finalBox.innerHTML = `
+      <div class="qfinal">
+        <div class="prog">Pregunta ${qIndex+1} de ${finalQuestions.length}</div>
+        <div class="bar"><i style="width:${(qIndex/finalQuestions.length)*100}%"></i></div>
+        <h3>${item.q}</h3>
+        <div class="opts" id="final-opts"></div>
+        <div class="fb" id="final-fb"></div>
+        <div class="row" id="final-row" style="display:none">
+          <button class="btn small" id="final-next">Siguiente →</button>
+        </div>
+      </div>`;
+    const optsDiv = $('#final-opts');
+    item.opts.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = String.fromCharCode(65+oi) + '. ' + opt;
+      b.addEventListener('click', () => {
+        if (locked) return;
+        locked = true;
+        answeredThis = true;
+        $$('.opt', optsDiv).forEach(x => x.disabled = true);
+        const fb = $('#final-fb');
+        if (oi === item.correct) {
+          b.classList.add('correct');
+          fb.className = 'fb ok show';
+          fb.innerHTML = '✔ ¡Correcto! ' + item.fb;
+          score++;
+        } else {
+          b.classList.add('wrong');
+          $$('.opt', optsDiv)[item.correct].classList.add('correct');
+          fb.className = 'fb no show';
+          fb.innerHTML = '✘ No es esta vez. ' + item.fb;
+        }
+        $('#final-row').style.display = 'flex';
+        // Actualizar barra
+        const bar = finalBox.querySelector('.bar > i');
+        if (bar) bar.style.width = ((qIndex + 1)/finalQuestions.length)*100 + '%';
+      });
+      optsDiv.appendChild(b);
+    });
+  }
+
+  function renderFinal(){
+    const total = finalQuestions.length;
+    let titulo, interpretacion;
+    if (score === total) {
+      titulo = '¡Excelente!';
+      interpretacion = 'Dominas los conceptos del capítulo. Estás listo para comenzar a construir tu videojuego.';
+    } else if (score >= 3) {
+      titulo = '¡Muy bien!';
+      interpretacion = 'Tienes una base sólida. Repasa los puntos en los que fallaste y vuelve a intentarlo cuando quieras.';
+    } else if (score >= 1) {
+      titulo = 'Buen esfuerzo';
+      interpretacion = 'Estás en proceso. Revisa el contenido del capítulo, experimenta con el laboratorio y prueba de nuevo.';
+    } else {
+      titulo = 'Punto de partida';
+      interpretacion = 'No te preocupes: este es el inicio. Recorre nuevamente la sección de contenido y vuelve a intentarlo.';
+    }
+    finalBox.innerHTML = `
+      <div class="qfinal" style="text-align:center">
+        <h3>Resultado final</h3>
+        <p class="score-big">${score} / ${total}</p>
+        <p style="font-size:1.1rem;font-weight:700;margin-top:8px">${titulo}</p>
+        <p class="muted" style="max-width:50ch;margin:8px auto">${interpretacion}</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="final-restart">↺ Reiniciar evaluación</button>
+        </div>
+      </div>`;
+    $('#final-restart').addEventListener('click', () => {
+      qIndex = 0; score = 0; renderQuestion();
+    });
+  }
+
+  finalBox.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'final-next') {
+      if (!answeredThis) return;
+      qIndex++;
+      renderQuestion();
+    }
+  });
+
+  renderQuestion();
+
+  /* ============================================================
+     DIARIO DE APRENDIZAJE (localStorage opcional)
+     ============================================================ */
+  const diarioIds = ['diario1','diario2','diario3','diario4'];
+  diarioIds.forEach(id => {
+    const el = $('#'+id);
+    if (el) {
+      try {
+        const saved = localStorage.getItem('bucle_diario_' + id);
+        if (saved) el.value = saved;
+      } catch(e) {}
+    }
+  });
+  const saveDiario = () => {
+    try {
+      diarioIds.forEach(id => {
+        const el = $('#'+id);
+        if (el) localStorage.setItem('bucle_diario_' + id, el.value);
+      });
+      toast('Diario guardado en este navegador');
+    } catch(e) {
+      toast('No se pudo guardar en este navegador');
+    }
+  };
+  const clearDiario = () => {
+    try {
+      diarioIds.forEach(id => {
+        const el = $('#'+id);
+        if (el) { el.value = ''; localStorage.removeItem('bucle_diario_' + id); }
+      });
+      toast('Diario limpiado');
+    } catch(e) {}
+  };
+  const btnSave = $('#diario-save');
+  const btnClear = $('#diario-clear');
+  if (btnSave) btnSave.addEventListener('click', saveDiario);
+  if (btnClear) btnClear.addEventListener('click', clearDiario);
+
+})();
+</script>
+</body>
+</html>
