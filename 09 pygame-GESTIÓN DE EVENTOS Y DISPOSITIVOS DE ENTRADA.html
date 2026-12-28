@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Gestión de eventos y dispositivos de entrada en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); color:var(--text); line-height:1.65; overflow-x:hidden}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+header.top{position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border)}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+.hero{min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number],.sim-controls input[type=text]{width:110px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-controls input[type=color]{width:44px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); padding:2px; cursor:pointer}
+.sim-controls input[type=range]{accent-color:var(--accent)}
+.sim-controls select{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--font)}
+.sim-controls input[type=checkbox]{accent-color:var(--accent)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+.hidden{display:none !important}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+.checklist{list-style:none; margin:1rem 0; padding:0}
+.checklist li{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem 1rem; margin-bottom:.5rem; display:flex; align-items:flex-start; gap:.6rem}
+.checklist li::before{content:'✔'; color:var(--ok); font-weight:800; flex-shrink:0}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">Gestión de eventos y dispositivos de entrada en Pygame</p>
+  <p class="tagline">Cada tecla, cada clic y cada movimiento del ratón son una conversación entre el jugador y el juego.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 560 360" role="img" aria-label="Ilustración de dispositivos de entrada: teclado, ratón, botón y mando conectados a una ventana de juego">
+    <defs>
+      <linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1a2a5e"/>
+        <stop offset="100%" stop-color="#0a0f1e"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="560" height="360" rx="18" fill="url(#bg9)"/>
+    <!-- ventana de juego -->
+    <rect x="180" y="30" width="200" height="140" rx="12" fill="#111a33" stroke="#4cc9f0" stroke-width="2"/>
+    <rect x="200" y="100" width="40" height="40" rx="6" fill="#32e664"/>
+    <circle cx="330" cy="120" r="15" fill="#ffdc00"/>
+    <text x="280" y="60" fill="#e8ecf8" font-size="12" font-family="monospace" text-anchor="middle">ventana 800×600</text>
+    <!-- teclado -->
+    <g>
+      <rect x="30" y="230" width="160" height="80" rx="10" fill="#1a2342" stroke="#7b61ff" stroke-width="2"/>
+      <g fill="#222d55" stroke="#7b61ff" stroke-width="1">
+        <rect x="40" y="240" width="20" height="16" rx="3"/>
+        <rect x="64" y="240" width="20" height="16" rx="3"/>
+        <rect x="88" y="240" width="20" height="16" rx="3"/>
+        <rect x="112" y="240" width="20" height="16" rx="3"/>
+        <rect x="136" y="240" width="20" height="16" rx="3"/>
+        <rect x="40" y="262" width="20" height="16" rx="3"/>
+        <rect x="64" y="262" width="20" height="16" rx="3"/>
+        <rect x="88" y="262" width="20" height="16" rx="3"/>
+        <rect x="112" y="262" width="20" height="16" rx="3"/>
+        <rect x="136" y="262" width="20" height="16" rx="3"/>
+        <rect x="64" y="284" width="92" height="16" rx="3"/>
+      </g>
+      <text x="110" y="325" fill="#7b61ff" font-size="11" font-family="monospace" text-anchor="middle">KEYDOWN / KEYUP</text>
+    </g>
+    <!-- ratón -->
+    <g>
+      <rect x="220" y="230" width="80" height="100" rx="30" fill="#1a2342" stroke="#f72585" stroke-width="2"/>
+      <line x1="260" y1="230" x2="260" y2="280" stroke="#f72585" stroke-width="2"/>
+      <line x1="220" y1="280" x2="300" y2="280" stroke="#f72585" stroke-width="2"/>
+      <text x="260" y="345" fill="#f72585" font-size="11" font-family="monospace" text-anchor="middle">MOUSEBUTTONDOWN</text>
+    </g>
+    <!-- botón -->
+    <g>
+      <rect x="340" y="240" width="90" height="50" rx="10" fill="#1a2342" stroke="#f7b731" stroke-width="2"/>
+      <text x="385" y="270" fill="#f7b731" font-size="12" font-family="monospace" text-anchor="middle" font-weight="700">INICIAR</text>
+      <text x="385" y="305" fill="#f7b731" font-size="11" font-family="monospace" text-anchor="middle">collidepoint()</text>
+    </g>
+    <!-- mando -->
+    <g>
+      <rect x="450" y="220" width="90" height="70" rx="30" fill="#1a2342" stroke="#00c2a8" stroke-width="2"/>
+      <circle cx="475" cy="255" r="12" fill="#00c2a8" opacity=".8"/>
+      <circle cx="515" cy="245" r="5" fill="#ffdc00"/>
+      <circle cx="525" cy="255" r="5" fill="#f72585"/>
+      <circle cx="515" cy="265" r="5" fill="#4cc9f0"/>
+      <text x="495" y="305" fill="#00c2a8" font-size="11" font-family="monospace" text-anchor="middle">JOYBUTTONDOWN</text>
+    </g>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Comprender, gestionar y organizar</strong> el sistema de eventos y dispositivos de entrada de Pygame mediante <code class="inline">pygame.event.get()</code>, <code class="inline">KEYDOWN</code>, <code class="inline">KEYUP</code>, <code class="inline">MOUSEBUTTONDOWN</code>, <code class="inline">MOUSEBUTTONUP</code>, <code class="inline">MOUSEMOTION</code>, <code class="inline">MOUSEWHEEL</code>, <code class="inline">pygame.key.get_pressed()</code>, <code class="inline">evento.pos</code>, <code class="inline">evento.button</code>, <code class="inline">evento.rel</code>, <code class="inline">Rect.collidepoint()</code> y <code class="inline">pygame.joystick</code>, para construir sistemas de interacción completos (botones con efecto hover, personajes controlables, objetos que siguen al ratón, combinación de teclado y ratón, detección de mandos con zona muerta) dentro de la estructura del ciclo principal, aplicando buenas prácticas de organización y depuración, y reflexionando críticamente sobre cómo la calidad de la gestión de entradas determina la capacidad de respuesta, la accesibilidad y la experiencia del jugador, desarrollando autonomía, creatividad y perseverancia ante los errores de programación.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>diseña e implementa</strong> sistemas de gestión de eventos y dispositivos de entrada en Pygame, procesando correctamente teclado, ratón, rueda y mandos, creando botones interactivos con <code class="inline">collidepoint()</code>, combinando dispositivos en un mismo ciclo principal, y organizando el código según la estructura recomendada de seis pasos, demostrando comprensión conceptual del modelo de cola de eventos de Pygame, aplicación técnica correcta, creatividad en las interacciones y una actitud reflexiva y responsable ante el proceso de creación digital.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Descubre qué es un evento, cómo funciona la cola y qué dispositivos puede detectar Pygame.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula teclado, ratón, botones, rueda y joystick en los laboratorios interactivos.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu propio videojuego de recolección con teclado y ratón.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>El puente entre jugador y juego</h3>
+    <p>Imagina que estás jugando tu videojuego favorito. Presionas una tecla y el personaje salta. Mueves el ratón y la cámara gira. Haces clic y el arma dispara. ¿Cómo sabe el juego lo que estás haciendo?</p>
+    <p>La respuesta está en los <strong>dispositivos de entrada</strong>: teclado, ratón y, a veces, mandos de videojuegos. Cada acción que realizas se convierte en un <strong>evento</strong> que el sistema operativo comunica al programa. Pygame registra esos eventos en una <strong>cola</strong> y el videojuego los procesa en cada vuelta del ciclo principal.</p>
+    <p>Sin esta gestión de eventos, el juego no podría responder al jugador: sería como una película que no podemos controlar.</p>
+    <div class="flow">
+      <span class="step">🎮 Acción del jugador</span><span class="arrow">→</span>
+      <span class="step">📨 Evento en cola</span><span class="arrow">→</span>
+      <span class="step">⚙ Procesar con event.get()</span><span class="arrow">→</span>
+      <span class="step">🎯 Respuesta del juego</span>
+    </div>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>Si tu videojuego pudiera detectar solo <em>un</em> tipo de evento, ¿cuál elegirías y por qué? ¿Qué pasaría si no detectara el cierre de la ventana? Anota tu respuesta: la compararemos con lo que aprenderemos.</div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 9.1 -->
+  <h3>9.1. ¿Qué son los eventos en Pygame?</h3>
+  <div class="card">
+    <p>Un <strong>evento</strong> es una notificación que representa una acción o situación ocurrida durante la ejecución del videojuego. Cuando el jugador presiona una tecla, mueve el ratón o hace clic, el sistema operativo comunica esa acción a Pygame. La biblioteca registra la información en una <strong>cola de eventos</strong> para que el programa pueda consultarla y responder.</p>
+    <table>
+      <thead><tr><th>Acción del usuario</th><th>Evento de Pygame</th></tr></thead>
+      <tbody>
+        <tr><td>Presionar una tecla</td><td>pygame.KEYDOWN</td></tr>
+        <tr><td>Soltar una tecla</td><td>pygame.KEYUP</td></tr>
+        <tr><td>Presionar un botón del ratón</td><td>pygame.MOUSEBUTTONDOWN</td></tr>
+        <tr><td>Soltar un botón del ratón</td><td>pygame.MOUSEBUTTONUP</td></tr>
+        <tr><td>Mover el ratón</td><td>pygame.MOUSEMOTION</td></tr>
+        <tr><td>Cerrar la ventana</td><td>pygame.QUIT</td></tr>
+        <tr><td>Presionar un botón de un mando</td><td>pygame.JOYBUTTONDOWN</td></tr>
+      </tbody>
+    </table>
+    <p>Los eventos permiten que el videojuego responda a las acciones del jugador sin necesidad de detener su ejecución. Por ejemplo, en un videojuego de aventuras: al presionar la flecha derecha el personaje puede desplazarse; al presionar la barra espaciadora puede saltar; al hacer clic sobre un objeto puede seleccionarlo; al presionar Escape puede abrirse el menú de pausa.</p>
+    <div class="chip idea"><strong>Idea clave</strong>La gestión de estos eventos se realiza dentro del <strong>ciclo principal</strong> del videojuego. Sin eventos procesados, la ventana puede dejar de responder.</div>
+    <div class="chip conexion"><strong>Conexión digital</strong>Los eventos son el equivalente a los "botones" de un control remoto: cada botón envía una señal distinta (canal arriba, volumen, menú) y el televisor responde de forma específica. En Pygame, cada tecla o clic es una señal distinta.</div>
+  </div>
+
+  <!-- 9.2 -->
+  <h3>9.2. La cola de eventos</h3>
+  <div class="card">
+    <p>Pygame almacena temporalmente los eventos que se producen en una cola. El programa debe consultar esa cola periódicamente para conocer las acciones realizadas.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.event.get()</pre></div>
+    <p>Esta instrucción devuelve los eventos pendientes y los retira de la cola para que puedan procesarse. La estructura habitual es:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>for evento in pygame.event.get():
+    if evento.type == pygame.QUIT:
+        ejecutando = False</pre></div>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">pygame.event.get()</code> obtiene los eventos pendientes.</li>
+      <li><code class="inline">for</code> permite revisar cada evento.</li>
+      <li><code class="inline">evento.type</code> identifica el tipo de evento.</li>
+      <li><code class="inline">pygame.QUIT</code> representa la solicitud de cierre de la ventana.</li>
+      <li><code class="inline">ejecutando = False</code> indica que el ciclo principal debe terminar.</li>
+    </ul>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Es necesario consultar y procesar los eventos continuamente. Si el videojuego deja de atender la cola, la ventana puede dejar de responder correctamente.</div>
+
+    <h4>Ejemplo 1. Detectar el cierre de la ventana</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Gestión de eventos")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((30, 30, 50))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Se inicializa Pygame y se crea una ventana.</li>
+      <li>Se establece una variable para controlar el ciclo principal.</li>
+      <li>Se consultan los eventos en cada iteración.</li>
+      <li>Si se detecta <code class="inline">pygame.QUIT</code>, el ciclo termina.</li>
+      <li>Se actualiza el contenido de la ventana.</li>
+      <li>Finalmente, se cierra Pygame.</li>
+    </ol>
+    <p><strong>Resultado esperado:</strong> aparecerá una ventana con un fondo azul oscuro que permanecerá abierta hasta que el usuario la cierre.</p>
+
+    <h4>Simulador: cola de eventos</h4>
+    <div class="sim">
+      <canvas id="queueSim" width="800" height="300" aria-label="Simulador de cola de eventos"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="encolarEvento('KEYDOWN')">⌨ KEYDOWN</button>
+        <button class="btn btn-ghost" onclick="encolarEvento('KEYUP')">⌨ KEYUP</button>
+        <button class="btn btn-ghost" onclick="encolarEvento('MOUSEBUTTONDOWN')">🖱 MOUSEBUTTONDOWN</button>
+        <button class="btn btn-ghost" onclick="encolarEvento('MOUSEMOTION')">🖱 MOUSEMOTION</button>
+        <button class="btn btn-ghost" onclick="encolarEvento('QUIT')">🚪 QUIT</button>
+        <button class="btn btn-primary" onclick="procesarUnEvento()">⚙ Procesar uno</button>
+        <button class="btn btn-ghost" onclick="procesarTodosLosEventos()">⚙ Procesar todos</button>
+        <button class="btn btn-ghost" onclick="vaciarCola()">🗑 Vaciar cola</button>
+      </div>
+      <div class="sim-info" id="queueSimInfo">Cola vacía</div>
+    </div>
+  </div>
+
+  <!-- 9.3 -->
+  <h3>9.3. Gestión de eventos del teclado</h3>
+  <div class="card">
+    <p>El teclado es uno de los dispositivos de entrada más utilizados. Pygame utiliza dos eventos principales:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">pygame.KEYDOWN</code>: se produce cuando se presiona una tecla.</li>
+      <li><code class="inline">pygame.KEYUP</code>: se produce cuando se suelta una tecla.</li>
+    </ul>
+    <p>Estos eventos permiten distinguir entre el inicio y el final de una acción.</p>
+
+    <h4>9.3.1. Detectar cuando se presiona una tecla</h4>
+    <p>Para identificar qué tecla se ha presionado se utiliza el atributo <code class="inline">evento.key</code>:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_SPACE:
+        print("¡Salto!")</pre></div>
+    <table>
+      <thead><tr><th>Tecla</th><th>Constante</th></tr></thead>
+      <tbody>
+        <tr><td>Flecha arriba</td><td>pygame.K_UP</td></tr>
+        <tr><td>Flecha abajo</td><td>pygame.K_DOWN</td></tr>
+        <tr><td>Flecha izquierda</td><td>pygame.K_LEFT</td></tr>
+        <tr><td>Flecha derecha</td><td>pygame.K_RIGHT</td></tr>
+        <tr><td>Barra espaciadora</td><td>pygame.K_SPACE</td></tr>
+        <tr><td>Enter</td><td>pygame.K_RETURN</td></tr>
+        <tr><td>Escape</td><td>pygame.K_ESCAPE</td></tr>
+        <tr><td>Letra A</td><td>pygame.K_a</td></tr>
+        <tr><td>Letra D</td><td>pygame.K_d</td></tr>
+        <tr><td>Letra W</td><td>pygame.K_w</td></tr>
+        <tr><td>Letra S</td><td>pygame.K_s</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Ejemplo 2. Detectar diferentes teclas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Eventos del teclado")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                print("Se presionó ESPACIO")
+            elif evento.key == pygame.K_RETURN:
+                print("Se presionó ENTER")
+            elif evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+
+    ventana.fill((25, 40, 70))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip reto"><strong>Reto rápido</strong>Ejecuta el programa y presiona las teclas indicadas. Observa cómo aparecen los mensajes en la consola de Thonny. ¿Qué pasa si presionas dos teclas al mismo tiempo?</div>
+
+    <h4>9.3.2. Detectar cuando se suelta una tecla</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_SPACE:
+        print("Acción iniciada")
+if evento.type == pygame.KEYUP:
+    if evento.key == pygame.K_SPACE:
+        print("Acción finalizada")</pre></div>
+    <p>En un videojuego, esta técnica puede utilizarse para: iniciar y detener un movimiento especial, activar y desactivar una habilidad, comenzar y terminar una acción de carga, detectar cuándo el jugador deja de mantener presionado un botón.</p>
+
+    <h4>Ejemplo 3. Detectar el inicio y el final de una acción</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Presionar y soltar teclas")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                print("Has comenzado a cargar energía")
+        elif evento.type == pygame.KEYUP:
+            if evento.key == pygame.K_SPACE:
+                print("Has liberado la energía")
+
+    ventana.fill((20, 20, 45))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong><code class="inline">KEYDOWN</code> y <code class="inline">KEYUP</code> te permiten saber <em>cuándo empieza</em> y <em>cuándo termina</em> una acción. Eso es útil para acciones que deben mantenerse activas mientras la tecla está presionada.</div>
+
+    <h4>Simulador: teclado y consola</h4>
+    <div class="sim">
+      <canvas id="kbdSim" width="800" height="300" tabindex="0" aria-label="Simulador de eventos de teclado"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y presiona ESPACIO, ENTER o ESC</span>
+        <button class="btn btn-ghost" onclick="limpiarLogKbd()">🗑 Limpiar consola</button>
+      </div>
+      <div class="sim-info" id="kbdSimInfo">Consola vacía</div>
+    </div>
+  </div>
+
+  <!-- 9.4 -->
+  <h3>9.4. Diferencia entre eventos y lectura continua del teclado</h3>
+  <div class="card">
+    <p>En Pygame existen dos formas habituales de detectar las acciones del teclado:</p>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Procesar eventos, como <code class="inline">KEYDOWN</code> y <code class="inline">KEYUP</code>.</li>
+      <li>Consultar continuamente el estado de las teclas con <code class="inline">pygame.key.get_pressed()</code>.</li>
+    </ol>
+
+    <h4>9.4.1. Detección mediante eventos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_SPACE:
+        print("Disparo activado")</pre></div>
+    <p>Resulta adecuado para acciones que deben ejecutarse <strong>una vez</strong> cuando se presiona una tecla: disparar un proyectil, abrir un menú, confirmar una selección, activar una habilidad, pausar el videojuego.</p>
+
+    <h4>9.4.2. Lectura continua de teclas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>teclas = pygame.key.get_pressed()
+if teclas[pygame.K_RIGHT]:
+    print("Manteniendo derecha")</pre></div>
+    <p>Permite comprobar si una tecla <strong>continúa presionada</strong>. Es útil para acciones que deben repetirse o mantenerse durante varios fotogramas: caminar, correr, desplazarse.</p>
+
+    <h4>Ejemplo 4. Control de un personaje con el teclado</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Control del personaje")
+reloj = pygame.time.Clock()
+
+personaje = pygame.Rect(375, 275, 50, 50)
+velocidad = 5
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        personaje.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        personaje.x += velocidad
+    if teclas[pygame.K_UP]:
+        personaje.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        personaje.y += velocidad
+
+    personaje.clamp_ip(ventana.get_rect())
+
+    ventana.fill((25, 35, 55))
+    pygame.draw.rect(ventana, (50, 220, 100), personaje)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong><code class="inline">KEYDOWN</code> sirve para acciones puntuales; <code class="inline">get_pressed()</code> sirve para acciones continuas. Elegir bien marca la diferencia entre un control cómodo y uno frustrante.</div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Si se presionan dos flechas al mismo tiempo, el personaje se desplazará en diagonal. La velocidad diagonal será mayor que la horizontal o vertical. La normalización del movimiento puede incorporarse para mantener una velocidad uniforme en todas las direcciones.</div>
+
+    <h4>Simulador: eventos vs. get_pressed()</h4>
+    <div class="sim">
+      <canvas id="cmpSim" width="800" height="350" tabindex="0" aria-label="Comparación entre eventos y get_pressed"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y mantén presionada una flecha o ESPACIO</span>
+        <button class="btn btn-ghost" onclick="resetCmpSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="cmpSimInfo">Sin actividad</div>
+    </div>
+  </div>
+
+  <!-- 9.5 -->
+  <h3>9.5. Gestión de eventos del ratón</h3>
+  <div class="card">
+    <p>El ratón permite interactuar con los elementos visuales del videojuego. Es especialmente útil para menús, botones, inventarios, mapas y juegos de selección.</p>
+    <table>
+      <thead><tr><th>Evento</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>pygame.MOUSEBUTTONDOWN</td><td>Detecta cuando se presiona un botón del ratón.</td></tr>
+        <tr><td>pygame.MOUSEBUTTONUP</td><td>Detecta cuando se suelta un botón del ratón.</td></tr>
+        <tr><td>pygame.MOUSEMOTION</td><td>Detecta el movimiento del ratón.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>9.5.1. Detectar un clic del ratón</h4>
+    <p>El atributo <code class="inline">evento.button</code> identifica el botón utilizado:</p>
+    <table>
+      <thead><tr><th>Valor</th><th>Botón</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Izquierdo</td></tr>
+        <tr><td>2</td><td>Central</td></tr>
+        <tr><td>3</td><td>Derecho</td></tr>
+        <tr><td>4 y 5</td><td>Eventos de rueda en sistemas y configuraciones compatibles</td></tr>
+      </tbody>
+    </table>
+    <p>En versiones actuales de Pygame, para detectar el desplazamiento de la rueda del ratón también se dispone del evento <code class="inline">pygame.MOUSEWHEEL</code>.</p>
+
+    <h4>Ejemplo 5. Detectar clics del ratón</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Eventos del ratón")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                print("Clic izquierdo")
+            elif evento.button == 3:
+                print("Clic derecho")
+
+    ventana.fill((35, 45, 65))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip reto"><strong>Reto rápido</strong>Haz clic con el botón izquierdo y después con el derecho. Observa los mensajes que aparecen en la consola. ¿Qué pasa si haces clic con el botón central?</div>
+
+    <h4>9.5.2. Obtener la posición del ratón</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>if evento.type == pygame.MOUSEBUTTONDOWN:
+    x, y = evento.pos
+    print("Coordenada X:", x)
+    print("Coordenada Y:", y)
+
+# También la posición actual
+posicion = pygame.mouse.get_pos()</pre></div>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">evento.pos</code> representa la posición registrada en el evento.</li>
+      <li><code class="inline">pygame.mouse.get_pos()</code> devuelve la posición actual del puntero.</li>
+    </ul>
+    <p>Estas coordenadas pueden utilizarse para seleccionar objetos, detectar clics en botones o determinar dónde debe aparecer un elemento del videojuego.</p>
+
+    <h4>Ejemplo 6. Dibujar un círculo en la posición del clic</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Clic para dibujar")
+reloj = pygame.time.Clock()
+circulos = []
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                circulos.append(evento.pos)
+
+    ventana.fill((20, 30, 50))
+    for posicion in circulos:
+        pygame.draw.circle(ventana, (255, 200, 50), posicion, 15)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p><strong>Resultado esperado:</strong> cada clic izquierdo dibuja un círculo amarillo en la posición seleccionada. Los círculos anteriores permanecen visibles.</p>
+
+    <h4>9.5.3. Detectar el movimiento del ratón</h4>
+    <p>El evento <code class="inline">pygame.MOUSEMOTION</code> se produce cuando el puntero cambia de posición. El atributo <code class="inline">evento.pos</code> contiene la nueva posición, mientras que <code class="inline">evento.rel</code> indica el desplazamiento respecto a la posición anterior registrada.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>if evento.type == pygame.MOUSEMOTION:
+    x, y = evento.pos
+    movimiento_x, movimiento_y = evento.rel
+    print("Posición:", x, y)
+    print("Desplazamiento:", movimiento_x, movimiento_y)</pre></div>
+    <p>Este evento puede utilizarse para: mover un objeto siguiendo el puntero, dibujar trazos, desplazar una cámara, detectar el movimiento sobre botones, controlar elementos de juegos de estrategia.</p>
+
+    <h4>Ejemplo 7. Crear un objeto que siga al ratón</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Objeto controlado por el ratón")
+reloj = pygame.time.Clock()
+
+x = 400
+y = 300
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEMOTION:
+            x, y = evento.pos
+
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(ventana, (80, 220, 150), (x, y), 25)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p><strong>Resultado esperado:</strong> un círculo verde seguirá la posición del puntero del ratón.</p>
+
+    <h4>Simulador: ratón, clics y posición</h4>
+    <div class="sim">
+      <canvas id="mouseSim" width="800" height="400" aria-label="Simulador de eventos del ratón"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic izquierdo o derecho dentro del canvas para dibujar</span>
+        <button class="btn btn-ghost" onclick="limpiarMouseSim()">🗑 Limpiar</button>
+      </div>
+      <div class="sim-info" id="mouseSimInfo">Mueve el ratón y haz clic</div>
+    </div>
+  </div>
+
+  <!-- 9.6 -->
+  <h3>9.6. Creación de botones interactivos</h3>
+  <div class="card">
+    <p>Los botones son elementos fundamentales en los videojuegos. Se utilizan en menús principales, pantallas de pausa, opciones de configuración y pantallas de selección. Un botón interactivo puede responder cuando el jugador hace clic sobre una zona determinada de la pantalla.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>boton = pygame.Rect(300, 250, 200, 70)
+
+if boton.collidepoint(evento.pos):
+    print("Botón seleccionado")</pre></div>
+    <p><code class="inline">collidepoint()</code> comprueba si un punto se encuentra dentro del rectángulo.</p>
+
+    <h4>Ejemplo 8. Crear un botón para iniciar un videojuego</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Botón interactivo")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 42)
+
+boton = pygame.Rect(300, 250, 200, 70)
+mensaje = "Presiona INICIAR"
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                if boton.collidepoint(evento.pos):
+                    mensaje = "¡Juego iniciado!"
+
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(ventana, (40, 170, 100), boton, border_radius=12)
+
+    texto_boton = fuente.render("INICIAR", True, (255, 255, 255))
+    ventana.blit(texto_boton, texto_boton.get_rect(center=boton.center))
+
+    texto_mensaje = fuente.render(mensaje, True, (255, 230, 100))
+    ventana.blit(texto_mensaje, (250, 380))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+
+    <h4>9.6.1. Detectar cuando el ratón está sobre un botón</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>posicion = pygame.mouse.get_pos()
+if boton.collidepoint(posicion):
+    color = (70, 220, 130)
+else:
+    color = (40, 170, 100)</pre></div>
+    <p>Esta técnica permite crear botones que cambian de color cuando el usuario coloca el puntero encima. El cambio visual se conoce como <strong>efecto hover</strong>.</p>
+    <div class="chip vida"><strong>En la vida real</strong>Cuando pasas el cursor sobre un enlace en una página web y el texto se subraya o cambia de color, eso es un efecto hover. En un videojuego, ese cambio visual le dice al jugador: "este botón está disponible para ser seleccionado".</div>
+
+    <h4>Simulador: botón interactivo con hover</h4>
+    <div class="sim">
+      <canvas id="btnSim" width="800" height="400" aria-label="Simulador de botón interactivo"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Mueve el ratón sobre el botón y haz clic</span>
+        <button class="btn btn-ghost" onclick="resetBtnSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="btnSimInfo">Mensaje: "Presiona INICIAR"</div>
+    </div>
+  </div>
+
+  <!-- 9.7 -->
+  <h3>9.7. Uso de la rueda del ratón</h3>
+  <div class="card">
+    <p>La rueda del ratón permite realizar acciones como acercar o alejar una imagen, desplazarse por un inventario o recorrer una lista de elementos. Pygame dispone del evento <code class="inline">pygame.MOUSEWHEEL</code>.</p>
+    <p>El atributo <code class="inline">evento.y</code> indica la dirección del desplazamiento vertical:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Valor positivo: desplazamiento hacia arriba.</li>
+      <li>Valor negativo: desplazamiento hacia abajo.</li>
+    </ul>
+
+    <h4>Ejemplo 9. Detectar el desplazamiento de la rueda</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Rueda del ratón")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEWHEEL:
+            if evento.y > 0:
+                print("Desplazamiento hacia arriba")
+            elif evento.y < 0:
+                print("Desplazamiento hacia abajo")
+
+    ventana.fill((35, 40, 65))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip reto"><strong>Reto rápido</strong>Ejecuta el programa y utiliza la rueda del ratón. Comprueba los mensajes que aparecen en la consola. ¿Qué podrías hacer con esta información en un juego de inventario?</div>
+
+    <h4>Simulador: rueda del ratón</h4>
+    <div class="sim">
+      <canvas id="wheelSim" width="800" height="300" aria-label="Simulador de rueda del ratón"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="simularRueda(1)">▲ Rueda arriba (y = 1)</button>
+        <button class="btn btn-ghost" onclick="simularRueda(-1)">▼ Rueda abajo (y = -1)</button>
+        <button class="btn btn-ghost" onclick="resetWheelSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="wheelSimInfo">Valor inicial: 0</div>
+    </div>
+  </div>
+
+  <!-- 9.8 -->
+  <h3>9.8. Combinación de teclado y ratón</h3>
+  <div class="card">
+    <p>En muchos videojuegos el jugador necesita utilizar varios dispositivos de entrada. Por ejemplo, puede desplazarse con el teclado y disparar haciendo clic con el ratón. Pygame permite procesar todos estos eventos dentro del mismo ciclo principal.</p>
+
+    <h4>Ejemplo 10. Mover y disparar con diferentes dispositivos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Teclado y ratón")
+reloj = pygame.time.Clock()
+
+personaje = pygame.Rect(80, 275, 50, 50)
+velocidad = 5
+proyectiles = []
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                proyectil = pygame.Rect(
+                    personaje.right,
+                    personaje.centery - 5,
+                    15,
+                    10
+                )
+                proyectiles.append(proyectil)
+
+    # Control del personaje
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        personaje.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        personaje.x += velocidad
+    if teclas[pygame.K_UP]:
+        personaje.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        personaje.y += velocidad
+
+    personaje.clamp_ip(ventana.get_rect())
+
+    # Movimiento de proyectiles
+    for proyectil in proyectiles:
+        proyectil.x += 8
+
+    # Eliminar proyectiles fuera de la pantalla
+    proyectiles = [
+        proyectil
+        for proyectil in proyectiles
+        if proyectil.left < ANCHO
+    ]
+
+    # Dibujar escenario
+    ventana.fill((20, 25, 45))
+    pygame.draw.rect(ventana, (60, 220, 120), personaje)
+    for proyectil in proyectiles:
+        pygame.draw.rect(ventana, (255, 220, 50), proyectil)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p><strong>Resultado esperado:</strong> el personaje se desplaza con las flechas. Cada clic izquierdo crea un proyectil amarillo que avanza hacia la derecha.</p>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Qué ocurriría si el videojuego no procesara los eventos del ratón? ¿Podría el jugador disparar? ¿Y si no procesara el teclado?</div>
+
+    <h4>Simulador: mover y disparar</h4>
+    <div class="sim">
+      <canvas id="comboSim" width="800" height="400" tabindex="0" aria-label="Simulador de teclado y ratón combinados"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas: flechas para mover, clic izquierdo para disparar</span>
+        <button class="btn btn-ghost" onclick="resetComboSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="comboSimInfo">Personaje listo</div>
+    </div>
+  </div>
+
+  <!-- 9.9 -->
+  <h3>9.9. Uso de controles de videojuegos</h3>
+  <div class="card">
+    <p>Además del teclado y el ratón, Pygame permite trabajar con controles o mandos de videojuegos compatibles. Estos dispositivos pueden incluir botones de acción, crucetas de dirección, palancas analógicas, gatillos y botones superiores.</p>
+    <p>Pygame dispone principalmente de los módulos <code class="inline">pygame.joystick</code> y <code class="inline">pygame._sdl2.controller</code>, según la versión y las características del dispositivo. En este capítulo se utiliza <code class="inline">pygame.joystick</code>.</p>
+
+    <h4>9.9.1. Inicializar el sistema de controles</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.joystick.init()
+
+cantidad = pygame.joystick.get_count()
+print("Controles detectados:", cantidad)
+
+if cantidad > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+    print(mando.get_name())</pre></div>
+    <p>El índice 0 representa el primer dispositivo detectado.</p>
+
+    <h4>Ejemplo 11. Detectar un control conectado</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+pygame.joystick.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Detección de controles")
+reloj = pygame.time.Clock()
+
+cantidad = pygame.joystick.get_count()
+print("Controles detectados:", cantidad)
+
+if cantidad > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+    print("Control conectado:", mando.get_name())
+else:
+    mando = None
+    print("No se detectó ningún control")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.JOYBUTTONDOWN:
+            print("Botón presionado:", evento.button)
+        elif evento.type == pygame.JOYBUTTONUP:
+            print("Botón liberado:", evento.button)
+
+    ventana.fill((30, 40, 65))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Para probar este ejemplo debes conectar un mando compatible antes de ejecutar el programa. Los números de los botones pueden variar según el fabricante y el modelo del dispositivo.</div>
+
+    <h4>9.9.2. Detectar el movimiento de una palanca</h4>
+    <p>Las palancas analógicas permiten controlar el movimiento con diferentes intensidades. Pygame puede consultar el valor de un eje mediante:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>valor = mando.get_axis(0)</pre></div>
+    <p>En muchos controles, el eje horizontal corresponde al índice 0 y el vertical al índice 1. Sin embargo, esta distribución puede variar.</p>
+    <p>Los valores suelen encontrarse entre -1.0 y 1.0: un valor cercano a -1.0 indica movimiento hacia un extremo; un valor cercano a 0.0 indica una posición central; un valor cercano a 1.0 indica movimiento hacia el extremo opuesto.</p>
+    <p>Para evitar movimientos involuntarios provocados por pequeñas variaciones de la palanca, se puede utilizar una <strong>zona muerta</strong> (<em>dead zone</em>):</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>valor = mando.get_axis(0)
+if abs(valor) < 0.15:
+    valor = 0</pre></div>
+    <p>De esta forma, los valores pequeños se interpretan como una posición neutral. Una palanca analógica puede utilizarse para controlar la dirección y velocidad de movimiento de un personaje o vehículo.</p>
+
+    <h4>Simulador: joystick con zona muerta</h4>
+    <div class="sim">
+      <canvas id="joySim" width="800" height="350" aria-label="Simulador de joystick"></canvas>
+      <div class="sim-controls">
+        <label>Eje X: <input type="range" id="joyX" min="-100" max="100" value="0" oninput="dibujarJoySim()"></label>
+        <label>Eje Y: <input type="range" id="joyY" min="-100" max="100" value="0" oninput="dibujarJoySim()"></label>
+        <label>Zona muerta: <input type="number" id="joyDead" value="0.15" min="0" max="0.5" step="0.05" onchange="dibujarJoySim()"></label>
+      </div>
+      <div class="sim-info" id="joySimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 9.10 -->
+  <h3>9.10. Organización del procesamiento de entradas</h3>
+  <div class="card">
+    <p>Cuando un videojuego comienza a incorporar varios dispositivos y acciones, el código de gestión de eventos puede crecer considerablemente. Para evitar confusiones, es recomendable organizar las entradas según su función. Una estructura habitual del ciclo principal es:</p>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Procesar los eventos de cierre y dispositivos.</li>
+      <li>Actualizar el estado de los controles.</li>
+      <li>Ejecutar las acciones del jugador.</li>
+      <li>Actualizar los elementos del videojuego.</li>
+      <li>Dibujar el escenario.</li>
+      <li>Actualizar la pantalla.</li>
+    </ol>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>while ejecutando:
+    # 1. Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            pass
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            pass
+
+    # 2. Leer el estado del teclado
+    teclas = pygame.key.get_pressed()
+
+    # 3. Ejecutar acciones del jugador
+    # Aquí se controla el personaje.
+
+    # 4. Actualizar elementos del juego
+    # Aquí se actualizan posiciones y estados.
+
+    # 5. Dibujar el escenario
+    ventana.fill((30, 30, 50))
+
+    # 6. Actualizar pantalla
+    pygame.display.flip()
+    reloj.tick(60)</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong><code class="inline">pass</code> se utiliza aquí como marcador de posición. Debe reemplazarse por las acciones que correspondan en cada caso.</div>
+
+    <h4>9.10.1. Evitar errores en la gestión de eventos</h4>
+    <table>
+      <thead><tr><th>Error</th><th>Consecuencia</th><th>Solución</th></tr></thead>
+      <tbody>
+        <tr><td>No consultar la cola de eventos</td><td>La ventana puede dejar de responder.</td><td>Procesar pygame.event.get() continuamente.</td></tr>
+        <tr><td>Confundir KEYDOWN con KEYUP</td><td>Las acciones se ejecutan en momentos incorrectos.</td><td>Identificar si se presiona o se suelta la tecla.</td></tr>
+        <tr><td>Utilizar una constante incorrecta</td><td>No se detecta la tecla esperada.</td><td>Comprobar las constantes pygame.K_....</td></tr>
+        <tr><td>No comprobar la posición del clic</td><td>Se seleccionan elementos incorrectos.</td><td>Utilizar collidepoint().</td></tr>
+        <tr><td>No comprobar qué botón del ratón se presionó</td><td>Se ejecutan acciones con el botón equivocado.</td><td>Revisar evento.button.</td></tr>
+        <tr><td>No inicializar el módulo de controles</td><td>El mando no se detecta correctamente.</td><td>Inicializar pygame.joystick.</td></tr>
+        <tr><td>No comprobar si existe un mando</td><td>Se intenta utilizar un dispositivo inexistente.</td><td>Consultar pygame.joystick.get_count().</td></tr>
+      </tbody>
+    </table>
+    <ul class="checklist">
+      <li><strong>Procesa eventos en cada iteración.</strong> Si no llamas a <code class="inline">pygame.event.get()</code>, la ventana puede congelarse.</li>
+      <li><strong>Distingue acción puntual de acción continua.</strong> <code class="inline">KEYDOWN</code> para eventos únicos; <code class="inline">get_pressed()</code> para mantenidos.</li>
+      <li><strong>Verifica la constante correcta.</strong> <code class="inline">K_SPACE</code> no es lo mismo que <code class="inline">K_RETURN</code>.</li>
+      <li><strong>Comprueba el botón del ratón.</strong> <code class="inline">evento.button == 1</code> para clic izquierdo, <code class="inline">3</code> para derecho.</li>
+      <li><strong>Usa collidepoint().</strong> No compares coordenadas manualmente; deja que Pygame lo haga por ti.</li>
+      <li><strong>Inicializa y verifica el joystick.</strong> <code class="inline">pygame.joystick.init()</code> y <code class="inline">get_count()</code> antes de usarlo.</li>
+      <li><strong>Organiza tus eventos por función.</strong> Agrupa teclado, ratón y mando en secciones claras.</li>
+    </ul>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Si tu botón no responde, revisa tres cosas en orden: ¿estás procesando eventos? ¿estás comprobando el botón correcto? ¿el clic cae dentro del rectángulo? El 90 % de los fallos están en una de esas tres preguntas.</div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el sistema de eventos de Pygame en un navegador. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · Cola de eventos completa</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> comprender cómo los eventos llegan a la cola y se procesan uno por uno con <code class="inline">pygame.event.get()</code>.</p>
+    <div class="sim">
+      <canvas id="lab1Sim" width="800" height="300" aria-label="Cola de eventos completa"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="lab1Encolar('KEYDOWN')">⌨ KEYDOWN</button>
+        <button class="btn btn-ghost" onclick="lab1Encolar('KEYUP')">⌨ KEYUP</button>
+        <button class="btn btn-ghost" onclick="lab1Encolar('MOUSEBUTTONDOWN')">🖱 Clic</button>
+        <button class="btn btn-ghost" onclick="lab1Encolar('MOUSEMOTION')">🖱 Movimiento</button>
+        <button class="btn btn-ghost" onclick="lab1Encolar('QUIT')">🚪 QUIT</button>
+        <button class="btn btn-primary" onclick="lab1Procesar()">⚙ Procesar siguiente</button>
+        <button class="btn btn-ghost" onclick="lab1Vaciar()">🗑 Vaciar</button>
+      </div>
+      <div class="sim-info" id="lab1Info">Cola vacía</div>
+    </div>
+  </div>
+
+  <h3>Lab 2 · Mini-juego de recolección con teclado y ratón</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> integrar eventos de teclado, ratón y botón en un videojuego funcional con personaje, moneda, marcador y botón de reinicio.</p>
+    <div class="sim">
+      <canvas id="lab2Sim" width="800" height="450" tabindex="0" aria-label="Mini-juego de recolección"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas: flechas para mover, clic en REINICIAR para resetear</span>
+      </div>
+      <div class="sim-info" id="lab2Info"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Añade una segunda moneda al mini-juego. ¿Qué variables tendrías que crear y qué condición de colisión tendrías que añadir?</div>
+  </div>
+
+  <h3>Lab 3 · Editor visual de interacciones (HTML/CSS aislado)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de eventos e interacciones a un entorno web, observando cómo un botón cambia con el hover y responde al clic.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;style&gt;
+  .btn{display:inline-block;padding:14px 30px;border-radius:10px;background:#28aa64;color:#fff;font-family:monospace;font-size:16px;font-weight:700;cursor:pointer;border:none;transition:.2s}
+  .btn:hover{background:#46dc82;transform:translateY(-2px)}
+  .btn:active{background:#1c7a48;transform:translateY(1px)}
+  .panel{background:#1a2342;padding:30px;border-radius:14px;text-align:center;font-family:monospace;color:#e8ecf8}
+  .msg{margin-top:16px;color:#ffdc00;font-size:14px}
+&lt;/style&gt;
+&lt;div class="panel"&gt;
+  &lt;button class="btn" onclick="this.nextElementSibling.textContent='¡Juego iniciado!'"&gt;INICIAR&lt;/button&gt;
+  &lt;div class="msg"&gt;Presiona INICIAR&lt;/div&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Observa cómo el botón cambia con <code class="inline">:hover</code> (efecto hover) y con <code class="inline">:active</code> (al hacer clic). Es el mismo concepto que <code class="inline">collidepoint()</code> y <code class="inline">MOUSEBUTTONDOWN</code> en Pygame.</div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«Aventura de recolección»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un videojuego educativo para la feria de ciencias. El jugador debe mover un personaje con las flechas, recoger monedas para sumar puntos y hacer clic en un botón para reiniciar la partida. Necesitas gestionar correctamente teclado, ratón y botones dentro del ciclo principal.</p>
+    <p><strong>Objetivo:</strong> diseñar e implementar un videojuego de recolección en Pygame que integre eventos de teclado (<code class="inline">get_pressed()</code>, <code class="inline">KEYDOWN</code>), eventos de ratón (<code class="inline">MOUSEBUTTONDOWN</code>, <code class="inline">evento.pos</code>, <code class="inline">evento.button</code>) y botones interactivos con <code class="inline">collidepoint()</code>.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">proyecto_eventos.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Personaje</td><td>Rectángulo controlable con las flechas</td></tr>
+        <tr><td>Moneda</td><td>Rectángulo o círculo que aparece en posición aleatoria</td></tr>
+        <tr><td>Marcador</td><td>Texto dinámico con puntuación</td></tr>
+        <tr><td>Botón</td><td>Rectángulo con texto "REINICIAR" que resetea la puntuación</td></tr>
+        <tr><td>Límites</td><td>El personaje permanece dentro de la ventana con <code class="inline">clamp_ip()</code></td></tr>
+        <tr><td>Colisión</td><td>Detección con <code class="inline">colliderect()</code></td></tr>
+        <tr><td>Eventos</td><td>Procesamiento de <code class="inline">QUIT</code>, <code class="inline">MOUSEBUTTONDOWN</code>, <code class="inline">KEYDOWN</code></td></tr>
+        <tr><td>Organización</td><td>Estructura clara del ciclo principal</td></tr>
+        <tr><td>FPS</td><td>Control de 60 FPS con <code class="inline">Clock.tick(60)</code></td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Aventura_Recoleccion</code>.</li>
+      <li>Dentro crea <code class="inline">proyecto_eventos.py</code>.</li>
+      <li>Escribe el código base del proyecto integrador (apartado 9.11).</li>
+      <li>Personaliza colores, tamaños y velocidades.</li>
+      <li>Añade al menos una acción especial activada con clic derecho (por ejemplo, teletransportar la moneda).</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones de diseño.</li>
+    </ol>
+
+    <div class="chip ojo"><strong>Nota importante sobre la fuente</strong>El documento fuente se corta en la página 20 antes de mostrar el cierre del proyecto integrador. El código que sigue incluye la línea final <code class="inline">pygame.quit()</code> por coherencia con los ejemplos anteriores del capítulo, y se indica explícitamente que esa línea es un complemento de cierre, no parte del fragmento visible del documento.</div>
+
+    <h4>Código base del proyecto (según el documento, con cierre añadido)</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+import random
+
+pygame.init()
+
+# Configuración de la ventana
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura de recolección")
+reloj = pygame.time.Clock()
+
+# Fuentes
+fuente = pygame.font.Font(None, 36)
+
+# Personaje
+personaje = pygame.Rect(100, 250, 50, 50)
+velocidad = 5
+
+# Moneda
+moneda = pygame.Rect(
+    random.randint(100, 740),
+    random.randint(100, 540),
+    25,
+    25
+)
+
+# Botón para reiniciar
+boton = pygame.Rect(600, 20, 170, 45)
+
+# Puntuación
+puntos = 0
+
+ejecutando = True
+while ejecutando:
+    # Procesamiento de eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                if boton.collidepoint(evento.pos):
+                    puntos = 0
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+
+    # Control del personaje
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        personaje.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        personaje.x += velocidad
+    if teclas[pygame.K_UP]:
+        personaje.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        personaje.y += velocidad
+
+    # Mantener personaje dentro de la ventana
+    personaje.clamp_ip(ventana.get_rect())
+
+    # Detectar recolección de moneda
+    if personaje.colliderect(moneda):
+        puntos += 1
+        moneda.x = random.randint(50, ANCHO - 50)
+        moneda.y = random.randint(100, ALTO - 50)
+
+    # Dibujar escenario
+    ventana.fill((25, 35, 60))
+
+    # Dibujar personaje
+    pygame.draw.rect(ventana, (60, 220, 120), personaje)
+
+    # Dibujar moneda
+    pygame.draw.circle(ventana, (255, 210, 40), moneda.center, 15)
+
+    # Dibujar botón
+    pygame.draw.rect(ventana, (50, 130, 220), boton, border_radius=8)
+    texto_boton = fuente.render("REINICIAR", True, (255, 255, 255))
+    ventana.blit(texto_boton, texto_boton.get_rect(center=boton.center))
+
+    # Mostrar puntuación
+    texto_puntos = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+    ventana.blit(texto_puntos, (20, 20))
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+# Cierre añadido por coherencia con los ejemplos anteriores del capítulo
+pygame.quit()</pre></div>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">proyecto_eventos.py</code> funcional.</li>
+      <li>Captura de pantalla del videojuego en ejecución.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Procesamiento de eventos de teclado</td><td>20 %</td></tr>
+        <tr><td>Procesamiento de eventos de ratón y botón</td><td>20 %</td></tr>
+        <tr><td>Control del personaje y colisiones</td><td>20 %</td></tr>
+        <tr><td>Organización del ciclo principal</td><td>20 %</td></tr>
+        <tr><td>Creatividad y presentación</td><td>20 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué usaste <code class="inline">get_pressed()</code> para el movimiento y <code class="inline">MOUSEBUTTONDOWN</code> para el botón?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión el sistema de eventos y justifica sus decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde eventos, atributos y métodos.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Videojuego original, bien diseñado, con elementos propios.</td><td>Videojuego personalizado con algunos elementos creativos.</td><td>Videojuego básico con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que Pygame registra las acciones del jugador como <strong>eventos</strong> en una cola que el programa debe consultar en cada vuelta del ciclo principal mediante <code class="inline">pygame.event.get()</code>. Aprendiste a distinguir eventos de teclado (<code class="inline">KEYDOWN</code>, <code class="inline">KEYUP</code>), de ratón (<code class="inline">MOUSEBUTTONDOWN</code>, <code class="inline">MOUSEBUTTONUP</code>, <code class="inline">MOUSEMOTION</code>, <code class="inline">MOUSEWHEEL</code>) y de mando (<code class="inline">JOYBUTTONDOWN</code>). Practicaste con atributos como <code class="inline">evento.key</code>, <code class="inline">evento.pos</code>, <code class="inline">evento.button</code>, <code class="inline">evento.rel</code> y <code class="inline">evento.y</code>. Comprendiste la diferencia entre eventos puntuales y lectura continua con <code class="inline">pygame.key.get_pressed()</code>, creaste botones con <code class="inline">collidepoint()</code> y efecto hover, y conociste el módulo <code class="inline">pygame.joystick</code> con zonas muertas. Finalmente, organizaste todo dentro de la estructura de seis pasos del ciclo principal.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Los eventos son notificaciones de acciones; Pygame las guarda en una cola.</li>
+      <li><code class="inline">pygame.event.get()</code> debe llamarse en cada iteración para que la ventana responda.</li>
+      <li><code class="inline">KEYDOWN</code> para acciones puntuales; <code class="inline">get_pressed()</code> para acciones continuas.</li>
+      <li><code class="inline">evento.key</code> identifica la tecla; las constantes son <code class="inline">pygame.K_...</code>.</li>
+      <li><code class="inline">evento.pos</code> da la posición del clic; <code class="inline">evento.button</code>, el botón (1 izquierdo, 3 derecho).</li>
+      <li><code class="inline">evento.rel</code> en <code class="inline">MOUSEMOTION</code> indica el desplazamiento relativo.</li>
+      <li><code class="inline">Rect.collidepoint()</code> comprueba si un punto está dentro de un botón.</li>
+      <li>El efecto hover se logra con <code class="inline">pygame.mouse.get_pos()</code> + <code class="inline">collidepoint()</code>.</li>
+      <li><code class="inline">evento.y</code> en <code class="inline">MOUSEWHEEL</code> indica dirección de la rueda.</li>
+      <li><code class="inline">pygame.joystick</code> permite detectar mandos y leer ejes con <code class="inline">get_axis()</code>.</li>
+      <li>La zona muerta evita movimientos involuntarios en palancas analógicas.</li>
+      <li>Organizar los eventos en secciones claras facilita el mantenimiento.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar eventos y dispositivos de entrada para modelar la interacción de los usuarios con ese sistema? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>Cada tecla que presionas, cada clic que haces y cada movimiento del ratón son una conversación entre tú y tu videojuego. Cuando esa conversación es clara, fluida y respetuosa, el jugador se siente escuchado. Sigue construyendo interacciones que hagan que tus videojuegos cobren vida. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión del sistema de eventos y dispositivos de entrada de Pygame mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis y de la gestión de eventos.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 9.1–9.2 (eventos, cola).</li>
+          <li>Sesión 2: apartados 9.3–9.4 (teclado, eventos vs. get_pressed).</li>
+          <li>Sesión 3: apartados 9.5–9.6 (ratón, botones).</li>
+          <li>Sesión 4: apartados 9.7–9.8 (rueda, teclado+ratón).</li>
+          <li>Sesión 5: apartados 9.9–9.10 (joystick, organización, errores).</li>
+          <li>Sesión 6: apartado 9.11, evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y pedir modificaciones puntuales. Para contextos con conectividad limitada: los simuladores funcionan offline; los labs pueden reemplazarse por trazado manual de flujos de eventos en papel.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar menús con múltiples botones, pantallas de pausa, inventarios con rueda del ratón y control completo con mando (botones + ejes + zona muerta).</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Qué es un evento en Pygame?', ops:['Una imagen del juego','Una notificación de una acción ocurrida durante la ejecución','Un tipo de fuente','Un archivo de sonido'], ok:1 },
+  { q:'¿Qué instrucción obtiene y retira los eventos pendientes de la cola?', ops:['pygame.display.flip()','pygame.event.get()','pygame.time.Clock()','pygame.draw.rect()'], ok:1 },
+  { q:'¿Qué evento se produce cuando se suelta una tecla?', ops:['pygame.KEYDOWN','pygame.KEYUP','pygame.MOUSEBUTTONDOWN','pygame.QUIT'], ok:1 },
+  { q:'¿Qué atributo del evento indica qué botón del ratón se presionó?', ops:['evento.pos','evento.key','evento.button','evento.rel'], ok:2 },
+  { q:'¿Qué método comprueba si un punto está dentro de un rectángulo (botón)?', ops:['colliderect()','collidepoint()','clamp_ip()','get_rect()'], ok:1 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= HELPERS ================= */
+function fondoBase(ctx, w, h){
+  ctx.fillStyle = '#111a33';
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=w;i+=50){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,h); ctx.stroke(); }
+  for(let j=0;j<=h;j+=50){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(w,j); ctx.stroke(); }
+}
+function roundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+/* ================= SIM COLA DE EVENTOS ================= */
+const queueSim = document.getElementById('queueSim');
+const queueCtx = queueSim.getContext('2d');
+let colaQueue = [];
+function dibujarQueue(){
+  fondoBase(queueCtx, 800, 300);
+  queueCtx.fillStyle = '#e8ecf8'; queueCtx.font = 'bold 18px monospace'; queueCtx.textAlign = 'left';
+  queueCtx.fillText('Cola de eventos (FIFO):', 30, 40);
+  colaQueue.forEach((e, i)=>{
+    const x = 30 + (i % 4) * 185;
+    const y = 70 + Math.floor(i / 4) * 65;
+    const color = e === 'QUIT' ? '#f72585' : e.includes('KEY') ? '#7b61ff' : e.includes('MOUSE') ? '#f7b731' : '#4cc9f0';
+    queueCtx.fillStyle = '#1a2342';
+    queueCtx.strokeStyle = color;
+    queueCtx.lineWidth = 2;
+    roundedRect(queueCtx, x, y, 170, 50, 10);
+    queueCtx.fill(); queueCtx.stroke();
+    queueCtx.fillStyle = color; queueCtx.font = 'bold 13px monospace'; queueCtx.textAlign = 'center';
+    queueCtx.fillText(e, x + 85, y + 30);
+  });
+  queueCtx.fillStyle = '#9aa7cc'; queueCtx.font = '13px monospace'; queueCtx.textAlign = 'left';
+  queueCtx.fillText('El primero en entrar es el primero en procesarse con pygame.event.get()', 30, 280);
+  document.getElementById('queueSimInfo').textContent =
+    colaQueue.length === 0 ? 'Cola vacía' : `Cola: ${colaQueue.length} evento(s): ${colaQueue.join(' → ')}`;
+}
+function encolarEvento(t){ colaQueue.push(t); dibujarQueue(); }
+function procesarUnEvento(){
+  if(colaQueue.length === 0) return;
+  colaQueue.shift();
+  dibujarQueue();
+}
+function procesarTodosLosEventos(){ colaQueue = []; dibujarQueue(); }
+function vaciarCola(){ colaQueue = []; dibujarQueue(); }
+dibujarQueue();
+
+/* ================= SIM TECLADO ================= */
+const kbdSim = document.getElementById('kbdSim');
+const kbdCtx = kbdSim.getContext('2d');
+let kbdLog = [];
+function dibujarKbd(){
+  fondoBase(kbdCtx, 800, 300);
+  kbdCtx.fillStyle = '#e8ecf8'; kbdCtx.font = 'bold 16px monospace'; kbdCtx.textAlign = 'left';
+  kbdCtx.fillText('Consola de Thonny (salida):', 30, 40);
+  const inicio = Math.max(0, kbdLog.length - 6);
+  kbdLog.slice(inicio).forEach((l, i)=>{
+    kbdCtx.fillStyle = '#2ecc71'; kbdCtx.font = '14px monospace';
+    kbdCtx.fillText('> ' + l, 30, 80 + i * 26);
+  });
+  document.getElementById('kbdSimInfo').textContent =
+    kbdLog.length === 0 ? 'Consola vacía' : `Último mensaje: ${kbdLog[kbdLog.length-1]}`;
+}
+kbdSim.addEventListener('keydown', e=>{
+  if(e.key === ' '){ e.preventDefault(); kbdLog.push('Se presionó ESPACIO'); }
+  else if(e.key === 'Enter'){ kbdLog.push('Se presionó ENTER'); }
+  else if(e.key === 'Escape'){ kbdLog.push('Se presionó ESCAPE (se cerraría)'); }
+  else { kbdLog.push('Se presionó ' + e.key); }
+  dibujarKbd();
+});
+kbdSim.addEventListener('keyup', e=>{
+  if(e.key === ' '){ kbdLog.push('Se soltó ESPACIO (KEYUP)'); dibujarKbd(); }
+});
+kbdSim.addEventListener('click', ()=>kbdSim.focus());
+function limpiarLogKbd(){ kbdLog = []; dibujarKbd(); }
+dibujarKbd();
+
+/* ================= SIM COMPARACIÓN ================= */
+const cmpSim = document.getElementById('cmpSim');
+const cmpCtx = cmpSim.getContext('2d');
+let cmpPos = {x:100, y:150, w:50, h:50};
+let cmpEventosCount = 0, cmpPresionando = false;
+function dibujarCmp(){
+  fondoBase(cmpCtx, 800, 350);
+  // personaje
+  cmpCtx.fillStyle = '#32e664';
+  cmpCtx.fillRect(cmpPos.x, cmpPos.y, cmpPos.w, cmpPos.h);
+  cmpCtx.strokeStyle = '#fff'; cmpCtx.lineWidth = 2;
+  cmpCtx.strokeRect(cmpPos.x, cmpPos.y, cmpPos.w, cmpPos.h);
+  // etiquetas
+  cmpCtx.fillStyle = '#e8ecf8'; cmpCtx.font = 'bold 16px monospace'; cmpCtx.textAlign = 'left';
+  cmpCtx.fillText(`KEYDOWN detectados: ${cmpEventosCount}`, 30, 40);
+  cmpCtx.fillText(`get_pressed() activo: ${cmpPresionando ? 'SÍ' : 'no'}`, 30, 70);
+  cmpCtx.font = '13px monospace'; cmpCtx.fillStyle = '#9aa7cc';
+  cmpCtx.fillText('KEYDOWN = acción puntual (una vez) · get_pressed() = acción continua (mientras se mantiene)', 30, 320);
+  document.getElementById('cmpSimInfo').textContent =
+    `KEYDOWN: ${cmpEventosCount} · get_pressed(): ${cmpPresionando?'activo':'inactivo'}`;
+}
+cmpSim.addEventListener('keydown', e=>{
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();
+    cmpEventosCount++;
+    cmpPresionando = true;
+    if(e.key === 'ArrowLeft') cmpPos.x -= 15;
+    if(e.key === 'ArrowRight') cmpPos.x += 15;
+    if(e.key === 'ArrowUp') cmpPos.y -= 15;
+    if(e.key === 'ArrowDown') cmpPos.y += 15;
+    cmpPos.x = Math.max(0, Math.min(cmpPos.x, 750));
+    cmpPos.y = Math.max(0, Math.min(cmpPos.y, 300));
+    dibujarCmp();
+  }
+});
+cmpSim.addEventListener('keyup', e=>{
+  if(e.key.startsWith('Arrow')){
+    cmpPresionando = false;
+    dibujarCmp();
+  }
+});
+cmpSim.addEventListener('click', ()=>cmpSim.focus());
+function resetCmpSim(){ cmpPos = {x:100, y:150, w:50, h:50}; cmpEventosCount = 0; cmpPresionando = false; dibujarCmp(); }
+dibujarCmp();
+
+/* ================= SIM RATÓN ================= */
+const mouseSim = document.getElementById('mouseSim');
+const mouseCtx = mouseSim.getContext('2d');
+let mouseClics = [];
+let mouseCurrent = {x: 0, y: 0};
+function dibujarMouse(){
+  fondoBase(mouseCtx, 800, 400);
+  // dibujar círculos de clics izquierdos
+  mouseClics.filter(c=>c.button===1).forEach(c=>{
+    mouseCtx.fillStyle = '#ffdc00';
+    mouseCtx.beginPath(); mouseCtx.arc(c.x, c.y, 15, 0, Math.PI*2); mouseCtx.fill();
+  });
+  // clics derechos: cuadrados
+  mouseClics.filter(c=>c.button===3).forEach(c=>{
+    mouseCtx.fillStyle = '#f72585';
+    mouseCtx.fillRect(c.x - 15, c.y - 15, 30, 30);
+  });
+  // cursor
+  mouseCtx.strokeStyle = '#4cc9f0'; mouseCtx.lineWidth = 2;
+  mouseCtx.beginPath(); mouseCtx.arc(mouseCurrent.x, mouseCurrent.y, 8, 0, Math.PI*2); mouseCtx.stroke();
+  mouseCtx.fillStyle = '#e8ecf8'; mouseCtx.font = 'bold 16px monospace'; mouseCtx.textAlign = 'left';
+  mouseCtx.fillText(`Posición actual: (${Math.round(mouseCurrent.x)}, ${Math.round(mouseCurrent.y)})`, 20, 30);
+  document.getElementById('mouseSimInfo').textContent =
+    `pos=(${Math.round(mouseCurrent.x)}, ${Math.round(mouseCurrent.y)}) · clics=${mouseClics.length}`;
+}
+mouseSim.addEventListener('mousemove', e=>{
+  const r = mouseSim.getBoundingClientRect();
+  mouseCurrent.x = (e.clientX - r.left) * (800 / r.width);
+  mouseCurrent.y = (e.clientY - r.top) * (400 / r.height);
+  dibujarMouse();
+});
+mouseSim.addEventListener('mousedown', e=>{
+  const r = mouseSim.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (400 / r.height);
+  // button: 0 izquierdo, 1 central, 2 derecho
+  const button = e.button === 0 ? 1 : e.button === 2 ? 3 : 2;
+  mouseClics.push({x, y, button});
+  e.preventDefault();
+  dibujarMouse();
+});
+mouseSim.addEventListener('contextmenu', e=>e.preventDefault());
+function limpiarMouseSim(){ mouseClics = []; dibujarMouse(); }
+dibujarMouse();
+
+/* ================= SIM BOTÓN ================= */
+const btnSim = document.getElementById('btnSim');
+const btnCtx = btnSim.getContext('2d');
+let btnRect = {x: 300, y: 160, w: 200, h: 70};
+let btnMensaje = "Presiona INICIAR";
+let btnHover = false;
+function dibujarBtn(){
+  fondoBase(btnCtx, 800, 400);
+  // botón
+  btnCtx.fillStyle = btnHover ? '#46dc82' : '#28aa64';
+  btnCtx.strokeStyle = '#fff'; btnCtx.lineWidth = 2;
+  roundedRect(btnCtx, btnRect.x, btnRect.y, btnRect.w, btnRect.h, 12);
+  btnCtx.fill(); btnCtx.stroke();
+  // texto del botón
+  btnCtx.fillStyle = '#fff'; btnCtx.font = 'bold 24px monospace'; btnCtx.textAlign = 'center';
+  btnCtx.fillText('INICIAR', btnRect.x + btnRect.w/2, btnRect.y + btnRect.h/2 + 8);
+  // mensaje
+  btnCtx.fillStyle = '#ffdc00'; btnCtx.font = 'bold 22px monospace';
+  btnCtx.fillText(btnMensaje, 400, 300);
+  // indicador hover
+  btnCtx.fillStyle = '#9aa7cc'; btnCtx.font = '14px monospace';
+  btnCtx.fillText(btnHover ? 'hover: SÍ (collidepoint = True)' : 'hover: no', 400, 340);
+  document.getElementById('btnSimInfo').textContent =
+    `Mensaje: "${btnMensaje}" · hover=${btnHover}`;
+}
+btnSim.addEventListener('mousemove', e=>{
+  const r = btnSim.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (400 / r.height);
+  btnHover = x >= btnRect.x && x <= btnRect.x + btnRect.w && y >= btnRect.y && y <= btnRect.y + btnRect.h;
+  dibujarBtn();
+});
+btnSim.addEventListener('mousedown', e=>{
+  if(e.button !== 0) return;
+  const r = btnSim.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (400 / r.height);
+  if(x >= btnRect.x && x <= btnRect.x + btnRect.w && y >= btnRect.y && y <= btnRect.y + btnRect.h){
+    btnMensaje = "¡Juego iniciado!";
+    dibujarBtn();
+  }
+});
+function resetBtnSim(){ btnMensaje = "Presiona INICIAR"; btnHover = false; dibujarBtn(); }
+dibujarBtn();
+
+/* ================= SIM RUEDA ================= */
+const wheelSim = document.getElementById('wheelSim');
+const wheelCtx = wheelSim.getContext('2d');
+let wheelVal = 0, wheelLog = [];
+function dibujarWheel(){
+  fondoBase(wheelCtx, 800, 300);
+  wheelCtx.fillStyle = '#e8ecf8'; wheelCtx.font = 'bold 24px monospace'; wheelCtx.textAlign = 'center';
+  wheelCtx.fillText(`evento.y = ${wheelVal}`, 400, 80);
+  wheelCtx.font = '14px monospace'; wheelCtx.fillStyle = '#9aa7cc';
+  wheelCtx.fillText('Valor positivo = arriba · Valor negativo = abajo', 400, 110);
+  // barra de valor
+  wheelCtx.fillStyle = '#1a2342';
+  wheelCtx.fillRect(100, 140, 600, 40);
+  wheelCtx.strokeStyle = '#4cc9f0'; wheelCtx.lineWidth = 2;
+  wheelCtx.strokeRect(100, 140, 600, 40);
+  wheelCtx.strokeStyle = '#fff';
+  wheelCtx.beginPath(); wheelCtx.moveTo(400, 140); wheelCtx.lineTo(400, 180); wheelCtx.stroke();
+  // valor
+  const valX = 400 + wheelVal * 50;
+  wheelCtx.fillStyle = wheelVal > 0 ? '#2ecc71' : wheelVal < 0 ? '#f72585' : '#ffdc00';
+  wheelCtx.beginPath(); wheelCtx.arc(valX, 160, 14, 0, Math.PI*2); wheelCtx.fill();
+  // log
+  const inicio = Math.max(0, wheelLog.length - 3);
+  wheelLog.slice(inicio).forEach((l, i)=>{
+    wheelCtx.fillStyle = '#e8ecf8'; wheelCtx.font = '13px monospace'; wheelCtx.textAlign = 'left';
+    wheelCtx.fillText('> ' + l, 30, 220 + i * 22);
+  });
+  document.getElementById('wheelSimInfo').textContent =
+    wheelLog.length === 0 ? 'Valor inicial: 0' : `evento.y = ${wheelVal} · ${wheelLog[wheelLog.length-1]}`;
+}
+function simularRueda(valor){
+  wheelVal = valor;
+  wheelLog.push(valor > 0 ? 'Desplazamiento hacia arriba' : 'Desplazamiento hacia abajo');
+  dibujarWheel();
+}
+function resetWheelSim(){ wheelVal = 0; wheelLog = []; dibujarWheel(); }
+dibujarWheel();
+
+/* ================= SIM COMBO ================= */
+const comboSim = document.getElementById('comboSim');
+const comboCtx = comboSim.getContext('2d');
+let comboPersonaje = {x:80, y:175, w:50, h:50};
+let comboProyectiles = [];
+let comboAnim = null;
+function dibujarCombo(){
+  fondoBase(comboCtx, 800, 400);
+  comboCtx.fillStyle = '#32e664';
+  comboCtx.fillRect(comboPersonaje.x, comboPersonaje.y, comboPersonaje.w, comboPersonaje.h);
+  comboCtx.strokeStyle = '#fff'; comboCtx.lineWidth = 2;
+  comboCtx.strokeRect(comboPersonaje.x, comboPersonaje.y, comboPersonaje.w, comboPersonaje.h);
+  comboProyectiles.forEach(p=>{
+    comboCtx.fillStyle = '#ffdc00';
+    comboCtx.fillRect(p.x, p.y, 15, 10);
+  });
+  document.getElementById('comboSimInfo').textContent =
+    `personaje=(${comboPersonaje.x},${comboPersonaje.y}) · proyectiles=${comboProyectiles.length}`;
+}
+function comboBucle(){
+  // mover proyectiles
+  comboProyectiles.forEach(p=>{ p.x += 8; });
+  comboProyectiles = comboProyectiles.filter(p=>p.x < 800);
+  dibujarCombo();
+  comboAnim = requestAnimationFrame(comboBucle);
+}
+comboSim.addEventListener('keydown', e=>{
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();
+    if(e.key === 'ArrowLeft') comboPersonaje.x -= 10;
+    if(e.key === 'ArrowRight') comboPersonaje.x += 10;
+    if(e.key === 'ArrowUp') comboPersonaje.y -= 10;
+    if(e.key === 'ArrowDown') comboPersonaje.y += 10;
+    comboPersonaje.x = Math.max(0, Math.min(comboPersonaje.x, 750));
+    comboPersonaje.y = Math.max(0, Math.min(comboPersonaje.y, 350));
+    dibujarCombo();
+  }
+});
+comboSim.addEventListener('mousedown', e=>{
+  if(e.button !== 0) return;
+  comboProyectiles.push({
+    x: comboPersonaje.x + comboPersonaje.w,
+    y: comboPersonaje.y + comboPersonaje.h/2 - 5
+  });
+});
+comboSim.addEventListener('click', ()=>comboSim.focus());
+function resetComboSim(){
+  comboPersonaje = {x:80, y:175, w:50, h:50};
+  comboProyectiles = [];
+  dibujarCombo();
+}
+comboBucle();
+dibujarCombo();
+
+/* ================= SIM JOYSTICK ================= */
+const joySim = document.getElementById('joySim');
+const joyCtx = joySim.getContext('2d');
+function dibujarJoySim(){
+  const xRaw = +document.getElementById('joyX').value / 100;
+  const yRaw = +document.getElementById('joyY').value / 100;
+  const dead = +document.getElementById('joyDead').value;
+  const x = Math.abs(xRaw) < dead ? 0 : xRaw;
+  const y = Math.abs(yRaw) < dead ? 0 : yRaw;
+  fondoBase(joyCtx, 800, 350);
+  // base
+  const cx = 400, cy = 175, r = 120;
+  joyCtx.strokeStyle = '#2a3768'; joyCtx.lineWidth = 2;
+  joyCtx.beginPath(); joyCtx.arc(cx, cy, r, 0, Math.PI*2); joyCtx.stroke();
+  // zona muerta
+  joyCtx.strokeStyle = 'rgba(247,183,49,.5)'; joyCtx.setLineDash([5,5]);
+  joyCtx.beginPath(); joyCtx.arc(cx, cy, r * dead, 0, Math.PI*2); joyCtx.stroke();
+  joyCtx.setLineDash([]);
+  // cruz
+  joyCtx.strokeStyle = 'rgba(42,55,104,.8)';
+  joyCtx.beginPath(); joyCtx.moveTo(cx-r,cy); joyCtx.lineTo(cx+r,cy); joyCtx.stroke();
+  joyCtx.beginPath(); joyCtx.moveTo(cx,cy-r); joyCtx.lineTo(cx,cy+r); joyCtx.stroke();
+  // palanca
+  const px = cx + x * r;
+  const py = cy - y * r;
+  joyCtx.fillStyle = '#4cc9f0';
+  joyCtx.beginPath(); joyCtx.arc(px, py, 18, 0, Math.PI*2); joyCtx.fill();
+  joyCtx.strokeStyle = '#fff'; joyCtx.lineWidth = 2; joyCtx.stroke();
+  // etiquetas
+  joyCtx.fillStyle = '#e8ecf8'; joyCtx.font = 'bold 16px monospace'; joyCtx.textAlign = 'left';
+  joyCtx.fillText(`get_axis(0) = ${x.toFixed(2)}`, 30, 40);
+  joyCtx.fillText(`get_axis(1) = ${(-y).toFixed(2)}`, 30, 65);
+  joyCtx.fillText(`Zona muerta = ${dead}`, 30, 90);
+  document.getElementById('joySimInfo').textContent =
+    `Eje X: ${x.toFixed(2)} · Eje Y: ${(-y).toFixed(2)} · ${Math.abs(xRaw) < dead && Math.abs(yRaw) < dead ? 'posición neutral (zona muerta)' : 'movimiento activo'}`;
+}
+dibujarJoySim();
+
+/* ================= LAB 1 ================= */
+const lab1Sim = document.getElementById('lab1Sim');
+const lab1Ctx = lab1Sim.getContext('2d');
+let lab1Cola = [];
+function dibujarLab1(){
+  fondoBase(lab1Ctx, 800, 300);
+  lab1Ctx.fillStyle = '#e8ecf8'; lab1Ctx.font = 'bold 16px monospace'; lab1Ctx.textAlign = 'left';
+  lab1Ctx.fillText('Cola de eventos:', 30, 40);
+  lab1Cola.forEach((e, i)=>{
+    const x = 30 + (i % 5) * 150;
+    const y = 60 + Math.floor(i / 5) * 60;
+    const color = e === 'QUIT' ? '#f72585' : e.includes('KEY') ? '#7b61ff' : e.includes('MOUSE') ? '#f7b731' : '#4cc9f0';
+    lab1Ctx.fillStyle = '#1a2342';
+    lab1Ctx.strokeStyle = color; lab1Ctx.lineWidth = 2;
+    roundedRect(lab1Ctx, x, y, 140, 45, 8);
+    lab1Ctx.fill(); lab1Ctx.stroke();
+    lab1Ctx.fillStyle = color; lab1Ctx.font = 'bold 11px monospace'; lab1Ctx.textAlign = 'center';
+    lab1Ctx.fillText(e, x + 70, y + 27);
+  });
+  document.getElementById('lab1Info').textContent =
+    lab1Cola.length === 0 ? 'Cola vacía' : `Cola: ${lab1Cola.length} evento(s)`;
+}
+function lab1Encolar(t){ lab1Cola.push(t); dibujarLab1(); }
+function lab1Procesar(){ if(lab1Cola.length > 0) lab1Cola.shift(); dibujarLab1(); }
+function lab1Vaciar(){ lab1Cola = []; dibujarLab1(); }
+dibujarLab1();
+
+/* ================= LAB 2 ================= */
+const lab2Sim = document.getElementById('lab2Sim');
+const lab2Ctx = lab2Sim.getContext('2d');
+let lab2Pers = {x:100, y:200, w:50, h:50};
+let lab2Moneda = {x:400, y:200, r:20};
+let lab2Puntos = 0;
+let lab2Boton = {x: 620, y: 20, w: 150, h: 45};
+let lab2HoverBoton = false;
+function dibujarLab2(){
+  fondoBase(lab2Ctx, 800, 450);
+  // personaje
+  lab2Ctx.fillStyle = '#32e664';
+  lab2Ctx.fillRect(lab2Pers.x, lab2Pers.y, lab2Pers.w, lab2Pers.h);
+  lab2Ctx.strokeStyle = '#fff'; lab2Ctx.lineWidth = 2;
+  lab2Ctx.strokeRect(lab2Pers.x, lab2Pers.y, lab2Pers.w, lab2Pers.h);
+  // moneda
+  lab2Ctx.fillStyle = '#ffdc00';
+  lab2Ctx.beginPath(); lab2Ctx.arc(lab2Moneda.x, lab2Moneda.y, lab2Moneda.r, 0, Math.PI*2); lab2Ctx.fill();
+  lab2Ctx.strokeStyle = '#fff'; lab2Ctx.stroke();
+  // botón
+  lab2Ctx.fillStyle = lab2HoverBoton ? '#46dc82' : '#28aa64';
+  lab2Ctx.strokeStyle = '#fff'; lab2Ctx.lineWidth = 2;
+  roundedRect(lab2Ctx, lab2Boton.x, lab2Boton.y, lab2Boton.w, lab2Boton.h, 8);
+  lab2Ctx.fill(); lab2Ctx.stroke();
+  lab2Ctx.fillStyle = '#fff'; lab2Ctx.font = 'bold 16px monospace'; lab2Ctx.textAlign = 'center';
+  lab2Ctx.fillText('REINICIAR', lab2Boton.x + lab2Boton.w/2, lab2Boton.y + lab2Boton.h/2 + 5);
+  // marcador
+  lab2Ctx.fillStyle = '#e8ecf8'; lab2Ctx.font = 'bold 22px monospace'; lab2Ctx.textAlign = 'left';
+  lab2Ctx.fillText(`Puntos: ${lab2Puntos}`, 20, 35);
+  document.getElementById('lab2Info').textContent =
+    `x=${lab2Pers.x} · y=${lab2Pers.y} · puntos=${lab2Puntos}`;
+}
+function lab2Mover(dir){
+  const v = 10;
+  if(dir === 'left') lab2Pers.x -= v;
+  if(dir === 'right') lab2Pers.x += v;
+  if(dir === 'up') lab2Pers.y -= v;
+  if(dir === 'down') lab2Pers.y += v;
+  lab2Pers.x = Math.max(0, Math.min(lab2Pers.x, 800 - lab2Pers.w));
+  lab2Pers.y = Math.max(0, Math.min(lab2Pers.y, 450 - lab2Pers.h));
+  // colisión
+  const dx = lab2Pers.x + lab2Pers.w/2 - lab2Moneda.x;
+  const dy = lab2Pers.y + lab2Pers.h/2 - lab2Moneda.y;
+  if(Math.sqrt(dx*dx + dy*dy) < lab2Moneda.r + 25){
+    lab2Puntos += 1;
+    lab2Moneda.x = 100 + Math.random() * 600;
+    lab2Moneda.y = 100 + Math.random() * 300;
+  }
+  dibujarLab2();
+}
+lab2Sim.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); lab2Mover('left'); }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); lab2Mover('right'); }
+  if(e.key === 'ArrowUp'){ e.preventDefault(); lab2Mover('up'); }
+  if(e.key === 'ArrowDown'){ e.preventDefault(); lab2Mover('down'); }
+});
+lab2Sim.addEventListener('mousemove', e=>{
+  const r = lab2Sim.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (450 / r.height);
+  lab2HoverBoton = x >= lab2Boton.x && x <= lab2Boton.x + lab2Boton.w && y >= lab2Boton.y && y <= lab2Boton.y + lab2Boton.h;
+  dibujarLab2();
+});
+lab2Sim.addEventListener('mousedown', e=>{
+  if(e.button !== 0) return;
+  const r = lab2Sim.getBoundingClientRect();
+  const x = (e.clientX - r.left) * (800 / r.width);
+  const y = (e.clientY - r.top) * (450 / r.height);
+  if(x >= lab2Boton.x && x <= lab2Boton.x + lab2Boton.w && y >= lab2Boton.y && y <= lab2Boton.y + lab2Boton.h){
+    lab2Puntos = 0;
+    dibujarLab2();
+  }
+});
+lab2Sim.addEventListener('click', ()=>lab2Sim.focus());
+dibujarLab2();
+
+/* ================= EDITOR ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e;display:flex;justify-content:center;align-items:center;min-height:260px}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Qué instrucción devuelve los eventos pendientes y los retira de la cola?',
+    ops:['pygame.display.flip()','pygame.event.get()','pygame.key.get_pressed()','pygame.mouse.get_pos()'],
+    ok:1,
+    expl:'pygame.event.get() obtiene la lista de eventos pendientes y los elimina de la cola para que puedan procesarse.'
+  },
+  {
+    q:'Para mover un personaje de forma continua mientras el jugador mantiene presionada una flecha, ¿qué usas?',
+    ops:['evento.type == pygame.KEYDOWN','pygame.key.get_pressed() y teclas[pygame.K_LEFT]','pygame.mouse.get_pos()','evento.pos'],
+    ok:1,
+    expl:'get_pressed() devuelve el estado actual de todas las teclas. Es ideal para acciones continuas como caminar o correr.'
+  },
+  {
+    q:'Quieres comprobar si el jugador hizo clic izquierdo sobre un botón. ¿Qué combinación usas?',
+    ops:['evento.type == pygame.MOUSEBUTTONDOWN, evento.button == 1 y boton.collidepoint(evento.pos)','evento.type == pygame.KEYDOWN y evento.key == pygame.K_SPACE','pygame.mouse.get_pos() sin más','evento.rel'],
+    ok:0,
+    expl:'Primero verificas que sea MOUSEBUTTONDOWN, luego que el botón sea 1 (izquierdo) y finalmente que la posición esté dentro del rectángulo del botón con collidepoint().'
+  },
+  {
+    q:'¿Qué atributo del evento MOUSEMOTION indica el desplazamiento respecto a la posición anterior?',
+    ops:['evento.pos','evento.button','evento.rel','evento.y'],
+    ok:2,
+    expl:'evento.rel contiene el desplazamiento relativo (dx, dy) respecto a la posición anterior. evento.pos da la posición absoluta actual.'
+  },
+  {
+    q:'¿Qué hace la zona muerta (dead zone) en un joystick?',
+    ops:['Aumenta la velocidad de la palanca','Evita movimientos involuntarios por pequeñas variaciones de la palanca','Desactiva los botones del mando','Cambia el color del mando'],
+    ok:1,
+    expl:'Si abs(valor) < 0.15, el valor se interpreta como 0. Así se evitan movimientos no deseados causados por la sensibilidad de la palanca analógica.'
+  }
+];
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir sistemas de entrada completos.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario9', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario9');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAV MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>

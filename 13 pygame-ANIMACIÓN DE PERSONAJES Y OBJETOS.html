@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Animación de Personajes y Objetos en Pygame</title>
+<style>
+  :root{
+    --bg:#0f172a; --bg-2:#111c33; --surface:#1a2740; --surface-2:#22314f;
+    --border:#2e405f; --text:#e8eef8; --text-soft:#a9b8cf;
+    --accent:#22d3a6; --accent-2:#38bdf8; --accent-3:#fbbf24;
+    --danger:#f87171; --ok:#34d399; --purple:#a78bfa;
+    --radius:16px; --radius-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(1200px 600px at 10% -10%, #1e3a5f55, transparent),
+               radial-gradient(900px 500px at 100% 0%, #0e766e44, transparent), var(--bg);
+    color:var(--text); line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%}
+  ::selection{background:var(--accent);color:#04231c}
+
+  header.site{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .bar{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem}
+  .brand{display:flex;flex-direction:column;line-height:1.2}
+  .brand strong{font-size:1.15rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{color:var(--text-soft);font-size:.72rem}
+  .tema-chip{margin-left:auto;font-size:.78rem;color:var(--text-soft);border:1px solid var(--border);padding:.25rem .7rem;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .menu-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .8rem;font-size:1.1rem;cursor:pointer}
+  nav.main{max-width:1200px;margin:0 auto;padding:0 1.2rem 1rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  nav.main a{font-size:.85rem;color:var(--text-soft);padding:.35rem .75rem;border-radius:999px;border:1px solid transparent;transition:.2s}
+  nav.main a:hover,nav.main a:focus{color:var(--text);background:var(--surface);border-color:var(--border);text-decoration:none}
+  nav.main a.active{color:#04231c;background:var(--accent);font-weight:600}
+
+  main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0;scroll-margin-top:120px}
+  h2{font-size:1.7rem;margin-bottom:.4rem;letter-spacing:-.5px}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:1rem;display:block;margin-bottom:.2rem;letter-spacing:1px}
+  h3{font-size:1.2rem;margin:1.6rem 0 .6rem;color:var(--accent-2)}
+  h4{font-size:1.02rem;margin:1.1rem 0 .4rem;color:var(--accent)}
+  p{margin-bottom:.9rem;color:var(--text)}
+  .lead{font-size:1.08rem;color:var(--text-soft)}
+  ul,ol{margin:0 0 1rem 1.4rem}
+  li{margin-bottom:.35rem}
+  strong{color:#fff}
+  code{font-family:var(--mono);background:var(--surface-2);padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent-3)}
+
+  .hero{position:relative;overflow:hidden;border-radius:var(--radius);margin-top:1.5rem;padding:3.5rem 2rem;background:radial-gradient(700px 300px at 80% 20%, #22d3a633, transparent),radial-gradient(600px 400px at 10% 90%, #38bdf833, transparent),linear-gradient(135deg,#14243f,#0d1a30);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+  .hero .kicker{display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;border:1px solid var(--accent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1rem}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:.6rem;letter-spacing:-1px;background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .frase{color:var(--text-soft);font-size:1.1rem;max-width:680px;margin:0 auto 1.6rem}
+  .hero .frase em{color:var(--accent-3);font-style:normal}
+  .hero .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04231c;font-weight:700;padding:.85rem 2rem;border-radius:999px;border:none;cursor:pointer;font-size:1rem;transition:.25s;box-shadow:0 8px 24px #22d3a655}
+  .hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3a677}
+  .hero-art{margin:2rem auto 0;max-width:520px}
+
+  .grid{display:grid;gap:1.2rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card h4{margin-top:0}
+  .card .icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+
+  .box{border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1rem 0;border-left:5px solid var(--accent);background:var(--surface)}
+  .box .tag{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:.3rem}
+  .box.idea{border-color:var(--accent-2)} .box.idea .tag{color:var(--accent-2)}
+  .box.vida{border-color:var(--accent)} .box.vida .tag{color:var(--accent)}
+  .box.ojo{border-color:var(--danger)} .box.ojo .tag{color:var(--danger)}
+  .box.piensa{border-color:var(--accent-3)} .box.piensa .tag{color:var(--accent-3)}
+  .box.conexion{border-color:var(--purple)} .box.conexion .tag{color:var(--purple)}
+  .box.mentalidad{border-color:#fb7185} .box.mentalidad .tag{color:#fb7185}
+  .box.reto{border-color:#facc15} .box.reto .tag{color:#facc15}
+
+  pre{background:#0a1424;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#d6e4ff;margin:1rem 0;position:relative}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .code-label{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--accent);color:#04231c;padding:.15rem .5rem;border-radius:6px 6px 0 0;font-weight:700;letter-spacing:.5px}
+
+  table{width:100%;border-collapse:collapse;margin:1rem 0;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;font-size:.92rem}
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--surface-2);color:var(--accent-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1f2f4d}
+
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin:.7rem 0;overflow:hidden}
+  summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:.6rem;transition:.2s}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);font-size:1.1rem;transition:.2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  details[open] summary{background:var(--surface-2);color:var(--accent)}
+  details .content{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+
+  .quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;margin:1rem 0}
+  .quiz-q .qtext{font-weight:600;margin-bottom:.7rem}
+  .opts{display:grid;gap:.5rem}
+  .opt{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg-2);transition:.2s;font-size:.93rem}
+  .opt:hover{border-color:var(--accent-2);background:#1c2c48}
+  .opt input{accent-color:var(--accent);cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#0f3a2e}
+  .opt.incorrect{border-color:var(--danger);background:#3a1414}
+  .opt.locked{pointer-events:none;opacity:.85}
+  .fb{margin-top:.6rem;padding:.6rem .8rem;border-radius:8px;font-size:.88rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f3a2e;border:1px solid var(--ok);color:#a7f3d0}
+  .fb.no{background:#3a1414;border:1px solid var(--danger);color:#fecaca}
+  .diag-result{margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--accent-2);display:none}
+  .diag-result.show{display:block}
+  .btn{display:inline-block;background:var(--accent);color:#04231c;font-weight:700;padding:.65rem 1.4rem;border-radius:999px;border:none;cursor:pointer;font-size:.95rem;transition:.2s}
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#04231c}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  .lab{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent);border-radius:var(--radius);padding:1.4rem;margin:1.5rem 0;box-shadow:0 0 40px #22d3a622}
+  .lab-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .lab-head .badge{background:var(--accent);color:#04231c;font-weight:700;padding:.2rem .6rem;border-radius:6px;font-size:.75rem;font-family:var(--mono)}
+  .lab textarea{width:100%;min-height:150px;background:#0a1424;color:#d6e4ff;border:1px solid var(--border);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.85rem;resize:vertical}
+  .lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+  .lab .out{background:#0a1424;border:1px dashed var(--accent-2);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.88rem;min-height:2.5rem;color:var(--accent)}
+  .lab .stage{display:flex;justify-content:center;align-items:center;background:#0a1424;border-radius:8px;min-height:280px;margin:.7rem 0;border:1px solid var(--border);overflow:hidden;position:relative}
+  .anim-obj{position:absolute;display:flex;align-items:center;justify-content:center;font-size:3rem}
+  .slider-row{display:flex;align-items:center;gap:.8rem;margin:.4rem 0;font-size:.88rem}
+  .slider-row label{min-width:200px;color:var(--text-soft)}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row output{font-family:var(--mono);color:var(--accent-3);min-width:60px;text-align:right}
+  .sim-readout{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--accent-2);margin-top:.4rem}
+  .sim-readout span{background:var(--surface-2);padding:.25rem .6rem;border-radius:6px}
+
+  .progress-wrap{position:sticky;top:64px;z-index:90;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .progress-inner{max-width:1200px;margin:0 auto;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text-soft)}
+  .progress-bar{flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+
+  .rubric td:first-child{font-weight:600;color:var(--accent-2)}
+  .rubric .nivel{text-align:center;font-size:.82rem;padding:.5rem}
+  .nivel-exc{background:#0f3a2e;color:#a7f3d0}
+  .nivel-sat{background:#1e3a5f;color:#93c5fd}
+  .nivel-pro{background:#3f3a1e;color:#fde68a}
+  .nivel-ini{background:#3a1414;color:#fecaca}
+
+  .diary textarea{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.7rem;font-family:var(--font);font-size:.93rem;resize:vertical;min-height:70px;margin-bottom:.5rem}
+  .diary textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .diary label{font-weight:600;display:block;margin-bottom:.25rem;color:var(--accent-2)}
+
+  .game{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent-3);border-radius:var(--radius);padding:1.6rem;margin:1.5rem 0;box-shadow:0 0 40px #fbbf2422}
+  .game .game-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .game .game-head h3{margin:0}
+  .game .score{font-family:var(--mono);color:var(--accent-3);font-weight:700}
+  .game .progress-mini{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+  .game .progress-mini div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .game .q{font-size:1.05rem;font-weight:600;margin-bottom:.9rem}
+  .game .opts{display:grid;gap:.55rem}
+  .game .opt{font-size:.95rem}
+  .game .fb{display:none;margin-top:.8rem}
+  .game .fb.show{display:block}
+  .game .final{display:none;text-align:center;padding:1rem}
+  .game .final.show{display:block}
+  .game .final .big{font-size:2.4rem;font-family:var(--mono);color:var(--accent-3);font-weight:700}
+
+  footer{border-top:1px solid var(--border);background:#0a1222;padding:2rem 1.2rem;text-align:center;color:var(--text-soft);font-size:.88rem}
+  footer strong{color:var(--accent)}
+
+  @media(max-width:720px){
+    .menu-btn{display:block}
+    nav.main{display:none;flex-direction:column;padding-bottom:1rem}
+    nav.main.open{display:flex}
+    .tema-chip{display:none}
+    .hero{padding:2.2rem 1.2rem}
+    section{padding:2rem 0}
+    h2{font-size:1.4rem}
+    .progress-wrap{top:56px}
+    .slider-row label{min-width:120px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="tema-chip">Capítulo 13 · Animación de personajes y objetos</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <nav class="main" id="mainNav" aria-label="Navegación principal">
+    <a href="#portada">Portada</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#competencia">Competencia</a>
+    <a href="#activacion">Activación</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#laboratorio">Laboratorio</a>
+    <a href="#desafio">Desafío</a>
+    <a href="#evaluacion">Evaluación</a>
+    <a href="#cierre">Cierre</a>
+    <a href="#docente">Docente</a>
+  </nav>
+</header>
+
+<div class="progress-wrap" aria-hidden="true">
+  <div class="progress-inner">
+    <span>Tu recorrido</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<main>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div class="hero">
+    <span class="kicker">Capítulo 13 · Pygame</span>
+    <h1>Animación de personajes y objetos</h1>
+    <p class="frase">La animación es el <em>alma</em> del videojuego: convierte imágenes estáticas en personajes que caminan, saltan, atacan y respiran. Aprende a darles vida.</p>
+    <button class="btn" id="startBtn">Comenzar la aventura →</button>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 160" role="img" aria-label="Ilustración de una secuencia de animación con varios fotogramas y una barra de tiempo">
+        <defs>
+          <linearGradient id="ag1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+          <linearGradient id="ag2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+        </defs>
+        <rect x="20" y="40" width="60" height="70" rx="8" fill="url(#ag1)" opacity="1"/>
+        <rect x="95" y="40" width="60" height="70" rx="8" fill="url(#ag1)" opacity=".75"/>
+        <rect x="170" y="40" width="60" height="70" rx="8" fill="url(#ag1)" opacity=".5"/>
+        <rect x="245" y="40" width="60" height="70" rx="8" fill="url(#ag1)" opacity=".25"/>
+        <rect x="320" y="40" width="60" height="70" rx="8" fill="url(#ag2)"/>
+        <path d="M50 130 L350 130" stroke="#2e405f" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="130" r="6" fill="#22d3a6"/>
+        <circle cx="350" cy="130" r="6" fill="#fbbf24"/>
+        <text x="20" y="155" fill="#a9b8cf" font-family="monospace" font-size="11">fotograma 1 → 2 → 3 → 4 → loop</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box idea" style="margin-top:1.5rem">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0"><strong>Animar</strong> no es mover: es cambiar la apariencia a través del tiempo. Un personaje puede estar quieto y, aun así, estar animado (respirando, parpadeando). Aprende a distinguir animación de movimiento.</p>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:1.2rem">
+    <div class="card"><span class="icon">🎞️</span><h4>Comprender</h4><p style="margin:0;color:var(--text-soft)">Principios de la animación por fotogramas y velocidad de reproducción.</p></div>
+    <div class="card"><span class="icon">🔁</span><h4>Diferenciar</h4><p style="margin:0;color:var(--text-soft)">Animaciones continuas (loop) y de una sola ejecución.</p></div>
+    <div class="card"><span class="icon">🧩</span><h4>Sincronizar</h4><p style="margin:0;color:var(--text-soft)">Movimiento, estados y animación trabajando juntos.</p></div>
+    <div class="card"><span class="icon">🛠️</span><h4>Crear</h4><p style="margin:0;color:var(--text-soft)">Animaciones de reposo, caminar, salto, ataque y efectos visuales.</p></div>
+  </div>
+</section>
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar los principios de la animación por fotogramas en Pygame —secuencias de imágenes, control de velocidad con <code>dt</code>, animaciones continuas y de una sola ejecución, sincronización con el movimiento, estados, hojas de sprites y efectos visuales— mediante el análisis de ejemplos funcionales y la experimentación con código, para diseñar personajes y objetos animados con comportamiento coherente dentro de un videojuego, desarrollando pensamiento computacional, autonomía en la depuración y responsabilidad técnica al documentar las soluciones propias.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2><span class="num">02</span>Competencia a desarrollar</h2>
+  <div class="card" style="border-left:5px solid var(--accent)">
+    <p style="margin:0"><strong>Diseña, implementa y depura animaciones de personajes y objetos en un videojuego 2D con Pygame</strong>, integrando secuencias de fotogramas, control de velocidad con <code>dt</code>, animaciones continuas y de una sola ejecución, sincronización con el movimiento, sistemas de estados, hojas de sprites y efectos visuales, para resolver problemas concretos de representación visual y comportamiento, evidenciando pensamiento computacional, perseverancia ante el error y uso ético y responsable de los recursos tecnológicos.</p>
+  </div>
+  <div class="grid grid-3" style="margin-top:1rem">
+    <div class="card"><h4>Conceptual</h4><p style="margin:0;color:var(--text-soft)">Distingue animación y movimiento; comprende fotogramas, loops y velocidad.</p></div>
+    <div class="card"><h4>Procedimental</h4><p style="margin:0;color:var(--text-soft)">Programa animaciones continuas, de una sola ejecución, sincronizadas y con hojas de sprites.</p></div>
+    <div class="card"><h4>Actitudinal</h4><p style="margin:0;color:var(--text-soft)">Persevera, documenta, comparte y respeta el trabajo propio y el de sus compañeros.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2><span class="num">03</span>Activación de conocimientos previos</h2>
+  <p class="lead">Antes de programar, conectemos el tema con algo que vives cada día.</p>
+
+  <div class="card">
+    <h4>El cuaderno de dibujos animados</h4>
+    <p>¿Recuerdas cuando, de niño, dibujabas un muñeco en las esquinas de las páginas de tu cuaderno y luego lo hojeabas rápidamente? El muñeco parecía moverse. Eso es <strong>animación por fotogramas</strong>: muchas imágenes ligeramente distintas mostradas en secuencia.</p>
+    <p>Ahora imagina que tu muñeco tiene que caminar, saltar y atacar. Necesitarías <strong>varias secuencias</strong> de dibujos, una para cada acción, y un sistema que elija la secuencia correcta según lo que ocurra en el juego. <strong>¿Cómo organizarías todo eso?</strong></p>
+  </div>
+
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">Si un personaje está quieto pero su pecho sube y baja lentamente, ¿está animado o solo está moviéndose? ¿Qué diferencia hay entre <em>animación</em> y <em>movimiento</em>?</p>
+  </div>
+
+  <div class="box vida">
+    <span class="tag">EN LA VIDA REAL</span>
+    <p style="margin:0">Cuando ves una película de animación como las de Pixar o DreamWorks, cada segundo contiene 24 imágenes creadas por artistas. En un videojuego, la animación se genera en tiempo real: el programa elige qué imagen mostrar en cada instante según lo que hace el personaje.</p>
+  </div>
+
+  <h3>Pregunta detonante</h3>
+  <p>Si una animación de caminar tiene 4 fotogramas y cada uno se muestra durante 120 ms, ¿cuánto tarda un ciclo completo? ¿Qué ocurre si el juego corre a 30 FPS en una computadora y a 60 FPS en otra? Esta pregunta guiará todo el capítulo.</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2><span class="num">04</span>Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partes.</p>
+  <div id="diagContainer"></div>
+  <div class="diag-result" id="diagResult"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2><span class="num">05</span>Contenido y construcción del conocimiento</h2>
+  <p class="lead">Recorreremos todos los conceptos del capítulo, de los más simples a los más complejos. Abre cada bloque cuando estés listo.</p>
+
+  <!-- 13.1 -->
+  <details open>
+    <summary>13.1 · ¿Qué es la animación en un videojuego?</summary>
+    <div class="content">
+      <p>La animación consiste en mostrar una sucesión de imágenes para producir la sensación de movimiento o transformación. En un videojuego, esta técnica permite representar acciones que cambian con el tiempo.</p>
+      <p>Por ejemplo, un personaje que camina puede necesitar cuatro imágenes diferentes. Cada imagen representa una posición diferente del cuerpo del personaje. Al mostrarlas en secuencia, se crea la ilusión de que está caminando.</p>
+      <p>Este principio también se utiliza para animar objetos:</p>
+      <ul>
+        <li>Una moneda que gira.</li>
+        <li>Una llama que cambia de forma.</li>
+        <li>Una explosión que se expande.</li>
+        <li>Un cofre que se abre.</li>
+        <li>Un portal que emite energía.</li>
+        <li>Un objeto que pulsa o cambia de tamaño.</li>
+      </ul>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">La animación no necesariamente implica desplazamiento por la pantalla. Un personaje puede estar quieto y tener una animación de respiración, movimiento de brazos o parpadeo.</p>
+      </div>
+
+      <h4>Animación vs. movimiento</h4>
+      <p>Es importante distinguir dos conceptos:</p>
+      <ul>
+        <li><strong>Animación:</strong> cambio visual de un elemento a través del tiempo.</li>
+        <li><strong>Movimiento:</strong> cambio de posición de un elemento dentro del escenario.</li>
+      </ul>
+      <p>Ambos procesos pueden funcionar juntos, pero no son lo mismo.</p>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Puedes dar un ejemplo de animación sin movimiento? ¿Y de movimiento sin animación? Piensa en un personaje que se desliza como una estatua (movimiento sin animación) y en una fogata (animación sin movimiento).</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">La animación por fotogramas es la base de los dibujos animados, los videojuegos 2D y 3D, los GIF y hasta las interfaces de usuario modernas. Dominar este concepto te abre las puertas a muchas áreas creativas y tecnológicas.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.2 -->
+  <details>
+    <summary>13.2 · Principios básicos de la animación por fotogramas</summary>
+    <div class="content">
+      <p>La técnica más utilizada para animar personajes mediante sprites es la <strong>animación por fotogramas</strong>. Un <strong>fotograma</strong> es una imagen individual que representa un instante de una acción. Una animación está formada por varios fotogramas que se reproducen en un orden determinado.</p>
+      <p>Cuando termina el último fotograma, la animación puede volver al primero para comenzar nuevamente. Este comportamiento se conoce como <strong>ciclo de animación</strong> o <strong>loop</strong>.</p>
+
+      <h3>13.2.1 · Velocidad de reproducción</h3>
+      <p>La velocidad de una animación depende del tiempo que permanece visible cada fotograma. Por ejemplo, si cada imagen se muestra durante 100 milisegundos, una animación de cuatro fotogramas tarda aproximadamente 400 milisegundos en completar un ciclo.</p>
+      <table>
+        <thead><tr><th>Tiempo por fotograma</th><th>Efecto visual</th></tr></thead>
+        <tbody>
+          <tr><td>50 ms</td><td>Animación rápida</td></tr>
+          <tr><td>100 ms</td><td>Animación ágil</td></tr>
+          <tr><td>150 ms</td><td>Animación moderada</td></tr>
+          <tr><td>250 ms</td><td>Animación lenta</td></tr>
+          <tr><td>500 ms</td><td>Cambio de imagen pausado</td></tr>
+        </tbody>
+      </table>
+      <p>Estos valores son orientativos. La velocidad adecuada depende del tipo de acción. Una animación de explosión puede ser rápida, mientras que una animación de reposo puede tener cambios más lentos.</p>
+
+      <h3>13.2.2 · Fotogramas por segundo de una animación</h3>
+      <p>También podemos expresar la velocidad de reproducción en fotogramas por segundo. La fórmula es:</p>
+      <pre><code>FPS_animación = 1000 / intervalo_en_ms</code></pre>
+      <p>Por ejemplo, si cada fotograma se muestra durante 100 milisegundos:</p>
+      <pre><code>FPS_animación = 1000 / 100 = 10</code></pre>
+      <p>Esto significa que la animación muestra diez imágenes por segundo.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Es importante recordar que los <strong>FPS de la animación no son necesariamente los mismos que los FPS del videojuego</strong>. Un videojuego puede funcionar a 60 FPS mientras una animación cambia de imagen 10 veces por segundo.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Calcula mentalmente: si una animación tiene 6 fotogramas y cada uno dura 80 ms, ¿cuánto tarda un ciclo completo? ¿Cuántos FPS de animación tiene? (Respuesta: 480 ms y 12.5 FPS).</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">No existe una "velocidad correcta" universal. La velocidad de una animación se ajusta según la sensación que quieras transmitir: rápida para ataques, lenta para respiración, moderada para caminar. Experimenta hasta que se sienta natural.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.3 -->
+  <details>
+    <summary>13.3 · Preparación de los recursos de animación</summary>
+    <div class="content">
+      <p>Antes de programar una animación, es necesario organizar las imágenes que la componen. Existen dos formas habituales de almacenar los fotogramas:</p>
+      <ol>
+        <li>Utilizar archivos de imagen independientes.</li>
+        <li>Utilizar una hoja de sprites o <em>sprite sheet</em>.</li>
+      </ol>
+
+      <h3>13.3.1 · Archivos independientes</h3>
+      <p>Cada fotograma se almacena en un archivo diferente. Por ejemplo:</p>
+      <pre><code>imagenes/
+├── caminar_1.png
+├── caminar_2.png
+├── caminar_3.png
+├── caminar_4.png
+├── salto_1.png
+├── salto_2.png
+├── salto_3.png
+└── ataque_1.png</code></pre>
+      <p>Esta organización facilita sustituir o modificar imágenes individuales. Su principal desventaja es que se deben administrar varios archivos.</p>
+
+      <h3>13.3.2 · Hoja de sprites</h3>
+      <p>Una <strong>hoja de sprites</strong> es una imagen que contiene varios fotogramas organizados en filas o columnas. Cada sección de la hoja representa un fotograma diferente. Por ejemplo, una hoja puede organizarse así:</p>
+      <pre><code>+----------+----------+----------+----------+
+| Caminar 1| Caminar 2| Caminar 3| Caminar 4|
++----------+----------+----------+----------+
+| Saltar 1 | Saltar 2 | Saltar 3 | Caer 1   |
++----------+----------+----------+----------+
+| Ataque 1 | Ataque 2 | Ataque 3 | Ataque 4 |
++----------+----------+----------+----------+</code></pre>
+      <p>El programa debe recortar cada sección para obtener los fotogramas individuales. Esta técnica permite mantener las animaciones en un solo archivo y suele ser conveniente cuando el videojuego contiene muchos personajes.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Los archivos independientes son más fáciles de editar; las hojas de sprites son más eficientes para cargar y organizar. Elige según el tamaño y la complejidad de tu proyecto.</p>
+      </div>
+
+      <div class="box vida">
+        <span class="tag">EN LA VIDA REAL</span>
+        <p style="margin:0">Es como organizar tus fotos: puedes tenerlas en carpetas separadas por evento (archivos independientes) o en una sola hoja de contactos impresa (hoja de sprites). Cada formato tiene sus ventajas según el uso.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.4 -->
+  <details>
+    <summary>13.4 · Creación de una animación básica</summary>
+    <div class="content">
+      <p>Comenzaremos con una animación sencilla utilizando cuatro imágenes independientes. El objetivo será mostrar un personaje que cambia de apariencia de manera continua.</p>
+      <p>Para este ejemplo, prepara los siguientes archivos:</p>
+      <pre><code>imagenes/
+├── caminar_1.png
+├── caminar_2.png
+├── caminar_3.png
+└── caminar_4.png</code></pre>
+
+      <h4>Ejemplo 1: animación continua de un personaje</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Primera animación")
+
+# Cargar los fotogramas
+fotogramas = []
+
+for numero in range(1, 5):
+    imagen = pygame.image.load(
+        f"imagenes/caminar_{numero}.png"
+    ).convert_alpha()
+    imagen = pygame.transform.scale(
+        imagen, (100, 120)
+    )
+    fotogramas.append(imagen)
+
+# Configuración de la animación
+indice = 0
+tiempo = 0
+intervalo = 120
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Acumular tiempo
+    tiempo += dt
+
+    # Cambiar de fotograma
+    while tiempo >= intervalo:
+        indice = (indice + 1) % len(fotogramas)
+        tiempo -= intervalo
+
+    ventana.fill((180, 220, 245))
+
+    # Dibujar el fotograma actual
+    ventana.blit(
+        fotogramas[indice],
+        (350, 350)
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Explicación del código</h4>
+      <ul>
+        <li><strong>Carga de fotogramas:</strong> se utiliza una lista llamada <code>fotogramas</code> para almacenar las imágenes. Cada imagen se carga una sola vez, antes de iniciar el ciclo principal.</li>
+        <li><strong>Índice de animación:</strong> la variable <code>indice</code> indica cuál de las imágenes se está mostrando.</li>
+        <li><strong>Acumulación del tiempo:</strong> la variable <code>tiempo</code> almacena los milisegundos transcurridos.</li>
+        <li><strong>Cambio de imagen:</strong> cuando el tiempo acumulado alcanza el intervalo establecido, el índice aumenta y se selecciona el siguiente fotograma.</li>
+      </ul>
+      <p>La expresión:</p>
+      <pre><code>indice = (indice + 1) % len(fotogramas)</code></pre>
+      <p>permite volver al primer fotograma cuando se alcanza el último.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0"><strong>Control de tiempo:</strong> la variable <code>dt</code> contiene el tiempo transcurrido entre fotogramas del ciclo principal. Esto permite que la animación mantenga una velocidad más estable aunque cambien los FPS del videojuego.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Observa el uso de <code>while tiempo >= intervalo</code> en lugar de <code>if</code>. Esto permite "recuperar" el tiempo sobrante cuando un fotograma tarda más de lo esperado, manteniendo la animación precisa.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Cambia <code>intervalo</code> a 60 y a 300. Observa cómo cambia la velocidad de la animación. ¿Qué intervalo te parece más natural para un personaje que camina?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.5 -->
+  <details>
+    <summary>13.5 · Animaciones continuas y animaciones de una sola ejecución</summary>
+    <div class="content">
+      <p>No todas las animaciones deben repetirse indefinidamente. Por ejemplo:</p>
+      <ul>
+        <li>Caminar suele repetirse mientras el personaje se desplaza.</li>
+        <li>Respirar puede repetirse cuando el personaje está quieto.</li>
+        <li>Una explosión normalmente se reproduce una sola vez.</li>
+        <li>Una animación de ataque debe terminar cuando concluye la acción.</li>
+        <li>Una puerta puede reproducir una animación de apertura y detenerse.</li>
+      </ul>
+      <p>Por esta razón, conviene diferenciar dos tipos de animaciones:</p>
+      <ul>
+        <li><strong>Animación continua:</strong> vuelve al primer fotograma después de mostrar el último.</li>
+        <li><strong>Animación de una sola ejecución:</strong> termina cuando se muestra el último fotograma.</li>
+      </ul>
+
+      <h4>Ejemplo 2: animación de explosión sin repetición</h4>
+      <p>Supongamos que tenemos cuatro imágenes:</p>
+      <pre><code>imagenes/
+├── explosion_1.png
+├── explosion_2.png
+├── explosion_3.png
+└── explosion_4.png</code></pre>
+      <p>El siguiente programa reproduce la explosión una sola vez.</p>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Animación de explosión")
+
+# Cargar fotogramas
+explosion = []
+
+for numero in range(1, 5):
+    imagen = pygame.image.load(
+        f"imagenes/explosion_{numero}.png"
+    ).convert_alpha()
+    imagen = pygame.transform.scale(
+        imagen, (120, 120)
+    )
+    explosion.append(imagen)
+
+indice = 0
+tiempo = 0
+intervalo = 100
+
+terminada = False
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    if not terminada:
+        tiempo += dt
+        while tiempo >= intervalo and not terminada:
+            tiempo -= intervalo
+            indice += 1
+            if indice >= len(explosion):
+                indice = len(explosion) - 1
+                terminada = True
+
+    ventana.fill((30, 30, 40))
+
+    if not terminada:
+        ventana.blit(
+            explosion[indice],
+            (340, 240)
+        )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>En este ejemplo, la variable <code>terminada</code> permite saber si la animación ha llegado a su final. Cuando se alcanza el último fotograma, el programa deja de avanzar y la explosión desaparece. Este comportamiento es útil para efectos visuales que no deben repetirse.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0"><strong>Aplicación en videojuegos:</strong> una vez que una explosión termina, se puede eliminar el sprite correspondiente del grupo para liberar recursos y evitar que permanezca innecesariamente en el escenario.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Qué otras animaciones de tu videojuego favorito son de una sola ejecución? ¿Y cuáles son continuas? Piensa en un ataque especial, una puerta que se abre, una moneda que gira…</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Saber cuándo una animación debe terminar es tan importante como saber cuándo debe repetirse. Un ataque que se repite indefinidamente o una explosión que nunca desaparece rompen la experiencia del jugador.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.6 -->
+  <details>
+    <summary>13.6 · Sincronización entre movimiento y animación</summary>
+    <div class="content">
+      <p>Una de las características más importantes de una animación de personaje es que debe coincidir con su movimiento. Por ejemplo, cuando un personaje camina, las imágenes deben representar el desplazamiento de sus piernas. Cuando deja de moverse, debe mostrar una animación de reposo.</p>
+      <p>Si el personaje continúa reproduciendo la animación de caminar mientras está quieto, el resultado puede parecer poco natural. Para resolverlo, podemos relacionar el estado del personaje con la animación que debe utilizarse.</p>
+
+      <table>
+        <thead><tr><th>Situación</th><th>Animación</th></tr></thead>
+        <tbody>
+          <tr><td>No se pulsa ninguna tecla</td><td>Reposo</td></tr>
+          <tr><td>Se desplaza lentamente</td><td>Caminar</td></tr>
+          <tr><td>Se desplaza rápidamente</td><td>Correr</td></tr>
+          <tr><td>Se encuentra en el aire</td><td>Saltar o caer</td></tr>
+          <tr><td>Ejecuta un ataque</td><td>Ataque</td></tr>
+          <tr><td>Recibe un impacto</td><td>Daño</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Ejemplo 3: animación sincronizada con el movimiento</h4>
+      <p>En este ejemplo utilizaremos dos conjuntos de imágenes:</p>
+      <pre><code>imagenes/
+├── reposo.png
+├── caminar_1.png
+├── caminar_2.png
+└── caminar_3.png</code></pre>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento y animación")
+
+# Cargar imagen de reposo
+reposo = pygame.image.load(
+    "imagenes/reposo.png"
+).convert_alpha()
+
+reposo = pygame.transform.scale(
+    reposo, (80, 100)
+)
+
+# Cargar animación de caminar
+caminar = []
+
+for numero in range(1, 4):
+    imagen = pygame.image.load(
+        f"imagenes/caminar_{numero}.png"
+    ).convert_alpha()
+    imagen = pygame.transform.scale(
+        imagen, (80, 100)
+    )
+    caminar.append(imagen)
+
+# Propiedades del personaje
+x = 350
+y = 400
+
+velocidad = 250
+
+indice = 0
+tiempo = 0
+intervalo = 120
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    movimiento = 0
+
+    if teclas[pygame.K_LEFT]:
+        movimiento = -1
+
+    if teclas[pygame.K_RIGHT]:
+        movimiento = 1
+
+    # Actualizar posición
+    x += movimiento * velocidad * dt / 1000
+
+    x = max(0, min(x, 720))
+
+    # Seleccionar animación
+    if movimiento != 0:
+
+        tiempo += dt
+
+        while tiempo >= intervalo:
+            indice = (indice + 1) % len(caminar)
+            tiempo -= intervalo
+
+        imagen_actual = caminar[indice]
+
+    else:
+        imagen_actual = reposo
+        indice = 0
+        tiempo = 0
+
+    ventana.fill((180, 220, 245))
+
+    ventana.blit(
+        imagen_actual,
+        (round(x), y)
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Análisis del ejemplo</h4>
+      <ol>
+        <li>El programa comprueba si se pulsa una tecla de dirección.</li>
+        <li>Si hay movimiento, actualiza la posición del personaje.</li>
+        <li>Activa la secuencia de imágenes de caminar.</li>
+        <li>Si el jugador deja de moverse, selecciona la imagen de reposo.</li>
+        <li>El tiempo controla la velocidad de reproducción.</li>
+      </ol>
+      <p>De esta manera, la apariencia del personaje responde a lo que ocurre dentro del videojuego.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Observa que cuando el personaje vuelve al reposo, se reinician <code>indice</code> y <code>tiempo</code>. Esto evita que la animación de caminar "salte" a un fotograma extraño al reanudarse.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Añade una animación de "correr" que se active cuando el jugador mantenga presionada la tecla Shift además de la flecha. Pista: necesitas un tercer conjunto de imágenes y una condición extra.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.7 -->
+  <details>
+    <summary>13.7 · Animación de salto</summary>
+    <div class="content">
+      <p>El salto es una de las acciones más comunes en los videojuegos de plataformas. Para representarlo correctamente, debemos considerar dos aspectos:</p>
+      <ul>
+        <li>El desplazamiento vertical del personaje.</li>
+        <li>La animación que representa su posición durante el salto.</li>
+      </ul>
+      <p>Una animación de salto puede tener tres momentos:</p>
+      <ol>
+        <li>Inicio del salto.</li>
+        <li>Ascenso y permanencia en el aire.</li>
+        <li>Descenso y aterrizaje.</li>
+      </ol>
+      <p>La posición vertical del personaje puede actualizarse mediante una velocidad vertical y una aceleración que representa la gravedad. La velocidad vertical cambia durante el salto, lo que produce el movimiento de ascenso y descenso.</p>
+
+      <h4>Ejemplo 4: personaje con salto y animación</h4>
+      <p>Para este ejemplo utilizaremos:</p>
+      <pre><code>imagenes/
+├── reposo.png
+├── salto_1.png
+├── salto_2.png
+└── salto_3.png</code></pre>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Personaje saltando")
+
+# Cargar imágenes
+reposo = pygame.image.load(
+    "imagenes/reposo.png"
+).convert_alpha()
+
+reposo = pygame.transform.scale(
+    reposo, (80, 100)
+)
+
+saltos = []
+
+for numero in range(1, 4):
+    imagen = pygame.image.load(
+        f"imagenes/salto_{numero}.png"
+    ).convert_alpha()
+    imagen = pygame.transform.scale(
+        imagen, (80, 100)
+    )
+    saltos.append(imagen)
+
+# Propiedades
+x = 350
+y = 400
+
+suelo = 400
+
+velocidad_y = 0
+gravedad = 900
+fuerza_salto = -450
+
+en_salto = False
+
+indice = 0
+tiempo = 0
+intervalo = 100
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and not en_salto:
+                velocidad_y = fuerza_salto
+                en_salto = True
+                indice = 0
+                tiempo = 0
+
+    # Movimiento vertical
+    if en_salto:
+        velocidad_y += gravedad * dt
+        y += velocidad_y * dt
+
+        # Seleccionar fotograma
+        tiempo += dt * 1000
+        if tiempo >= intervalo:
+            indice = min(indice + 1, 2)
+            tiempo = 0
+
+        # Aterrizaje
+        if y >= suelo:
+            y = suelo
+            velocidad_y = 0
+            en_salto = False
+
+    # Elegir imagen
+    if en_salto:
+        imagen_actual = saltos[indice]
+    else:
+        imagen_actual = reposo
+
+    ventana.fill((180, 220, 245))
+
+    pygame.draw.rect(
+        ventana,
+        (70, 170, 80),
+        (0, 500, 800, 100)
+    )
+
+    ventana.blit(
+        imagen_actual,
+        (x, round(y))
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ul>
+        <li>La barra espaciadora inicia el salto.</li>
+        <li>La gravedad modifica la velocidad vertical.</li>
+        <li>El personaje asciende y después desciende.</li>
+        <li>Los fotogramas representan las diferentes fases del salto.</li>
+        <li>Cuando el personaje llega al suelo, recupera la imagen de reposo.</li>
+      </ul>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Importante:</strong> el ejemplo utiliza un suelo fijo y no contempla colisiones con plataformas intermedias. En un videojuego de plataformas completo, el aterrizaje debe determinarse mediante las colisiones con las superficies del escenario.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Por qué la animación de salto tiene 3 fotogramas y no 4? ¿Qué fases del salto representa cada uno? ¿Añadirías un cuarto fotograma para el aterrizaje?</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">La animación de salto combina dos conceptos que ya conoces: gravedad (capítulo 10) y animación por fotogramas (este capítulo). Los videojuegos de plataformas como Mario o Celeste dependen de esta combinación perfecta.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.8 -->
+  <details>
+    <summary>13.8 · Animación de ataque</summary>
+    <div class="content">
+      <p>Los videojuegos de acción y aventura suelen incluir ataques realizados por los personajes. Un ataque puede representarse mediante una secuencia de imágenes que muestra cómo el personaje prepara, ejecuta y termina la acción.</p>
+      <p>Una secuencia sencilla puede tener los siguientes fotogramas:</p>
+      <ul>
+        <li>Preparación del ataque.</li>
+        <li>Movimiento del arma.</li>
+        <li>Momento de impacto.</li>
+        <li>Recuperación de la posición inicial.</li>
+      </ul>
+      <p>A diferencia de caminar, una animación de ataque normalmente debe reproducirse <strong>una sola vez</strong> y no debe interrumpirse fácilmente.</p>
+
+      <h4>Ejemplo 5: ataque con una secuencia de imágenes</h4>
+      <p>Utilizaremos los archivos:</p>
+      <pre><code>imagenes/
+├── reposo.png
+├── ataque_1.png
+├── ataque_2.png
+├── ataque_3.png
+└── ataque_4.png</code></pre>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Animación de ataque")
+
+reposo = pygame.image.load(
+    "imagenes/reposo.png"
+).convert_alpha()
+
+reposo = pygame.transform.scale(
+    reposo, (100, 120)
+)
+
+ataque = []
+
+for numero in range(1, 5):
+    imagen = pygame.image.load(
+        f"imagenes/ataque_{numero}.png"
+    ).convert_alpha()
+    imagen = pygame.transform.scale(
+        imagen, (100, 120)
+    )
+    ataque.append(imagen)
+
+estado = "reposo"
+
+indice = 0
+tiempo = 0
+intervalo = 100
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+
+            if evento.key == pygame.K_SPACE:
+                if estado == "reposo":
+                    estado = "ataque"
+                    indice = 0
+                    tiempo = 0
+
+    # Actualizar ataque
+    if estado == "ataque":
+
+        tiempo += dt
+
+        while tiempo >= intervalo and estado == "ataque":
+
+            tiempo -= intervalo
+            indice += 1
+
+            if indice >= len(ataque):
+                estado = "reposo"
+                indice = 0
+
+    # Seleccionar imagen
+    if estado == "ataque":
+        imagen_actual = ataque[indice]
+    else:
+        imagen_actual = reposo
+
+    ventana.fill((180, 220, 245))
+
+    ventana.blit(
+        imagen_actual,
+        (350, 350)
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>El personaje comienza en estado de reposo. Cuando el jugador pulsa la barra espaciadora, se inicia la animación de ataque. El programa muestra los fotogramas en orden y, cuando llega al final, regresa automáticamente al estado de reposo.</p>
+      <p>Este procedimiento puede ampliarse para incluir daño a los enemigos, efectos visuales y sonidos.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0"><strong>Recomendación:</strong> si se desea que el ataque no pueda interrumpirse, las acciones de movimiento deben limitarse mientras el personaje se encuentre en el estado de ataque. Esto se puede controlar mediante las reglas del sistema de estados.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Modifica el código para que el ataque se pueda interrumpir presionando la tecla Escape. ¿Qué ocurre con el estado y la animación? ¿Es una buena idea permitir esto en un juego real?</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Los estados son la columna vertebral de la lógica de un personaje. Cada estado tiene sus propias reglas: qué animación mostrar, qué acciones permitir, cuándo terminar. Diseñar bien los estados es diseñar bien el juego.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 13.9 -->
+  <details>
+    <summary>13.9 · Animación utilizando una hoja de sprites</summary>
+    <div class="content">
+      <p>Una hoja de sprites permite almacenar varios fotogramas dentro de una imagen. Para utilizarla, debemos recortar cada sección de la imagen y obtener una superficie independiente. Pygame proporciona el método <code>subsurface()</code> para crear una superficie que representa una región de otra superficie.</p>
+      <p>Supongamos que tenemos una hoja de sprites formada por cuatro fotogramas horizontales. Cada fotograma tiene un tamaño de 64 por 64 píxeles.</p>
+
+      <h4>Ejemplo 6: extraer fotogramas de una hoja de sprites</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Hoja de sprites")
+
+# Cargar hoja de sprites
+hoja = pygame.image.load(
+    "imagenes/hoja_caminar.png"
+).convert_alpha()
+
+ANCHO_FOTOGRAMA = 64
+ALTO_FOTOGRAMA = 64
+
+fotogramas = []
+
+for numero in range(4):
+
+    rectangulo = pygame.Rect(
+        numero * ANCHO_FOTOGRAMA,
+        0,
+        ANCHO_FOTOGRAMA,
+        ALTO_FOTOGRAMA
+    )
+
+    imagen = hoja.subsurface(rectangulo).copy()
+
+    imagen = pygame.transform.scale(
+        imagen, (128, 128)
+    )
+
+    fotogramas.append(imagen)
+
+indice = 0
+tiempo = 0
+intervalo = 120
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    tiempo += dt
+
+    while tiempo >= intervalo:
+        indice = (indice + 1) % len(fotogramas)
+        tiempo -= intervalo
+
+    ventana.fill((190, 220, 245))
+
+    ventana.blit(
+        fotogramas[indice],
+        (350, 350)
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ul>
+        <li><code>pygame.Rect(x, y, ancho, alto)</code> define la región de la hoja que se quiere extraer.</li>
+        <li><code>hoja.subsurface(rectangulo)</code> crea una superficie que representa esa región.</li>
+        <li><code>.copy()</code> crea una copia independiente, para que los cambios posteriores no afecten a la hoja original.</li>
+        <li><code>pygame.transform.scale()</code> adapta el tamaño del fotograma extraído.</li>
+        <li>El resto del código es similar al Ejemplo 1: acumular tiempo y cambiar de fotograma.</li>
+      </ul>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Las hojas de sprites son la forma más eficiente de organizar muchas animaciones. Un solo archivo puede contener todos los fotogramas de todos los estados de un personaje. Los motores profesionales las usan masivamente.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Al extraer un fotograma con <code>subsurface()</code>, es importante usar <code>.copy()</code>. Si no lo haces, el fotograma extraído sigue vinculado a la hoja original y puede comportarse de forma inesperada.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Si tu hoja de sprites tiene 4 columnas y 3 filas, ¿cómo extraerías el fotograma de la fila 2, columna 3? Pista: el rectángulo debe empezar en <code>(2 * ANCHO_FOTOGRAMA, 1 * ALTO_FOTOGRAMA)</code>.</p>
+      </div>
+    </div>
+  </details>
+
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2><span class="num">06</span>Laboratorio práctico de experimentación</h2>
+  <p class="lead">Modifica los parámetros y observa el comportamiento de las animaciones en tiempo real. No hay respuestas incorrectas: experimenta, compara y reflexiona.</p>
+
+  <!-- Simulador de animación -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">SIMULADOR</span>
+      <h3 style="margin:0">Animación continua vs. una sola ejecución</h3>
+    </div>
+    <p>Este simulador muestra cómo se comportan una animación continua (loop) y una animación de una sola ejecución (como una explosión). Ajusta los controles y observa.</p>
+
+    <div class="stage" id="animStage">
+      <div class="anim-obj" id="animObj" style="left:25%;top:50%;transform:translate(-50%,-50%)">🚶</div>
+      <div class="anim-obj" id="animObj2" style="left:75%;top:50%;transform:translate(-50%,-50%)">💥</div>
+    </div>
+
+    <div class="slider-row">
+      <label for="animInterval">Intervalo por fotograma (ms):</label>
+      <input type="range" id="animInterval" min="50" max="500" value="120" step="10">
+      <output id="animIntervalOut">120</output>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="animPlay">▶ Iniciar animaciones</button>
+      <button class="btn ghost" id="animReset">↺ Reiniciar</button>
+      <button class="btn ghost" id="animExplode">💥 Lanzar explosión</button>
+    </div>
+
+    <div class="sim-readout">
+      <span id="animReadLoop">Loop: fotograma 0</span>
+      <span id="animReadOnce">Explosión: inactiva</span>
+      <span id="animReadFps">FPS animación: 8.3</span>
+    </div>
+    <div class="out" id="animOut">Listo. Presiona «Iniciar animaciones» para ver el comportamiento.</div>
+
+    <details style="margin-top:1rem">
+      <summary>Instrucciones y preguntas de análisis</summary>
+      <div class="content">
+        <p><strong>Propósito:</strong> comparar visualmente una animación continua (que se repite) con una animación de una sola ejecución (que termina y desaparece).</p>
+        <ol>
+          <li>Inicia las animaciones. Observa cómo el personaje de la izquierda cambia de fotograma continuamente.</li>
+          <li>Presiona «Lanzar explosión». Observa cómo la explosión de la derecha se reproduce una sola vez y desaparece.</li>
+          <li>Cambia el intervalo a 50 ms y a 500 ms. ¿Cómo cambia la velocidad de ambas animaciones?</li>
+          <li>¿Qué ocurre si lanzas la explosión mientras la animación continua está en marcha? ¿Pueden convivir ambas?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- Laboratorio de código -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">CÓDIGO</span>
+      <h3 style="margin:0">Laboratorio de experimentación con código</h3>
+    </div>
+    <p>Edita el código y presiona «Ejecutar». Se mostrará el resultado de operaciones numéricas sencillas sobre los valores que definas. (Este laboratorio es seguro: no ejecuta código arbitrario; solo evalúa variables numéricas que declares).</p>
+
+    <div class="code-label">PYTHON (simulado)</div>
+    <textarea id="codeInput" spellcheck="false">fotogramas = 4
+intervalo = 120
+tiempo = 1000
+ciclo = fotogramas * intervalo
+cambios = tiempo / intervalo
+print("Duración de un ciclo:", ciclo, "ms")
+print("Cambios de fotograma en 1 segundo:", cambios)
+print("FPS de la animación:", 1000 / intervalo)</textarea>
+
+    <div class="controls">
+      <button class="btn" id="runCode">▶ Ejecutar</button>
+      <button class="btn ghost" id="resetCode">↺ Restablecer</button>
+    </div>
+    <div class="out" id="codeOut">Salida del programa…</div>
+
+    <details style="margin-top:1rem">
+      <summary>¿Qué puedo probar aquí?</summary>
+      <div class="content">
+        <p>Este laboratorio reconoce líneas con la forma <code>variable = número</code> o <code>variable = expresión simple</code> (suma, resta, multiplicación, división de variables numéricas) y líneas <code>print(...)</code>. Por ejemplo:</p>
+        <pre><code>fotogramas = 4
+intervalo = 120
+tiempo = 1000
+ciclo = fotogramas * intervalo
+cambios = tiempo / intervalo
+print("Duración de un ciclo:", ciclo, "ms")
+print("Cambios de fotograma en 1 segundo:", cambios)
+print("FPS de la animación:", 1000 / intervalo)</code></pre>
+        <p>Prueba cambiando <code>intervalo</code> a 60 y a 250, y observa cómo cambian los FPS de la animación y los cambios por segundo. Luego agrega <code>fotogramas = 6</code> y calcula la nueva duración del ciclo.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- DESAFÍO INTEGRADOR -->
+<section id="desafio">
+  <h2><span class="num">07</span>Desafío integrador</h2>
+  <p class="lead">Un proyecto que integra todo lo aprendido. Construye, experimenta, depura y demuestra.</p>
+
+  <div class="card">
+    <h4>Nombre: «Personaje animado con múltiples estados»</h4>
+    <p><strong>Problema:</strong> Un estudiante de bachillerato quiere crear un videojuego en el que un personaje principal pueda estar en reposo, caminar, saltar y atacar. Cada acción debe tener su propia animación, y las animaciones deben sincronizarse con el movimiento y los estados del personaje. El personaje debe moverse con las flechas y la barra espaciadora, y las animaciones deben ser independientes de los FPS.</p>
+    <p><strong>Objetivo:</strong> Implementar en Pygame un sistema de animaciones para un personaje con estados (reposo, caminar, salto, ataque), usando listas de fotogramas, control de tiempo con <code>dt</code>, sincronización con el movimiento y transiciones entre estados.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>proyecto_animacion.py</code> ejecutable, con el personaje animado funcionando en todos sus estados.</p>
+  </div>
+
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Crea un archivo llamado <code>proyecto_animacion.py</code> en Thonny o en tu editor preferido.</li>
+    <li>Organiza tus imágenes en una carpeta <code>imagenes/</code> con los archivos necesarios: <code>reposo.png</code>, <code>caminar_1.png</code> a <code>caminar_4.png</code>, <code>salto_1.png</code> a <code>salto_3.png</code>, <code>ataque_1.png</code> a <code>ataque_4.png</code>.</li>
+    <li>Copia el código completo que se presenta abajo.</li>
+    <li>Ejecútalo y verifica que el personaje se mueva con las flechas, salte con la barra espaciadora, ataque con la tecla A y que cada estado muestre su animación correspondiente.</li>
+    <li>Modifica al menos <strong>tres parámetros</strong> (intervalo de animación, velocidad, gravedad) y documenta en tu diario qué cambió y por qué.</li>
+    <li>Añade <strong>una mejora creativa</strong>: por ejemplo, una animación de daño, un efecto visual al atacar, o un segundo personaje con animaciones propias.</li>
+    <li>Entrega el código final y una breve reflexión (150-200 palabras) explicando cómo resolviste los problemas que aparecieron.</li>
+  </ol>
+
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Animaciones separadas para reposo, caminar, salto y ataque.</li>
+    <li>Control de la animación mediante <code>dt</code> y un acumulador de tiempo.</li>
+    <li>Animación de ataque de una sola ejecución (no se repite).</li>
+    <li>Sincronización entre movimiento y animación.</li>
+    <li>Transiciones limpias entre estados.</li>
+    <li>Límites del escenario respetados.</li>
+    <li>Código comentado y legible.</li>
+  </ul>
+
+  <h3>Evidencias de aprendizaje</h3>
+  <ul>
+    <li>Archivo <code>.py</code> ejecutable.</li>
+    <li>Captura de pantalla o video corto del funcionamiento.</li>
+    <li>Diario de aprendizaje con los cambios realizados y la reflexión final.</li>
+  </ul>
+
+  <div class="code-label">CÓDIGO COMPLETO DEL PROYECTO</div>
+  <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Personaje animado con múltiples estados")
+
+# Cargar animaciones
+def cargar_animacion(prefijo, cantidad, tamano=(80, 100)):
+    fotogramas = []
+    for numero in range(1, cantidad + 1):
+        imagen = pygame.image.load(
+            f"imagenes/{prefijo}_{numero}.png"
+        ).convert_alpha()
+        imagen = pygame.transform.scale(imagen, tamano)
+        fotogramas.append(imagen)
+    return fotogramas
+
+reposo = pygame.image.load(
+    "imagenes/reposo.png"
+).convert_alpha()
+reposo = pygame.transform.scale(reposo, (80, 100))
+
+caminar = cargar_animacion("caminar", 4)
+salto = cargar_animacion("salto", 3)
+ataque = cargar_animacion("ataque", 4)
+
+# Propiedades del personaje
+x = 350
+y = 400
+suelo = 400
+
+velocidad = 250
+velocidad_y = 0
+gravedad = 900
+fuerza_salto = -450
+
+en_salto = False
+estado = "reposo"
+indice = 0
+tiempo = 0
+intervalo = 120
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and not en_salto and estado != "ataque":
+                velocidad_y = fuerza_salto
+                en_salto = True
+                estado = "salto"
+                indice = 0
+                tiempo = 0
+            if evento.key == pygame.K_a and estado != "ataque" and not en_salto:
+                estado = "ataque"
+                indice = 0
+                tiempo = 0
+
+    teclas = pygame.key.get_pressed()
+    movimiento = 0
+    if teclas[pygame.K_LEFT]:
+        movimiento = -1
+    if teclas[pygame.K_RIGHT]:
+        movimiento = 1
+
+    # Actualizar movimiento horizontal
+    if estado != "ataque":
+        x += movimiento * velocidad * dt / 1000
+        x = max(0, min(x, ANCHO - 80))
+
+    # Actualizar salto
+    if en_salto:
+        velocidad_y += gravedad * dt
+        y += velocidad_y * dt
+        if y >= suelo:
+            y = suelo
+            velocidad_y = 0
+            en_salto = False
+            estado = "reposo"
+            indice = 0
+            tiempo = 0
+
+    # Determinar estado si no está saltando ni atacando
+    if not en_salto and estado != "ataque":
+        if movimiento != 0:
+            estado = "caminar"
+        else:
+            estado = "reposo"
+
+    # Actualizar animación
+    if estado == "reposo":
+        imagen_actual = reposo
+    else:
+        tiempo += dt
+        while tiempo >= intervalo:
+            tiempo -= intervalo
+            indice += 1
+            if estado == "ataque":
+                if indice >= len(ataque):
+                    estado = "reposo"
+                    indice = 0
+                    tiempo = 0
+                    break
+            else:
+                lista = caminar if estado == "caminar" else salto
+                indice %= len(lista)
+
+        if estado == "caminar":
+            imagen_actual = caminar[indice]
+        elif estado == "salto":
+            imagen_actual = salto[min(indice, len(salto) - 1)]
+        elif estado == "ataque":
+            imagen_actual = ataque[min(indice, len(ataque) - 1)]
+        else:
+            imagen_actual = reposo
+
+    # Dibujar
+    ventana.fill((180, 220, 245))
+    pygame.draw.rect(ventana, (70, 170, 80), (0, 500, 800, 100))
+    ventana.blit(imagen_actual, (round(x), round(y)))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+  <div class="box idea">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Observa cómo el código integra todos los conceptos: animaciones separadas por estado, control de tiempo con <code>dt</code>, animación de ataque de una sola ejecución, sincronización entre movimiento y animación, y transiciones limpias entre estados.</p>
+  </div>
+
+  <h3>Criterios de evaluación</h3>
+  <table class="rubric">
+    <thead><tr><th>Criterio</th><th class="nivel nivel-exc">Excelente</th><th class="nivel nivel-sat">Satisfactorio</th><th class="nivel nivel-pro">En proceso</th><th class="nivel nivel-ini">Inicial</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Comprensión conceptual (20%)</td>
+        <td class="nivel nivel-exc">Explica con claridad animación vs. movimiento, fotogramas, loops, velocidad y sincronización; los aplica correctamente.</td>
+        <td class="nivel nivel-sat">Explica los conceptos principales y los aplica con mínimos errores.</td>
+        <td class="nivel nivel-pro">Reconoce los conceptos pero confunde algunos; aplicación parcial.</td>
+        <td class="nivel nivel-ini">No distingue los conceptos o los aplica incorrectamente.</td>
+      </tr>
+      <tr>
+        <td>Aplicación técnica (30%)</td>
+        <td class="nivel nivel-exc">El código funciona sin errores, usa <code>dt</code> en todas las animaciones, implementa estados y transiciones, y cumple todos los requisitos.</td>
+        <td class="nivel nivel-sat">El código funciona y cumple la mayoría de requisitos; usa <code>dt</code> en la mayoría de procesos.</td>
+        <td class="nivel nivel-pro">El código funciona parcialmente; algunas animaciones dependen de los FPS.</td>
+        <td class="nivel nivel-ini">El código no funciona o no cumple los requisitos mínimos.</td>
+      </tr>
+      <tr>
+        <td>Resolución de problemas (20%)</td>
+        <td class="nivel nivel-exc">Identifica y corrige errores de forma autónoma; documenta el proceso.</td>
+        <td class="nivel nivel-sat">Corrige errores con orientación mínima; documenta parcialmente.</td>
+        <td class="nivel nivel-pro">Requiere ayuda constante para corregir errores.</td>
+        <td class="nivel nivel-ini">No identifica ni corrige los errores.</td>
+      </tr>
+      <tr>
+        <td>Creatividad e innovación (15%)</td>
+        <td class="nivel nivel-exc">Añade mejoras originales bien integradas que enriquecen la experiencia.</td>
+        <td class="nivel nivel-sat">Añade al menos una mejora funcional.</td>
+        <td class="nivel nivel-pro">Intenta añadir mejoras pero no las completa.</td>
+        <td class="nivel nivel-ini">No añade mejoras.</td>
+      </tr>
+      <tr>
+        <td>Responsabilidad y presentación (15%)</td>
+        <td class="nivel nivel-exc">Código limpio, comentado, entrega puntual, reflexión profunda.</td>
+        <td class="nivel nivel-sat">Código legible, entrega puntual, reflexión adecuada.</td>
+        <td class="nivel nivel-pro">Código poco legible o reflexión superficial.</td>
+        <td class="nivel nivel-ini">Entrega incompleta o fuera de plazo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas de reflexión</h3>
+  <ol>
+    <li>¿Qué habría pasado si no hubieras usado <code>dt</code> en las animaciones? ¿Cómo afectaría la experiencia en computadoras lentas?</li>
+    <li>¿Qué dificultad fue la más grande al implementar las transiciones entre estados, y cómo la resolviste?</li>
+    <li>¿Qué mejora creativa añadiste y por qué crees que mejora el juego?</li>
+    <li>¿Cómo podrías aplicar los conceptos de este capítulo a un problema de tu comunidad (por ejemplo, una simulación de tráfico, un juego educativo sobre tu ciudad, etc.)?</li>
+  </ol>
+</section>
+
+<!-- EVALUACIÓN LÚDICA -->
+<section id="evaluacion">
+  <h2><span class="num">08</span>Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para demostrar lo que aprendiste. Retroalimentación inmediata, sin penalización: cada error es una oportunidad de aprendizaje.</p>
+
+  <div class="game">
+    <div class="game-head">
+      <h3>Desafío final</h3>
+      <div class="score">Puntaje: <span id="gameScore">0</span> / 5</div>
+    </div>
+    <div class="progress-mini"><div id="gameProgress"></div></div>
+
+    <div id="gameContainer"></div>
+    <div class="final" id="gameFinal"></div>
+  </div>
+
+  <div class="box mentalidad">
+    <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+    <p style="margin:0">No importa el puntaje: importa lo que descubriste al responder. Si te equivocaste en alguna, vuelve al contenido y experimenta con el laboratorio.</p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2><span class="num">09</span>Cierre pedagógico</h2>
+
+  <h3>Síntesis conceptual</h3>
+  <p>En este capítulo descubriste que la animación es el <strong>alma</strong> de un videojuego: convierte imágenes estáticas en personajes y objetos que se mueven, cambian y expresan. Aprendiste que:</p>
+  <ul>
+    <li><strong>Animación</strong> y <strong>movimiento</strong> son conceptos distintos que pueden combinarse.</li>
+    <li>La <strong>animación por fotogramas</strong> consiste en mostrar imágenes en secuencia.</li>
+    <li>La <strong>velocidad de reproducción</strong> se controla con el tiempo por fotograma o con los FPS de animación.</li>
+    <li>Los <strong>recursos</strong> pueden organizarse como archivos independientes o como hojas de sprites.</li>
+    <li>Las animaciones pueden ser <strong>continuas</strong> (loop) o de <strong>una sola ejecución</strong>.</li>
+    <li>La <strong>sincronización</strong> entre movimiento y animación es clave para una experiencia natural.</li>
+    <li>El <strong>salto</strong> y el <strong>ataque</strong> requieren animaciones específicas y reglas de estado.</li>
+    <li>Las <strong>hojas de sprites</strong> permiten extraer fotogramas con <code>subsurface()</code>.</li>
+    <li>El <strong>control de tiempo con dt</strong> garantiza animaciones estables en cualquier equipo.</li>
+  </ul>
+
+  <h3>Principales aprendizajes</h3>
+  <p>Ya no mirarás un personaje de videojuego de la misma manera: cada vez que camine, salte o ataque, sabrás que detrás hay una lista de fotogramas, un acumulador de tiempo, un estado y una transición cuidadosamente diseñada. La animación ya no es un misterio: es una herramienta que controlas.</p>
+
+  <h3>Habilidades desarrolladas</h3>
+  <div class="grid grid-3">
+    <div class="card"><h4>Pensamiento computacional</h4><p style="margin:0;color:var(--text-soft)">Descomposición, abstracción, diseño algorítmico y evaluación de soluciones de animación.</p></div>
+    <div class="card"><h4>Resolución de problemas</h4><p style="margin:0;color:var(--text-soft)">Detectar errores de animación, estado y sincronización; formular hipótesis y corregir.</p></div>
+    <div class="card"><h4>Autonomía</h4><p style="margin:0;color:var(--text-soft)">Documentar, depurar y crear soluciones propias con criterio de animación.</p></div>
+  </div>
+
+  <h3>Actividad de transferencia</h3>
+  <p>Piensa en un juego que te guste. Identifica al menos <strong>tres</strong> animaciones que aparecen en él (por ejemplo: el personaje principal caminando, un enemigo atacando, una moneda girando). Describe cómo las implementarías con los conceptos de este capítulo: qué fotogramas usarías, qué intervalo, qué tipo de animación (continua o de una sola ejecución) y cómo la sincronizarías con el movimiento.</p>
+
+  <h3>Reflexión final</h3>
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué fue lo que más te sorprendió de la animación de personajes? ¿Qué concepto te resultó más difícil? ¿Cómo lo superaste? Escribe tus respuestas en tu diario de aprendizaje.</p>
+  </div>
+
+  <h3>Mensaje inspirador</h3>
+  <p class="lead">Cada personaje de videojuego es una pequeña obra de arte y de ingeniería: una imagen que cobra vida gracias a la animación, el tiempo y el estado. Ahora tienes las herramientas para crear personajes que caminen, salten, ataquen y expresen emociones. <strong>Sigue experimentando, sigue creando.</strong></p>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2><span class="num">10</span>Diario de aprendizaje (opcional)</h2>
+  <p class="lead">Un espacio voluntario para reflexionar sobre tu proceso. No se almacena en ningún servidor: solo vive en tu navegador mientras trabajas.</p>
+
+  <div class="diary">
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí tus aprendizajes clave…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="¿Qué concepto o práctica te costó más?"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Describe un error y tu proceso para corregirlo…"></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="¿Qué harías distinto la próxima vez?"></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="¿Qué proyecto o problema de tu entorno podrías abordar con esto?"></textarea>
+  </div>
+</section>
+
+<!-- PANEL DOCENTE -->
+<section id="docente">
+  <h2><span class="num">11</span>Panel docente</h2>
+  <p class="lead">Orientaciones complementarias para acompañar la experiencia. No interfieren con el recorrido del estudiante.</p>
+
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="content">
+      <p><strong>Propósito:</strong> desarrollar competencias de programación y pensamiento computacional mediante la creación y gestión de animaciones de personajes y objetos en Pygame, promoviendo la experimentación y la reflexión sobre el propio aprendizaje.</p>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>Comienza con la activación y el diagnóstico para identificar conocimientos previos.</li>
+        <li>Dedica tiempo al laboratorio interactivo antes de pasar al código: la visualización ayuda a comprender los conceptos abstractos.</li>
+        <li>Fomenta el trabajo colaborativo: los estudiantes pueden comparar soluciones y explicarse mutuamente sus descubrimientos.</li>
+        <li>Valora la perseverancia y la documentación más que la perfección del código.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Planificación sugerida</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>2</td><td>Contenido 13.1 – 13.4 (conceptos, recursos, animación básica)</td><td>45 min</td></tr>
+          <tr><td>3</td><td>Contenido 13.5 – 13.7 (loops, sincronización, salto)</td><td>45 min</td></tr>
+          <tr><td>4</td><td>Contenido 13.8 – 13.9 (ataque, hojas de sprites)</td><td>45 min</td></tr>
+          <tr><td>5</td><td>Desafío integrador (trabajo práctico)</td><td>60–90 min</td></tr>
+          <tr><td>6</td><td>Evaluación lúdica y cierre</td><td>25 min</td></tr>
+        </tbody>
+      </table>
+      <p>La experiencia está diseñada para 3–4 sesiones de clase de bachillerato, con trabajo autónomo intercalado.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+    <div class="content">
+      <p>La rúbrica detallada se encuentra en la sección del desafío integrador. Las evidencias esperadas son:</p>
+      <ul>
+        <li>Archivo de código funcional y comentado.</li>
+        <li>Diario de aprendizaje con reflexiones.</li>
+        <li>Participación en el laboratorio interactivo y en el cuestionario final.</li>
+      </ul>
+      <p>Indicadores observables: usa <code>dt</code> en las animaciones, implementa loops y animaciones de una sola ejecución, sincroniza movimiento y animación, gestiona estados, documenta cambios y errores.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="content">
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong></p>
+      <ul>
+        <li>Proporcionar el código del ejemplo base y pedir que solo modifiquen parámetros (intervalo, velocidad, tamaño).</li>
+        <li>Usar el simulador interactivo como puente antes de escribir código.</li>
+        <li>Ofrecer una versión simplificada del desafío con menos estados (solo reposo y caminar).</li>
+      </ul>
+      <p><strong>Para contextos con conectividad limitada:</strong></p>
+      <ul>
+        <li>La página funciona sin conexión una vez cargada, porque todo está integrado.</li>
+        <li>Imprimir las secciones clave o proyectarlas en el aula.</li>
+        <li>Usar los ejemplos de código en papel antes de pasarlos a la computadora.</li>
+        <li>Proporcionar sprites impresos o dibujados por los estudiantes para escanear.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="content">
+      <ul>
+        <li>Conectar con el capítulo siguiente: colisiones avanzadas, sonido y escenarios.</li>
+        <li>Proponer un proyecto comunitario: crear animaciones para un juego educativo sobre la ciudad.</li>
+        <li>Invitar a los estudiantes a compartir sus animaciones en un «festival de personajes» en el aula.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Bucle creativo · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: <strong>Edwin Méndez J.</strong></p>
+  <p style="margin-top:.6rem;font-size:.78rem;opacity:.7">Capítulo 13 · Animación de personajes y objetos · Experiencia educativa digital para bachillerato ecuatoriano</p>
+</footer>
+
+<script>
+/* ================== MENÚ MÓVIL ================== */
+const menuBtn = document.getElementById('menuBtn');
+const mainNav = document.getElementById('mainNav');
+menuBtn.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+
+/* ================== PROGRESO ================== */
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+/* ================== NAV ACTIVO ================== */
+const sections = document.querySelectorAll('main section');
+const navLinks = document.querySelectorAll('nav.main a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ================== BOTÓN COMENZAR ================== */
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('objetivo').scrollIntoView({behavior:'smooth'});
+});
+
+/* ================== DIAGNÓSTICO ================== */
+const diagQuestions = [
+  {
+    q: "¿Qué es la animación en un videojuego?",
+    opts: [
+      "El cambio de posición de un elemento en el escenario.",
+      "El cambio visual de un elemento a través del tiempo.",
+      "El sonido que acompaña a una acción.",
+      "La puntuación que obtiene el jugador."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! La animación es el cambio visual de un elemento a través del tiempo.",
+    fbNo: "La animación es el cambio visual de un elemento a través del tiempo. El cambio de posición es movimiento."
+  },
+  {
+    q: "¿Qué es un fotograma?",
+    opts: [
+      "Un tipo de sonido del juego.",
+      "Una imagen individual que representa un instante de una acción.",
+      "Una variable que controla la velocidad.",
+      "Un archivo de configuración."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Un fotograma es una imagen individual dentro de una animación.",
+    fbNo: "Un fotograma es una imagen individual que representa un instante de una acción."
+  },
+  {
+    q: "¿Qué diferencia hay entre una animación continua y una de una sola ejecución?",
+    opts: [
+      "La continua es más rápida.",
+      "La continua vuelve al primer fotograma; la de una sola ejecución termina en el último.",
+      "La de una sola ejecución nunca termina.",
+      "No hay diferencia."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! La animación continua se repite (loop); la de una sola ejecución termina y no se repite.",
+    fbNo: "La animación continua vuelve al inicio (loop); la de una sola ejecución termina en el último fotograma."
+  },
+  {
+    q: "¿Para qué sirve pygame.transform.scale() en una animación?",
+    opts: [
+      "Para cambiar el color de la imagen.",
+      "Para adaptar el tamaño de los fotogramas.",
+      "Para reproducir sonidos.",
+      "Para detectar colisiones."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! scale() adapta el tamaño de las imágenes al tamaño deseado.",
+    fbNo: "scale() adapta el tamaño de los fotogramas al tamaño que necesites."
+  },
+  {
+    q: "¿Qué método de Pygame permite extraer un fotograma de una hoja de sprites?",
+    opts: [
+      "pygame.image.load()",
+      "subsurface()",
+      "pygame.draw.rect()",
+      "pygame.display.flip()"
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! subsurface() crea una superficie que representa una región de otra superficie.",
+    fbNo: "subsurface() extrae una región de una hoja de sprites para obtener un fotograma individual."
+  }
+];
+
+const diagContainer = document.getElementById('diagContainer');
+const diagResult = document.getElementById('diagResult');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+diagQuestions.forEach((item, idx) => {
+  const qDiv = document.createElement('div');
+  qDiv.className = 'quiz-q';
+  qDiv.innerHTML = `<div class="qtext">${idx+1}. ${item.q}</div>`;
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'opts';
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="diag${idx}" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(qDiv.dataset.answered) return;
+      qDiv.dataset.answered = '1';
+      const fb = qDiv.querySelector('.fb');
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fb.className = 'fb show ok';
+        fb.textContent = item.fbOk;
+        diagCorrect++;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fb.className = 'fb show no';
+        fb.textContent = item.fbNo;
+      }
+      diagAnswered++;
+      if(diagAnswered === diagQuestions.length){
+        showDiagResult();
+      }
+    });
+    optsDiv.appendChild(label);
+  });
+  qDiv.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  qDiv.appendChild(fb);
+  diagContainer.appendChild(qDiv);
+});
+
+function showDiagResult(){
+  diagResult.classList.add('show');
+  let msg = '';
+  if(diagCorrect === 5) msg = '¡Excelente! Ya dominas los conceptos clave. Aprovecha el contenido para profundizar.';
+  else if(diagCorrect >= 3) msg = '¡Buen punto de partida! Tienes ideas claras; refuerza los conceptos donde fallaste.';
+  else msg = '¡Perfecto! Este capítulo te ayudará a construir una base sólida. No hay prisa: avanza a tu ritmo.';
+  diagResult.innerHTML = `<strong>Resultado del diagnóstico:</strong> ${diagCorrect} de ${diagQuestions.length} respuestas correctas.<br><span style="color:var(--text-soft)">${msg}</span>`;
+}
+
+/* ================== LABORATORIO: SIMULADOR DE ANIMACIÓN ================== */
+const animStage = document.getElementById('animStage');
+const animObj = document.getElementById('animObj');
+const animObj2 = document.getElementById('animObj2');
+const animInterval = document.getElementById('animInterval');
+const animIntervalOut = document.getElementById('animIntervalOut');
+const animPlay = document.getElementById('animPlay');
+const animReset = document.getElementById('animReset');
+const animExplode = document.getElementById('animExplode');
+const animOut = document.getElementById('animOut');
+const animReadLoop = document.getElementById('animReadLoop');
+const animReadOnce = document.getElementById('animReadOnce');
+const animReadFps = document.getElementById('animReadFps');
+
+const LOOP_FRAMES = ['🚶','🏃','🚶‍♂️','🏃‍♂️'];
+const EXPLOSION_FRAMES = ['💥','🔥','💢','💫'];
+
+let animStateObj = {
+  running: false,
+  loopFrame: 0,
+  loopTime: 0,
+  explosionActive: false,
+  explosionFrame: 0,
+  explosionTime: 0,
+  lastTime: 0,
+  rafId: null,
+  intervalo: 120
+};
+
+function updateAnimOutputs(){
+  animIntervalOut.textContent = animInterval.value;
+  animReadFps.textContent = `FPS animación: ${(1000 / parseInt(animInterval.value)).toFixed(1)}`;
+}
+animInterval.addEventListener('input', () => {
+  updateAnimOutputs();
+  animStateObj.intervalo = parseInt(animInterval.value);
+});
+updateAnimOutputs();
+
+function animStep(now){
+  if(!animStateObj.running) return;
+  if(!animStateObj.lastTime) animStateObj.lastTime = now;
+  let dt = (now - animStateObj.lastTime) / 1000;
+  animStateObj.lastTime = now;
+  dt = Math.min(dt, 0.1);
+  const dtMs = dt * 1000;
+
+  // Animación continua (loop)
+  animStateObj.loopTime += dtMs;
+  while(animStateObj.loopTime >= animStateObj.intervalo){
+    animStateObj.loopTime -= animStateObj.intervalo;
+    animStateObj.loopFrame = (animStateObj.loopFrame + 1) % LOOP_FRAMES.length;
+  }
+  animObj.textContent = LOOP_FRAMES[animStateObj.loopFrame];
+
+  // Animación de una sola ejecución (explosión)
+  if(animStateObj.explosionActive){
+    animStateObj.explosionTime += dtMs;
+    while(animStateObj.explosionTime >= animStateObj.intervalo){
+      animStateObj.explosionTime -= animStateObj.intervalo;
+      animStateObj.explosionFrame++;
+      if(animStateObj.explosionFrame >= EXPLOSION_FRAMES.length){
+        animStateObj.explosionActive = false;
+        animStateObj.explosionFrame = EXPLOSION_FRAMES.length - 1;
+        break;
+      }
+    }
+    if(animStateObj.explosionActive){
+      animObj2.textContent = EXPLOSION_FRAMES[animStateObj.explosionFrame];
+      animObj2.style.opacity = 1;
+    } else {
+      animObj2.textContent = '';
+      animObj2.style.opacity = 0;
+    }
+  } else {
+    animObj2.textContent = '';
+    animObj2.style.opacity = 0;
+  }
+
+  animReadLoop.textContent = `Loop: fotograma ${animStateObj.loopFrame}`;
+  animReadOnce.textContent = animStateObj.explosionActive
+    ? `Explosión: fotograma ${animStateObj.explosionFrame}`
+    : 'Explosión: inactiva';
+
+  animOut.textContent = animStateObj.explosionActive
+    ? 'Animación continua activa + explosión en curso (una sola ejecución).'
+    : 'Animación continua activa. La explosión está inactiva.';
+
+  animStateObj.rafId = requestAnimationFrame(animStep);
+}
+
+animPlay.addEventListener('click', () => {
+  if(animStateObj.running){
+    animStateObj.running = false;
+    cancelAnimationFrame(animStateObj.rafId);
+    animPlay.textContent = '▶ Iniciar animaciones';
+  } else {
+    animStateObj.running = true;
+    animStateObj.lastTime = 0;
+    animPlay.textContent = '⏸ Pausar';
+    animStateObj.rafId = requestAnimationFrame(animStep);
+  }
+});
+
+animReset.addEventListener('click', () => {
+  animStateObj.running = false;
+  cancelAnimationFrame(animStateObj.rafId);
+  animStateObj.loopFrame = 0;
+  animStateObj.loopTime = 0;
+  animStateObj.explosionActive = false;
+  animStateObj.explosionFrame = 0;
+  animStateObj.explosionTime = 0;
+  animStateObj.lastTime = 0;
+  animObj.textContent = LOOP_FRAMES[0];
+  animObj2.textContent = '';
+  animObj2.style.opacity = 0;
+  animPlay.textContent = '▶ Iniciar animaciones';
+  animReadLoop.textContent = 'Loop: fotograma 0';
+  animReadOnce.textContent = 'Explosión: inactiva';
+  animOut.textContent = 'Listo. Presiona «Iniciar animaciones» para ver el comportamiento.';
+});
+
+animExplode.addEventListener('click', () => {
+  animStateObj.explosionActive = true;
+  animStateObj.explosionFrame = 0;
+  animStateObj.explosionTime = 0;
+  if(!animStateObj.running){
+    animStateObj.running = true;
+    animStateObj.lastTime = 0;
+    animPlay.textContent = '⏸ Pausar';
+    animStateObj.rafId = requestAnimationFrame(animStep);
+  }
+});
+
+/* ================== LABORATORIO DE CÓDIGO (seguro) ================== */
+const codeInput = document.getElementById('codeInput');
+const runCode = document.getElementById('runCode');
+const resetCode = document.getElementById('resetCode');
+const codeOut = document.getElementById('codeOut');
+const initialCode = codeInput.value;
+
+runCode.addEventListener('click', () => {
+  codeOut.textContent = '';
+  const lines = codeInput.value.split('\n');
+  const vars = {};
+  let output = [];
+  let error = null;
+
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) continue;
+
+    const assign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+    if(assign){
+      const name = assign[1];
+      const expr = assign[2];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            vars[name] = val;
+          } else {
+            error = `Valor no numérico en: ${line}`;
+            break;
+          }
+        } catch(e){
+          error = `Expresión inválida en: ${line}`;
+          break;
+        }
+      } else {
+        error = `Expresión no permitida en: ${line}`;
+        break;
+      }
+      continue;
+    }
+
+    const opAssign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+    if(opAssign){
+      const name = opAssign[1];
+      const op = opAssign[2];
+      const expr = opAssign[3];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe) && vars.hasOwnProperty(name)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            if(op === '+=') vars[name] += val;
+            else if(op === '-=') vars[name] -= val;
+            else if(op === '*=') vars[name] *= val;
+            else if(op === '/=') vars[name] /= val;
+          }
+        } catch(e){}
+      }
+      continue;
+    }
+
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if(printMatch){
+      const args = printMatch[1].split(',').map(a => a.trim());
+      const parts = args.map(a => {
+        if(/^".*"$/.test(a) || /^'.*'$/.test(a)){
+          return a.slice(1, -1);
+        }
+        if(/^-?\d+(\.\d+)?$/.test(a)) return a;
+        if(vars.hasOwnProperty(a)) return String(vars[a]);
+        return '?';
+      });
+      output.push(parts.join(' '));
+      continue;
+    }
+  }
+
+  if(error){
+    codeOut.textContent = '⚠️ ' + error;
+  } else if(output.length === 0){
+    codeOut.textContent = 'Programa ejecutado. No se produjo salida (agrega líneas print para ver resultados).';
+  } else {
+    codeOut.textContent = output.join('\n');
+  }
+});
+
+resetCode.addEventListener('click', () => {
+  codeInput.value = initialCode;
+  codeOut.textContent = 'Salida del programa…';
+});
+
+/* ================== EVALUACIÓN LÚDICA FINAL ================== */
+const gameQuestions = [
+  {
+    q: "¿Cuál es la diferencia entre animación y movimiento?",
+    opts: [
+      "Son exactamente lo mismo.",
+      "La animación es el cambio visual a través del tiempo; el movimiento es el cambio de posición.",
+      "El movimiento es más importante que la animación.",
+      "La animación solo se aplica a objetos."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! La animación es cambio visual; el movimiento es cambio de posición.",
+    fbNo: "La animación es el cambio visual a través del tiempo; el movimiento es el cambio de posición."
+  },
+  {
+    q: "Si una animación tiene 4 fotogramas y cada uno dura 150 ms, ¿cuánto tarda un ciclo completo?",
+    opts: ["150 ms", "300 ms", "600 ms", "1200 ms"],
+    correct: 2,
+    fbOk: "¡Muy bien! 4 × 150 = 600 ms.",
+    fbNo: "Un ciclo completo dura 4 × 150 = 600 ms."
+  },
+  {
+    q: "¿Qué diferencia hay entre una animación continua y una de una sola ejecución?",
+    opts: [
+      "La continua se detiene en el último fotograma; la de una sola ejecución se repite.",
+      "La continua vuelve al primer fotograma (loop); la de una sola ejecución termina en el último.",
+      "Ambas se repiten indefinidamente.",
+      "Ambas terminan en el último fotograma."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! La continua hace loop; la de una sola ejecución termina y no se repite.",
+    fbNo: "La animación continua vuelve al inicio (loop); la de una sola ejecución termina en el último fotograma."
+  },
+  {
+    q: "¿Para qué sirve pygame.transform.scale() en una animación?",
+    opts: [
+      "Para cambiar el color de los fotogramas.",
+      "Para adaptar el tamaño de los fotogramas.",
+      "Para reproducir sonidos.",
+      "Para detectar colisiones."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! scale() adapta el tamaño de las imágenes al tamaño deseado.",
+    fbNo: "scale() adapta el tamaño de los fotogramas al tamaño que necesites."
+  },
+  {
+    q: "¿Qué método de Pygame permite extraer un fotograma de una hoja de sprites?",
+    opts: [
+      "pygame.image.load()",
+      "subsurface()",
+      "pygame.draw.rect()",
+      "pygame.display.flip()"
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! subsurface() crea una superficie que representa una región de otra superficie.",
+    fbNo: "subsurface() extrae una región de una hoja de sprites para obtener un fotograma individual."
+  }
+];
+
+const gameContainer = document.getElementById('gameContainer');
+const gameScoreEl = document.getElementById('gameScore');
+const gameProgress = document.getElementById('gameProgress');
+const gameFinal = document.getElementById('gameFinal');
+
+let gameIndex = 0;
+let gameScore = 0;
+let gameLocked = false;
+
+function renderGameQuestion(){
+  if(gameIndex >= gameQuestions.length){
+    showGameFinal();
+    return;
+  }
+  const item = gameQuestions[gameIndex];
+  gameContainer.innerHTML = `
+    <div class="q">${gameIndex+1}. ${item.q}</div>
+    <div class="opts" id="gameOpts"></div>
+    <div class="fb" id="gameFb"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" id="gameNext" disabled>Siguiente →</button>
+      <button class="btn ghost" id="gameRestart">↺ Reiniciar</button>
+    </div>
+  `;
+  const optsDiv = document.getElementById('gameOpts');
+  const fbDiv = document.getElementById('gameFb');
+  const nextBtn = document.getElementById('gameNext');
+  const restartBtn = document.getElementById('gameRestart');
+  gameLocked = false;
+
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="gameQ" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(gameLocked) return;
+      gameLocked = true;
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fbDiv.className = 'fb show ok';
+        fbDiv.textContent = item.fbOk;
+        gameScore++;
+        gameScoreEl.textContent = gameScore;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fbDiv.className = 'fb show no';
+        fbDiv.textContent = item.fbNo;
+      }
+      nextBtn.disabled = false;
+      gameProgress.style.width = ((gameIndex + 1) / gameQuestions.length * 100) + '%';
+    });
+    optsDiv.appendChild(label);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    gameIndex++;
+    renderGameQuestion();
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+}
+
+function showGameFinal(){
+  gameContainer.innerHTML = '';
+  gameFinal.classList.add('show');
+  let msg = '';
+  if(gameScore === 5) msg = '¡Perfecto! Dominas la animación de personajes y objetos en Pygame. Estás listo para crear videojuegos con movimiento y vida.';
+  else if(gameScore >= 3) msg = '¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue experimentando.';
+  else msg = '¡Buen intento! La práctica hace al maestro. Vuelve al contenido y al laboratorio; cada error te acerca a la comprensión.';
+  gameFinal.innerHTML = `
+    <h3>Resultado final</h3>
+    <div class="big">${gameScore} / ${gameQuestions.length}</div>
+    <p style="color:var(--text-soft);max-width:520px;margin:.8rem auto">${msg}</p>
+    <button class="btn" id="gameRestartFinal">↺ Volver a intentar</button>
+  `;
+  document.getElementById('gameRestartFinal').addEventListener('click', restartGame);
+}
+
+function restartGame(){
+  gameIndex = 0;
+  gameScore = 0;
+  gameScoreEl.textContent = '0';
+  gameProgress.style.width = '0%';
+  gameFinal.classList.remove('show');
+  gameFinal.innerHTML = '';
+  renderGameQuestion();
+}
+
+renderGameQuestion();
+</script>
+</body>
+</html>

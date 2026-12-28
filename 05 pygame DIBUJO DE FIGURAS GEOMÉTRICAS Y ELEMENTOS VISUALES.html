@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Dibujo de figuras geométricas y elementos visuales en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); color:var(--text); line-height:1.65; overflow-x:hidden}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+header.top{position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border)}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+.hero{min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number]{width:70px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-controls input[type=color]{width:44px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); padding:2px; cursor:pointer}
+.sim-controls input[type=range]{accent-color:var(--accent)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+.hidden{display:none !important}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">Dibujo de figuras geométricas y elementos visuales en Pygame</p>
+  <p class="tagline">Con un rectángulo, un círculo y una línea se empieza a dibujar un mundo entero.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 560 360" role="img" aria-label="Ilustración de un escenario construido con figuras geométricas: sol, nubes, montañas, suelo, árboles y un personaje">
+    <defs>
+      <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4a7bd0"/>
+        <stop offset="100%" stop-color="#87ceeb"/>
+      </linearGradient>
+      <linearGradient id="gr2" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2d8a4e"/>
+        <stop offset="100%" stop-color="#1f6b3a"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="560" height="360" rx="18" fill="url(#sky2)"/>
+    <!-- sol -->
+    <circle cx="470" cy="80" r="42" fill="#ffdc00"/>
+    <circle cx="470" cy="80" r="30" fill="#fff3a0" opacity=".6"/>
+    <!-- nubes -->
+    <ellipse cx="120" cy="80" rx="50" ry="24" fill="#fff"/>
+    <ellipse cx="160" cy="62" rx="50" ry="32" fill="#fff"/>
+    <ellipse cx="205" cy="80" rx="50" ry="24" fill="#fff"/>
+    <!-- montañas -->
+    <polygon points="0,260 110,130 220,260" fill="#5a6e64"/>
+    <polygon points="180,260 320,110 460,260" fill="#647a6e"/>
+    <!-- suelo -->
+    <rect x="0" y="260" width="560" height="100" fill="url(#gr2)"/>
+    <!-- árboles -->
+    <rect x="70" y="210" width="14" height="60" fill="#6e411e"/>
+    <circle cx="77" cy="200" r="34" fill="#147828"/>
+    <rect x="390" y="215" width="14" height="55" fill="#6e411e"/>
+    <circle cx="397" cy="205" r="30" fill="#147828"/>
+    <!-- personaje geométrico -->
+    <circle cx="280" cy="205" r="22" fill="#ffc896"/>
+    <circle cx="272" cy="200" r="3" fill="#000"/>
+    <circle cx="288" cy="200" r="3" fill="#000"/>
+    <rect x="262" y="228" width="36" height="42" rx="6" fill="#0064ff"/>
+    <line x1="262" y1="238" x2="240" y2="258" stroke="#ffc896" stroke-width="6" stroke-linecap="round"/>
+    <line x1="298" y1="238" x2="320" y2="258" stroke="#ffc896" stroke-width="6" stroke-linecap="round"/>
+    <line x1="270" y1="270" x2="264" y2="300" stroke="#000064" stroke-width="7" stroke-linecap="round"/>
+    <line x1="290" y1="270" x2="296" y2="300" stroke="#000064" stroke-width="7" stroke-linecap="round"/>
+    <!-- gema -->
+    <polygon points="500,250 512,268 504,290 494,290 486,268" fill="#00dcff"/>
+    <line x1="500" y1="250" x2="498" y2="290" stroke="#fff" stroke-width="1.5"/>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Diseñar y construir</strong> escenarios, personajes, objetos coleccionables, elementos de interfaz y efectos visuales sencillos mediante las funciones del módulo <code class="inline">pygame.draw</code> (rectángulos, círculos, elipses, líneas, polígonos, arcos y líneas suavizadas), combinando figuras para representar el espacio de un videojuego de forma organizada, creativa y técnicamente correcta, y reflexionando críticamente sobre cómo la geometría básica permite comunicar información visual, resolver problemas de representación y desarrollar soluciones propias con autonomía, responsabilidad y perseverancia ante los errores de programación.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>selecciona, configura y combina</strong> las funciones de <code class="inline">pygame.draw</code> para construir elementos gráficos (rectángulos rellenos y con contorno, círculos, elipses, líneas, polígonos, arcos y líneas suavizadas), los integra en composiciones (personajes, escenarios, interfaces, efectos) y depura sus resultados, demostrando comprensión conceptual del modelo de dibujo de Pygame, aplicación técnica correcta, creatividad en la composición y una actitud reflexiva y responsable ante el proceso de creación digital.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Descubre qué figura dibuja cada función y qué parámetros necesita.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula colores, tamaños, posiciones y grosores en los laboratorios interactivos.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu propio «mundo geométrico» con personaje, plataformas e interfaz.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>La ventana sin imágenes</h3>
+    <p>Imagina que tu computadora se descompone y solo puedes usar formas básicas: cuadrados, círculos, líneas y triángulos. Aun así, debes crear un videojuego para la feria de ciencias de tu colegio.</p>
+    <p>¿Cómo representarías un sol? ¿Y una montaña? ¿Y un personaje? ¿Y la barra de energía que muestra cuánta vida le queda?</p>
+    <p>La buena noticia: <strong>Pygame puede dibujar todas esas figuras directamente sobre la ventana</strong>, sin necesidad de archivos de imagen. Con un poco de imaginación geométrica, puedes construir un escenario completo.</p>
+    <div class="flow">
+      <span class="step">🟦 Rectángulo</span><span class="arrow">→</span>
+      <span class="step">🟢 Círculo</span><span class="arrow">→</span>
+      <span class="step">🔺 Polígono</span><span class="arrow">→</span>
+      <span class="step">📏 Línea</span><span class="arrow">→</span>
+      <span class="step">🌍 Escenario</span>
+    </div>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>¿Qué figura geométrica usarías para representar cada elemento de tu colegio: la cancha, las gradas, los árboles del patio, la puerta de entrada, la bandera? Anota tus ideas: las compararemos con lo que aprenderemos.</div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 5.1 -->
+  <h3>5.1. Herramientas de dibujo de Pygame</h3>
+  <div class="card">
+    <p>Pygame incluye el módulo <code class="inline">pygame.draw</code>, que proporciona funciones para dibujar figuras geométricas sobre una superficie. Pueden usarse sobre la ventana principal, sobre superficies creadas con <code class="inline">pygame.Surface()</code> o sobre otras superficies.</p>
+    <p>La estructura general de una instrucción de dibujo es:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.figura(superficie, color, parametros)</pre></div>
+    <p>Donde <strong>figura</strong> es el tipo de elemento, <strong>superficie</strong> indica dónde aparecerá, <strong>color</strong> establece su apariencia y <strong>parametros</strong> determina posición, dimensiones y otras características.</p>
+    <table>
+      <thead><tr><th>Función</th><th>Elemento gráfico</th></tr></thead>
+      <tbody>
+        <tr><td>pygame.draw.rect()</td><td>Rectángulos</td></tr>
+        <tr><td>pygame.draw.circle()</td><td>Círculos</td></tr>
+        <tr><td>pygame.draw.ellipse()</td><td>Elipses</td></tr>
+        <tr><td>pygame.draw.line()</td><td>Líneas</td></tr>
+        <tr><td>pygame.draw.lines()</td><td>Conjunto de líneas conectadas</td></tr>
+        <tr><td>pygame.draw.polygon()</td><td>Polígonos</td></tr>
+        <tr><td>pygame.draw.arc()</td><td>Arcos</td></tr>
+        <tr><td>pygame.draw.aaline()</td><td>Líneas suavizadas</td></tr>
+        <tr><td>pygame.draw.aalines()</td><td>Conjunto de líneas suavizadas</td></tr>
+      </tbody>
+    </table>
+    <h4>Ventana base para los ejemplos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Dibujo con Pygame")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((30, 30, 45))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>Todas las funciones de <code class="inline">pygame.draw</code> reciben siempre una <em>superficie</em> como primer argumento. Eso significa que puedes dibujar sobre la ventana, sobre una superficie independiente o sobre cualquier otra superficie que hayas creado.</div>
+  </div>
+
+  <!-- 5.2 -->
+  <h3>5.2. Dibujo de rectángulos</h3>
+  <div class="card">
+    <p>Los rectángulos pueden representar personajes, plataformas, paredes, obstáculos, botones, barras de energía e indicadores de progreso.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(superficie, color, rectangulo, grosor)</pre></div>
+    <p>El parámetro <code class="inline">grosor</code> es opcional. Si se usa 0 o se omite, el rectángulo se dibuja relleno.</p>
+
+    <h4>Rectángulo relleno</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(ventana, (255, 0, 0), (100, 100, 150, 80))</pre></div>
+    <table>
+      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Posición X</td><td>100</td></tr>
+        <tr><td>Posición Y</td><td>100</td></tr>
+        <tr><td>Ancho</td><td>150</td></tr>
+        <tr><td>Alto</td><td>80</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Rectángulo sin relleno (contorno)</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(ventana, (0, 255, 0), (300, 100, 150, 100), 4)</pre></div>
+    <p>El rectángulo tendrá un borde verde de cuatro píxeles de grosor.</p>
+
+    <h4>Esquinas redondeadas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(ventana, (0, 150, 255), (100, 250, 200, 100), border_radius=20)</pre></div>
+    <p>Útil para botones, paneles informativos, tarjetas de puntuación, barras de energía y elementos de interfaz.</p>
+
+    <h4>Ejemplo práctico: plataformas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Plataformas")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((135, 206, 235))
+    # Suelo
+    pygame.draw.rect(ventana, (40, 150, 60), (0, 500, 800, 100))
+    # Plataformas
+    pygame.draw.rect(ventana, (130, 80, 40), (100, 400, 200, 30))
+    pygame.draw.rect(ventana, (130, 80, 40), (400, 320, 180, 30))
+    pygame.draw.rect(ventana, (130, 80, 40), (620, 220, 120, 30))
+    pygame.display.flip()
+pygame.quit()</pre></div>
+
+    <h4>Simulador: rectángulo con grosor y esquinas redondeadas</h4>
+    <div class="sim">
+      <canvas id="rectSim" width="800" height="500" aria-label="Simulador de rectángulo"></canvas>
+      <div class="sim-controls">
+        <label>X: <input type="number" id="rsX" value="100" min="0" max="800"></label>
+        <label>Y: <input type="number" id="rsY" value="100" min="0" max="500"></label>
+        <label>Ancho: <input type="number" id="rsW" value="200" min="1" max="800"></label>
+        <label>Alto: <input type="number" id="rsH" value="120" min="1" max="500"></label>
+        <label>Grosor: <input type="number" id="rsG" value="0" min="0" max="20"></label>
+        <label>Radio: <input type="number" id="rsR" value="0" min="0" max="80"></label>
+        <label>Color: <input type="color" id="rsC" value="#4cc9f0"></label>
+        <button class="btn btn-ghost" onclick="dibujarRectSim()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="rectSimInfo"></div>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Si <code class="inline">grosor</code> es mayor que 0, el rectángulo se dibuja solo como contorno. Si además usas <code class="inline">border_radius</code>, las esquinas del contorno también se redondean.</div>
+  </div>
+
+  <!-- 5.3 -->
+  <h3>5.3. Dibujo de círculos</h3>
+  <div class="card">
+    <p>Los círculos permiten representar monedas, pelotas, proyectiles, planetas, partículas, ojos de personajes y efectos de luz.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.circle(superficie, color, centro, radio, grosor)</pre></div>
+    <table>
+      <thead><tr><th>Parámetro</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td>superficie</td><td>Lugar donde se dibujará</td></tr>
+        <tr><td>color</td><td>Color del círculo</td></tr>
+        <tr><td>centro</td><td>Coordenadas del centro (X, Y)</td></tr>
+        <tr><td>radio</td><td>Distancia del centro al borde</td></tr>
+        <tr><td>grosor</td><td>Opcional: dibuja solo el contorno</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Círculo relleno y sin relleno</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Relleno
+pygame.draw.circle(ventana, (255, 220, 0), (400, 300), 50)
+
+# Contorno
+pygame.draw.circle(ventana, (255, 255, 255), (400, 300), 60, 4)</pre></div>
+
+    <h4>Componer una moneda</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Círculo exterior
+pygame.draw.circle(ventana, (200, 140, 0), (400, 300), 35)
+# Círculo interior
+pygame.draw.circle(ventana, (255, 220, 0), (400, 300), 28)</pre></div>
+
+    <h4>Simulador: círculo y moneda</h4>
+    <div class="sim">
+      <canvas id="circSim" width="800" height="500" aria-label="Simulador de círculo"></canvas>
+      <div class="sim-controls">
+        <label>Centro X: <input type="number" id="csX" value="400" min="0" max="800"></label>
+        <label>Centro Y: <input type="number" id="csY" value="250" min="0" max="500"></label>
+        <label>Radio: <input type="number" id="csR" value="80" min="1" max="250"></label>
+        <label>Grosor: <input type="number" id="csG" value="0" min="0" max="20"></label>
+        <label>Color: <input type="color" id="csC" value="#ffdc00"></label>
+        <button class="btn btn-ghost" onclick="dibujarCircSim()">Actualizar</button>
+        <button class="btn btn-ghost" onclick="dibujarMoneda()">🪙 Moneda</button>
+      </div>
+      <div class="sim-info" id="circSimInfo"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Diseña cinco monedas con diferentes combinaciones de colores y tamaños. ¿Puedes crear una moneda de plata, una de bronce y una de oro?</div>
+  </div>
+
+  <!-- 5.4 -->
+  <h3>5.4. Dibujo de elipses</h3>
+  <div class="card">
+    <p>Una elipse es similar a un círculo, pero sus dimensiones horizontal y vertical son diferentes. Sirve para nubes, ojos, piedras, sombras, cuerpos de personajes y objetos decorativos.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.ellipse(superficie, color, rectangulo, grosor)</pre></div>
+    <p>El rectángulo determina el espacio dentro del cual se dibuja la elipse.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Elipse rellena
+pygame.draw.ellipse(ventana, (100, 180, 255), (100, 100, 200, 100))
+
+# Elipse sin relleno
+pygame.draw.ellipse(ventana, (255, 255, 255), (350, 100, 150, 80), 3)</pre></div>
+
+    <h4>Crear una nube con elipses</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.ellipse(ventana, (255, 255, 255), (100, 120, 100, 60))
+pygame.draw.ellipse(ventana, (255, 255, 255), (150, 90, 100, 80))
+pygame.draw.ellipse(ventana, (255, 255, 255), (210, 120, 100, 60))</pre></div>
+
+    <h4>Simulador: elipse y nube</h4>
+    <div class="sim">
+      <canvas id="ellSim" width="800" height="400" aria-label="Simulador de elipse"></canvas>
+      <div class="sim-controls">
+        <label>X: <input type="number" id="esX" value="100" min="0" max="800"></label>
+        <label>Y: <input type="number" id="esY" value="100" min="0" max="400"></label>
+        <label>Ancho: <input type="number" id="esW" value="220" min="1" max="800"></label>
+        <label>Alto: <input type="number" id="esH" value="120" min="1" max="400"></label>
+        <label>Grosor: <input type="number" id="esG" value="0" min="0" max="20"></label>
+        <label>Color: <input type="color" id="esC" value="#64b4ff"></label>
+        <button class="btn btn-ghost" onclick="dibujarEllSim()">Actualizar</button>
+        <button class="btn btn-ghost" onclick="dibujarNube()">☁ Nube</button>
+      </div>
+      <div class="sim-info" id="ellSimInfo"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Construye un cielo con tres nubes de diferentes tamaños utilizando únicamente elipses. ¿Puedes hacer una nube pequeña, una mediana y una grande?</div>
+  </div>
+
+  <!-- 5.5 -->
+  <h3>5.5. Dibujo de líneas</h3>
+  <div class="card">
+    <p>Las líneas representan caminos, divisiones, bordes, rayos y trayectorias.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.line(superficie, color, punto_inicial, punto_final, grosor)</pre></div>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Horizontal
+pygame.draw.line(ventana, (255, 0, 0), (100, 100), (700, 100), 4)
+# Vertical
+pygame.draw.line(ventana, (0, 255, 0), (400, 50), (400, 550), 4)
+# Diagonal
+pygame.draw.line(ventana, (0, 150, 255), (100, 100), (700, 500), 4)</pre></div>
+
+    <h4>Varias líneas conectadas: lines()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>puntos = [
+    (100, 300),
+    (200, 150),
+    (300, 300),
+    (400, 150),
+    (500, 300)
+]
+pygame.draw.lines(ventana, (255, 255, 0), False, puntos, 5)</pre></div>
+    <p>Si <code class="inline">cerrado</code> se establece en <code class="inline">True</code>, Pygame conecta el último punto con el primero.</p>
+
+    <h4>Simulador: línea y polilínea</h4>
+    <div class="sim">
+      <canvas id="lineSim" width="800" height="400" aria-label="Simulador de líneas"></canvas>
+      <div class="sim-controls">
+        <label>X1: <input type="number" id="lsX1" value="100" min="0" max="800"></label>
+        <label>Y1: <input type="number" id="lsY1" value="100" min="0" max="400"></label>
+        <label>X2: <input type="number" id="lsX2" value="700" min="0" max="800"></label>
+        <label>Y2: <input type="number" id="lsY2" value="300" min="0" max="400"></label>
+        <label>Grosor: <input type="number" id="lsG" value="5" min="1" max="20"></label>
+        <label>Color: <input type="color" id="lsC" value="#ffffff"></label>
+        <button class="btn btn-ghost" onclick="dibujarLineSim()">Actualizar línea</button>
+        <button class="btn btn-ghost" onclick="dibujarZigzag()">〰 Zigzag (lines)</button>
+      </div>
+      <div class="sim-info" id="lineSimInfo"></div>
+    </div>
+    <div class="chip conexion"><strong>Conexión digital</strong>Los gráficos de líneas de Excel o Google Sheets funcionan de forma parecida a <code class="inline">lines()</code>: una lista de puntos que se conectan en secuencia. La diferencia es que en Pygame tú controlas cada píxel.</div>
+  </div>
+
+  <!-- 5.6 -->
+  <h3>5.6. Dibujo de polígonos</h3>
+  <div class="card">
+    <p>Los polígonos pueden representar montañas, árboles, techos, flechas, cristales, naves espaciales, obstáculos y elementos decorativos.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.polygon(superficie, color, puntos, grosor)</pre></div>
+    <p>Cada punto se representa mediante una pareja de coordenadas (X, Y).</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Triángulo
+pygame.draw.polygon(ventana, (255, 150, 0), [
+    (400, 100),
+    (300, 300),
+    (500, 300)
+])
+
+# Pentágono
+pygame.draw.polygon(ventana, (150, 50, 200), [
+    (400, 100),
+    (500, 200),
+    (460, 350),
+    (340, 350),
+    (300, 200)
+])
+
+# Montañas
+pygame.draw.polygon(ventana, (80, 100, 90), [(50, 450), (250, 150), (450, 450)])
+pygame.draw.polygon(ventana, (110, 130, 110), [(350, 450), (580, 180), (780, 450)])</pre></div>
+
+    <h4>Simulador: polígono editable</h4>
+    <div class="sim">
+      <canvas id="polySim" width="800" height="400" aria-label="Simulador de polígono"></canvas>
+      <div class="sim-controls">
+        <label>Nº de lados: <input type="number" id="psN" value="5" min="3" max="12"></label>
+        <label>Centro X: <input type="number" id="psX" value="400" min="0" max="800"></label>
+        <label>Centro Y: <input type="number" id="psY" value="200" min="0" max="400"></label>
+        <label>Radio: <input type="number" id="psR" value="120" min="20" max="200"></label>
+        <label>Color: <input type="color" id="psC" value="#ff9600"></label>
+        <button class="btn btn-ghost" onclick="dibujarPolySim()">Actualizar</button>
+        <button class="btn btn-ghost" onclick="dibujarEstrella()">⭐ Estrella</button>
+      </div>
+      <div class="sim-info" id="polySimInfo"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Crea un paisaje con al menos cuatro montañas de diferentes tamaños. ¿Puedes añadir una estrella usando <code class="inline">polygon()</code> con diez puntos?</div>
+  </div>
+
+  <!-- 5.7 -->
+  <h3>5.7. Dibujo de arcos</h3>
+  <div class="card">
+    <p>Un arco es una parte de una circunferencia o elipse. Sirve para curvas decorativas, indicadores circulares, elementos de interfaz, trayectorias visuales, partes de personajes y efectos gráficos.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.arc(superficie, color, rectangulo, angulo_inicial, angulo_final, grosor)</pre></div>
+    <p>Los ángulos se expresan en <strong>radianes</strong>.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import math
+
+pygame.draw.arc(
+    ventana,
+    (255, 255, 0),
+    (300, 200, 200, 200),
+    0,
+    math.pi,
+    5
+)</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong><code class="inline">math.pi</code> equivale a 180°. Un arco de 0 a <code class="inline">math.pi</code> dibuja media elipse. Si usas 0 a <code class="inline">math.pi/2</code>, dibujas un cuarto.</div>
+
+    <h4>Simulador: arco</h4>
+    <div class="sim">
+      <canvas id="arcSim" width="800" height="400" aria-label="Simulador de arco"></canvas>
+      <div class="sim-controls">
+        <label>Ángulo inicial (°): <input type="number" id="asA1" value="0" min="0" max="360"></label>
+        <label>Ángulo final (°): <input type="number" id="asA2" value="180" min="0" max="360"></label>
+        <label>Grosor: <input type="number" id="asG" value="5" min="1" max="30"></label>
+        <label>Color: <input type="color" id="asC" value="#ffff00"></label>
+        <button class="btn btn-ghost" onclick="dibujarArcSim()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="arcSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 5.8 -->
+  <h3>5.8. Dibujo de líneas suavizadas</h3>
+  <div class="card">
+    <p>Las líneas diagonales pueden presentar bordes escalonados. Para mejorar su apariencia, Pygame ofrece:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.aaline(superficie, color, punto_inicial, punto_final)</pre></div>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.aaline(ventana, (255, 255, 255), (100, 100), (600, 400))</pre></div>
+    <p>También existe <code class="inline">pygame.draw.aalines()</code> para varias líneas conectadas con suavizado.</p>
+    <div class="chip ojo"><strong>Ojo con esto</strong><code class="inline">aaline()</code> y <code class="inline">aalines()</code> están orientadas al suavizado de líneas. No sustituyen todas las herramientas de dibujo ni son un sistema completo de <em>antialiasing</em> para cualquier figura.</div>
+
+    <h4>Simulador: comparación línea normal vs. suavizada</h4>
+    <div class="sim">
+      <canvas id="aaSim" width="800" height="300" aria-label="Comparación de línea normal y suavizada"></canvas>
+      <div class="sim-controls">
+        <label>Ángulo (°): <input type="range" id="aaAngle" min="5" max="85" value="30" oninput="dibujarAASim()"></label>
+        <label>Grosor: <input type="number" id="aaG" value="4" min="1" max="12" onchange="dibujarAASim()"></label>
+      </div>
+      <div class="sim-info">Izquierda: line() · Derecha: aaline()</div>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿En qué situaciones preferirías una línea suavizada y en qué situaciones preferirías una línea "pixelada"? ¿Importa el estilo visual del juego?</div>
+  </div>
+
+  <!-- 5.9 -->
+  <h3>5.9. Combinación de figuras geométricas</h3>
+  <div class="card">
+    <p>Combinar figuras permite construir elementos visuales más elaborados. Por ejemplo, un personaje puede hacerse con rectángulos, círculos, líneas y arcos.</p>
+
+    <h4>Personaje geométrico</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Personaje geométrico")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((180, 220, 255))
+
+    # Cabeza
+    pygame.draw.circle(ventana, (255, 200, 150), (400, 180), 60)
+    # Ojos
+    pygame.draw.circle(ventana, (0, 0, 0), (380, 165), 7)
+    pygame.draw.circle(ventana, (0, 0, 0), (420, 165), 7)
+    # Boca
+    pygame.draw.arc(ventana, (150, 0, 0), (380, 175, 40, 35), 0, 3.14, 3)
+    # Cuerpo
+    pygame.draw.rect(ventana, (0, 100, 255), (350, 240, 100, 130), border_radius=15)
+    # Brazos
+    pygame.draw.line(ventana, (255, 200, 150), (350, 270), (290, 330), 15)
+    pygame.draw.line(ventana, (255, 200, 150), (450, 270), (510, 330), 15)
+    # Piernas
+    pygame.draw.line(ventana, (0, 0, 100), (375, 370), (360, 440), 18)
+    pygame.draw.line(ventana, (0, 0, 100), (425, 370), (440, 440), 18)
+
+    pygame.display.flip()
+pygame.quit()</pre></div>
+
+    <h4>Gema coleccionable</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.polygon(ventana, (0, 220, 255), [
+    (400, 100),
+    (450, 160),
+    (420, 240),
+    (380, 240),
+    (350, 160)
+])
+pygame.draw.line(ventana, (255, 255, 255), (400, 100), (400, 240), 3)</pre></div>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Construir un personaje con figuras geométricas es como hacer una escultura con bloques de construcción: cada pieza tiene una función. Si una parte no se ve como esperabas, cambia una pieza a la vez.</div>
+  </div>
+
+  <!-- 5.10 -->
+  <h3>5.10. Diseño de escenarios utilizando figuras geométricas</h3>
+  <div class="card">
+    <p>Un escenario puede representar un bosque, una ciudad, una cueva, un planeta o un castillo. Con Pygame se pueden construir combinando figuras geométricas.</p>
+
+    <h4>Paisaje con cielo, montañas, suelo, árboles y sol</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Paisaje geométrico")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Cielo
+    ventana.fill((135, 206, 235))
+
+    # Sol
+    pygame.draw.circle(ventana, (255, 220, 0), (700, 100), 50)
+
+    # Montañas
+    pygame.draw.polygon(ventana, (100, 110, 120), [(0, 430), (200, 150), (400, 430)])
+    pygame.draw.polygon(ventana, (80, 100, 90), [(300, 430), (550, 180), (800, 430)])
+
+    # Suelo
+    pygame.draw.rect(ventana, (50, 160, 60), (0, 430, 800, 170))
+
+    # Troncos
+    pygame.draw.rect(ventana, (110, 65, 30), (120, 340, 25, 100))
+    pygame.draw.rect(ventana, (110, 65, 30), (650, 340, 25, 100))
+
+    # Copas
+    pygame.draw.circle(ventana, (20, 120, 40), (132, 320), 55)
+    pygame.draw.circle(ventana, (20, 120, 40), (662, 320), 55)
+
+    pygame.display.flip()
+pygame.quit()</pre></div>
+
+    <h4>Flor decorativa</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Centro
+pygame.draw.circle(ventana, (255, 220, 0), (300, 450), 12)
+# Pétalos
+pygame.draw.circle(ventana, (255, 100, 150), (300, 430), 10)
+pygame.draw.circle(ventana, (255, 100, 150), (300, 470), 10)
+pygame.draw.circle(ventana, (255, 100, 150), (280, 450), 10)
+pygame.draw.circle(ventana, (255, 100, 150), (320, 450), 10)
+# Tallo
+pygame.draw.line(ventana, (0, 120, 30), (300, 462), (300, 500), 4)</pre></div>
+
+    <h4>Simulador: paisaje geométrico interactivo</h4>
+    <div class="sim">
+      <canvas id="landSim" width="800" height="500" aria-label="Simulador de paisaje geométrico"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="lsSol" checked onchange="dibujarPaisaje()"> Sol</label>
+        <label><input type="checkbox" id="lsNubes" checked onchange="dibujarPaisaje()"> Nubes</label>
+        <label><input type="checkbox" id="lsMont" checked onchange="dibujarPaisaje()"> Montañas</label>
+        <label><input type="checkbox" id="lsArboles" checked onchange="dibujarPaisaje()"> Árboles</label>
+        <label><input type="checkbox" id="lsFlores" checked onchange="dibujarPaisaje()"> Flores</label>
+      </div>
+      <div class="sim-info">Activa y desactiva elementos para ver cómo se compone el escenario.</div>
+    </div>
+    <div class="chip vida"><strong>En la vida real</strong>Así como un pintor coloca primero el cielo, luego las montañas y al final los detalles, en Pygame el orden en que dibujas las figuras determina qué queda delante y qué queda detrás.</div>
+  </div>
+
+  <!-- 5.11 -->
+  <h3>5.11. Elementos de interfaz gráfica para videojuegos</h3>
+  <div class="card">
+    <p>Los videojuegos necesitan elementos que informen al jugador sobre el estado de la partida: barras de energía, indicadores de vida, contadores de puntos, marcos informativos, botones, paneles de estado e indicadores de progreso.</p>
+
+    <h4>Barra de energía</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Fondo de la barra
+pygame.draw.rect(ventana, (80, 80, 80), (50, 30, 200, 25))
+# Energía disponible
+pygame.draw.rect(ventana, (0, 220, 0), (50, 30, 150, 25))</pre></div>
+    <p>Si el jugador pierde energía, se reduce el ancho del segundo rectángulo:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>energia = 100
+ancho_barra = 200
+ancho_actual = int(ancho_barra * energia / 100)
+
+pygame.draw.rect(ventana, (80, 80, 80), (50, 30, ancho_barra, 25))
+pygame.draw.rect(ventana, (0, 220, 0), (50, 30, ancho_actual, 25))</pre></div>
+
+    <h4>Indicador de vidas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>vidas = 3
+for i in range(vidas):
+    pygame.draw.circle(ventana, (255, 0, 0), (40 + i * 35, 90), 12)</pre></div>
+
+    <h4>Simulador: HUD interactivo</h4>
+    <div class="sim">
+      <canvas id="hudSim" width="800" height="300" aria-label="Simulador de HUD"></canvas>
+      <div class="sim-controls">
+        <label>Energía: <input type="range" id="hudE" min="0" max="100" value="75" oninput="dibujarHUD()"></label>
+        <label>Vidas: <input type="range" id="hudV" min="0" max="5" value="3" oninput="dibujarHUD()"></label>
+        <label>Puntos: <input type="number" id="hudP" value="120" min="0" max="9999" oninput="dibujarHUD()"></label>
+      </div>
+      <div class="sim-info" id="hudSimInfo"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Crea una interfaz gráfica que muestre una barra de energía y tres indicadores de vidas. ¿Puedes hacer que la barra cambie de color según la energía restante (verde, amarillo, rojo)?</div>
+  </div>
+
+  <!-- 5.12 -->
+  <h3>5.12. Efectos visuales sencillos</h3>
+  <div class="card">
+    <h4>Explosión con círculos concéntricos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.circle(ventana, (255, 0, 0), (400, 300), 60)
+pygame.draw.circle(ventana, (255, 150, 0), (400, 300), 45)
+pygame.draw.circle(ventana, (255, 230, 0), (400, 300), 25)</pre></div>
+
+    <h4>Estrella con polígono</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.polygon(ventana, (255, 230, 0), [
+    (400, 100), (420, 150), (475, 150), (430, 185), (445, 240),
+    (400, 210), (355, 240), (370, 185), (325, 150), (380, 150)
+])</pre></div>
+
+    <h4>Efecto de pulsación</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Efecto de pulsación")
+reloj = pygame.time.Clock()
+
+radio = 20
+creciendo = True
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    if creciendo:
+        radio += 1
+    else:
+        radio -= 1
+
+    if radio >= 60:
+        creciendo = False
+    if radio <= 20:
+        creciendo = True
+
+    ventana.fill((25, 25, 45))
+    pygame.draw.circle(ventana, (0, 200, 255), (400, 300), radio)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+
+    <h4>Simulador: efectos visuales</h4>
+    <div class="sim">
+      <canvas id="fxSim" width="800" height="300" aria-label="Simulador de efectos visuales"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="dibujarExplosion()">💥 Explosión</button>
+        <button class="btn btn-ghost" onclick="dibujarEstrellaSim()">⭐ Estrella</button>
+        <button class="btn btn-ghost" id="btnPulsar" onclick="togglePulsacion()">▶ Iniciar pulsación</button>
+      </div>
+      <div class="sim-info" id="fxInfo">Elige un efecto</div>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Cómo aplicarías el efecto de pulsación para destacar un objeto coleccionable sin distraer al jugador del objetivo principal del juego?</div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el comportamiento de <code class="inline">pygame.draw</code> en un navegador. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · Catálogo de figuras</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> reconocer visualmente cada figura que puede dibujar <code class="inline">pygame.draw</code>.</p>
+    <div class="sim">
+      <canvas id="catSim" width="800" height="400" aria-label="Catálogo de figuras geométricas"></canvas>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Qué figura usarías para representar cada elemento de un escenario de tu colegio? Escribe tu lista en el diario.</div>
+  </div>
+
+  <h3>Lab 2 · Constructor de escenario por composición</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> componer un escenario combinando varias figuras y observando cómo se superponen.</p>
+    <div class="sim">
+      <canvas id="builderSim" width="800" height="500" aria-label="Constructor de escenario"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="agregarFigura('rect')">+ Rectángulo</button>
+        <button class="btn btn-ghost" onclick="agregarFigura('circle')">+ Círculo</button>
+        <button class="btn btn-ghost" onclick="agregarFigura('ellipse')">+ Elipse</button>
+        <button class="btn btn-ghost" onclick="agregarFigura('line')">+ Línea</button>
+        <button class="btn btn-ghost" onclick="agregarFigura('polygon')">+ Polígono</button>
+        <button class="btn btn-ghost" onclick="limpiarBuilder()">🗑 Limpiar</button>
+      </div>
+      <div class="sim-info" id="builderInfo">0 figuras dibujadas</div>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Cada figura se dibuja en el orden en que la agregas. Si dibujas el suelo después del personaje, el suelo lo cubrirá. Prueba a cambiar el orden.</div>
+  </div>
+
+  <h3>Lab 3 · Editor visual de composición (HTML/CSS aislado)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de composición por figuras a un entorno web, observando cómo el orden y los parámetros determinan el resultado visual.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;div style="position:relative;width:400px;height:260px;background:#87ceeb;overflow:hidden;border-radius:12px"&gt;
+  &lt;div style="position:absolute;right:30px;top:20px;width:60px;height:60px;border-radius:50%;background:#ffdc00"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:0;bottom:0;width:400px;height:70px;background:#32a050"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:80px;bottom:70px;width:40px;height:40px;border-radius:50%;background:#ffc896"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:70px;bottom:40px;width:60px;height:70px;border-radius:8px;background:#0064ff"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:250px;bottom:70px;width:0;height:0;border-left:40px solid transparent;border-right:40px solid transparent;border-bottom:70px solid #5a6e64"&gt;&lt;/div&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Cambia los colores, tamaños y posiciones para crear tu propio paisaje. ¿Puedes añadir una flor con pétalos?</div>
+  </div>
+
+  <h3>Lab 4 · HUD y efectos</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> experimentar con barras de energía, indicadores de vida y efectos visuales sencillos.</p>
+    <div class="sim">
+      <canvas id="hudFxSim" width="800" height="400" aria-label="Simulador de HUD y efectos"></canvas>
+      <div class="sim-controls">
+        <label>Energía: <input type="range" id="hfE" min="0" max="100" value="80" oninput="dibujarHudFx()"></label>
+        <label>Vidas: <input type="range" id="hfV" min="0" max="5" value="3" oninput="dibujarHudFx()"></label>
+        <label>Puntos: <input type="number" id="hfP" value="250" min="0" max="9999" oninput="dibujarHudFx()"></label>
+        <button class="btn btn-ghost" onclick="efectoExplosionHudFx()">💥 Explosión</button>
+      </div>
+      <div class="sim-info" id="hudFxInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«El mundo geométrico»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un videojuego educativo para la feria de ciencias. No puedes usar imágenes externas: todo debe dibujarse con figuras geométricas. Necesitas un escenario completo con personaje, plataformas, obstáculos, objetos coleccionables, interfaz y efectos visuales.</p>
+    <p><strong>Objetivo:</strong> diseñar un entorno de videojuego que contenga fondo, personaje, plataformas, obstáculos, objetos coleccionables, indicadores de energía y elementos decorativos, utilizando exclusivamente figuras geométricas dibujadas con <code class="inline">pygame.draw</code>.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">main.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>900 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Fondo</td><td>Cielo con color de fondo</td></tr>
+        <tr><td>Sol / luna</td><td>Círculo relleno</td></tr>
+        <tr><td>Nubes</td><td>Al menos una nube construida con elipses</td></tr>
+        <tr><td>Montañas</td><td>Al menos dos polígonos</td></tr>
+        <tr><td>Suelo</td><td>Rectángulo relleno</td></tr>
+        <tr><td>Plataformas</td><td>Al menos tres rectángulos</td></tr>
+        <tr><td>Personaje</td><td>Rectángulo controlable con teclado</td></tr>
+        <tr><td>Obstáculos</td><td>Al menos dos elementos</td></tr>
+        <tr><td>Coleccionables</td><td>Al menos un objeto (moneda, gema o estrella)</td></tr>
+        <tr><td>Interfaz</td><td>Barra de energía e indicador de vidas</td></tr>
+        <tr><td>Efecto visual</td><td>Al menos un efecto (explosión, pulsación o estrella)</td></tr>
+        <tr><td>Límites</td><td>El personaje permanece dentro de la ventana</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Mundo_Geometrico</code>.</li>
+      <li>Dentro crea <code class="inline">main.py</code>.</li>
+      <li>Escribe el código base del proyecto integrador (apartado 5.13).</li>
+      <li>Personaliza: colores, tamaños, posiciones y número de elementos.</li>
+      <li>Añade al menos un objeto coleccionable usando polígono, círculo o líneas.</li>
+      <li>Añade al menos un efecto visual (explosión, estrella o pulsación).</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones.</li>
+    </ol>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">main.py</code> funcional.</li>
+      <li>Captura de pantalla del escenario en ejecución.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Uso correcto de las funciones de pygame.draw</td><td>20 %</td></tr>
+        <tr><td>Composición de figuras (personaje, escenario, objetos)</td><td>25 %</td></tr>
+        <tr><td>Organización visual y orden de dibujado</td><td>20 %</td></tr>
+        <tr><td>Interfaz y efectos visuales</td><td>20 %</td></tr>
+        <tr><td>Creatividad y presentación</td><td>15 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué elegiste ese orden de dibujado? ¿Qué cambiaría si lo invirtieras?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión las funciones de pygame.draw y justifica sus decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde funciones y parámetros básicos.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Escenario original, bien diseñado, con elementos propios.</td><td>Escenario personalizado con algunos elementos creativos.</td><td>Escenario básico con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que Pygame puede dibujar figuras geométricas directamente sobre la ventana o sobre cualquier superficie mediante el módulo <code class="inline">pygame.draw</code>. Aprendiste a usar <code class="inline">rect()</code>, <code class="inline">circle()</code>, <code class="inline">ellipse()</code>, <code class="inline">line()</code>, <code class="inline">lines()</code>, <code class="inline">polygon()</code>, <code class="inline">arc()</code>, <code class="inline">aaline()</code> y <code class="inline">aalines()</code>, y a combinarlas para construir personajes, escenarios, interfaces y efectos visuales.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Todas las funciones de <code class="inline">pygame.draw</code> reciben una superficie, un color y parámetros específicos.</li>
+      <li>El parámetro <code class="inline">grosor</code> convierte una figura rellena en contorno.</li>
+      <li><code class="inline">border_radius</code> permite esquinas redondeadas en rectángulos.</li>
+      <li>Las elipses se dibujan dentro de un rectángulo delimitador.</li>
+      <li><code class="inline">lines()</code> y <code class="inline">polygon()</code> reciben listas de puntos.</li>
+      <li>Los arcos usan ángulos en radianes.</li>
+      <li>Las líneas suavizadas (<code class="inline">aaline</code>, <code class="inline">aalines</code>) mejoran las diagonales.</li>
+      <li>El orden de dibujado determina qué figura queda delante.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar figuras geométricas para representar visualmente ese problema en un programa? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>No necesitas imágenes elaboradas para crear un mundo. Con un rectángulo, un círculo y una línea puedes empezar a construir escenarios, personajes y sueños. Cada figura que dibujas es una decisión; cada decisión te acerca a tu visión. Sigue creando. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión de las funciones de <code class="inline">pygame.draw</code> mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 5.1–5.3 (herramientas, rectángulos, círculos).</li>
+          <li>Sesión 2: apartados 5.4–5.6 (elipses, líneas, polígonos).</li>
+          <li>Sesión 3: apartados 5.7–5.9 (arcos, líneas suavizadas, combinación de figuras).</li>
+          <li>Sesión 4: apartados 5.10–5.12 (escenarios, interfaz, efectos).</li>
+          <li>Sesión 5: proyecto integrador, desafío, evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y pedir modificaciones puntuales. Para contextos con conectividad limitada: los simuladores funcionan offline; el editor de composición puede reemplazarse por dibujo en papel cuadriculado.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar texto con <code class="inline">pygame.font.SysFont()</code>, animaciones por fotogramas y detección de colisiones con <code class="inline">colliderect()</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Qué módulo de Pygame contiene las funciones para dibujar figuras geométricas?', ops:['pygame.event','pygame.draw','pygame.display','pygame.transform'], ok:1 },
+  { q:'¿Qué parámetro opcional convierte un rectángulo relleno en un contorno?', ops:['border_radius','grosor','color','centro'], ok:1 },
+  { q:'¿Qué función dibuja una elipse?', ops:['pygame.draw.circle()','pygame.draw.ellipse()','pygame.draw.arc()','pygame.draw.polygon()'], ok:1 },
+  { q:'¿Qué recibe pygame.draw.polygon() además de superficie y color?', ops:['Un número','Una lista de puntos (X, Y)','Un radio','Un ángulo'], ok:1 },
+  { q:'¿En qué unidad se expresan los ángulos de pygame.draw.arc()?', ops:['Grados','Radianes','Píxeles','Porcentajes'], ok:1 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= HELPERS CANVAS ================= */
+function hexToRgb(hex){
+  const m = hex.replace('#','');
+  const r = parseInt(m.substring(0,2),16);
+  const g = parseInt(m.substring(0,4).substring(0,2),16);
+  const b = parseInt(m.substring(4,6),16);
+  return [r,g,b];
+}
+
+/* ================= SIM RECT ================= */
+const rectSim = document.getElementById('rectSim');
+const rectCtx = rectSim.getContext('2d');
+function dibujarRectSim(){
+  const x = +document.getElementById('rsX').value;
+  const y = +document.getElementById('rsY').value;
+  const w = +document.getElementById('rsW').value;
+  const h = +document.getElementById('rsH').value;
+  const g = +document.getElementById('rsG').value;
+  const r = +document.getElementById('rsR').value;
+  const c = document.getElementById('rsC').value;
+  rectCtx.fillStyle = '#111a33';
+  rectCtx.fillRect(0,0,800,500);
+  rectCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ rectCtx.beginPath(); rectCtx.moveTo(i,0); rectCtx.lineTo(i,500); rectCtx.stroke(); }
+  for(let j=0;j<=500;j+=50){ rectCtx.beginPath(); rectCtx.moveTo(0,j); rectCtx.lineTo(800,j); rectCtx.stroke(); }
+  rectCtx.fillStyle = c;
+  rectCtx.strokeStyle = c;
+  rectCtx.lineWidth = Math.max(1,g);
+  if(g === 0){
+    roundedRect(rectCtx, x, y, w, h, r);
+    rectCtx.fill();
+  } else {
+    roundedRect(rectCtx, x, y, w, h, r);
+    rectCtx.stroke();
+  }
+  document.getElementById('rectSimInfo').textContent =
+    `rect(${x}, ${y}, ${w}, ${h}) · grosor=${g} · border_radius=${r}`;
+}
+function roundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+dibujarRectSim();
+
+/* ================= SIM CIRC ================= */
+const circSim = document.getElementById('circSim');
+const circCtx = circSim.getContext('2d');
+function dibujarCircSim(){
+  const x = +document.getElementById('csX').value;
+  const y = +document.getElementById('csY').value;
+  const r = +document.getElementById('csR').value;
+  const g = +document.getElementById('csG').value;
+  const c = document.getElementById('csC').value;
+  circCtx.fillStyle = '#111a33';
+  circCtx.fillRect(0,0,800,500);
+  circCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ circCtx.beginPath(); circCtx.moveTo(i,0); circCtx.lineTo(i,500); circCtx.stroke(); }
+  for(let j=0;j<=500;j+=50){ circCtx.beginPath(); circCtx.moveTo(0,j); circCtx.lineTo(800,j); circCtx.stroke(); }
+  circCtx.beginPath();
+  circCtx.arc(x, y, r, 0, Math.PI*2);
+  if(g === 0){ circCtx.fillStyle = c; circCtx.fill(); }
+  else { circCtx.strokeStyle = c; circCtx.lineWidth = g; circCtx.stroke(); }
+  document.getElementById('circSimInfo').textContent =
+    `circle(centro=(${x},${y}), radio=${r}, grosor=${g})`;
+}
+function dibujarMoneda(){
+  circCtx.fillStyle = '#111a33';
+  circCtx.fillRect(0,0,800,500);
+  const cx = +document.getElementById('csX').value;
+  const cy = +document.getElementById('csY').value;
+  const r = +document.getElementById('csR').value;
+  circCtx.beginPath(); circCtx.arc(cx, cy, r, 0, Math.PI*2);
+  circCtx.fillStyle = '#c88c00'; circCtx.fill();
+  circCtx.beginPath(); circCtx.arc(cx, cy, r*0.8, 0, Math.PI*2);
+  circCtx.fillStyle = '#ffdc00'; circCtx.fill();
+  circCtx.beginPath(); circCtx.arc(cx, cy, r*0.5, 0, Math.PI*2);
+  circCtx.fillStyle = '#fff3a0'; circCtx.fill();
+  document.getElementById('circSimInfo').textContent = 'Moneda: círculo exterior + círculo interior';
+}
+dibujarCircSim();
+
+/* ================= SIM ELLIPSE ================= */
+const ellSim = document.getElementById('ellSim');
+const ellCtx = ellSim.getContext('2d');
+function dibujarEllSim(){
+  const x = +document.getElementById('esX').value;
+  const y = +document.getElementById('esY').value;
+  const w = +document.getElementById('esW').value;
+  const h = +document.getElementById('esH').value;
+  const g = +document.getElementById('esG').value;
+  const c = document.getElementById('esC').value;
+  ellCtx.fillStyle = '#111a33';
+  ellCtx.fillRect(0,0,800,400);
+  ellCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ ellCtx.beginPath(); ellCtx.moveTo(i,0); ellCtx.lineTo(i,400); ellCtx.stroke(); }
+  for(let j=0;j<=400;j+=50){ ellCtx.beginPath(); ellCtx.moveTo(0,j); ellCtx.lineTo(800,j); ellCtx.stroke(); }
+  ellCtx.beginPath();
+  ellCtx.ellipse(x + w/2, y + h/2, w/2, h/2, 0, 0, Math.PI*2);
+  if(g === 0){ ellCtx.fillStyle = c; ellCtx.fill(); }
+  else { ellCtx.strokeStyle = c; ellCtx.lineWidth = g; ellCtx.stroke(); }
+  document.getElementById('ellSimInfo').textContent =
+    `ellipse(rect=(${x},${y},${w},${h}), grosor=${g})`;
+}
+function dibujarNube(){
+  ellCtx.fillStyle = '#111a33';
+  ellCtx.fillRect(0,0,800,400);
+  const nubes = [
+    [100,120,100,60],[150,90,100,80],[210,120,100,60],
+    [400,140,120,70],[460,110,120,90],[530,140,120,70],
+    [650,90,90,55],[690,70,90,70],[740,90,90,55]
+  ];
+  nubes.forEach(n=>{
+    ellCtx.beginPath();
+    ellCtx.ellipse(n[0]+n[2]/2, n[1]+n[3]/2, n[2]/2, n[3]/2, 0, 0, Math.PI*2);
+    ellCtx.fillStyle = '#ffffff'; ellCtx.fill();
+  });
+  document.getElementById('ellSimInfo').textContent = 'Nube: combinación de elipses blancas';
+}
+dibujarEllSim();
+
+/* ================= SIM LINE ================= */
+const lineSim = document.getElementById('lineSim');
+const lineCtx = lineSim.getContext('2d');
+function dibujarLineSim(){
+  const x1 = +document.getElementById('lsX1').value;
+  const y1 = +document.getElementById('lsY1').value;
+  const x2 = +document.getElementById('lsX2').value;
+  const y2 = +document.getElementById('lsY2').value;
+  const g = +document.getElementById('lsG').value;
+  const c = document.getElementById('lsC').value;
+  lineCtx.fillStyle = '#111a33';
+  lineCtx.fillRect(0,0,800,400);
+  lineCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ lineCtx.beginPath(); lineCtx.moveTo(i,0); lineCtx.lineTo(i,400); lineCtx.stroke(); }
+  for(let j=0;j<=400;j+=50){ lineCtx.beginPath(); lineCtx.moveTo(0,j); lineCtx.lineTo(800,j); lineCtx.stroke(); }
+  lineCtx.beginPath();
+  lineCtx.moveTo(x1, y1); lineCtx.lineTo(x2, y2);
+  lineCtx.strokeStyle = c; lineCtx.lineWidth = g; lineCtx.stroke();
+  lineCtx.fillStyle = '#f72585';
+  lineCtx.beginPath(); lineCtx.arc(x1,y1,6,0,Math.PI*2); lineCtx.fill();
+  lineCtx.beginPath(); lineCtx.arc(x2,y2,6,0,Math.PI*2); lineCtx.fill();
+  document.getElementById('lineSimInfo').textContent =
+    `line((${x1},${y1}) → (${x2},${y2}), grosor=${g})`;
+}
+function dibujarZigzag(){
+  lineCtx.fillStyle = '#111a33';
+  lineCtx.fillRect(0,0,800,400);
+  const puntos = [[100,300],[200,150],[300,300],[400,150],[500,300],[600,150],[700,300]];
+  lineCtx.beginPath();
+  lineCtx.moveTo(puntos[0][0], puntos[0][1]);
+  for(let i=1;i<puntos.length;i++) lineCtx.lineTo(puntos[i][0], puntos[i][1]);
+  lineCtx.strokeStyle = '#ffdc00'; lineCtx.lineWidth = 5; lineCtx.stroke();
+  puntos.forEach(p=>{
+    lineCtx.fillStyle = '#f72585';
+    lineCtx.beginPath(); lineCtx.arc(p[0],p[1],6,0,Math.PI*2); lineCtx.fill();
+  });
+  document.getElementById('lineSimInfo').textContent = 'lines(puntos, cerrado=False) → zigzag';
+}
+dibujarLineSim();
+
+/* ================= SIM POLYGON ================= */
+const polySim = document.getElementById('polySim');
+const polyCtx = polySim.getContext('2d');
+function dibujarPolySim(){
+  const n = Math.max(3, Math.min(12, +document.getElementById('psN').value));
+  const cx = +document.getElementById('psX').value;
+  const cy = +document.getElementById('psY').value;
+  const r = +document.getElementById('psR').value;
+  const c = document.getElementById('psC').value;
+  polyCtx.fillStyle = '#111a33';
+  polyCtx.fillRect(0,0,800,400);
+  polyCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ polyCtx.beginPath(); polyCtx.moveTo(i,0); polyCtx.lineTo(i,400); polyCtx.stroke(); }
+  for(let j=0;j<=400;j+=50){ polyCtx.beginPath(); polyCtx.moveTo(0,j); polyCtx.lineTo(800,j); polyCtx.stroke(); }
+  polyCtx.beginPath();
+  for(let i=0;i<n;i++){
+    const ang = -Math.PI/2 + (i*2*Math.PI/n);
+    const px = cx + r*Math.cos(ang);
+    const py = cy + r*Math.sin(ang);
+    if(i===0) polyCtx.moveTo(px,py); else polyCtx.lineTo(px,py);
+  }
+  polyCtx.closePath();
+  polyCtx.fillStyle = c; polyCtx.fill();
+  polyCtx.strokeStyle = '#fff'; polyCtx.lineWidth = 2; polyCtx.stroke();
+  document.getElementById('polySimInfo').textContent =
+    `polygon con ${n} puntos · centro (${cx},${cy}) · radio ${r}`;
+}
+function dibujarEstrella(){
+  polyCtx.fillStyle = '#111a33';
+  polyCtx.fillRect(0,0,800,400);
+  const cx=400, cy=200, rOut=120, rIn=50;
+  const puntos = [];
+  for(let i=0;i<10;i++){
+    const ang = -Math.PI/2 + (i*Math.PI/5);
+    const r = i%2===0 ? rOut : rIn;
+    puntos.push([cx + r*Math.cos(ang), cy + r*Math.sin(ang)]);
+  }
+  polyCtx.beginPath();
+  puntos.forEach((p,i)=> i===0 ? polyCtx.moveTo(p[0],p[1]) : polyCtx.lineTo(p[0],p[1]));
+  polyCtx.closePath();
+  polyCtx.fillStyle = '#ffdc00'; polyCtx.fill();
+  polyCtx.strokeStyle = '#fff'; polyCtx.lineWidth = 2; polyCtx.stroke();
+  document.getElementById('polySimInfo').textContent = 'Estrella: polygon con 10 puntos alternados (radio exterior/interior)';
+}
+dibujarPolySim();
+
+/* ================= SIM ARC ================= */
+const arcSim = document.getElementById('arcSim');
+const arcCtx = arcSim.getContext('2d');
+function dibujarArcSim(){
+  const a1 = +document.getElementById('asA1').value * Math.PI/180;
+  const a2 = +document.getElementById('asA2').value * Math.PI/180;
+  const g = +document.getElementById('asG').value;
+  const c = document.getElementById('asC').value;
+  arcCtx.fillStyle = '#111a33';
+  arcCtx.fillRect(0,0,800,400);
+  arcCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ arcCtx.beginPath(); arcCtx.moveTo(i,0); arcCtx.lineTo(i,400); arcCtx.stroke(); }
+  for(let j=0;j<=400;j+=50){ arcCtx.beginPath(); arcCtx.moveTo(0,j); arcCtx.lineTo(800,j); arcCtx.stroke(); }
+  // rectángulo delimitador
+  arcCtx.strokeStyle = 'rgba(255,255,255,.25)';
+  arcCtx.setLineDash([6,6]);
+  arcCtx.strokeRect(300,100,200,200);
+  arcCtx.setLineDash([]);
+  arcCtx.beginPath();
+  arcCtx.ellipse(400,200,100,100,0,-a2,-a1);
+  arcCtx.strokeStyle = c; arcCtx.lineWidth = g; arcCtx.stroke();
+  document.getElementById('arcSimInfo').textContent =
+    `arc(rect=(300,100,200,200), ${(+document.getElementById('asA1').value)}°, ${(+document.getElementById('asA2').value)}°)`;
+}
+dibujarArcSim();
+
+/* ================= SIM AALINE ================= */
+const aaSim = document.getElementById('aaSim');
+const aaCtx = aaSim.getContext('2d');
+function dibujarAASim(){
+  const ang = +document.getElementById('aaAngle').value * Math.PI/180;
+  const g = +document.getElementById('aaG').value;
+  aaCtx.fillStyle = '#111a33';
+  aaCtx.fillRect(0,0,800,300);
+  // izquierda: línea normal
+  aaCtx.strokeStyle = '#fff'; aaCtx.lineWidth = g; aaCtx.imageSmoothingEnabled = false;
+  aaCtx.beginPath();
+  aaCtx.moveTo(50, 250);
+  aaCtx.lineTo(50 + 300*Math.cos(ang), 250 - 300*Math.sin(ang));
+  aaCtx.stroke();
+  // derecha: línea suavizada
+  aaCtx.imageSmoothingEnabled = true;
+  aaCtx.beginPath();
+  aaCtx.moveTo(450, 250);
+  aaCtx.lineTo(450 + 300*Math.cos(ang), 250 - 300*Math.sin(ang));
+  aaCtx.stroke();
+  // separador
+  aaCtx.strokeStyle = 'rgba(76,201,240,.3)'; aaCtx.lineWidth = 1;
+  aaCtx.beginPath(); aaCtx.moveTo(400,0); aaCtx.lineTo(400,300); aaCtx.stroke();
+  aaCtx.fillStyle = '#9aa7cc'; aaCtx.font = '16px monospace';
+  aaCtx.fillText('line()', 20, 30);
+  aaCtx.fillText('aaline()', 420, 30);
+}
+dibujarAASim();
+
+/* ================= SIM PAISAJE ================= */
+const landSim = document.getElementById('landSim');
+const landCtx = landSim.getContext('2d');
+function dibujarPaisaje(){
+  const sol = document.getElementById('lsSol').checked;
+  const nubes = document.getElementById('lsNubes').checked;
+  const mont = document.getElementById('lsMont').checked;
+  const arboles = document.getElementById('lsArboles').checked;
+  const flores = document.getElementById('lsFlores').checked;
+  landCtx.fillStyle = '#87ceeb';
+  landCtx.fillRect(0,0,800,500);
+  if(sol){
+    landCtx.fillStyle = '#ffdc00';
+    landCtx.beginPath(); landCtx.arc(680, 80, 50, 0, Math.PI*2); landCtx.fill();
+  }
+  if(nubes){
+    landCtx.fillStyle = '#fff';
+    [[100,100,100,50],[150,80,100,70],[210,100,100,50]].forEach(n=>{
+      landCtx.beginPath();
+      landCtx.ellipse(n[0]+n[2]/2, n[1]+n[3]/2, n[2]/2, n[3]/2, 0, 0, Math.PI*2);
+      landCtx.fill();
+    });
+  }
+  if(mont){
+    landCtx.fillStyle = '#646e78';
+    landCtx.beginPath(); landCtx.moveTo(0,380); landCtx.lineTo(180,160); landCtx.lineTo(360,380); landCtx.closePath(); landCtx.fill();
+    landCtx.fillStyle = '#50646e';
+    landCtx.beginPath(); landCtx.moveTo(280,380); landCtx.lineTo(500,180); landCtx.lineTo(720,380); landCtx.closePath(); landCtx.fill();
+  }
+  // suelo
+  landCtx.fillStyle = '#32a050';
+  landCtx.fillRect(0,380,800,120);
+  if(arboles){
+    landCtx.fillStyle = '#6e411e';
+    landCtx.fillRect(120,300,22,80);
+    landCtx.fillRect(600,300,22,80);
+    landCtx.fillStyle = '#147828';
+    landCtx.beginPath(); landCtx.arc(131,290,45,0,Math.PI*2); landCtx.fill();
+    landCtx.beginPath(); landCtx.arc(611,290,45,0,Math.PI*2); landCtx.fill();
+  }
+  if(flores){
+    for(let i=0;i<5;i++){
+      const fx = 200 + i*90;
+      landCtx.fillStyle = '#ffdc00';
+      landCtx.beginPath(); landCtx.arc(fx,430,8,0,Math.PI*2); landCtx.fill();
+      landCtx.fillStyle = '#ff6496';
+      for(let k=0;k<4;k++){
+        const ang = k*Math.PI/2;
+        landCtx.beginPath(); landCtx.arc(fx+Math.cos(ang)*12, 430+Math.sin(ang)*12, 7, 0, Math.PI*2); landCtx.fill();
+      }
+      landCtx.strokeStyle = '#00781e'; landCtx.lineWidth = 3;
+      landCtx.beginPath(); landCtx.moveTo(fx,438); landCtx.lineTo(fx,460); landCtx.stroke();
+    }
+  }
+}
+dibujarPaisaje();
+
+/* ================= SIM HUD ================= */
+const hudSim = document.getElementById('hudSim');
+const hudCtx = hudSim.getContext('2d');
+function dibujarHUD(){
+  const e = +document.getElementById('hudE').value;
+  const v = +document.getElementById('hudV').value;
+  const p = +document.getElementById('hudP').value;
+  hudCtx.fillStyle = '#111a33';
+  hudCtx.fillRect(0,0,800,300);
+  // barra
+  const anchoBarra = 300, x0 = 40, y0 = 40;
+  hudCtx.fillStyle = '#505050';
+  hudCtx.fillRect(x0, y0, anchoBarra, 28);
+  const anchoActual = Math.round(anchoBarra * e / 100);
+  let colorBarra = '#00dc00';
+  if(e < 30) colorBarra = '#e74c3c';
+  else if(e < 60) colorBarra = '#f7b731';
+  hudCtx.fillStyle = colorBarra;
+  hudCtx.fillRect(x0, y0, anchoActual, 28);
+  hudCtx.strokeStyle = '#fff'; hudCtx.lineWidth = 2;
+  hudCtx.strokeRect(x0, y0, anchoBarra, 28);
+  // vidas
+  for(let i=0;i<v;i++){
+    hudCtx.beginPath();
+    hudCtx.arc(60 + i*40, 110, 14, 0, Math.PI*2);
+    hudCtx.fillStyle = '#f72585'; hudCtx.fill();
+  }
+  // puntos
+  hudCtx.fillStyle = '#e8ecf8';
+  hudCtx.font = 'bold 28px monospace';
+  hudCtx.fillText(`Puntos: ${p}`, 40, 190);
+  hudCtx.font = '20px monospace';
+  hudCtx.fillText(`Energía: ${e}%`, 40, 230);
+  document.getElementById('hudSimInfo').textContent =
+    `energía=${e}% · vidas=${v} · puntos=${p}`;
+}
+dibujarHUD();
+
+/* ================= SIM FX ================= */
+const fxSim = document.getElementById('fxSim');
+const fxCtx = fxSim.getContext('2d');
+let fxPulsando = false, fxRadio = 20, fxCrece = true, fxAnimId = null;
+function limpiarFx(){
+  fxCtx.fillStyle = '#111a33';
+  fxCtx.fillRect(0,0,800,300);
+}
+function dibujarExplosion(){
+  detenerPulsacion();
+  limpiarFx();
+  fxCtx.fillStyle = '#ff0000'; fxCtx.beginPath(); fxCtx.arc(400,150,60,0,Math.PI*2); fxCtx.fill();
+  fxCtx.fillStyle = '#ff9600'; fxCtx.beginPath(); fxCtx.arc(400,150,45,0,Math.PI*2); fxCtx.fill();
+  fxCtx.fillStyle = '#ffe600'; fxCtx.beginPath(); fxCtx.arc(400,150,25,0,Math.PI*2); fxCtx.fill();
+  document.getElementById('fxInfo').textContent = 'Explosión: círculos concéntricos decrecientes';
+}
+function dibujarEstrellaSim(){
+  detenerPulsacion();
+  limpiarFx();
+  const cx=400, cy=150, rOut=110, rIn=45;
+  const pts = [];
+  for(let i=0;i<10;i++){
+    const ang = -Math.PI/2 + i*Math.PI/5;
+    const r = i%2===0 ? rOut : rIn;
+    pts.push([cx + r*Math.cos(ang), cy + r*Math.sin(ang)]);
+  }
+  fxCtx.beginPath();
+  pts.forEach((p,i)=> i===0 ? fxCtx.moveTo(p[0],p[1]) : fxCtx.lineTo(p[0],p[1]));
+  fxCtx.closePath();
+  fxCtx.fillStyle = '#ffe600'; fxCtx.fill();
+  fxCtx.strokeStyle = '#fff'; fxCtx.lineWidth = 2; fxCtx.stroke();
+  document.getElementById('fxInfo').textContent = 'Estrella: polygon con 10 puntos';
+}
+function togglePulsacion(){
+  if(fxPulsando){ detenerPulsacion(); return; }
+  fxPulsando = true;
+  document.getElementById('btnPulsar').textContent = '⏸ Detener pulsación';
+  fxRadio = 20; fxCrece = true;
+  function anim(){
+    if(!fxPulsando) return;
+    limpiarFx();
+    if(fxCrece) fxRadio += 1.5; else fxRadio -= 1.5;
+    if(fxRadio >= 80) fxCrece = false;
+    if(fxRadio <= 20) fxCrece = true;
+    fxCtx.fillStyle = '#00c8ff';
+    fxCtx.beginPath(); fxCtx.arc(400,150,fxRadio,0,Math.PI*2); fxCtx.fill();
+    document.getElementById('fxInfo').textContent = `Pulsación: radio=${fxRadio.toFixed(0)} px`;
+    fxAnimId = requestAnimationFrame(anim);
+  }
+  anim();
+}
+function detenerPulsacion(){
+  fxPulsando = false;
+  if(fxAnimId) cancelAnimationFrame(fxAnimId);
+  fxAnimId = null;
+  const btn = document.getElementById('btnPulsar');
+  if(btn) btn.textContent = '▶ Iniciar pulsación';
+}
+
+/* ================= LAB 1: CATÁLOGO ================= */
+const catSim = document.getElementById('catSim');
+const catCtx = catSim.getContext('2d');
+function dibujarCatalogo(){
+  catCtx.fillStyle = '#111a33';
+  catCtx.fillRect(0,0,800,400);
+  catCtx.fillStyle = '#e8ecf8'; catCtx.font = 'bold 16px monospace';
+  // rect
+  catCtx.fillStyle = '#4cc9f0'; catCtx.fillRect(40,40,120,60);
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('rect()', 55, 130);
+  // circle
+  catCtx.fillStyle = '#f7b731'; catCtx.beginPath(); catCtx.arc(220,70,35,0,Math.PI*2); catCtx.fill();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('circle()', 200, 130);
+  // ellipse
+  catCtx.fillStyle = '#7b61ff'; catCtx.beginPath(); catCtx.ellipse(400,70,50,30,0,0,Math.PI*2); catCtx.fill();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('ellipse()', 380, 130);
+  // line
+  catCtx.strokeStyle = '#2ecc71'; catCtx.lineWidth = 5;
+  catCtx.beginPath(); catCtx.moveTo(530,40); catCtx.lineTo(650,100); catCtx.stroke();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('line()', 565, 130);
+  // polygon
+  catCtx.fillStyle = '#f72585';
+  catCtx.beginPath(); catCtx.moveTo(700,40); catCtx.lineTo(760,90); catCtx.lineTo(720,110); catCtx.lineTo(680,90); catCtx.closePath(); catCtx.fill();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('polygon()', 690, 130);
+  // arc
+  catCtx.strokeStyle = '#ffdc00'; catCtx.lineWidth = 5;
+  catCtx.beginPath(); catCtx.arc(100,220,50,0,Math.PI); catCtx.stroke();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('arc()', 80, 290);
+  // lines
+  catCtx.strokeStyle = '#ff6496'; catCtx.lineWidth = 4;
+  catCtx.beginPath(); catCtx.moveTo(200,240); catCtx.lineTo(260,180); catCtx.lineTo(320,240); catCtx.lineTo(380,180); catCtx.stroke();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('lines()', 260, 290);
+  // aaline
+  catCtx.imageSmoothingEnabled = true;
+  catCtx.strokeStyle = '#00c8ff'; catCtx.lineWidth = 3;
+  catCtx.beginPath(); catCtx.moveTo(450,240); catCtx.lineTo(600,180); catCtx.stroke();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('aaline()', 500, 290);
+  // rect redondeado
+  catCtx.fillStyle = '#ff9600';
+  roundedRect(catCtx, 650, 180, 100, 60, 18); catCtx.fill();
+  catCtx.fillStyle = '#e8ecf8'; catCtx.fillText('border_radius', 650, 270);
+  catCtx.fillStyle = '#9aa7cc'; catCtx.font = '14px monospace';
+  catCtx.fillText('Catálogo de funciones de pygame.draw', 250, 380);
+}
+dibujarCatalogo();
+
+/* ================= LAB 2: BUILDER ================= */
+const builderSim = document.getElementById('builderSim');
+const builderCtx = builderSim.getContext('2d');
+let builderFigs = [];
+function dibujarBuilder(){
+  builderCtx.fillStyle = '#111a33';
+  builderCtx.fillRect(0,0,800,500);
+  builderCtx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=50){ builderCtx.beginPath(); builderCtx.moveTo(i,0); builderCtx.lineTo(i,500); builderCtx.stroke(); }
+  for(let j=0;j<=500;j+=50){ builderCtx.beginPath(); builderCtx.moveTo(0,j); builderCtx.lineTo(800,j); builderCtx.stroke(); }
+  builderFigs.forEach(f=>{
+    builderCtx.fillStyle = f.color;
+    builderCtx.strokeStyle = f.color;
+    if(f.type === 'rect'){
+      builderCtx.fillRect(f.x, f.y, f.w, f.h);
+    } else if(f.type === 'circle'){
+      builderCtx.beginPath(); builderCtx.arc(f.x, f.y, f.r, 0, Math.PI*2); builderCtx.fill();
+    } else if(f.type === 'ellipse'){
+      builderCtx.beginPath(); builderCtx.ellipse(f.x, f.y, f.rx, f.ry, 0, 0, Math.PI*2); builderCtx.fill();
+    } else if(f.type === 'line'){
+      builderCtx.lineWidth = f.g;
+      builderCtx.beginPath(); builderCtx.moveTo(f.x1,f.y1); builderCtx.lineTo(f.x2,f.y2); builderCtx.stroke();
+    } else if(f.type === 'polygon'){
+      builderCtx.beginPath();
+      f.pts.forEach((p,i)=> i===0 ? builderCtx.moveTo(p[0],p[1]) : builderCtx.lineTo(p[0],p[1]));
+      builderCtx.closePath(); builderCtx.fill();
+    }
+  });
+  document.getElementById('builderInfo').textContent = `${builderFigs.length} figuras dibujadas`;
+}
+function agregarFigura(tipo){
+  const colors = ['#4cc9f0','#f7b731','#7b61ff','#2ecc71','#f72585','#ff9600','#ffdc00','#ff6496'];
+  const color = colors[builderFigs.length % colors.length];
+  if(tipo === 'rect'){
+    builderFigs.push({type:'rect', x: 50 + Math.random()*600, y: 50 + Math.random()*350, w: 60+Math.random()*100, h: 40+Math.random()*80, color});
+  } else if(tipo === 'circle'){
+    builderFigs.push({type:'circle', x: 100 + Math.random()*600, y: 100 + Math.random()*300, r: 20+Math.random()*40, color});
+  } else if(tipo === 'ellipse'){
+    builderFigs.push({type:'ellipse', x: 100 + Math.random()*600, y: 100 + Math.random()*300, rx: 40+Math.random()*50, ry: 20+Math.random()*30, color});
+  } else if(tipo === 'line'){
+    builderFigs.push({type:'line', x1: Math.random()*700, y1: Math.random()*400, x2: Math.random()*700, y2: Math.random()*400, g: 3+Math.random()*5, color});
+  } else if(tipo === 'polygon'){
+    const cx = 100 + Math.random()*600, cy = 100 + Math.random()*300, r = 40+Math.random()*50;
+    const pts = [];
+    const n = 3 + Math.floor(Math.random()*4);
+    for(let i=0;i<n;i++){
+      const ang = -Math.PI/2 + i*2*Math.PI/n;
+      pts.push([cx + r*Math.cos(ang), cy + r*Math.sin(ang)]);
+    }
+    builderFigs.push({type:'polygon', pts, color});
+  }
+  dibujarBuilder();
+}
+function limpiarBuilder(){ builderFigs = []; dibujarBuilder(); }
+dibujarBuilder();
+
+/* ================= LAB 3: EDITOR ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e;display:flex;justify-content:center;align-items:center;min-height:240px}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= LAB 4: HUD + FX ================= */
+const hudFxSim = document.getElementById('hudFxSim');
+const hudFxCtx = hudFxSim.getContext('2d');
+let hfExplosionTimer = null;
+function dibujarHudFx(){
+  const e = +document.getElementById('hfE').value;
+  const v = +document.getElementById('hfV').value;
+  const p = +document.getElementById('hfP').value;
+  hudFxCtx.fillStyle = '#111a33';
+  hudFxCtx.fillRect(0,0,800,400);
+  // barra
+  const anchoBarra = 350, x0 = 40, y0 = 40;
+  hudFxCtx.fillStyle = '#505050'; hudFxCtx.fillRect(x0, y0, anchoBarra, 30);
+  const anchoActual = Math.round(anchoBarra * e / 100);
+  let colorBarra = '#00dc00';
+  if(e < 30) colorBarra = '#e74c3c';
+  else if(e < 60) colorBarra = '#f7b731';
+  hudFxCtx.fillStyle = colorBarra; hudFxCtx.fillRect(x0, y0, anchoActual, 30);
+  hudFxCtx.strokeStyle = '#fff'; hudFxCtx.lineWidth = 2; hudFxCtx.strokeRect(x0, y0, anchoBarra, 30);
+  // vidas
+  for(let i=0;i<v;i++){
+    hudFxCtx.beginPath(); hudFxCtx.arc(60+i*40, 110, 14, 0, Math.PI*2);
+    hudFxCtx.fillStyle = '#f72585'; hudFxCtx.fill();
+  }
+  // puntos
+  hudFxCtx.fillStyle = '#e8ecf8'; hudFxCtx.font = 'bold 28px monospace';
+  hudFxCtx.fillText(`Puntos: ${p}`, 40, 190);
+  // área de efecto
+  hudFxCtx.strokeStyle = 'rgba(76,201,240,.3)'; hudFxCtx.setLineDash([6,6]);
+  hudFxCtx.strokeRect(450, 60, 320, 280);
+  hudFxCtx.setLineDash([]);
+  hudFxCtx.fillStyle = '#9aa7cc'; hudFxCtx.font = '14px monospace';
+  hudFxCtx.fillText('Área de efectos visuales', 460, 50);
+  // objeto pulsante
+  const t = Date.now() / 400;
+  const r = 20 + Math.abs(Math.sin(t)) * 40;
+  hudFxCtx.beginPath(); hudFxCtx.arc(610, 200, r, 0, Math.PI*2);
+  hudFxCtx.fillStyle = '#00c8ff'; hudFxCtx.fill();
+  document.getElementById('hudFxInfo').textContent =
+    `energía=${e}% · vidas=${v} · puntos=${p}`;
+}
+function efectoExplosionHudFx(){
+  if(hfExplosionTimer) clearTimeout(hfExplosionTimer);
+  let step = 0;
+  function frame(){
+    dibujarHudFx();
+    const cx = 610, cy = 200;
+    const radii = [80, 60, 40, 20];
+    const colors = ['#ff0000','#ff9600','#ffe600','#ffffff'];
+    for(let i=0; i<=step && i<4; i++){
+      hudFxCtx.beginPath(); hudFxCtx.arc(cx, cy, radii[i], 0, Math.PI*2);
+      hudFxCtx.fillStyle = colors[i]; hudFxCtx.fill();
+    }
+    step++;
+    if(step < 5) hfExplosionTimer = setTimeout(frame, 120);
+    else hfExplosionTimer = setTimeout(dibujarHudFx, 400);
+  }
+  frame();
+}
+setInterval(()=>{ if(document.getElementById('hudFxSim')) dibujarHudFx(); }, 100);
+dibujarHudFx();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Qué función de pygame.draw usarías para dibujar una plataforma rectangular rellena?',
+    ops:['pygame.draw.line()','pygame.draw.rect()','pygame.draw.circle()','pygame.draw.polygon()'],
+    ok:1,
+    expl:'pygame.draw.rect(superficie, color, (x, y, ancho, alto)) dibuja un rectángulo relleno si se omite el grosor o se usa 0.'
+  },
+  {
+    q:'Quieres dibujar una moneda. ¿Qué combinación de funciones es la más adecuada?',
+    ops:['Un solo círculo relleno','Dos círculos concéntricos de diferente color','Un rectángulo con border_radius','Una línea gruesa'],
+    ok:1,
+    expl:'Una moneda se construye combinando un círculo exterior (borde) y un círculo interior (cara), como en el ejemplo del apartado 5.3.3.'
+  },
+  {
+    q:'¿Qué parámetro de pygame.draw.line() permite controlar el ancho de la línea?',
+    ops:['centro','radio','grosor','border_radius'],
+    ok:2,
+    expl:'El quinto argumento, grosor, establece el ancho de la línea en píxeles.'
+  },
+  {
+    q:'Tienes una lista de puntos [(100,300),(200,150),(300,300)] y quieres dibujar un zigzag conectado. ¿Qué función usas?',
+    ops:['pygame.draw.line() una vez por cada par de puntos','pygame.draw.lines() con la lista de puntos','pygame.draw.polygon()','pygame.draw.arc()'],
+    ok:1,
+    expl:'pygame.draw.lines(superficie, color, cerrado, puntos, grosor) dibuja una secuencia de líneas conectadas a partir de una lista de puntos.'
+  },
+  {
+    q:'¿Qué hace pygame.draw.arc() con los ángulos 0 y math.pi sobre un rectángulo (300,200,200,200)?',
+    ops:['Dibuja un círculo completo','Dibuja media elipse (un semicírculo)','Dibuja un cuarto de elipse','No dibuja nada'],
+    ok:1,
+    expl:'math.pi equivale a 180°. Un arco de 0 a math.pi dibuja media elipse, como se explica en el apartado 5.7.'
+  }
+];
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir tu propio mundo geométrico.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario5', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario5');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAV MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>

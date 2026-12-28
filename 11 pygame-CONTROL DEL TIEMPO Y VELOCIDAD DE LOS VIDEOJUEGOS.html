@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Control del Tiempo y Velocidad de los Videojuegos</title>
+<style>
+  :root{
+    --bg:#0f172a; --bg-2:#111c33; --surface:#1a2740; --surface-2:#22314f;
+    --border:#2e405f; --text:#e8eef8; --text-soft:#a9b8cf;
+    --accent:#22d3a6; --accent-2:#38bdf8; --accent-3:#fbbf24;
+    --danger:#f87171; --ok:#34d399; --purple:#a78bfa;
+    --radius:16px; --radius-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(1200px 600px at 10% -10%, #1e3a5f55, transparent),
+               radial-gradient(900px 500px at 100% 0%, #0e766e44, transparent), var(--bg);
+    color:var(--text); line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%}
+  ::selection{background:var(--accent);color:#04231c}
+
+  header.site{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .bar{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem}
+  .brand{display:flex;flex-direction:column;line-height:1.2}
+  .brand strong{font-size:1.15rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{color:var(--text-soft);font-size:.72rem}
+  .tema-chip{margin-left:auto;font-size:.78rem;color:var(--text-soft);border:1px solid var(--border);padding:.25rem .7rem;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .menu-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .8rem;font-size:1.1rem;cursor:pointer}
+  nav.main{max-width:1200px;margin:0 auto;padding:0 1.2rem 1rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  nav.main a{font-size:.85rem;color:var(--text-soft);padding:.35rem .75rem;border-radius:999px;border:1px solid transparent;transition:.2s}
+  nav.main a:hover,nav.main a:focus{color:var(--text);background:var(--surface);border-color:var(--border);text-decoration:none}
+  nav.main a.active{color:#04231c;background:var(--accent);font-weight:600}
+
+  main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0;scroll-margin-top:120px}
+  h2{font-size:1.7rem;margin-bottom:.4rem;letter-spacing:-.5px}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:1rem;display:block;margin-bottom:.2rem;letter-spacing:1px}
+  h3{font-size:1.2rem;margin:1.6rem 0 .6rem;color:var(--accent-2)}
+  h4{font-size:1.02rem;margin:1.1rem 0 .4rem;color:var(--accent)}
+  p{margin-bottom:.9rem;color:var(--text)}
+  .lead{font-size:1.08rem;color:var(--text-soft)}
+  ul,ol{margin:0 0 1rem 1.4rem}
+  li{margin-bottom:.35rem}
+  strong{color:#fff}
+  code{font-family:var(--mono);background:var(--surface-2);padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent-3)}
+
+  .hero{position:relative;overflow:hidden;border-radius:var(--radius);margin-top:1.5rem;padding:3.5rem 2rem;background:radial-gradient(700px 300px at 80% 20%, #22d3a633, transparent),radial-gradient(600px 400px at 10% 90%, #38bdf833, transparent),linear-gradient(135deg,#14243f,#0d1a30);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+  .hero .kicker{display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;border:1px solid var(--accent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1rem}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:.6rem;letter-spacing:-1px;background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .frase{color:var(--text-soft);font-size:1.1rem;max-width:680px;margin:0 auto 1.6rem}
+  .hero .frase em{color:var(--accent-3);font-style:normal}
+  .hero .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04231c;font-weight:700;padding:.85rem 2rem;border-radius:999px;border:none;cursor:pointer;font-size:1rem;transition:.25s;box-shadow:0 8px 24px #22d3a655}
+  .hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3a677}
+  .hero-art{margin:2rem auto 0;max-width:520px}
+
+  .grid{display:grid;gap:1.2rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card h4{margin-top:0}
+  .card .icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+
+  .box{border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1rem 0;border-left:5px solid var(--accent);background:var(--surface)}
+  .box .tag{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:.3rem}
+  .box.idea{border-color:var(--accent-2)} .box.idea .tag{color:var(--accent-2)}
+  .box.vida{border-color:var(--accent)} .box.vida .tag{color:var(--accent)}
+  .box.ojo{border-color:var(--danger)} .box.ojo .tag{color:var(--danger)}
+  .box.piensa{border-color:var(--accent-3)} .box.piensa .tag{color:var(--accent-3)}
+  .box.conexion{border-color:var(--purple)} .box.conexion .tag{color:var(--purple)}
+  .box.mentalidad{border-color:#fb7185} .box.mentalidad .tag{color:#fb7185}
+  .box.reto{border-color:#facc15} .box.reto .tag{color:#facc15}
+
+  pre{background:#0a1424;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#d6e4ff;margin:1rem 0;position:relative}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .code-label{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--accent);color:#04231c;padding:.15rem .5rem;border-radius:6px 6px 0 0;font-weight:700;letter-spacing:.5px}
+
+  table{width:100%;border-collapse:collapse;margin:1rem 0;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;font-size:.92rem}
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--surface-2);color:var(--accent-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1f2f4d}
+
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin:.7rem 0;overflow:hidden}
+  summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:.6rem;transition:.2s}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);font-size:1.1rem;transition:.2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  details[open] summary{background:var(--surface-2);color:var(--accent)}
+  details .content{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+
+  .quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;margin:1rem 0}
+  .quiz-q .qtext{font-weight:600;margin-bottom:.7rem}
+  .opts{display:grid;gap:.5rem}
+  .opt{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg-2);transition:.2s;font-size:.93rem}
+  .opt:hover{border-color:var(--accent-2);background:#1c2c48}
+  .opt input{accent-color:var(--accent);cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#0f3a2e}
+  .opt.incorrect{border-color:var(--danger);background:#3a1414}
+  .opt.locked{pointer-events:none;opacity:.85}
+  .fb{margin-top:.6rem;padding:.6rem .8rem;border-radius:8px;font-size:.88rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f3a2e;border:1px solid var(--ok);color:#a7f3d0}
+  .fb.no{background:#3a1414;border:1px solid var(--danger);color:#fecaca}
+  .diag-result{margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--accent-2);display:none}
+  .diag-result.show{display:block}
+  .btn{display:inline-block;background:var(--accent);color:#04231c;font-weight:700;padding:.65rem 1.4rem;border-radius:999px;border:none;cursor:pointer;font-size:.95rem;transition:.2s}
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#04231c}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  .lab{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent);border-radius:var(--radius);padding:1.4rem;margin:1.5rem 0;box-shadow:0 0 40px #22d3a622}
+  .lab-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .lab-head .badge{background:var(--accent);color:#04231c;font-weight:700;padding:.2rem .6rem;border-radius:6px;font-size:.75rem;font-family:var(--mono)}
+  .lab textarea{width:100%;min-height:150px;background:#0a1424;color:#d6e4ff;border:1px solid var(--border);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.85rem;resize:vertical}
+  .lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+  .lab .out{background:#0a1424;border:1px dashed var(--accent-2);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.88rem;min-height:2.5rem;color:var(--accent)}
+  .lab .stage{display:flex;justify-content:center;align-items:center;background:#0a1424;border-radius:8px;min-height:240px;margin:.7rem 0;border:1px solid var(--border);overflow:hidden;position:relative}
+  .sim-obj{width:40px;height:40px;border-radius:50%;position:absolute;top:50%;transform:translateY(-50%)}
+  .slider-row{display:flex;align-items:center;gap:.8rem;margin:.4rem 0;font-size:.88rem}
+  .slider-row label{min-width:190px;color:var(--text-soft)}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row output{font-family:var(--mono);color:var(--accent-3);min-width:60px;text-align:right}
+  .sim-readout{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--accent-2);margin-top:.4rem}
+  .sim-readout span{background:var(--surface-2);padding:.25rem .6rem;border-radius:6px}
+
+  .progress-wrap{position:sticky;top:64px;z-index:90;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .progress-inner{max-width:1200px;margin:0 auto;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text-soft)}
+  .progress-bar{flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+
+  .rubric td:first-child{font-weight:600;color:var(--accent-2)}
+  .rubric .nivel{text-align:center;font-size:.82rem;padding:.5rem}
+  .nivel-exc{background:#0f3a2e;color:#a7f3d0}
+  .nivel-sat{background:#1e3a5f;color:#93c5fd}
+  .nivel-pro{background:#3f3a1e;color:#fde68a}
+  .nivel-ini{background:#3a1414;color:#fecaca}
+
+  .diary textarea{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.7rem;font-family:var(--font);font-size:.93rem;resize:vertical;min-height:70px;margin-bottom:.5rem}
+  .diary textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .diary label{font-weight:600;display:block;margin-bottom:.25rem;color:var(--accent-2)}
+
+  .game{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent-3);border-radius:var(--radius);padding:1.6rem;margin:1.5rem 0;box-shadow:0 0 40px #fbbf2422}
+  .game .game-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .game .game-head h3{margin:0}
+  .game .score{font-family:var(--mono);color:var(--accent-3);font-weight:700}
+  .game .progress-mini{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+  .game .progress-mini div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .game .q{font-size:1.05rem;font-weight:600;margin-bottom:.9rem}
+  .game .opts{display:grid;gap:.55rem}
+  .game .opt{font-size:.95rem}
+  .game .fb{display:none;margin-top:.8rem}
+  .game .fb.show{display:block}
+  .game .final{display:none;text-align:center;padding:1rem}
+  .game .final.show{display:block}
+  .game .final .big{font-size:2.4rem;font-family:var(--mono);color:var(--accent-3);font-weight:700}
+
+  footer{border-top:1px solid var(--border);background:#0a1222;padding:2rem 1.2rem;text-align:center;color:var(--text-soft);font-size:.88rem}
+  footer strong{color:var(--accent)}
+
+  @media(max-width:720px){
+    .menu-btn{display:block}
+    nav.main{display:none;flex-direction:column;padding-bottom:1rem}
+    nav.main.open{display:flex}
+    .tema-chip{display:none}
+    .hero{padding:2.2rem 1.2rem}
+    section{padding:2rem 0}
+    h2{font-size:1.4rem}
+    .progress-wrap{top:56px}
+    .slider-row label{min-width:120px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="tema-chip">Capítulo 11 · Control del tiempo y velocidad (Pygame)</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <nav class="main" id="mainNav" aria-label="Navegación principal">
+    <a href="#portada">Portada</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#competencia">Competencia</a>
+    <a href="#activacion">Activación</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#laboratorio">Laboratorio</a>
+    <a href="#desafio">Desafío</a>
+    <a href="#evaluacion">Evaluación</a>
+    <a href="#cierre">Cierre</a>
+    <a href="#docente">Docente</a>
+  </nav>
+</header>
+
+<div class="progress-wrap" aria-hidden="true">
+  <div class="progress-inner">
+    <span>Tu recorrido</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<main>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div class="hero">
+    <span class="kicker">Capítulo 11 · Pygame</span>
+    <h1>Control del tiempo y velocidad</h1>
+    <p class="frase">El tiempo es el director de orquesta de todo videojuego. Aprende a <em>medirlo, controlarlo y usarlo</em> para que tu juego se sienta justo, fluido y desafiante.</p>
+    <button class="btn" id="startBtn">Comenzar la aventura →</button>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 160" role="img" aria-label="Ilustración de un reloj y una barra de tiempo con personajes en movimiento">
+        <defs>
+          <linearGradient id="tg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+          <linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+        </defs>
+        <circle cx="80" cy="80" r="52" fill="none" stroke="url(#tg1)" stroke-width="6"/>
+        <circle cx="80" cy="80" r="5" fill="#22d3a6"/>
+        <line x1="80" y1="80" x2="80" y2="45" stroke="#22d3a6" stroke-width="4" stroke-linecap="round"/>
+        <line x1="80" y1="80" x2="108" y2="90" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+        <rect x="160" y="70" width="200" height="18" rx="9" fill="#1a2740" stroke="#2e405f"/>
+        <rect x="160" y="70" width="120" height="18" rx="9" fill="url(#tg2)"/>
+        <circle cx="190" cy="40" r="14" fill="url(#tg1)"/>
+        <circle cx="250" cy="40" r="14" fill="url(#tg2)"/>
+        <circle cx="310" cy="40" r="14" fill="url(#tg1)"/>
+        <text x="160" y="130" fill="#a9b8cf" font-family="monospace" font-size="13">dt = 0.016 s · 60 FPS</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box idea" style="margin-top:1.5rem">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Un videojuego puede funcionar a 60 FPS y, aun así, mover un personaje a 200 píxeles por segundo. <strong>Frecuencia de actualización</strong> y <strong>velocidad del juego</strong> son dos conceptos distintos que aprenderás a separar.</p>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:1.2rem">
+    <div class="card"><span class="icon">⏱️</span><h4>Medir</h4><p style="margin:0;color:var(--text-soft)">FPS, delta time, milisegundos y segundos.</p></div>
+    <div class="card"><span class="icon">⏳</span><h4>Programar</h4><p style="margin:0;color:var(--text-soft)">Temporizadores, contadores regresivos y eventos periódicos.</p></div>
+    <div class="card"><span class="icon">🎮</span><h4>Controlar</h4><p style="margin:0;color:var(--text-soft)">Pausas, cámara lenta y velocidad de animaciones.</p></div>
+    <div class="card"><span class="icon">🧠</span><h4>Reflexionar</h4><p style="margin:0;color:var(--text-soft)">Errores frecuentes y cómo evitarlos.</p></div>
+  </div>
+</section>
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar las herramientas de control temporal de Pygame —<code>Clock</code>, <code>tick()</code>, <code>get_ticks()</code>, <code>set_timer()</code>, contadores regresivos, pausas y factores de tiempo— mediante el análisis de ejemplos funcionales y la experimentación con código, para diseñar videojuegos con movimiento estable, temporizadores precisos, animaciones reguladas y sistemas de pausa y cámara lenta, desarrollando pensamiento computacional, autonomía en la depuración y responsabilidad técnica al documentar las soluciones propias.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2><span class="num">02</span>Competencia a desarrollar</h2>
+  <div class="card" style="border-left:5px solid var(--accent)">
+    <p style="margin:0"><strong>Diseña, implementa y depura sistemas de control temporal en videojuegos 2D con Pygame</strong>, integrando FPS, delta time, temporizadores, eventos periódicos, pausas y factores de velocidad, para resolver problemas concretos de ritmo, duración y consistencia temporal, evidenciando pensamiento computacional, perseverancia ante el error y uso ético y responsable de los recursos tecnológicos.</p>
+  </div>
+  <div class="grid grid-3" style="margin-top:1rem">
+    <div class="card"><h4>Conceptual</h4><p style="margin:0;color:var(--text-soft)">Diferencia FPS, dt, tiempo real y tiempo de juego; comprende milisegundos y segundos.</p></div>
+    <div class="card"><h4>Procedimental</h4><p style="margin:0;color:var(--text-soft)">Programa relojes, temporizadores, contadores, pausas y factores de tiempo.</p></div>
+    <div class="card"><h4>Actitudinal</h4><p style="margin:0;color:var(--text-soft)">Persevera, documenta, comparte y respeta el trabajo propio y el de sus compañeros.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2><span class="num">03</span>Activación de conocimientos previos</h2>
+  <p class="lead">Antes de programar, conectemos el tema con algo que vives cada día.</p>
+
+  <div class="card">
+    <h4>El examen de matemáticas de 60 minutos</h4>
+    <p>Imagina que tu docente de matemáticas te da exactamente <strong>60 minutos</strong> para resolver una prueba. Tú tienes un reloj en la pared y otro en tu muñeca. En tu mente, sabes cuánto falta. Si el reloj de la pared se detiene, tu percepción del tiempo se vuelve confusa; si el de tu muñeca corre más rápido, te angustias sin motivo.</p>
+    <p>En un videojuego ocurre algo parecido: el <strong>reloj del sistema</strong> (tiempo real) y el <strong>reloj del juego</strong> (tiempo interno) deben estar sincronizados, pero pueden desacoplarse cuando pausas o cuando activas una cámara lenta. <strong>¿Qué pasaría si el temporizador de tu videojuego siguiera corriendo mientras el juego está en pausa?</strong></p>
+  </div>
+
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué diferencia hay entre "el juego va rápido" y "el juego se actualiza muchas veces por segundo"? ¿Pueden darse a la vez? ¿Pueden darse por separado?</p>
+  </div>
+
+  <div class="box vida">
+    <span class="tag">EN LA VIDA REAL</span>
+    <p style="margin:0">Cuando ves un video en YouTube y lo pones en <strong>0.5×</strong> o <strong>2×</strong>, el tiempo del video cambia pero tu reloj real sigue igual. Eso es exactamente un <strong>factor de tiempo</strong>: <code>dt_juego = dt * factor_tiempo</code>.</p>
+  </div>
+
+  <h3>Pregunta detonante</h3>
+  <p>Si un personaje se mueve 5 píxeles por fotograma y tu computadora dibuja 60 FPS, recorre 300 píxeles por segundo. Si tu compañero tiene una computadora que dibuja 30 FPS, recorre 150. ¿Es justo que en su equipo el personaje vaya más lento? ¿Cómo lo resolverías?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2><span class="num">04</span>Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partes.</p>
+  <div id="diagContainer"></div>
+  <div class="diag-result" id="diagResult"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2><span class="num">05</span>Contenido y construcción del conocimiento</h2>
+  <p class="lead">Recorreremos todos los conceptos del capítulo, de los más simples a los más complejos. Abre cada bloque cuando estés listo.</p>
+
+  <!-- 11.1 -->
+  <details open>
+    <summary>11.1 · La importancia del tiempo en los videojuegos</summary>
+    <div class="content">
+      <p>En un videojuego, las acciones suceden continuamente. El jugador se mueve, los enemigos avanzan, los objetos aparecen y desaparecen, y las animaciones cambian de una imagen a otra. Todas estas acciones necesitan una <strong>referencia temporal</strong>.</p>
+      <p>Por ejemplo, imagina un videojuego en el que un personaje debe recorrer un escenario. Si se desea que avance a una velocidad de 200 píxeles por segundo, el programa debe calcular cuánto debe desplazarse durante cada actualización.</p>
+      <p>También puede ser necesario establecer que:</p>
+      <ul>
+        <li>Una partida dure dos minutos.</li>
+        <li>Un enemigo aparezca cada cinco segundos.</li>
+        <li>Una animación cambie de imagen cada 100 milisegundos.</li>
+        <li>Un objeto permanezca visible durante tres segundos.</li>
+        <li>El jugador disponga de diez segundos para completar una misión.</li>
+      </ul>
+      <p>Pygame permite gestionar estas situaciones mediante su módulo <code>pygame.time</code>.</p>
+
+      <h3>11.1.1 · ¿Qué sucede cuando no se controla el tiempo?</h3>
+      <p>Supongamos que un personaje se desplaza cinco píxeles en cada fotograma:</p>
+      <pre><code>personaje.x += 5</code></pre>
+      <ul>
+        <li>Si el videojuego funciona a 60 FPS, recorrerá aproximadamente <code>5 × 60 = 300</code> píxeles por segundo.</li>
+        <li>Si funciona a 30 FPS, recorrerá <code>5 × 30 = 150</code> píxeles por segundo.</li>
+      </ul>
+      <p>Esto significa que el personaje se moverá a velocidades diferentes según el rendimiento del equipo. Para solucionar este problema es necesario controlar el tiempo y calcular los desplazamientos en función de los segundos transcurridos.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">El tiempo es el <strong>contrato</strong> entre tu código y la experiencia del jugador. Si el tiempo no se controla, el juego "hace trampa" según el equipo donde se ejecute.</p>
+      </div>
+
+      <div class="box vida">
+        <span class="tag">EN LA VIDA REAL</span>
+        <p style="margin:0">En un campeonato de fútbol, el árbitro controla el tiempo con su cronómetro. Si cada estadio usara un reloj distinto, el partido sería injusto. En un videojuego, <code>dt</code> es ese árbitro invisible que garantiza justicia para todos los jugadores.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.2 -->
+  <details>
+    <summary>11.2 · Fotogramas por segundo (FPS)</summary>
+    <div class="content">
+      <p>Los fotogramas por segundo, conocidos como <strong>FPS</strong> (Frames Per Second), indican cuántas imágenes se muestran o actualizan durante un segundo. Cada fotograma representa una nueva imagen del videojuego.</p>
+      <table>
+        <thead><tr><th>FPS</th><th>Interpretación</th></tr></thead>
+        <tbody>
+          <tr><td>15 FPS</td><td>15 fotogramas por segundo.</td></tr>
+          <tr><td>30 FPS</td><td>30 fotogramas por segundo.</td></tr>
+          <tr><td>60 FPS</td><td>60 fotogramas por segundo.</td></tr>
+          <tr><td>120 FPS</td><td>120 fotogramas por segundo.</td></tr>
+        </tbody>
+      </table>
+      <p>En general, una frecuencia mayor puede producir movimientos visualmente más fluidos, siempre que el equipo y la pantalla puedan aprovecharla.</p>
+      <p>Sin embargo, aumentar los FPS <strong>no significa necesariamente</strong> que el videojuego deba ejecutar toda su lógica a mayor velocidad. Es importante distinguir dos conceptos:</p>
+      <ul>
+        <li><strong>Frecuencia de actualización:</strong> cuántas veces se ejecuta el ciclo de dibujo y actualización.</li>
+        <li><strong>Velocidad del juego:</strong> cuánto tiempo del juego transcurre y qué tan rápido se desarrollan sus acciones.</li>
+      </ul>
+      <p>Un videojuego puede funcionar a 60 FPS y mantener una velocidad de movimiento de 200 píxeles por segundo.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Más FPS no es siempre mejor. Un juego a 60 FPS estables es preferible a uno que oscila entre 30 y 120. La <strong>estabilidad</strong> importa más que el número máximo.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">Si tu juego corre a 120 FPS pero el movimiento se calcula sumando 5 píxeles por fotograma, ¿el personaje irá al doble de velocidad que a 60 FPS? ¿Debería?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.3 -->
+  <details>
+    <summary>11.3 · Control del tiempo con pygame.time.Clock()</summary>
+    <div class="content">
+      <p>Pygame dispone de la clase <code>pygame.time.Clock()</code>, que permite controlar la frecuencia de ejecución del ciclo principal y medir el tiempo transcurrido.</p>
+      <p>Primero se crea un reloj:</p>
+      <pre><code>reloj = pygame.time.Clock()</code></pre>
+      <p>Después, dentro del ciclo principal, se utiliza:</p>
+      <pre><code>reloj.tick(60)</code></pre>
+      <p>El valor 60 indica que se desea limitar la ejecución a un máximo aproximado de 60 fotogramas por segundo. Esta instrucción también devuelve el tiempo transcurrido desde la llamada anterior, expresado en milisegundos.</p>
+
+      <h4>Ejemplo 1: controlar los FPS de una ventana</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Control de FPS")
+reloj = pygame.time.Clock()
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((25, 35, 60))
+    pygame.display.flip()
+    # Limitar la ejecución a 60 FPS
+    reloj.tick(60)
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ol>
+        <li>Se crea el objeto reloj.</li>
+        <li>El videojuego procesa los eventos.</li>
+        <li>Se dibuja el contenido de la ventana.</li>
+        <li>Se actualiza la pantalla.</li>
+        <li><code>reloj.tick(60)</code> limita la frecuencia del ciclo.</li>
+      </ol>
+      <p><strong>Resultado esperado:</strong> se muestra una ventana que funciona con una frecuencia de actualización limitada a aproximadamente 60 FPS.</p>
+
+      <h3>11.3.1 · Consultar los FPS actuales</h3>
+      <p>El método <code>get_fps()</code> permite consultar la frecuencia de actualización calculada por el reloj:</p>
+      <pre><code>fps = reloj.get_fps()</code></pre>
+      <p>Este valor es una estimación basada en las últimas actualizaciones y puede ser inicialmente cero mientras se recopilan mediciones. Se puede utilizar para mostrar información de rendimiento durante el desarrollo.</p>
+
+      <h4>Ejemplo 2: mostrar los FPS en pantalla</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Monitor de FPS")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 32)
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((25, 35, 60))
+    fps = reloj.get_fps()
+    texto = fuente.render(f"FPS: {fps:.1f}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+      <p><strong>Análisis:</strong> el programa muestra la frecuencia de actualización aproximada en la esquina superior izquierda. Este recurso resulta útil durante el desarrollo para comprobar si el videojuego mantiene una ejecución estable.</p>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Cambia <code>reloj.tick(60)</code> por <code>reloj.tick(30)</code> y observa el monitor de FPS. ¿Qué cambia en la fluidez? ¿Y en la velocidad real de un personaje que use <code>dt</code>?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.4 -->
+  <details>
+    <summary>11.4 · Diferencia entre milisegundos y segundos</summary>
+    <div class="content">
+      <p>Las herramientas de tiempo de Pygame utilizan frecuentemente milisegundos. Un milisegundo equivale a una milésima parte de un segundo:</p>
+      <pre><code>1 segundo = 1000 milisegundos</code></pre>
+      <table>
+        <thead><tr><th>Milisegundos</th><th>Segundos</th></tr></thead>
+        <tbody>
+          <tr><td>100 ms</td><td>0.1 s</td></tr>
+          <tr><td>250 ms</td><td>0.25 s</td></tr>
+          <tr><td>500 ms</td><td>0.5 s</td></tr>
+          <tr><td>1000 ms</td><td>1 s</td></tr>
+          <tr><td>2000 ms</td><td>2 s</td></tr>
+          <tr><td>5000 ms</td><td>5 s</td></tr>
+        </tbody>
+      </table>
+      <p>Para convertir milisegundos a segundos se divide entre 1000:</p>
+      <pre><code>segundos = milisegundos / 1000</code></pre>
+      <p>Esta conversión es importante al trabajar con movimiento, temporizadores y animaciones.</p>
+
+      <h3>11.4.1 · Obtener el tiempo transcurrido con tick()</h3>
+      <p>Como se estudió anteriormente, <code>tick()</code> devuelve los milisegundos transcurridos desde la llamada anterior:</p>
+      <pre><code>milisegundos = reloj.tick(60)
+dt = reloj.tick(60) / 1000</code></pre>
+      <p>La variable <code>dt</code> puede utilizarse para calcular el movimiento de un objeto:</p>
+      <pre><code>posicion.x += velocidad * dt</code></pre>
+      <p>Por ejemplo, si un objeto tiene una velocidad de 150 píxeles por segundo y han transcurrido 0.02 segundos:</p>
+      <pre><code>150 × 0.02 = 3 píxeles</code></pre>
+
+      <h4>Ejemplo 3: medir el tiempo de cada fotograma</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Medición del tiempo")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 32)
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((30, 40, 65))
+    texto = fuente.render(f"Tiempo: {dt:.4f} segundos", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> en la pantalla aparecerá el tiempo transcurrido entre actualizaciones. Si el videojuego funciona cerca de 60 FPS, el valor normalmente estará alrededor de 0.0167 segundos, aunque puede variar.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Confundir milisegundos con segundos es uno de los errores más comunes. Si tu personaje se mueve 1000 veces más lento de lo esperado, probablemente olvidaste dividir entre 1000.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.5 -->
+  <details>
+    <summary>11.5 · Movimiento controlado por el tiempo</summary>
+    <div class="content">
+      <p>El control del tiempo permite conseguir que los personajes y objetos se desplacen a una velocidad definida en píxeles por segundo. La fórmula fundamental es:</p>
+      <pre><code>desplazamiento = velocidad × dt</code></pre>
+      <ul>
+        <li>La velocidad se expresa en píxeles por segundo.</li>
+        <li><code>dt</code> representa los segundos transcurridos.</li>
+        <li>El desplazamiento se expresa en píxeles.</li>
+      </ul>
+
+      <h4>Ejemplo 4: movimiento independiente de los FPS</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento controlado por tiempo")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(100, 300)
+velocidad = 200
+radio = 25
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Actualizar movimiento
+    posicion.x += velocidad * dt
+    # Regresar al inicio
+    if posicion.x - radio > ANCHO:
+        posicion.x = -radio
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (60, 220, 130),
+        (round(posicion.x), round(posicion.y)),
+        radio
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <p><strong>Explicación:</strong> el círculo se desplaza a una velocidad aproximada de 200 píxeles por segundo. Su desplazamiento se calcula utilizando el tiempo transcurrido, por lo que no depende directamente de la cantidad de fotogramas.</p>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Cambia el límite de <code>reloj.tick(60)</code> a <code>reloj.tick(30)</code>. Compara el movimiento. La frecuencia de actualización será diferente, pero la velocidad calculada en píxeles por segundo debería mantenerse aproximadamente igual.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Si tu personaje se mueve más rápido en una computadora que en otra, no es "culpa de la computadora": es una señal de que el tiempo no está bien controlado. <code>dt</code> es tu aliado.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.6 -->
+  <details>
+    <summary>11.6 · Medición del tiempo con pygame.time.get_ticks()</summary>
+    <div class="content">
+      <p>Pygame proporciona la función <code>pygame.time.get_ticks()</code>, que devuelve la cantidad de milisegundos transcurridos desde la inicialización de Pygame. Esta función permite medir intervalos de tiempo sin depender de la cantidad de fotogramas.</p>
+      <pre><code>inicio = pygame.time.get_ticks()</code></pre>
+      <p>Después, para consultar cuánto tiempo ha pasado:</p>
+      <pre><code>actual = pygame.time.get_ticks()
+tiempo_transcurrido = actual - inicio</code></pre>
+      <p>El resultado se expresa en milisegundos.</p>
+
+      <h3>11.6.1 · Medir la duración de una acción</h3>
+      <p>Supongamos que queremos medir cuánto tiempo tarda el jugador en completar una misión. Guardamos el instante inicial:</p>
+      <pre><code>inicio = pygame.time.get_ticks()</code></pre>
+      <p>Y calculamos la duración cuando termine:</p>
+      <pre><code>final = pygame.time.get_ticks()
+duracion = (final - inicio) / 1000</code></pre>
+      <p>El resultado estará expresado en segundos.</p>
+
+      <h4>Ejemplo 5: cronómetro sencillo</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Cronómetro")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 60)
+inicio = pygame.time.get_ticks()
+ejecutando = True
+while ejecutando:
+    reloj.tick(60)
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    actual = pygame.time.get_ticks()
+    segundos = (actual - inicio) // 1000
+    ventana.fill((25, 35, 60))
+    texto = fuente.render(f"Tiempo: {segundos} s", True, (255, 255, 255))
+    ventana.blit(texto, texto.get_rect(center=(400, 300)))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> el contador aumenta cada segundo desde que se ejecuta el programa. Este sistema puede utilizarse para registrar la duración de una partida o el tiempo empleado en superar un nivel.</p>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0"><code>get_ticks()</code> es como el cronómetro de tu celular: mide tiempo real, no tiempo de juego. Se usa para registrar récords, duración de partidas y estadísticas.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.7 -->
+  <details>
+    <summary>11.7 · Crear temporizadores y contadores regresivos</summary>
+    <div class="content">
+      <p>Un temporizador permite medir cuánto tiempo falta para que ocurra una acción. En los videojuegos puede utilizarse para:</p>
+      <ul>
+        <li>Limitar la duración de una partida.</li>
+        <li>Establecer un tiempo máximo para completar una misión.</li>
+        <li>Mostrar una cuenta regresiva antes de comenzar.</li>
+        <li>Controlar la duración de una habilidad.</li>
+        <li>Indicar cuánto falta para que aparezca un enemigo.</li>
+      </ul>
+      <p>Un contador regresivo comienza con una cantidad de tiempo y disminuye hasta llegar a cero. Para implementarlo, se puede utilizar una variable que almacene los segundos restantes.</p>
+
+      <h4>Ejemplo 6: contador regresivo de 30 segundos</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Contador regresivo")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 70)
+tiempo_restante = 30.0
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    if tiempo_restante > 0:
+        tiempo_restante -= dt
+    else:
+        tiempo_restante = 0
+    ventana.fill((30, 40, 65))
+    texto = fuente.render(f"Tiempo: {int(tiempo_restante)}", True, (255, 255, 255))
+    ventana.blit(texto, texto.get_rect(center=(400, 250)))
+    if tiempo_restante == 0:
+        mensaje = fuente.render("¡Tiempo terminado!", True, (255, 100, 100))
+        ventana.blit(mensaje, mensaje.get_rect(center=(400, 350)))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ol>
+        <li>El contador comienza en 30 segundos.</li>
+        <li>En cada actualización se resta el tiempo transcurrido.</li>
+        <li>Cuando llega a cero, se detiene.</li>
+        <li>Se muestra el mensaje «¡Tiempo terminado!».</li>
+      </ol>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">En un videojuego real, la condición de finalización debe controlarse mediante un <strong>estado de partida</strong>. Así se evita repetir acciones de finalización en cada fotograma.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Modifica el contador para que empiece en 10 segundos y muestre un mensaje diferente cuando falten menos de 3 segundos (por ejemplo, «¡Date prisa!»).</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.8 -->
+  <details>
+    <summary>11.8 · Programar acciones con pygame.time.set_timer()</summary>
+    <div class="content">
+      <p>Además de medir el tiempo, Pygame permite generar eventos automáticamente después de intervalos determinados. Para ello se utiliza:</p>
+      <pre><code>pygame.time.set_timer(evento, milisegundos)</code></pre>
+      <p>Esta instrucción programa un evento que se incorporará a la cola de eventos después del intervalo establecido y se repetirá periódicamente mientras permanezca activo. Por ejemplo:</p>
+      <pre><code>EVENTO_ENEMIGO = pygame.USEREVENT + 1
+pygame.time.set_timer(EVENTO_ENEMIGO, 3000)</code></pre>
+      <p>En este caso se genera un evento cada 3000 milisegundos, es decir, cada tres segundos. Para detectar ese evento:</p>
+      <pre><code>if evento.type == EVENTO_ENEMIGO:
+    print("Aparece un enemigo")</code></pre>
+      <p>Los eventos personalizados permiten programar acciones sin tener que comprobar continuamente cuánto tiempo ha pasado.</p>
+
+      <h4>Ejemplo 7: crear un objeto cada tres segundos</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Eventos temporizados")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 36)
+EVENTO_OBJETO = pygame.USEREVENT + 1
+pygame.time.set_timer(EVENTO_OBJETO, 3000)
+cantidad = 0
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == EVENTO_OBJETO:
+            cantidad += 1
+    ventana.fill((25, 35, 60))
+    texto = fuente.render(f"Objetos generados: {cantidad}", True, (255, 255, 255))
+    ventana.blit(texto, (30, 30))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.time.set_timer(EVENTO_OBJETO, 0)
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> el contador aumenta cada tres segundos.</p>
+      <p>El último argumento de <code>pygame.time.set_timer()</code> permite establecer el intervalo. Si se utiliza cero, el temporizador se desactiva.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0"><strong>Aplicación práctica:</strong> esta técnica puede utilizarse para generar enemigos, lanzar obstáculos o entregar recompensas periódicamente.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Los eventos temporizados son una forma elegante de programar sin "contar fotogramas". Tu código no pregunta "¿ya pasó suficiente tiempo?" en cada iteración: Pygame te avisa cuando corresponde.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.9 -->
+  <details>
+    <summary>11.9 · Crear pausas en un videojuego</summary>
+    <div class="content">
+      <p>En muchos videojuegos existe una opción para pausar y reanudar la partida. Cuando el jugador pausa, normalmente deben detenerse:</p>
+      <ul>
+        <li>El movimiento de los personajes.</li>
+        <li>Los desplazamientos de los enemigos.</li>
+        <li>Las animaciones.</li>
+        <li>Los temporizadores propios de la partida.</li>
+      </ul>
+      <p>Sin embargo, la ventana debe continuar procesando eventos para que el usuario pueda reanudar el juego o cerrarlo.</p>
+      <p>Una forma sencilla de implementar una pausa consiste en utilizar una variable de estado:</p>
+      <pre><code>pausado = False</code></pre>
+      <p>Cuando el jugador presiona una tecla:</p>
+      <pre><code>if evento.key == pygame.K_p:
+    pausado = not pausado</code></pre>
+      <p>La instrucción <code>not</code> cambia el estado entre verdadero y falso. Después, las actualizaciones del videojuego se ejecutan solamente cuando no está pausado.</p>
+
+      <h4>Ejemplo 8: pausar y reanudar una partida</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Pausa del videojuego")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 60)
+posicion = pygame.Vector2(100, 300)
+velocidad = 200
+pausado = False
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_p:
+                pausado = not pausado
+            elif evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+    # Actualizar el movimiento solo si no está pausado
+    if not pausado:
+        posicion.x += velocidad * dt
+        if posicion.x > 850:
+            posicion.x = -25
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (70, 220, 130),
+        (round(posicion.x), round(posicion.y)),
+        25
+    )
+    if pausado:
+        texto = fuente.render("JUEGO PAUSADO", True, (255, 220, 70))
+        ventana.blit(texto, texto.get_rect(center=(400, 250)))
+        indicacion = pygame.font.Font(None, 32).render(
+            "Presiona P para continuar", True, (255, 255, 255)
+        )
+        ventana.blit(indicacion, indicacion.get_rect(center=(400, 320)))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> el círculo se mueve horizontalmente. Al presionar P, se detiene y aparece el mensaje de pausa. Al presionar P nuevamente, continúa su desplazamiento.</p>
+
+      <h3>11.9.1 · Evitar saltos de tiempo después de una pausa</h3>
+      <p>Existe un detalle importante al implementar pausas. Si se utiliza un reloj para medir el tiempo transcurrido, es necesario evitar que el primer <code>dt</code> después de una pausa sea demasiado grande. Por ejemplo, si el jugador mantiene el videojuego pausado durante varios segundos, el tiempo transcurrido entre dos actualizaciones podría ser elevado.</p>
+      <p>Una solución sencilla consiste en limitar el valor de <code>dt</code>:</p>
+      <pre><code>dt = min(reloj.tick(60) / 1000, 0.05)</code></pre>
+      <p>Esto establece un máximo de 0.05 segundos para cada actualización. Otra alternativa es actualizar el reloj al reanudar la partida y evitar aplicar al movimiento el tiempo transcurrido durante la pausa. La elección depende de cómo se haya organizado el sistema de estados del videojuego.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Si no limitas <code>dt</code> después de una pausa, el personaje puede "teletransportarse" varios píxeles de golpe al reanudar. Es un error sutil pero muy visible para el jugador.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Qué pasaría con los temporizadores de una misión si el juego se pausa? ¿Deberían seguir corriendo o detenerse? ¿Depende del tipo de juego?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.10 -->
+  <details>
+    <summary>11.10 · Controlar la velocidad de las animaciones</summary>
+    <div class="content">
+      <p>Las animaciones están formadas por imágenes o fotogramas que se muestran sucesivamente. Si se cambia de imagen en cada actualización, la animación puede reproducirse a una velocidad diferente según los FPS del videojuego. Para evitarlo, se puede utilizar un <strong>acumulador de tiempo</strong>.</p>
+      <p>Por ejemplo, si se desea cambiar de imagen cada 150 milisegundos:</p>
+      <pre><code>tiempo_animacion += dt
+if tiempo_animacion >= 0.15:
+    tiempo_animacion = 0
+    indice += 1</code></pre>
+      <p>Sin embargo, es mejor conservar el tiempo sobrante para evitar pequeñas desviaciones:</p>
+      <pre><code>tiempo_animacion += dt
+while tiempo_animacion >= 0.15:
+    tiempo_animacion -= 0.15
+    indice += 1</code></pre>
+      <p>De esta manera, la animación mantiene un intervalo regular.</p>
+
+      <h4>Ejemplo 9: animación mediante colores</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Animación controlada por tiempo")
+reloj = pygame.time.Clock()
+colores = [
+    (255, 80, 80),
+    (80, 220, 120),
+    (80, 150, 255),
+    (255, 210, 50)
+]
+indice = 0
+tiempo_animacion = 0
+intervalo = 0.25
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    tiempo_animacion += dt
+    while tiempo_animacion >= intervalo:
+        tiempo_animacion -= intervalo
+        indice = (indice + 1) % len(colores)
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(
+        ventana,
+        colores[indice],
+        (350, 250, 100, 100)
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> el rectángulo cambia de color cada 0.25 segundos. Aunque este ejemplo no utiliza imágenes, el mismo procedimiento puede aplicarse a una secuencia de fotogramas de un personaje animado.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">El acumulador con <code>while</code> conserva el tiempo sobrante. Si en un fotograma pasaron 0.30 s y el intervalo es 0.25 s, se avanza una imagen y quedan 0.05 s para el siguiente. Así la animación nunca se "atrasa".</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Cambia el intervalo a 0.1 s y a 0.5 s. Observa cómo cambia la velocidad de la animación. ¿Qué intervalo te parece más natural para un personaje que camina?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.11 -->
+  <details>
+    <summary>11.11 · Controlar la velocidad de los enemigos y objetos</summary>
+    <div class="content">
+      <p>Los enemigos y objetos también pueden tener velocidades diferentes. Por ejemplo, en un videojuego de carreras puede existir un vehículo controlado por el jugador y varios obstáculos que se desplazan a velocidades distintas. La velocidad de cada elemento debe calcularse utilizando el tiempo transcurrido.</p>
+
+      <h4>Ejemplo 10: varios objetos con velocidades diferentes</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Velocidades diferentes")
+reloj = pygame.time.Clock()
+objetos = [
+    {
+        "posicion": pygame.Vector2(50, 150),
+        "velocidad": 100,
+        "color": (255, 80, 80)
+    },
+    {
+        "posicion": pygame.Vector2(50, 300),
+        "velocidad": 200,
+        "color": (80, 220, 120)
+    },
+    {
+        "posicion": pygame.Vector2(50, 450),
+        "velocidad": 300,
+        "color": (80, 150, 255)
+    }
+]
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    for objeto in objetos:
+        objeto["posicion"].x += objeto["velocidad"] * dt
+        if objeto["posicion"].x > ANCHO + 25:
+            objeto["posicion"].x = -25
+    ventana.fill((25, 35, 60))
+    for objeto in objetos:
+        pygame.draw.circle(
+            ventana,
+            objeto["color"],
+            (
+                round(objeto["posicion"].x),
+                round(objeto["posicion"].y)
+            ),
+            25
+        )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Resultado esperado:</strong> tres círculos de diferentes colores se desplazan a distintas velocidades. El círculo azul se mueve más rápido que el verde, y el verde más rápido que el rojo.</p>
+      <p>Este comportamiento puede utilizarse para crear enemigos con diferentes niveles de dificultad.</p>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">Esta estructura de lista de diccionarios es muy usada en videojuegos profesionales: cada enemigo, proyectil o partícula es un diccionario con su posición, velocidad y apariencia. Dominarla te prepara para proyectos más grandes.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.12 -->
+  <details>
+    <summary>11.12 · Diferencia entre tiempo real y tiempo del videojuego</summary>
+    <div class="content">
+      <p>En algunos videojuegos es necesario distinguir entre el tiempo real y el tiempo interno de la partida. El <strong>tiempo real</strong> corresponde al tiempo que transcurre en el reloj del sistema. El <strong>tiempo del videojuego</strong> es el tiempo que el programa utiliza para actualizar sus acciones.</p>
+      <p>Por ejemplo, cuando una partida está pausada, el tiempo real continúa avanzando, pero el tiempo de juego puede permanecer detenido. También puede ocurrir que el videojuego tenga una opción de cámara lenta o aceleración. Para controlar estas situaciones se puede utilizar un <strong>factor de tiempo</strong>:</p>
+      <pre><code>factor_tiempo = 1.0</code></pre>
+      <ul>
+        <li><code>factor_tiempo = 0.5</code>: el tiempo del juego avanza a la mitad de la velocidad normal.</li>
+        <li><code>factor_tiempo = 2.0</code>: el tiempo del juego avanza al doble de velocidad.</li>
+      </ul>
+      <p>Para aplicarlo:</p>
+      <pre><code>dt_juego = dt * factor_tiempo</code></pre>
+      <p>Después, las actualizaciones del videojuego pueden utilizar <code>dt_juego</code>.</p>
+
+      <h4>Ejemplo 11: modo de cámara lenta</h4>
+      <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Control de velocidad del juego")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(100, 300)
+velocidad = 250
+factor_tiempo = 1.0
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_1:
+                factor_tiempo = 0.5
+            elif evento.key == pygame.K_2:
+                factor_tiempo = 1.0
+            elif evento.key == pygame.K_3:
+                factor_tiempo = 2.0
+    dt_juego = dt * factor_tiempo
+    posicion.x += velocidad * dt_juego
+    if posicion.x > 825:
+        posicion.x = -25
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (255, 200, 50),
+        (round(posicion.x), round(posicion.y)),
+        25
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+      <p><strong>Controles:</strong></p>
+      <ul>
+        <li>Tecla 1: cámara lenta.</li>
+        <li>Tecla 2: velocidad normal.</li>
+        <li>Tecla 3: velocidad doble.</li>
+      </ul>
+      <p><strong>Aplicación práctica:</strong> este sistema puede utilizarse para crear efectos especiales, modos de velocidad, habilidades temporales y escenarios de entrenamiento.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Precaución:</strong> si se modifica el tiempo del juego, también deben utilizar ese tiempo las animaciones, los enemigos y los temporizadores que deban verse afectados por la cámara lenta. Algunos sistemas, como el cierre de ventana o la interfaz, pueden continuar utilizando el tiempo real.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Qué elementos de un videojuego <em>no</em> deberían verse afectados por la cámara lenta? Piensa en el menú, los mensajes de pausa, la música…</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.13 -->
+  <details>
+    <summary>11.13 · Organización de los sistemas temporales</summary>
+    <div class="content">
+      <p>En un videojuego completo pueden existir muchos procesos que dependen del tiempo:</p>
+      <ul>
+        <li>Movimiento del personaje.</li>
+        <li>Movimiento de enemigos.</li>
+        <li>Duración de animaciones.</li>
+        <li>Aparición de objetos.</li>
+        <li>Temporizadores de misiones.</li>
+        <li>Efectos especiales.</li>
+        <li>Pausas y reanudaciones.</li>
+      </ul>
+      <p>Para organizar estos procesos se recomienda obtener <code>dt</code> <strong>una sola vez</strong> en cada iteración del ciclo principal y utilizarlo en las actualizaciones correspondientes. Una estructura básica es:</p>
+      <pre><code>while ejecutando:
+    dt = reloj.tick(60) / 1000
+    # Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Actualizar personaje
+    posicion_personaje += velocidad_personaje * dt
+    # Actualizar enemigos
+    posicion_enemigo += velocidad_enemigo * dt
+    # Actualizar temporizador
+    tiempo_restante -= dt
+    # Actualizar animaciones
+    tiempo_animacion += dt
+    # Dibujar escenario
+    ventana.fill((25, 35, 60))
+    # Dibujar elementos
+    pygame.display.flip()</code></pre>
+      <p>La ventaja de esta organización es que todos los elementos utilizan una referencia temporal común.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Un solo <code>dt</code> por iteración, compartido por todos los sistemas, garantiza coherencia temporal. Si cada sistema obtuviera su propio <code>dt</code>, podrían desincronizarse.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.14 -->
+  <details>
+    <summary>11.14 · Errores frecuentes en el control del tiempo</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Error</th><th>Consecuencia</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>No utilizar Clock.tick()</td><td>El ciclo puede ejecutarse sin un límite establecido.</td><td>Crear un reloj y controlar los FPS.</td></tr>
+          <tr><td>Confundir milisegundos con segundos</td><td>Los movimientos y temporizadores funcionan incorrectamente.</td><td>Dividir entre 1000 cuando sea necesario.</td></tr>
+          <tr><td>Actualizar la posición con valores fijos por fotograma</td><td>La velocidad depende del rendimiento del equipo.</td><td>Multiplicar la velocidad por <code>dt</code>.</td></tr>
+          <tr><td>Restar el tiempo sin limitar el contador</td><td>El temporizador puede mostrar valores negativos.</td><td>Comprobar que no sea menor que cero.</td></tr>
+          <tr><td>Reiniciar el acumulador de animación a cero</td><td>Puede perderse tiempo acumulado.</td><td>Restar el intervalo con un ciclo <code>while</code>.</td></tr>
+          <tr><td>Detener el ciclo principal durante una pausa</td><td>La ventana puede dejar de responder.</td><td>Seguir procesando los eventos.</td></tr>
+          <tr><td>No controlar el tiempo después de una pausa</td><td>El personaje puede experimentar un desplazamiento brusco.</td><td>Reiniciar la medición o limitar <code>dt</code>.</td></tr>
+          <tr><td>Crear varios relojes innecesariamente</td><td>Se complica la organización temporal.</td><td>Reutilizar el reloj principal cuando sea suficiente.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Guarda esta tabla. Antes de entregar cualquier proyecto con temporizadores, revísala una por una. La mayoría de los "bugs invisibles" del tiempo aparecen aquí.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Los errores de tiempo son difíciles de detectar porque no siempre causan un fallo visible: a veces el juego "funciona" pero se siente injusto o irregular. Aprende a desconfiar de los temporizadores que no controlas.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 11.15 -->
+  <details>
+    <summary>11.15 · Proyecto integrador (vista previa)</summary>
+    <div class="content">
+      <p>En este proyecto construirás un videojuego en el que el jugador deberá recoger objetos antes de que termine el tiempo disponible. El objetivo es integrar los conocimientos de movimiento, FPS, temporizadores y control del tiempo.</p>
+      <p><strong>Descripción del videojuego:</strong></p>
+      <p>El jugador controlará un personaje que debe recoger monedas distribuidas en el escenario. El videojuego tendrá las siguientes características:</p>
+      <ul>
+        <li>Movimiento con las flechas del teclado.</li>
+        <li>Diez monedas que deben recogerse.</li>
+        <li>Un temporizador de 30 segundos.</li>
+        <li>Un contador de monedas.</li>
+        <li>Una pantalla de victoria cuando se recojan todas.</li>
+        <li>Una pantalla de derrota cuando el tiempo llegue a cero.</li>
+        <li>Una tecla para reiniciar la partida.</li>
+      </ul>
+      <p>El código completo se presenta en la sección <a href="#desafio">Desafío integrador</a>.</p>
+    </div>
+  </details>
+
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2><span class="num">06</span>Laboratorio práctico de experimentación</h2>
+  <p class="lead">Modifica los parámetros y observa el efecto del tiempo en tiempo real. No hay respuestas incorrectas: experimenta, compara y reflexiona.</p>
+
+  <!-- Simulador de tiempo -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">SIMULADOR</span>
+      <h3 style="margin:0">FPS, delta time y factor de tiempo</h3>
+    </div>
+    <p>Este simulador reproduce el movimiento de un objeto y muestra cómo varía según los FPS, el factor de tiempo y el uso correcto de <code>dt</code>. Ajusta los controles y observa.</p>
+
+    <div class="stage" id="simStage">
+      <div class="sim-obj" id="simObj" style="background:linear-gradient(135deg,#22d3a6,#38bdf8)"></div>
+    </div>
+
+    <div class="slider-row">
+      <label for="simFps">FPS objetivo:</label>
+      <input type="range" id="simFps" min="15" max="120" value="60" step="15">
+      <output id="simFpsOut">60</output>
+    </div>
+    <div class="slider-row">
+      <label for="simSpeed">Velocidad (px/s):</label>
+      <input type="range" id="simSpeed" min="50" max="500" value="200" step="10">
+      <output id="simSpeedOut">200</output>
+    </div>
+    <div class="slider-row">
+      <label for="simFactor">Factor de tiempo:</label>
+      <input type="range" id="simFactor" min="0.25" max="2" value="1" step="0.25">
+      <output id="simFactorOut">1.00</output>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="simPlay">▶ Iniciar</button>
+      <button class="btn ghost" id="simReset">↺ Reiniciar</button>
+      <button class="btn ghost" id="simBad">⚠ Modo "sin dt"</button>
+    </div>
+
+    <div class="sim-readout">
+      <span id="simReadFps">FPS reales: —</span>
+      <span id="simReadDt">dt: —</span>
+      <span id="simReadPos">x: 0 px</span>
+      <span id="simReadMode">Modo: con dt</span>
+    </div>
+    <div class="out" id="simOut">Listo. Presiona «Iniciar» para ver el movimiento.</div>
+
+    <details style="margin-top:1rem">
+      <summary>Instrucciones y preguntas de análisis</summary>
+      <div class="content">
+        <p><strong>Propósito:</strong> comparar visualmente el efecto de los FPS, el factor de tiempo y el uso correcto de <code>dt</code> sobre el movimiento de un objeto.</p>
+        <ol>
+          <li>Inicia con 60 FPS, velocidad 200 y factor 1.0. Observa la fluidez.</li>
+          <li>Baja a 15 FPS. ¿El objeto se mueve más lento? ¿Debería?</li>
+          <li>Activa el «Modo sin dt». ¿Qué ocurre con la velocidad al cambiar los FPS?</li>
+          <li>Prueba el factor 0.5 y 2.0. ¿Cómo se relaciona con la cámara lenta y rápida?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- Laboratorio de código -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">CÓDIGO</span>
+      <h3 style="margin:0">Laboratorio de experimentación con código</h3>
+    </div>
+    <p>Edita el código y presiona «Ejecutar». Se mostrará el resultado de operaciones numéricas sencillas sobre los valores que definas. (Este laboratorio es seguro: no ejecuta código arbitrario; solo evalúa variables numéricas que declares).</p>
+
+    <div class="code-label">PYTHON (simulado)</div>
+    <textarea id="codeInput" spellcheck="false">fps = 60
+dt = 1 / fps
+velocidad = 200
+desplazamiento = velocidad * dt
+print("dt:", dt, "segundos")
+print("Desplazamiento en un fotograma:", desplazamiento, "px")
+print("Desplazamiento en 1 segundo:", desplazamiento * fps, "px")</textarea>
+
+    <div class="controls">
+      <button class="btn" id="runCode">▶ Ejecutar</button>
+      <button class="btn ghost" id="resetCode">↺ Restablecer</button>
+    </div>
+    <div class="out" id="codeOut">Salida del programa…</div>
+
+    <details style="margin-top:1rem">
+      <summary>¿Qué puedo probar aquí?</summary>
+      <div class="content">
+        <p>Este laboratorio reconoce líneas con la forma <code>variable = número</code> o <code>variable = expresión simple</code> (suma, resta, multiplicación, división de variables numéricas) y líneas <code>print(...)</code>. Por ejemplo:</p>
+        <pre><code>fps = 60
+dt = 1 / fps
+velocidad = 200
+desplazamiento = velocidad * dt
+print("dt:", dt, "segundos")
+print("Desplazamiento en un fotograma:", desplazamiento, "px")</code></pre>
+        <p>Prueba cambiando <code>fps</code> a 30 y a 120, y observa cómo cambia <code>dt</code> y el desplazamiento por fotograma. Luego agrega <code>factor = 0.5</code> y calcula <code>dt_juego = dt * factor</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- DESAFÍO INTEGRADOR -->
+<section id="desafio">
+  <h2><span class="num">07</span>Desafío integrador</h2>
+  <p class="lead">Un proyecto que integra todo lo aprendido. Construye, experimenta, depura y demuestra.</p>
+
+  <div class="card">
+    <h4>Nombre: «Supervivencia contrarreloj»</h4>
+    <p><strong>Problema:</strong> Un estudiante de bachillerato quiere crear un videojuego en el que el jugador deba recoger diez monedas antes de que se agote un temporizador de 30 segundos. El juego debe mostrar victoria o derrota, permitir reiniciar y funcionar de forma coherente en cualquier equipo.</p>
+    <p><strong>Objetivo:</strong> Implementar en Pygame un videojuego mínimo funcional que aplique movimiento con <code>dt</code>, temporizador regresivo, detección de colisiones, estados de partida (jugando, victoria, derrota) y reinicio, usando <code>Clock</code> para controlar los FPS.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>proyecto_tiempo.py</code> ejecutable, con el juego completo funcionando.</p>
+  </div>
+
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Crea un archivo llamado <code>proyecto_tiempo.py</code> en Thonny o en tu editor preferido.</li>
+    <li>Copia el código completo que se presenta abajo.</li>
+    <li>Ejecútalo y verifica que el personaje se mueva con las flechas, que las monedas se recojan, que el temporizador disminuya y que aparezcan las pantallas de victoria y derrota.</li>
+    <li>Modifica al menos <strong>tres parámetros</strong> (velocidad del jugador, tiempo límite, número de monedas) y documenta en tu diario qué cambió y por qué.</li>
+    <li>Añade <strong>una mejora creativa</strong>: por ejemplo, un enemigo que persiga al jugador, una moneda especial que sume tiempo, un sonido al recoger, o un factor de tiempo que acelere el juego al final.</li>
+    <li>Entrega el código final y una breve reflexión (150-200 palabras) explicando cómo resolviste los problemas que aparecieron.</li>
+  </ol>
+
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Uso correcto de <code>reloj.tick(60)</code> y <code>dt</code> en todos los movimientos.</li>
+    <li>Temporizador regresivo que se detenga en cero (sin valores negativos).</li>
+    <li>Detección de colisión jugador-moneda.</li>
+    <li>Estados de partida: <code>jugando</code>, <code>victoria</code>, <code>derrota</code>.</li>
+    <li>Reinicio con la tecla R.</li>
+    <li>Código comentado y legible.</li>
+  </ul>
+
+  <h3>Evidencias de aprendizaje</h3>
+  <ul>
+    <li>Archivo <code>.py</code> ejecutable.</li>
+    <li>Captura de pantalla o video corto del funcionamiento.</li>
+    <li>Diario de aprendizaje con los cambios realizados y la reflexión final.</li>
+  </ul>
+
+  <div class="code-label">CÓDIGO COMPLETO DEL PROYECTO</div>
+  <pre><code>import pygame
+import random
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Supervivencia contrarreloj")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 42)
+fuente_grande = pygame.font.Font(None, 70)
+
+# Personaje
+posicion = pygame.Vector2(100, 300)
+jugador = pygame.Rect(100, 300, 45, 45)
+velocidad = 250
+
+# Monedas
+monedas = []
+for i in range(10):
+    moneda = pygame.Rect(
+        random.randint(80, ANCHO - 40),
+        random.randint(100, ALTO - 40),
+        25,
+        25
+    )
+    monedas.append(moneda)
+
+# Estado de la partida
+puntos = 0
+tiempo_restante = 30.0
+estado = "jugando"
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    # Procesamiento de eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            elif evento.key == pygame.K_r:
+                if estado != "jugando":
+                    posicion = pygame.Vector2(100, 300)
+                    jugador.topleft = (
+                        round(posicion.x),
+                        round(posicion.y)
+                    )
+                    monedas = []
+                    for i in range(10):
+                        moneda = pygame.Rect(
+                            random.randint(80, ANCHO - 40),
+                            random.randint(100, ALTO - 40),
+                            25,
+                            25
+                        )
+                        monedas.append(moneda)
+                    puntos = 0
+                    tiempo_restante = 30.0
+                    estado = "jugando"
+
+    # Actualizar la partida
+    if estado == "jugando":
+        teclas = pygame.key.get_pressed()
+        movimiento = pygame.Vector2(0, 0)
+        if teclas[pygame.K_LEFT]:
+            movimiento.x -= 1
+        if teclas[pygame.K_RIGHT]:
+            movimiento.x += 1
+        if teclas[pygame.K_UP]:
+            movimiento.y -= 1
+        if teclas[pygame.K_DOWN]:
+            movimiento.y += 1
+        if movimiento.length_squared() > 0:
+            movimiento = movimiento.normalize()
+        posicion += movimiento * velocidad * dt
+
+        # Limitar al escenario
+        posicion.x = max(0, min(ANCHO - jugador.width, posicion.x))
+        posicion.y = max(0, min(ALTO - jugador.height, posicion.y))
+        jugador.topleft = (round(posicion.x), round(posicion.y))
+
+        # Temporizador
+        tiempo_restante -= dt
+        if tiempo_restante <= 0:
+            tiempo_restante = 0
+            estado = "derrota"
+
+        # Colisiones con monedas
+        for moneda in monedas[:]:
+            if jugador.colliderect(moneda):
+                monedas.remove(moneda)
+                puntos += 1
+                if puntos >= 10:
+                    estado = "victoria"
+
+    # Dibujar
+    ventana.fill((25, 35, 60))
+    for moneda in monedas:
+        pygame.draw.circle(
+            ventana, (255, 200, 50),
+            moneda.center, moneda.width // 2
+        )
+    pygame.draw.rect(ventana, (70, 200, 240), jugador)
+
+    # HUD
+    texto_puntos = fuente.render(f"Monedas: {puntos}/10", True, (255, 255, 255))
+    ventana.blit(texto_puntos, (20, 20))
+    texto_tiempo = fuente.render(f"Tiempo: {int(tiempo_restante)} s", True, (255, 255, 255))
+    ventana.blit(texto_tiempo, (20, 60))
+
+    # Pantallas de estado
+    if estado == "victoria":
+        msg = fuente_grande.render("¡VICTORIA!", True, (80, 220, 120))
+        ventana.blit(msg, msg.get_rect(center=(ANCHO // 2, ALTO // 2 - 40)))
+        sub = fuente.render("Presiona R para reiniciar", True, (255, 255, 255))
+        ventana.blit(sub, sub.get_rect(center=(ANCHO // 2, ALTO // 2 + 40)))
+    elif estado == "derrota":
+        msg = fuente_grande.render("¡TIEMPO AGOTADO!", True, (255, 100, 100))
+        ventana.blit(msg, msg.get_rect(center=(ANCHO // 2, ALTO // 2 - 40)))
+        sub = fuente.render("Presiona R para reiniciar", True, (255, 255, 255))
+        ventana.blit(sub, sub.get_rect(center=(ANCHO // 2, ALTO // 2 + 40)))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+  <div class="box idea">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Observa cómo el código integra todos los conceptos: <code>dt</code> en el movimiento y en el temporizador, <code>Clock.tick(60)</code>, estados de partida, límites del contador (nunca negativo) y reinicio limpio.</p>
+  </div>
+
+  <h3>Criterios de evaluación</h3>
+  <table class="rubric">
+    <thead><tr><th>Criterio</th><th class="nivel nivel-exc">Excelente</th><th class="nivel nivel-sat">Satisfactorio</th><th class="nivel nivel-pro">En proceso</th><th class="nivel nivel-ini">Inicial</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Comprensión conceptual (20%)</td>
+        <td class="nivel nivel-exc">Explica con claridad FPS, dt, tiempo real vs. tiempo de juego, temporizadores y estados; los aplica correctamente.</td>
+        <td class="nivel nivel-sat">Explica los conceptos principales y los aplica con mínimos errores.</td>
+        <td class="nivel nivel-pro">Reconoce los conceptos pero confunde algunos; aplicación parcial.</td>
+        <td class="nivel nivel-ini">No distingue los conceptos o los aplica incorrectamente.</td>
+      </tr>
+      <tr>
+        <td>Aplicación técnica (30%)</td>
+        <td class="nivel nivel-exc">El código funciona sin errores, usa dt en todos los movimientos y temporizadores, y cumple todos los requisitos.</td>
+        <td class="nivel nivel-sat">El código funciona y cumple la mayoría de requisitos; usa dt en la mayoría de procesos.</td>
+        <td class="nivel nivel-pro">El código funciona parcialmente; algunos procesos dependen de los FPS.</td>
+        <td class="nivel nivel-ini">El código no funciona o no cumple los requisitos mínimos.</td>
+      </tr>
+      <tr>
+        <td>Resolución de problemas (20%)</td>
+        <td class="nivel nivel-exc">Identifica y corrige errores de forma autónoma; documenta el proceso.</td>
+        <td class="nivel nivel-sat">Corrige errores con orientación mínima; documenta parcialmente.</td>
+        <td class="nivel nivel-pro">Requiere ayuda constante para corregir errores.</td>
+        <td class="nivel nivel-ini">No identifica ni corrige los errores.</td>
+      </tr>
+      <tr>
+        <td>Creatividad e innovación (15%)</td>
+        <td class="nivel nivel-exc">Añade mejoras originales bien integradas que enriquecen la experiencia.</td>
+        <td class="nivel nivel-sat">Añade al menos una mejora funcional.</td>
+        <td class="nivel nivel-pro">Intenta añadir mejoras pero no las completa.</td>
+        <td class="nivel nivel-ini">No añade mejoras.</td>
+      </tr>
+      <tr>
+        <td>Responsabilidad y presentación (15%)</td>
+        <td class="nivel nivel-exc">Código limpio, comentado, entrega puntual, reflexión profunda.</td>
+        <td class="nivel nivel-sat">Código legible, entrega puntual, reflexión adecuada.</td>
+        <td class="nivel nivel-pro">Código poco legible o reflexión superficial.</td>
+        <td class="nivel nivel-ini">Entrega incompleta o fuera de plazo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas de reflexión</h3>
+  <ol>
+    <li>¿Qué habría pasado si no hubieras usado <code>dt</code> en el temporizador? ¿Cómo afectaría la experiencia en computadoras lentas?</li>
+    <li>¿Qué dificultad fue la más grande al implementar los estados de partida y cómo la resolviste?</li>
+    <li>¿Qué mejora creativa añadiste y por qué crees que mejora el juego?</li>
+    <li>¿Cómo podrías aplicar los conceptos de este capítulo a un problema de tu comunidad (por ejemplo, una simulación de tráfico, un juego educativo sobre tu ciudad, etc.)?</li>
+  </ol>
+</section>
+
+<!-- EVALUACIÓN LÚDICA -->
+<section id="evaluacion">
+  <h2><span class="num">08</span>Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para demostrar lo que aprendiste. Retroalimentación inmediata, sin penalización: cada error es una oportunidad de aprendizaje.</p>
+
+  <div class="game">
+    <div class="game-head">
+      <h3>Desafío final</h3>
+      <div class="score">Puntaje: <span id="gameScore">0</span> / 5</div>
+    </div>
+    <div class="progress-mini"><div id="gameProgress"></div></div>
+
+    <div id="gameContainer"></div>
+    <div class="final" id="gameFinal"></div>
+  </div>
+
+  <div class="box mentalidad">
+    <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+    <p style="margin:0">No importa el puntaje: importa lo que descubriste al responder. Si te equivocaste en alguna, vuelve al contenido y experimenta con el laboratorio.</p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2><span class="num">09</span>Cierre pedagógico</h2>
+
+  <h3>Síntesis conceptual</h3>
+  <p>En este capítulo descubriste que el tiempo en un videojuego es mucho más que un número: es el <strong>director de orquesta</strong> que sincroniza movimientos, animaciones, temporizadores y eventos. Aprendiste que:</p>
+  <ul>
+    <li>Los <strong>FPS</strong> indican cuántas veces se actualiza el juego, pero no determinan la velocidad del juego.</li>
+    <li>El <strong>delta time</strong> (<code>dt</code>) permite que el movimiento sea independiente del rendimiento del equipo.</li>
+    <li><code>pygame.time.Clock()</code> controla la frecuencia y mide el tiempo transcurrido.</li>
+    <li><code>get_ticks()</code> mide intervalos de tiempo real, útil para cronómetros y récords.</li>
+    <li>Los <strong>temporizadores</strong> y <strong>contadores regresivos</strong> permiten limitar partidas y programar eventos.</li>
+    <li><code>set_timer()</code> genera eventos periódicos sin tener que contar fotogramas.</li>
+    <li>Las <strong>pausas</strong> deben detener el tiempo de juego sin detener el procesamiento de eventos.</li>
+    <li>Las <strong>animaciones</strong> se controlan con acumuladores de tiempo que conservan el sobrante.</li>
+    <li>El <strong>factor de tiempo</strong> permite cámara lenta, velocidad doble y efectos especiales.</li>
+    <li>Los <strong>errores frecuentes</strong> se pueden anticipar y corregir con método.</li>
+  </ul>
+
+  <h3>Principales aprendizajes</h3>
+  <p>Ya no mirarás un videojuego de la misma manera: cada vez que un temporizador avance, una animación cambie o una pausa detenga la acción, sabrás que detrás hay un sistema temporal bien diseñado. El tiempo ya no es un misterio: es una herramienta que controlas.</p>
+
+  <h3>Habilidades desarrolladas</h3>
+  <div class="grid grid-3">
+    <div class="card"><h4>Pensamiento computacional</h4><p style="margin:0;color:var(--text-soft)">Descomposición, abstracción, diseño algorítmico y evaluación de soluciones temporales.</p></div>
+    <div class="card"><h4>Resolución de problemas</h4><p style="margin:0;color:var(--text-soft)">Detectar errores de tiempo, formular hipótesis, experimentar y corregir.</p></div>
+    <div class="card"><h4>Autonomía</h4><p style="margin:0;color:var(--text-soft)">Documentar, depurar y crear soluciones propias con criterio temporal.</p></div>
+  </div>
+
+  <h3>Actividad de transferencia</h3>
+  <p>Piensa en un juego que te guste. Identifica al menos <strong>tres</strong> sistemas temporales que aparecen en él (por ejemplo: el temporizador de una partida, la duración de una habilidad, la animación de un personaje, la aparición de enemigos). Describe cómo los implementarías con los conceptos de este capítulo.</p>
+
+  <h3>Reflexión final</h3>
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué fue lo que más te sorprendió del control del tiempo en videojuegos? ¿Qué concepto te resultó más difícil? ¿Cómo lo superaste? Escribe tus respuestas en tu diario de aprendizaje.</p>
+  </div>
+
+  <h3>Mensaje inspirador</h3>
+  <p class="lead">El tiempo es el recurso más valioso de un videojuego: cada segundo bien controlado es una experiencia mejor para el jugador. Ahora tienes las herramientas para medirlo, programarlo y dominarlo. <strong>Sigue experimentando, sigue creando.</strong></p>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2><span class="num">10</span>Diario de aprendizaje (opcional)</h2>
+  <p class="lead">Un espacio voluntario para reflexionar sobre tu proceso. No se almacena en ningún servidor: solo vive en tu navegador mientras trabajas.</p>
+
+  <div class="diary">
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí tus aprendizajes clave…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="¿Qué concepto o práctica te costó más?"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Describe un error y tu proceso para corregirlo…"></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="¿Qué harías distinto la próxima vez?"></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="¿Qué proyecto o problema de tu entorno podrías abordar con esto?"></textarea>
+  </div>
+</section>
+
+<!-- PANEL DOCENTE -->
+<section id="docente">
+  <h2><span class="num">11</span>Panel docente</h2>
+  <p class="lead">Orientaciones complementarias para acompañar la experiencia. No interfieren con el recorrido del estudiante.</p>
+
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="content">
+      <p><strong>Propósito:</strong> desarrollar competencias de programación y pensamiento computacional mediante la construcción de sistemas temporales en Pygame, promoviendo la experimentación y la reflexión sobre el propio aprendizaje.</p>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>Comienza con la activación y el diagnóstico para identificar conocimientos previos.</li>
+        <li>Dedica tiempo al laboratorio interactivo antes de pasar al código: la visualización ayuda a comprender los conceptos abstractos.</li>
+        <li>Fomenta el trabajo colaborativo: los estudiantes pueden comparar soluciones y explicarse mutuamente sus descubrimientos.</li>
+        <li>Valora la perseverancia y la documentación más que la perfección del código.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Planificación sugerida</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>2</td><td>Contenido 11.1 – 11.5 (con laboratorio)</td><td>45 min</td></tr>
+          <tr><td>3</td><td>Contenido 11.6 – 11.9 (get_ticks, temporizadores, pausas)</td><td>45 min</td></tr>
+          <tr><td>4</td><td>Contenido 11.10 – 11.14 (animaciones, factor de tiempo, errores)</td><td>45 min</td></tr>
+          <tr><td>5</td><td>Desafío integrador (trabajo práctico)</td><td>60–90 min</td></tr>
+          <tr><td>6</td><td>Evaluación lúdica y cierre</td><td>25 min</td></tr>
+        </tbody>
+      </table>
+      <p>La experiencia está diseñada para 3–4 sesiones de clase de bachillerato, con trabajo autónomo intercalado.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+    <div class="content">
+      <p>La rúbrica detallada se encuentra en la sección del desafío integrador. Las evidencias esperadas son:</p>
+      <ul>
+        <li>Archivo de código funcional y comentado.</li>
+        <li>Diario de aprendizaje con reflexiones.</li>
+        <li>Participación en el laboratorio interactivo y en el cuestionario final.</li>
+      </ul>
+      <p>Indicadores observables: usa <code>dt</code> correctamente, controla FPS con <code>Clock</code>, implementa temporizador sin valores negativos, gestiona estados de partida, documenta cambios y errores.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="content">
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong></p>
+      <ul>
+        <li>Proporcionar el código del ejemplo base y pedir que solo modifiquen parámetros (velocidad, tiempo límite, número de monedas).</li>
+        <li>Usar el simulador interactivo como puente antes de escribir código.</li>
+        <li>Ofrecer una versión simplificada del desafío con menos requisitos.</li>
+      </ul>
+      <p><strong>Para contextos con conectividad limitada:</strong></p>
+      <ul>
+        <li>La página funciona sin conexión una vez cargada, porque todo está integrado.</li>
+        <li>Imprimir las secciones clave o proyectarlas en el aula.</li>
+        <li>Usar los ejemplos de código en papel antes de pasarlos a la computadora.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="content">
+      <ul>
+        <li>Conectar con el capítulo siguiente: colisiones avanzadas, animaciones de sprites y sonido.</li>
+        <li>Proponer un proyecto comunitario: simular el tráfico de la ciudad, el movimiento de buses, etc.</li>
+        <li>Invitar a los estudiantes a compartir sus creaciones en un pequeño «festival de videojuegos» en el aula.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Bucle creativo · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: <strong>Edwin Méndez J.</strong></p>
+  <p style="margin-top:.6rem;font-size:.78rem;opacity:.7">Capítulo 11 · Control del tiempo y velocidad de los videojuegos · Experiencia educativa digital para bachillerato ecuatoriano</p>
+</footer>
+
+<script>
+/* ================== MENÚ MÓVIL ================== */
+const menuBtn = document.getElementById('menuBtn');
+const mainNav = document.getElementById('mainNav');
+menuBtn.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+
+/* ================== PROGRESO ================== */
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+/* ================== NAV ACTIVO ================== */
+const sections = document.querySelectorAll('main section');
+const navLinks = document.querySelectorAll('nav.main a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ================== BOTÓN COMENZAR ================== */
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('objetivo').scrollIntoView({behavior:'smooth'});
+});
+
+/* ================== DIAGNÓSTICO ================== */
+const diagQuestions = [
+  {
+    q: "¿Qué indican los FPS en un videojuego?",
+    opts: [
+      "La velocidad a la que se mueven los personajes.",
+      "Cuántas imágenes o actualizaciones se muestran por segundo.",
+      "El tiempo total de la partida.",
+      "La cantidad de enemigos en pantalla."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Los FPS indican cuántas veces se actualiza o dibuja el juego por segundo.",
+    fbNo: "Los FPS miden cuántas imágenes o actualizaciones se muestran por segundo. No son lo mismo que la velocidad del juego."
+  },
+  {
+    q: "Si un personaje se mueve 5 píxeles por fotograma a 30 FPS, ¿cuántos píxeles recorre en 1 segundo?",
+    opts: ["5 píxeles", "30 píxeles", "150 píxeles", "300 píxeles"],
+    correct: 2,
+    fbOk: "¡Correcto! 5 × 30 = 150 píxeles por segundo.",
+    fbNo: "Recuerda: 5 píxeles × 30 fotogramas = 150 píxeles en un segundo."
+  },
+  {
+    q: "¿Para qué sirve delta time (dt)?",
+    opts: [
+      "Para que el código sea más corto.",
+      "Para que el movimiento dependa del tiempo real y no de los FPS.",
+      "Para eliminar la necesidad de un reloj.",
+      "Para aumentar los FPS."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! dt independiza el movimiento del rendimiento del equipo.",
+    fbNo: "dt se usa para que el movimiento dependa del tiempo transcurrido, no de los fotogramas."
+  },
+  {
+    q: "¿Qué hace pygame.time.set_timer(EVENTO, 3000)?",
+    opts: [
+      "Detiene el juego durante 3 segundos.",
+      "Genera un evento cada 3000 milisegundos (3 segundos).",
+      "Establece la velocidad del personaje.",
+      "Reinicia el reloj del sistema."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! set_timer programa eventos periódicos cada cierto intervalo en milisegundos.",
+    fbNo: "set_timer programa un evento que se repite cada intervalo indicado en milisegundos."
+  },
+  {
+    q: "Si un juego está pausado, ¿qué debe seguir ocurriendo?",
+    opts: [
+      "El movimiento de los personajes.",
+      "El temporizador de la partida.",
+      "El procesamiento de eventos de la ventana.",
+      "Las animaciones."
+    ],
+    correct: 2,
+    fbOk: "¡Exacto! La ventana debe seguir procesando eventos para poder reanudar o cerrar el juego.",
+    fbNo: "Durante la pausa, el movimiento, los temporizadores y las animaciones se detienen, pero la ventana debe seguir procesando eventos."
+  }
+];
+
+const diagContainer = document.getElementById('diagContainer');
+const diagResult = document.getElementById('diagResult');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+diagQuestions.forEach((item, idx) => {
+  const qDiv = document.createElement('div');
+  qDiv.className = 'quiz-q';
+  qDiv.innerHTML = `<div class="qtext">${idx+1}. ${item.q}</div>`;
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'opts';
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="diag${idx}" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(qDiv.dataset.answered) return;
+      qDiv.dataset.answered = '1';
+      const fb = qDiv.querySelector('.fb');
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fb.className = 'fb show ok';
+        fb.textContent = item.fbOk;
+        diagCorrect++;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fb.className = 'fb show no';
+        fb.textContent = item.fbNo;
+      }
+      diagAnswered++;
+      if(diagAnswered === diagQuestions.length){
+        showDiagResult();
+      }
+    });
+    optsDiv.appendChild(label);
+  });
+  qDiv.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  qDiv.appendChild(fb);
+  diagContainer.appendChild(qDiv);
+});
+
+function showDiagResult(){
+  diagResult.classList.add('show');
+  let msg = '';
+  if(diagCorrect === 5) msg = '¡Excelente! Ya dominas los conceptos clave. Aprovecha el contenido para profundizar.';
+  else if(diagCorrect >= 3) msg = '¡Buen punto de partida! Tienes ideas claras; refuerza los conceptos donde fallaste.';
+  else msg = '¡Perfecto! Este capítulo te ayudará a construir una base sólida. No hay prisa: avanza a tu ritmo.';
+  diagResult.innerHTML = `<strong>Resultado del diagnóstico:</strong> ${diagCorrect} de ${diagQuestions.length} respuestas correctas.<br><span style="color:var(--text-soft)">${msg}</span>`;
+}
+
+/* ================== LABORATORIO: SIMULADOR DE TIEMPO ================== */
+const simStage = document.getElementById('simStage');
+const simObj = document.getElementById('simObj');
+const simFps = document.getElementById('simFps');
+const simSpeed = document.getElementById('simSpeed');
+const simFactor = document.getElementById('simFactor');
+const simFpsOut = document.getElementById('simFpsOut');
+const simSpeedOut = document.getElementById('simSpeedOut');
+const simFactorOut = document.getElementById('simFactorOut');
+const simPlay = document.getElementById('simPlay');
+const simReset = document.getElementById('simReset');
+const simBad = document.getElementById('simBad');
+const simOut = document.getElementById('simOut');
+const simReadFps = document.getElementById('simReadFps');
+const simReadDt = document.getElementById('simReadDt');
+const simReadPos = document.getElementById('simReadPos');
+const simReadMode = document.getElementById('simReadMode');
+
+let simState = {
+  running: false,
+  badMode: false,
+  posX: 20,
+  lastTime: 0,
+  rafId: null,
+  lastFpsTime: 0,
+  frames: 0,
+  realFps: 0,
+  fpsTarget: 60,
+  speed: 200,
+  factor: 1.0
+};
+
+function updateSimOutputs(){
+  simFpsOut.textContent = simFps.value;
+  simSpeedOut.textContent = simSpeed.value;
+  simFactorOut.textContent = parseFloat(simFactor.value).toFixed(2);
+}
+[simFps, simSpeed, simFactor].forEach(el => el.addEventListener('input', () => {
+  updateSimOutputs();
+  simState.fpsTarget = parseFloat(simFps.value);
+  simState.speed = parseFloat(simSpeed.value);
+  simState.factor = parseFloat(simFactor.value);
+}));
+updateSimOutputs();
+
+function simStep(now){
+  if(!simState.running) return;
+  if(!simState.lastTime) simState.lastTime = now;
+  let realDt = (now - simState.lastTime) / 1000;
+  simState.lastTime = now;
+  realDt = Math.min(realDt, 0.1);
+
+  // Simular FPS objetivo: acumulamos tiempo hasta que pase 1/fpsTarget
+  const frameDuration = 1 / simState.fpsTarget;
+  simState.accum = (simState.accum || 0) + realDt;
+  if(simState.accum < frameDuration){
+    simState.rafId = requestAnimationFrame(simStep);
+    return;
+  }
+  const dt = simState.accum;
+  simState.accum = 0;
+
+  // Medir FPS reales
+  simState.frames++;
+  if(now - simState.lastFpsTime >= 1000){
+    simState.realFps = simState.frames;
+    simState.frames = 0;
+    simState.lastFpsTime = now;
+  }
+
+  const stageRect = simStage.getBoundingClientRect();
+  const objW = simObj.offsetWidth;
+  const maxX = stageRect.width - objW - 10;
+
+  let displacement;
+  if(simState.badMode){
+    // Modo "sin dt": 5 píxeles por fotograma
+    displacement = 5;
+  } else {
+    const dtJuego = dt * simState.factor;
+    displacement = simState.speed * dtJuego;
+  }
+
+  simState.posX += displacement;
+  if(simState.posX > maxX) simState.posX = 0;
+
+  simObj.style.left = simState.posX + 'px';
+
+  simReadFps.textContent = `FPS reales: ${simState.realFps}`;
+  simReadDt.textContent = `dt: ${dt.toFixed(4)} s`;
+  simReadPos.textContent = `x: ${simState.posX.toFixed(1)} px`;
+  simReadMode.textContent = simState.badMode ? 'Modo: SIN dt (5 px/fotograma)' : 'Modo: con dt';
+
+  simOut.textContent = simState.badMode
+    ? `Modo sin dt: el objeto avanza 5 px por fotograma. A ${simState.realFps} FPS reales, eso son ${(5*simState.realFps).toFixed(0)} px/s.`
+    : `Modo con dt: velocidad ${simState.speed} px/s × factor ${simState.factor} = ${(simState.speed*simState.factor).toFixed(0)} px/s.`;
+
+  simState.rafId = requestAnimationFrame(simStep);
+}
+
+simPlay.addEventListener('click', () => {
+  if(simState.running){
+    simState.running = false;
+    cancelAnimationFrame(simState.rafId);
+    simPlay.textContent = '▶ Iniciar';
+  } else {
+    simState.running = true;
+    simState.lastTime = 0;
+    simState.lastFpsTime = 0;
+    simState.frames = 0;
+    simState.accum = 0;
+    simPlay.textContent = '⏸ Pausar';
+    simState.rafId = requestAnimationFrame(simStep);
+  }
+});
+
+simReset.addEventListener('click', () => {
+  simState.running = false;
+  cancelAnimationFrame(simState.rafId);
+  simState.posX = 20;
+  simState.lastTime = 0;
+  simState.frames = 0;
+  simState.realFps = 0;
+  simState.accum = 0;
+  simObj.style.left = '20px';
+  simPlay.textContent = '▶ Iniciar';
+  simReadFps.textContent = 'FPS reales: —';
+  simReadDt.textContent = 'dt: —';
+  simReadPos.textContent = 'x: 20 px';
+  simOut.textContent = 'Listo. Presiona «Iniciar» para ver el movimiento.';
+});
+
+simBad.addEventListener('click', () => {
+  simState.badMode = !simState.badMode;
+  simBad.textContent = simState.badMode ? '✓ Volver a modo con dt' : '⚠ Modo "sin dt"';
+  simBad.classList.toggle('ghost', !simState.badMode);
+});
+
+/* ================== LABORATORIO DE CÓDIGO (seguro) ================== */
+const codeInput = document.getElementById('codeInput');
+const runCode = document.getElementById('runCode');
+const resetCode = document.getElementById('resetCode');
+const codeOut = document.getElementById('codeOut');
+const initialCode = codeInput.value;
+
+runCode.addEventListener('click', () => {
+  codeOut.textContent = '';
+  const lines = codeInput.value.split('\n');
+  const vars = {};
+  let output = [];
+  let error = null;
+
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) continue;
+
+    const assign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+    if(assign){
+      const name = assign[1];
+      const expr = assign[2];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            vars[name] = val;
+          } else {
+            error = `Valor no numérico en: ${line}`;
+            break;
+          }
+        } catch(e){
+          error = `Expresión inválida en: ${line}`;
+          break;
+        }
+      } else {
+        error = `Expresión no permitida en: ${line}`;
+        break;
+      }
+      continue;
+    }
+
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if(printMatch){
+      const args = printMatch[1].split(',').map(a => a.trim());
+      const parts = args.map(a => {
+        if(/^".*"$/.test(a) || /^'.*'$/.test(a)){
+          return a.slice(1, -1);
+        }
+        if(/^-?\d+(\.\d+)?$/.test(a)) return a;
+        if(vars.hasOwnProperty(a)) return String(vars[a]);
+        return '?';
+      });
+      output.push(parts.join(' '));
+      continue;
+    }
+  }
+
+  if(error){
+    codeOut.textContent = '⚠️ ' + error;
+  } else if(output.length === 0){
+    codeOut.textContent = 'Programa ejecutado. No se produjo salida (agrega líneas print para ver resultados).';
+  } else {
+    codeOut.textContent = output.join('\n');
+  }
+});
+
+resetCode.addEventListener('click', () => {
+  codeInput.value = initialCode;
+  codeOut.textContent = 'Salida del programa…';
+});
+
+/* ================== EVALUACIÓN LÚDICA FINAL ================== */
+const gameQuestions = [
+  {
+    q: "En Pygame, ¿qué devuelve <code>reloj.tick(60)</code> además de limitar los FPS?",
+    opts: [
+      "La posición del ratón.",
+      "Los milisegundos transcurridos desde la llamada anterior.",
+      "El número de enemigos en pantalla.",
+      "La velocidad máxima del personaje."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! tick() devuelve el tiempo transcurrido en milisegundos desde la última llamada.",
+    fbNo: "tick() devuelve los milisegundos transcurridos desde la llamada anterior, útiles para calcular dt."
+  },
+  {
+    q: "¿Cuál es la forma correcta de convertir 500 milisegundos a segundos?",
+    opts: [
+      "500 × 1000 = 500000 s",
+      "500 / 1000 = 0.5 s",
+      "500 + 1000 = 1500 s",
+      "500 - 1000 = -500 s"
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Para convertir milisegundos a segundos se divide entre 1000.",
+    fbNo: "Para convertir milisegundos a segundos se divide entre 1000: 500 / 1000 = 0.5 s."
+  },
+  {
+    q: "Si un objeto tiene velocidad 150 px/s y ha transcurrido dt = 0.02 s, ¿cuánto se desplaza?",
+    opts: ["150 px", "3 px", "0.02 px", "300 px"],
+    correct: 1,
+    fbOk: "¡Exacto! 150 × 0.02 = 3 píxeles.",
+    fbNo: "Aplica la fórmula: desplazamiento = velocidad × dt = 150 × 0.02 = 3 píxeles."
+  },
+  {
+    q: "¿Qué ocurre si no limitas el tiempo restante de un contador regresivo?",
+    opts: [
+      "El contador se detiene automáticamente.",
+      "El contador puede mostrar valores negativos.",
+      "El juego se cierra.",
+      "Nada, siempre funciona bien."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Si no compruebas que no sea menor que cero, el contador mostrará valores negativos.",
+    fbNo: "Sin límite, el contador puede volverse negativo. Debes comprobar que no sea menor que cero."
+  },
+  {
+    q: "Si aplicas un factor de tiempo de 0.5 a dt, ¿qué efecto tiene sobre el juego?",
+    opts: [
+      "El juego va al doble de velocidad.",
+      "El juego va a la mitad de velocidad (cámara lenta).",
+      "El juego se pausa.",
+      "El juego se reinicia."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Un factor de 0.5 hace que el tiempo del juego avance a la mitad de velocidad.",
+    fbNo: "Un factor de 0.5 multiplica dt por 0.5, haciendo que el juego avance a la mitad de velocidad (cámara lenta)."
+  }
+];
+
+const gameContainer = document.getElementById('gameContainer');
+const gameScoreEl = document.getElementById('gameScore');
+const gameProgress = document.getElementById('gameProgress');
+const gameFinal = document.getElementById('gameFinal');
+
+let gameIndex = 0;
+let gameScore = 0;
+let gameLocked = false;
+
+function renderGameQuestion(){
+  if(gameIndex >= gameQuestions.length){
+    showGameFinal();
+    return;
+  }
+  const item = gameQuestions[gameIndex];
+  gameContainer.innerHTML = `
+    <div class="q">${gameIndex+1}. ${item.q}</div>
+    <div class="opts" id="gameOpts"></div>
+    <div class="fb" id="gameFb"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" id="gameNext" disabled>Siguiente →</button>
+      <button class="btn ghost" id="gameRestart">↺ Reiniciar</button>
+    </div>
+  `;
+  const optsDiv = document.getElementById('gameOpts');
+  const fbDiv = document.getElementById('gameFb');
+  const nextBtn = document.getElementById('gameNext');
+  const restartBtn = document.getElementById('gameRestart');
+  gameLocked = false;
+
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="gameQ" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(gameLocked) return;
+      gameLocked = true;
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fbDiv.className = 'fb show ok';
+        fbDiv.textContent = item.fbOk;
+        gameScore++;
+        gameScoreEl.textContent = gameScore;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fbDiv.className = 'fb show no';
+        fbDiv.textContent = item.fbNo;
+      }
+      nextBtn.disabled = false;
+      gameProgress.style.width = ((gameIndex + 1) / gameQuestions.length * 100) + '%';
+    });
+    optsDiv.appendChild(label);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    gameIndex++;
+    renderGameQuestion();
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+}
+
+function showGameFinal(){
+  gameContainer.innerHTML = '';
+  gameFinal.classList.add('show');
+  let msg = '';
+  if(gameScore === 5) msg = '¡Perfecto! Dominas el control del tiempo en Pygame. Estás listo para crear videojuegos con ritmo y precisión.';
+  else if(gameScore >= 3) msg = '¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue experimentando.';
+  else msg = '¡Buen intento! La práctica hace al maestro. Vuelve al contenido y al laboratorio; cada error te acerca a la comprensión.';
+  gameFinal.innerHTML = `
+    <h3>Resultado final</h3>
+    <div class="big">${gameScore} / ${gameQuestions.length}</div>
+    <p style="color:var(--text-soft);max-width:520px;margin:.8rem auto">${msg}</p>
+    <button class="btn" id="gameRestartFinal">↺ Volver a intentar</button>
+  `;
+  document.getElementById('gameRestartFinal').addEventListener('click', restartGame);
+}
+
+function restartGame(){
+  gameIndex = 0;
+  gameScore = 0;
+  gameScoreEl.textContent = '0';
+  gameProgress.style.width = '0%';
+  gameFinal.classList.remove('show');
+  gameFinal.innerHTML = '';
+  renderGameQuestion();
+}
+
+renderGameQuestion();
+</script>
+</body>
+</html>

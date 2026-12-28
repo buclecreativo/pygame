@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Sistemas de Coordenadas y Superficies en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--text); line-height:1.65; overflow-x:hidden;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+/* ---------- HEADER ---------- */
+header.top{
+  position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88);
+  backdrop-filter:blur(12px); border-bottom:1px solid var(--border);
+}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+
+/* progreso */
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+/* ---------- PORTADA ---------- */
+.hero{
+  min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%);
+}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+/* ---------- CARDS / CAJAS ---------- */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+
+/* microaprendizajes */
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+/* bloques de código */
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+/* tablas */
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+/* acordeones */
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+/* simulador canvas */
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number]{width:70px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+/* laboratorio interactivo (editor) */
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+/* diagnóstico y quiz */
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+/* rúbrica */
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+/* badges / misiones */
+.missions{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.7rem; margin:1rem 0}
+.mission{background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:.8rem; text-align:center; font-size:.85rem}
+.mission.done{border-color:var(--ok); background:rgba(46,204,113,.12)}
+.mission .num{font-size:1.4rem; font-weight:800; color:var(--accent)}
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+/* diario */
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+/* panel docente */
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+/* footer */
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+/* utilidades */
+.hidden{display:none !important}
+.pill{display:inline-block; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:.2rem .7rem; font-size:.78rem; color:var(--muted); margin:.15rem}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">Sistemas de coordenadas y superficies en Pygame</p>
+  <p class="tagline">Donde cada píxel tiene un lugar y cada superficie, una historia por construir.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 520 340" role="img" aria-label="Ilustración de una ventana de videojuego con ejes X e Y, un personaje rectangular y capas de fondo">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1a2a5e"/>
+        <stop offset="100%" stop-color="#0a0f1e"/>
+      </linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2d8a4e"/>
+        <stop offset="100%" stop-color="#1f6b3a"/>
+      </linearGradient>
+    </defs>
+    <rect x="20" y="20" width="480" height="300" rx="14" fill="url(#sky)" stroke="#2a3768" stroke-width="2"/>
+    <!-- ejes -->
+    <line x1="20" y1="20" x2="500" y2="20" stroke="#4cc9f0" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+    <line x1="20" y1="20" x2="20" y2="320" stroke="#4cc9f0" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+    <text x="480" y="14" fill="#4cc9f0" font-size="13" font-family="monospace">X →</text>
+    <text x="26" y="316" fill="#4cc9f0" font-size="13" font-family="monospace">Y ↓</text>
+    <circle cx="20" cy="20" r="5" fill="#f72585"/>
+    <text x="30" y="16" fill="#f72585" font-size="11" font-family="monospace">(0,0)</text>
+    <!-- fondo -->
+    <rect x="20" y="260" width="480" height="60" fill="url(#ground)"/>
+    <!-- plataformas -->
+    <rect x="120" y="220" width="120" height="14" rx="4" fill="#7b61ff" opacity=".85"/>
+    <rect x="320" y="180" width="110" height="14" rx="4" fill="#7b61ff" opacity=".85"/>
+    <!-- personaje -->
+    <rect x="60" y="230" width="46" height="46" rx="6" fill="#4cc9f0"/>
+    <rect x="68" y="240" width="8" height="8" rx="2" fill="#0a0f1e"/>
+    <rect x="90" y="240" width="8" height="8" rx="2" fill="#0a0f1e"/>
+    <!-- moneda -->
+    <circle cx="430" cy="150" r="14" fill="#f7b731" stroke="#f72585" stroke-width="3"/>
+    <text x="424" y="155" fill="#0a0f1e" font-size="14" font-weight="800">$</text>
+    <!-- etiquetas -->
+    <text x="240" y="300" fill="#e8ecf8" font-size="11" font-family="monospace">ventana 800 × 600</text>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Interpretar y aplicar</strong> el sistema de coordenadas bidimensional y las superficies (<code class="inline">Surface</code>) de Pygame para ubicar, dimensionar, transformar y combinar elementos gráficos mediante <code class="inline">pygame.Rect</code>, <code class="inline">blit()</code> y el módulo <code class="inline">pygame.transform</code>, construyendo un escenario interactivo por capas que integre movimiento controlado, límites, transparencia y pensamiento crítico, con responsabilidad y perseverancia ante los errores de programación, para comprender cómo se organiza el espacio visual de un videojuego y transferir ese conocimiento a la solución de problemas reales de su entorno.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>diseña, implementa y depura</strong> escenas gráficas en Pygame utilizando el sistema de coordenadas, objetos <code class="inline">Rect</code>, superficies independientes, capas con <code class="inline">blit()</code>, transparencia con <code class="inline">SRCALPHA</code> y transformaciones (<code class="inline">scale</code>, <code class="inline">rotate</code>, <code class="inline">flip</code>), demostrando comprensión conceptual del modelo de espacio de Pygame, aplicación técnica correcta, resolución autónoma de problemas de posicionamiento y una actitud ética y responsable en el uso de recursos digitales.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Comprende qué es un sistema de coordenadas y cómo se organiza el espacio de un videojuego.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula coordenadas, superficies y transformaciones en laboratorios interactivos.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu propio escenario por capas con personaje controlable.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>La escena del recreo</h3>
+    <p>Imagina que eres el encargado de organizar el recreo en tu colegio. El patio mide <strong>800 metros de ancho por 600 metros de alto</strong>. Debes ubicar:</p>
+    <ul style="margin:.6rem 0 .9rem 1.4rem; color:var(--text)">
+      <li>La cancha de fútbol en el centro.</li>
+      <li>Una mesa de ping-pong en la esquina superior derecha.</li>
+      <li>Un puesto de jugos en la esquina inferior izquierda.</li>
+      <li>Una tarima para el evento cultural en el borde superior.</li>
+    </ul>
+    <p>Para ubicar cada cosa necesitas <strong>dos números</strong>: uno que diga cuánto te mueves hacia la derecha y otro que diga cuánto te mueves hacia abajo desde una esquina de referencia.</p>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>¿Qué pasaría si el sistema de coordenadas de tu patio tuviera el origen en el centro y no en una esquina? ¿Cambiaría la forma de ubicar las cosas? ¿Por qué crees que Pygame eligió la esquina superior izquierda como origen?</div>
+    <div class="flow">
+      <span class="step">📍 Punto de origen</span><span class="arrow">→</span>
+      <span class="step">↔ Eje X (horizontal)</span><span class="arrow">→</span>
+      <span class="step">↕ Eje Y (vertical)</span><span class="arrow">→</span>
+      <span class="step">🎯 Posición exacta</span>
+    </div>
+    <p class="muted">Escribe tu respuesta en el diario de aprendizaje al final de la página. No hay respuestas incorrectas: solo hipótesis que iremos comprobando.</p>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 4.1 -->
+  <h3>4.1. El sistema de coordenadas en Pygame</h3>
+  <div class="card">
+    <p>Pygame utiliza un <strong>sistema de coordenadas bidimensional</strong> para ubicar los elementos dentro de una ventana. Está formado por dos ejes: el <strong>eje X</strong> (posición horizontal) y el <strong>eje Y</strong> (posición vertical).</p>
+    <p>El punto de origen está en la <strong>esquina superior izquierda</strong> de la ventana y tiene las coordenadas <code class="inline">(0, 0)</code>.</p>
+    <div class="chip ojo"><strong>Ojo con esto</strong>A diferencia del sistema matemático que usas en geometría, en Pygame el <strong>eje Y aumenta hacia abajo</strong>. Si Y aumenta, el objeto baja; si Y disminuye, el objeto sube.</div>
+    <table>
+      <thead><tr><th>Coordenadas</th><th>Ubicación aproximada (ventana 800×600)</th></tr></thead>
+      <tbody>
+        <tr><td>(0, 0)</td><td>Esquina superior izquierda</td></tr>
+        <tr><td>(400, 0)</td><td>Centro del borde superior</td></tr>
+        <tr><td>(800, 0)</td><td>Esquina superior derecha</td></tr>
+        <tr><td>(0, 300)</td><td>Centro del borde izquierdo</td></tr>
+        <tr><td>(400, 300)</td><td>Centro de la ventana</td></tr>
+        <tr><td>(0, 600)</td><td>Esquina inferior izquierda</td></tr>
+        <tr><td>(800, 600)</td><td>Esquina inferior derecha</td></tr>
+      </tbody>
+    </table>
+    <div class="chip idea"><strong>Idea clave</strong>Los píxeles se numeran desde cero. En una ventana de 800×600, la última posición válida de un píxel es (799, 599).</div>
+
+    <h4>Simulador: explora el sistema de coordenadas</h4>
+    <p>Mueve el punto con los controles y observa cómo cambian sus coordenadas dentro de una ventana de 800×600.</p>
+    <div class="sim">
+      <canvas id="coordCanvas" width="800" height="600" aria-label="Simulador de coordenadas de Pygame"></canvas>
+      <div class="sim-controls">
+        <label>X: <input type="number" id="coordX" value="100" min="0" max="799"></label>
+        <label>Y: <input type="number" id="coordY" value="100" min="0" max="599"></label>
+        <button class="btn btn-ghost" onclick="dibujarCoordenadas()">Actualizar</button>
+        <button class="btn btn-ghost" onclick="aleatorioCoordenadas()">🎲 Aleatorio</button>
+        <button class="btn btn-ghost" onclick="centrarCoordenadas()">🎯 Centro</button>
+      </div>
+      <div class="sim-info" id="coordInfo">Posición: (100, 100)</div>
+    </div>
+
+    <h4>Código de ejemplo: círculos en diferentes posiciones</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Sistema de coordenadas")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((255, 255, 255))
+    # Círculos en diferentes posiciones
+    pygame.draw.circle(ventana, (255, 0, 0), (100, 100), 25)
+    pygame.draw.circle(ventana, (0, 150, 0), (400, 300), 25)
+    pygame.draw.circle(ventana, (0, 0, 255), (700, 500), 25)
+    pygame.display.flip()
+pygame.quit()</pre></div>
+
+    <div class="chip reto"><strong>Reto rápido</strong>Modifica las coordenadas de los círculos del ejemplo para: (1) colocar uno en la esquina superior derecha, (2) otro en la esquina inferior izquierda, (3) uno en el centro, (4) cinco en línea horizontal, (5) cinco en línea vertical. ¿Qué coordenadas usarías?</div>
+  </div>
+
+  <!-- 4.2 -->
+  <h3>4.2. Posición, tamaño y área de los objetos</h3>
+  <div class="card">
+    <p>En un videojuego no basta con saber <em>dónde</em> está un objeto: también debemos saber <em>cuánto espacio ocupa</em>. Un personaje rectangular necesita cuatro valores:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><strong>X</strong>: coordenada horizontal.</li>
+      <li><strong>Y</strong>: coordenada vertical.</li>
+      <li><strong>Ancho</strong>: cuántos píxeles ocupa horizontalmente.</li>
+      <li><strong>Alto</strong>: cuántos píxeles ocupa verticalmente.</li>
+    </ul>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(
+    ventana,
+    (0, 150, 255),
+    (100, 150, 80, 60)
+)</pre></div>
+    <table>
+      <thead><tr><th>Valor</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td>100</td><td>Posición X</td></tr>
+        <tr><td>150</td><td>Posición Y</td></tr>
+        <tr><td>80</td><td>Ancho</td></tr>
+        <tr><td>60</td><td>Alto</td></tr>
+      </tbody>
+    </table>
+    <p>El rectángulo comienza en (100, 150), ocupa 80 píxeles horizontalmente y 60 verticalmente. Sus cuatro bordes son:</p>
+    <table>
+      <thead><tr><th>Borde</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Izquierdo</td><td>X = 100</td></tr>
+        <tr><td>Superior</td><td>Y = 150</td></tr>
+        <tr><td>Derecho</td><td>X = 180 (100 + 80)</td></tr>
+        <tr><td>Inferior</td><td>Y = 210 (150 + 60)</td></tr>
+      </tbody>
+    </table>
+
+    <h4>pygame.Rect()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>rectangulo = pygame.Rect(x, y, ancho, alto)
+
+# Ejemplo
+jugador = pygame.Rect(100, 150, 80, 60)
+
+# Consultar propiedades
+print(jugador.x)
+print(jugador.y)
+print(jugador.width)
+print(jugador.height)
+
+# Consultar bordes
+print(jugador.left)
+print(jugador.right)
+print(jugador.top)
+print(jugador.bottom)</pre></div>
+
+    <h4>Dibujar usando pygame.Rect</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Uso de Rect")
+
+jugador = pygame.Rect(100, 150, 80, 60)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((30, 30, 50))
+    pygame.draw.rect(ventana, (0, 180, 255), jugador)
+    pygame.display.flip()
+pygame.quit()</pre></div>
+    <div class="chip vida"><strong>En la vida real</strong>Piensa en el rectángulo como la <em>cédula de identidad</em> de tu personaje: dice dónde vive (x, y) y cuánto mide (ancho, alto). Con esa información puedes saber si choca con otro objeto sin siquiera verlo.</div>
+  </div>
+
+  <!-- 4.3 -->
+  <h3>4.3. Movimiento y modificación de coordenadas</h3>
+  <div class="card">
+    <p>El movimiento de un personaje ocurre cuando cambia su posición. En Pygame podemos modificar las coordenadas de varias formas:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>jugador = pygame.Rect(100, 150, 50, 50)
+
+# Mover horizontalmente
+jugador.x += 5
+
+# Mover verticalmente (hacia arriba)
+jugador.y -= 5
+
+# move(): devuelve un NUEVO rectángulo desplazado
+nuevo_rectangulo = jugador.move(10, 5)
+
+# move_ip(): modifica el rectángulo ORIGINAL
+jugador.move_ip(10, 5)</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>El sufijo <code class="inline">_ip</code> significa <em>in place</em> ("en el mismo lugar"). <code class="inline">move_ip()</code> cambia el objeto original; <code class="inline">move()</code> devuelve uno nuevo.</div>
+
+    <h4>Proyecto práctico: personaje con movimiento</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento con Rect")
+reloj = pygame.time.Clock()
+
+jugador = pygame.Rect(375, 275, 50, 50)
+velocidad = 5
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        jugador.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        jugador.x += velocidad
+    if teclas[pygame.K_UP]:
+        jugador.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        jugador.y += velocidad
+
+    # Limitar el movimiento a la ventana
+    jugador.clamp_ip(ventana.get_rect())
+
+    ventana.fill((25, 25, 45))
+    pygame.draw.rect(ventana, (0, 200, 255), jugador)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p>La instrucción <code class="inline">jugador.clamp_ip(ventana.get_rect())</code> mantiene el rectángulo dentro del área de la ventana. <code class="inline">get_rect()</code> obtiene un rectángulo con las dimensiones de la superficie.</p>
+    <div class="chip reto"><strong>Reto rápido</strong>Modifica el programa para que el personaje sea más ancho que alto. Comprueba cómo se comporta cuando llega a los bordes.</div>
+  </div>
+
+  <!-- 4.4 -->
+  <h3>4.4. ¿Qué son las superficies en Pygame?</h3>
+  <div class="card">
+    <p>Una <strong>Surface</strong> es un área gráfica sobre la cual podemos dibujar o colocar elementos visuales. Es como un <em>lienzo digital</em>. La ventana principal del juego también es una superficie, pero podemos crear otras independientes.</p>
+    <p>Las superficies permiten: dibujar figuras geométricas, mostrar imágenes, crear fondos, construir elementos gráficos independientes, combinar partes de una escena y preparar gráficos antes de mostrarlos.</p>
+
+    <h4>Crear una superficie</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fondo = pygame.Surface((800, 600))
+personaje = pygame.Surface((100, 100))</pre></div>
+
+    <h4>Dibujar sobre una superficie y mostrarla con blit()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+# Crear una superficie
+personaje = pygame.Surface((100, 100))
+personaje.fill((0, 0, 0))
+pygame.draw.circle(personaje, (255, 255, 0), (50, 50), 40)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((40, 40, 60))
+    ventana.blit(personaje, (350, 250))
+    pygame.display.flip()
+pygame.quit()</pre></div>
+    <div class="chip conexion"><strong>Conexión digital</strong>Si has usado capas en Photoshop, GIMP o Canva, ya conoces la idea: cada superficie es una capa que puedes colocar delante o detrás de otras.</div>
+  </div>
+
+  <!-- 4.5 -->
+  <h3>4.5. El método blit(): combinar superficies</h3>
+  <div class="card">
+    <p><code class="inline">blit()</code> permite colocar una superficie sobre otra en una posición determinada.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>superficie_destino.blit(superficie_origen, posicion)
+
+# Ejemplo
+ventana.blit(fondo, (0, 0))
+ventana.blit(personaje, (200, 300))
+ventana.blit(objeto, (500, 200))</pre></div>
+
+    <h4>Orden de dibujado</h4>
+    <p>El orden importa. Si dibujas primero el fondo y después el personaje, el personaje aparecerá sobre el fondo. Si lo haces al revés, el fondo cubrirá al personaje.</p>
+    <div class="flow">
+      <span class="step">1. Fondo</span><span class="arrow">→</span>
+      <span class="step">2. Escenario y plataformas</span><span class="arrow">→</span>
+      <span class="step">3. Objetos</span><span class="arrow">→</span>
+      <span class="step">4. Personajes</span><span class="arrow">→</span>
+      <span class="step">5. Textos e indicadores</span>
+    </div>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fondo = pygame.Surface((800, 600))
+fondo.fill((135, 206, 235))
+pygame.draw.rect(fondo, (50, 160, 70), (0, 450, 800, 150))
+
+# Mostrar el fondo una sola vez preparado
+ventana.blit(fondo, (0, 0))</pre></div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>El error más común es dibujar el fondo después del personaje: el personaje "desaparece". Revisa siempre el orden de tus <code class="inline">blit()</code>.</div>
+  </div>
+
+  <!-- 4.6 -->
+  <h3>4.6. Superficies con transparencia</h3>
+  <div class="card">
+    <p>Muchos elementos necesitan zonas transparentes (un personaje de forma irregular, efectos de luz, sombras, explosiones, humo, partículas). Pygame permite trabajar con superficies que admiten transparencia mediante <code class="inline">pygame.SRCALPHA</code>.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>superficie = pygame.Surface((100, 100), pygame.SRCALPHA)</pre></div>
+    <p>Los colores pueden tener cuatro componentes: <code class="inline">(rojo, verde, azul, transparencia)</code>. El cuarto valor indica opacidad:</p>
+    <table>
+      <thead><tr><th>Valor</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Completamente transparente</td></tr>
+        <tr><td>128</td><td>Transparencia parcial</td></tr>
+        <tr><td>255</td><td>Completamente opaco</td></tr>
+      </tbody>
+    </table>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+# Superficie con canal alfa
+figura = pygame.Surface((150, 150), pygame.SRCALPHA)
+pygame.draw.circle(figura, (255, 0, 0, 128), (75, 75), 60)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((30, 30, 60))
+    ventana.blit(figura, (325, 225))
+    pygame.display.flip()
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>Una superficie creada con <code class="inline">pygame.Surface()</code> sin <code class="inline">SRCALPHA</code> no tiene canal alfa por píxel. Si necesitas transparencia real, debes usar <code class="inline">SRCALPHA</code>.</div>
+  </div>
+
+  <!-- 4.7 -->
+  <h3>4.7. Dimensiones y características de una superficie</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Método</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>get_width()</td><td>Devuelve el ancho</td></tr>
+        <tr><td>get_height()</td><td>Devuelve el alto</td></tr>
+        <tr><td>get_size()</td><td>Devuelve ancho y alto</td></tr>
+        <tr><td>get_rect()</td><td>Devuelve un rectángulo con sus dimensiones</td></tr>
+        <tr><td>get_at()</td><td>Consulta el color de un píxel</td></tr>
+        <tr><td>set_at()</td><td>Modifica el color de un píxel</td></tr>
+        <tr><td>copy()</td><td>Crea una copia de la superficie</td></tr>
+        <tr><td>convert()</td><td>Convierte el formato de la superficie</td></tr>
+        <tr><td>convert_alpha()</td><td>Convierte conservando el canal alfa</td></tr>
+      </tbody>
+    </table>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>superficie = pygame.Surface((300, 200))
+print(superficie.get_width())   # 300
+print(superficie.get_height())  # 200
+print(superficie.get_size())    # (300, 200)
+
+rectangulo = superficie.get_rect()
+rectangulo.center = (400, 300)
+
+# Otras propiedades útiles
+rectangulo.topleft = (100, 100)
+rectangulo.center = (400, 300)
+rectangulo.bottomright = (700, 500)
+
+# Consultar y modificar píxeles
+color = superficie.get_at((10, 10))
+superficie.set_at((10, 10), (255, 0, 0))</pre></div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Modificar píxeles individualmente con <code class="inline">set_at()</code> es útil para entender cómo se construyen las imágenes, pero es poco eficiente si se hace con grandes cantidades en cada fotograma.</div>
+  </div>
+
+  <!-- 4.8 -->
+  <h3>4.8. Escalado y transformación de superficies</h3>
+  <div class="card">
+    <p>El módulo <code class="inline">pygame.transform</code> permite cambiar el tamaño, rotar e invertir superficies.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Escalar
+imagen_grande = pygame.transform.scale(imagen, (200, 200))
+
+# Escalar con suavizado
+imagen_grande = pygame.transform.smoothscale(imagen, (200, 200))
+
+# Rotar (ángulo en grados)
+imagen_rotada = pygame.transform.rotate(imagen, 45)
+
+# Invertir horizontalmente
+pygame.transform.flip(imagen, True, False)
+
+# Invertir verticalmente
+pygame.transform.flip(imagen, False, True)
+
+# Invertir ambos
+pygame.transform.flip(imagen, True, True)</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>En gráficos <em>pixel art</em> suele ser preferible <code class="inline">scale()</code> (sin suavizado) para conservar los bordes definidos. Para imágenes realistas, <code class="inline">smoothscale()</code> da un resultado más suave.</div>
+    <div class="chip conexion"><strong>Conexión digital</strong>La inversión horizontal es la razón por la que un personaje puede mirar a la izquierda o a la derecha sin cargar dos imágenes distintas: ahorras memoria y trabajo.</div>
+  </div>
+
+  <!-- 4.9 -->
+  <h3>4.9. Diferencia entre ventana, superficie y rectángulo</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Elemento</th><th>Función principal</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>Espacio visible donde se desarrolla el videojuego</td></tr>
+        <tr><td>Surface</td><td>Superficie gráfica donde se dibujan o colocan elementos</td></tr>
+        <tr><td>Rect</td><td>Representación rectangular de una posición y unas dimensiones</td></tr>
+      </tbody>
+    </table>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ventana = pygame.display.set_mode((800, 600))
+personaje = pygame.Surface((50, 50))
+rect_personaje = personaje.get_rect()
+rect_personaje.topleft = (100, 100)
+ventana.blit(personaje, rect_personaje)</pre></div>
+    <p>Esta combinación permite <strong>separar la apariencia de un objeto de su posición y área de interacción</strong>. Así puedes cambiar la imagen de un personaje sin modificar la lógica que controla su movimiento.</p>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Separar "cómo se ve algo" de "dónde está y qué tan grande es" es una decisión de diseño que te ahorrará muchos dolores de cabeza. Es la base de la programación orientada a objetos.</div>
+  </div>
+
+  <!-- 4.10 -->
+  <h3>4.10. Proyecto integrador: escenario mediante superficies</h3>
+  <div class="card">
+    <p>Construiremos un escenario con ventana de 800×600, fondo celeste, suelo, jugador controlable, plataforma y organización por capas con <code class="inline">blit()</code>.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Escenario con superficies")
+reloj = pygame.time.Clock()
+
+# Superficie del fondo
+fondo = pygame.Surface((ANCHO, ALTO))
+fondo.fill((135, 206, 235))
+
+# Superficie del suelo
+suelo = pygame.Surface((ANCHO, 150))
+suelo.fill((50, 160, 70))
+
+# Superficie del jugador
+jugador = pygame.Surface((50, 50))
+jugador.fill((0, 100, 255))
+rect_jugador = jugador.get_rect()
+rect_jugador.topleft = (100, 350)
+
+# Superficie de una plataforma
+plataforma = pygame.Surface((180, 25))
+plataforma.fill((130, 80, 40))
+rect_plataforma = plataforma.get_rect()
+rect_plataforma.topleft = (350, 350)
+
+velocidad = 5
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        rect_jugador.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        rect_jugador.x += velocidad
+    if teclas[pygame.K_UP]:
+        rect_jugador.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        rect_jugador.y += velocidad
+
+    rect_jugador.clamp_ip(ventana.get_rect())
+
+    # Capas en orden
+    ventana.blit(fondo, (0, 0))
+    ventana.blit(suelo, (0, 450))
+    ventana.blit(plataforma, rect_plataforma)
+    ventana.blit(jugador, rect_jugador)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip vida"><strong>En la vida real</strong>Así como en un videojuego se separa el cielo del suelo y del personaje, en una obra de teatro se preparan los telones y decorados en capas. Lo que va primero en la escena, queda al fondo.</div>
+  </div>
+
+  <!-- 4.11 -->
+  <h3>4.11. Errores frecuentes</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Error</th><th>Causa probable</th><th>Solución</th></tr></thead>
+      <tbody>
+        <tr><td>El objeto aparece fuera de la ventana</td><td>Coordenadas incorrectas</td><td>Revisar X, Y y dimensiones</td></tr>
+        <tr><td>El personaje no se mueve</td><td>No se modifican las coordenadas</td><td>Revisar el código de movimiento</td></tr>
+        <tr><td>La superficie no aparece</td><td>No se utiliza blit()</td><td>Dibujarla sobre la ventana</td></tr>
+        <tr><td>El personaje queda oculto</td><td>Orden incorrecto de dibujado</td><td>Dibujar el fondo primero</td></tr>
+        <tr><td>La superficie no tiene transparencia</td><td>No se creó con SRCALPHA</td><td>Utilizar el canal alfa</td></tr>
+        <tr><td>El personaje sale del escenario</td><td>No se controlan los límites</td><td>Utilizar clamp_ip()</td></tr>
+        <tr><td>La imagen aparece deformada</td><td>Se modificaron incorrectamente sus dimensiones</td><td>Revisar el escalado</td></tr>
+      </tbody>
+    </table>
+    <h4>Recomendaciones para evitar errores</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Comprueba las dimensiones de la ventana antes de establecer las coordenadas.</li>
+      <li>Recuerda que el origen está en la esquina superior izquierda.</li>
+      <li>Considera el ancho y alto de cada objeto al calcular sus límites.</li>
+      <li>Utiliza <code class="inline">pygame.Rect</code> para administrar posiciones rectangulares.</li>
+      <li>Comprueba que cada superficie se dibuje sobre la superficie correcta.</li>
+      <li>Organiza las capas en un orden adecuado.</li>
+      <li>Utiliza <code class="inline">pygame.SRCALPHA</code> cuando necesites transparencia por píxel.</li>
+      <li>Ejecuta el programa después de realizar cambios importantes.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el comportamiento del sistema de coordenadas y las superficies de Pygame en un navegador. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · Coordenadas y rectángulos interactivos</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> comprender cómo (x, y, ancho, alto) definen un rectángulo y cómo se calculan sus bordes.</p>
+    <div class="sim">
+      <canvas id="rectCanvas" width="800" height="600" aria-label="Simulador de rectángulo en coordenadas"></canvas>
+      <div class="sim-controls">
+        <label>X: <input type="number" id="rX" value="100" min="0" max="800"></label>
+        <label>Y: <input type="number" id="rY" value="150" min="0" max="600"></label>
+        <label>Ancho: <input type="number" id="rW" value="80" min="1" max="800"></label>
+        <label>Alto: <input type="number" id="rH" value="60" min="1" max="600"></label>
+        <button class="btn btn-ghost" onclick="dibujarRect()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="rectInfo"></div>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Qué ocurre si el ancho del rectángulo es tan grande que se sale de la ventana? ¿Qué bordes cambian y cuáles no?</div>
+  </div>
+
+  <h3>Lab 2 · Capas y orden de blit()</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> comprobar experimentalmente cómo el orden de dibujado determina qué elemento queda delante.</p>
+    <div class="sim">
+      <canvas id="layerCanvas" width="800" height="600" aria-label="Simulador de capas"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="dibujarCapas('fondoPrimero')">Fondo → Suelo → Jugador</button>
+        <button class="btn btn-ghost" onclick="dibujarCapas('jugadorPrimero')">Jugador → Suelo → Fondo</button>
+        <button class="btn btn-ghost" onclick="dibujarCapas('sueloUltimo')">Fondo → Jugador → Suelo</button>
+      </div>
+      <div class="sim-info" id="layerInfo">Elige un orden de dibujado</div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Predice qué elemento quedará oculto en cada caso antes de pulsar el botón. ¿Acertaste?</div>
+  </div>
+
+  <h3>Lab 3 · Movimiento con límites (clamp_ip)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> experimentar con el movimiento por teclado y la contención dentro de la ventana.</p>
+    <div class="sim">
+      <canvas id="moveCanvas" width="800" height="600" tabindex="0" aria-label="Simulador de movimiento con flechas"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y usa las flechas ← ↑ → ↓</span>
+        <button class="btn btn-ghost" onclick="resetMovimiento()">Reiniciar posición</button>
+      </div>
+      <div class="sim-info" id="moveInfo">Posición: (375, 275)</div>
+    </div>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Si el personaje se sale de la ventana, no es un fracaso: es una pista. Revisa si usaste <code class="inline">clamp_ip()</code> y si el rectángulo de referencia es el correcto.</div>
+  </div>
+
+  <h3>Lab 4 · Editor visual HTML/CSS (concepto de capas)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de capas y superficies a un entorno web, observando cómo el orden en el código determina el resultado visual.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;div style="position:relative;width:300px;height:200px;background:#87ceeb;overflow:hidden"&gt;
+  &lt;div style="position:absolute;left:0;bottom:0;width:300px;height:50px;background:#32a050"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:40px;bottom:50px;width:40px;height:40px;background:#0064ff"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:160px;bottom:50px;width:80px;height:12px;background:#825028"&gt;&lt;/div&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Prueba a mover el bloque del personaje <em>después</em> del suelo en el código y observa qué pasa. Es la misma lección que el orden de los <code class="inline">blit()</code> en Pygame.</div>
+  </div>
+
+  <h3>Lab 5 · Transparencia y transformaciones</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> observar el efecto del canal alfa y de las transformaciones (escala, rotación, inversión) sobre una superficie.</p>
+    <div class="sim">
+      <canvas id="transCanvas" width="800" height="400" aria-label="Simulador de transparencia y transformaciones"></canvas>
+      <div class="sim-controls">
+        <label>Opacidad: <input type="range" id="alphaRange" min="0" max="255" value="128" oninput="dibujarTrans()"></label>
+        <label>Escala: <input type="range" id="scaleRange" min="0.3" max="2" step="0.1" value="1" oninput="dibujarTrans()"></label>
+        <label>Rotación: <input type="range" id="rotRange" min="0" max="360" value="0" oninput="dibujarTrans()"></label>
+        <label><input type="checkbox" id="flipH" onchange="dibujarTrans()"> Invertir H</label>
+      </div>
+      <div class="sim-info" id="transInfo">Opacidad 128 · Escala 1.0 · Rotación 0°</div>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Qué aplicación real le darías a la transparencia en un videojuego educativo? ¿Y a la rotación?</div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«Mi escenario por capas»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un escenario interactivo para presentar la semana cultural. Necesitas un personaje que recorra un escenario construido por capas, con obstáculos, límites y efectos visuales.</p>
+    <p><strong>Objetivo:</strong> construir una escena gráfica en Pygame en la que se pueda controlar un personaje y visualizar distintos elementos organizados por capas.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">main.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Fondo</td><td>Superficie independiente</td></tr>
+        <tr><td>Suelo</td><td>Superficie con dimensiones propias</td></tr>
+        <tr><td>Personaje</td><td>Superficie controlable</td></tr>
+        <tr><td>Obstáculos</td><td>Al menos dos elementos</td></tr>
+        <tr><td>Coordenadas</td><td>Posiciones definidas mediante X e Y</td></tr>
+        <tr><td>Movimiento</td><td>Control mediante teclado</td></tr>
+        <tr><td>Límites</td><td>El personaje permanece dentro de la ventana</td></tr>
+        <tr><td>Capas</td><td>Uso de blit() para organizar los elementos</td></tr>
+        <tr><td>Diseño</td><td>Colores y apariencia personalizados</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Proyecto_Superficies</code>.</li>
+      <li>Dentro crea <code class="inline">main.py</code>.</li>
+      <li>Escribe el código base del proyecto integrador (apartado 4.10).</li>
+      <li>Personaliza: colores, tamaños, posiciones y número de obstáculos.</li>
+      <li>Añade al menos una superficie con <code class="inline">SRCALPHA</code> para un efecto visual.</li>
+      <li>Añade al menos una transformación (<code class="inline">scale</code>, <code class="inline">rotate</code> o <code class="inline">flip</code>).</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones.</li>
+    </ol>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">main.py</code> funcional.</li>
+      <li>Captura de pantalla del escenario en ejecución.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Uso correcto del sistema de coordenadas</td><td>20 %</td></tr>
+        <tr><td>Creación y utilización de superficies</td><td>25 %</td></tr>
+        <tr><td>Organización de las capas gráficas</td><td>20 %</td></tr>
+        <tr><td>Movimiento y control del personaje</td><td>20 %</td></tr>
+        <tr><td>Creatividad y presentación</td><td>15 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué elegiste ese orden de capas? ¿Qué cambiaría si lo invirtieras?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión coordenadas, superficies y Rect; justifica decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde conceptos básicos.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Escenario original, bien diseñado, con elementos propios.</td><td>Escenario personalizado con algunos elementos creativos.</td><td>Escenario básico con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que el espacio de un videojuego se organiza con <strong>coordenadas</strong> cuyo origen está en la esquina superior izquierda y cuyo eje Y crece hacia abajo. Aprendiste que los objetos ocupan un área definida por <code class="inline">Rect</code>, que las <strong>superficies</strong> son lienzos digitales donde se preparan y combinan elementos, y que <code class="inline">blit()</code> es el pincel que coloca una superficie sobre otra. También exploraste la transparencia con <code class="inline">SRCALPHA</code> y las transformaciones con <code class="inline">pygame.transform</code>.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>El origen (0, 0) está arriba a la izquierda; Y crece hacia abajo.</li>
+      <li><code class="inline">pygame.Rect</code> administra posición y dimensiones.</li>
+      <li><code class="inline">Surface</code> permite preparar gráficos de forma independiente.</li>
+      <li><code class="inline">blit()</code> compone capas y el orden determina qué queda delante.</li>
+      <li><code class="inline">SRCALPHA</code> habilita transparencia por píxel.</li>
+      <li><code class="inline">scale</code>, <code class="inline">rotate</code> y <code class="inline">flip</code> transforman superficies.</li>
+      <li><code class="inline">clamp_ip()</code> mantiene un rectángulo dentro de otro.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar superficies y coordenadas para representar visualmente ese problema en un programa? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>Programar no es solo escribir instrucciones: es aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada error que corregiste hoy es una habilidad que tendrás mañana. Sigue investigando, sigue creando. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión del espacio gráfico en Pygame mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 4.1–4.3 (coordenadas, Rect, movimiento).</li>
+          <li>Sesión 2: apartados 4.4–4.6 (superficies, blit, transparencia).</li>
+          <li>Sesión 3: apartados 4.7–4.9 (propiedades, transformaciones, diferencias).</li>
+          <li>Sesión 4: proyecto integrador y desafío.</li>
+          <li>Sesión 5: evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y pedir modificaciones puntuales. Para contextos con conectividad limitada: los simuladores funcionan offline; el editor de capas puede reemplazarse por dibujo en papel cuadriculado.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar imágenes externas con <code class="inline">pygame.image.load()</code>, animaciones por fotogramas y detección de colisiones con <code class="inline">colliderect()</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Dónde está el origen (0,0) en la ventana de Pygame?', ops:['Centro','Esquina superior izquierda','Esquina inferior derecha','Depende del monitor'], ok:1 },
+  { q:'Si el valor de Y aumenta, el objeto…', ops:['Sube','Baja','Se mueve a la derecha','Desaparece'], ok:1 },
+  { q:'¿Qué representa pygame.Rect?', ops:['Un archivo de sonido','Una posición y un área rectangular','Una ventana completa','Un evento de teclado'], ok:1 },
+  { q:'¿Qué método copia una superficie sobre otra?', ops:['get_size()','colliderect()','blit()','rotate()'], ok:2 },
+  { q:'¿Qué permite crear una superficie con transparencia por píxel?', ops:['pygame.QUIT','pygame.K_SPACE','pygame.SRCALPHA','pygame.event'], ok:2 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= SIMULADOR COORDENADAS ================= */
+const cc = document.getElementById('coordCanvas');
+const cctx = cc.getContext('2d');
+function dibujarCoordenadas(){
+  let x = parseInt(document.getElementById('coordX').value) || 0;
+  let y = parseInt(document.getElementById('coordY').value) || 0;
+  x = Math.max(0, Math.min(799, x));
+  y = Math.max(0, Math.min(599, y));
+  document.getElementById('coordX').value = x;
+  document.getElementById('coordY').value = y;
+
+  cctx.fillStyle = '#111a33';
+  cctx.fillRect(0,0,800,600);
+  // cuadrícula
+  cctx.strokeStyle = 'rgba(76,201,240,.12)';
+  cctx.lineWidth = 1;
+  for(let i=0;i<=800;i+=100){ cctx.beginPath(); cctx.moveTo(i,0); cctx.lineTo(i,600); cctx.stroke(); }
+  for(let j=0;j<=600;j+=100){ cctx.beginPath(); cctx.moveTo(0,j); cctx.lineTo(800,j); cctx.stroke(); }
+  // ejes
+  cctx.strokeStyle = '#4cc9f0';
+  cctx.lineWidth = 3;
+  cctx.beginPath(); cctx.moveTo(0,0); cctx.lineTo(800,0); cctx.stroke();
+  cctx.beginPath(); cctx.moveTo(0,0); cctx.lineTo(0,600); cctx.stroke();
+  // origen
+  cctx.fillStyle = '#f72585';
+  cctx.beginPath(); cctx.arc(0,0,8,0,Math.PI*2); cctx.fill();
+  // punto
+  cctx.fillStyle = '#f7b731';
+  cctx.beginPath(); cctx.arc(x,y,18,0,Math.PI*2); cctx.fill();
+  cctx.strokeStyle = '#fff'; cctx.lineWidth = 2; cctx.stroke();
+  // líneas guía
+  cctx.setLineDash([6,6]);
+  cctx.strokeStyle = 'rgba(247,183,49,.6)';
+  cctx.beginPath(); cctx.moveTo(x,0); cctx.lineTo(x,y); cctx.lineTo(0,y); cctx.stroke();
+  cctx.setLineDash([]);
+  // etiquetas
+  cctx.fillStyle = '#e8ecf8';
+  cctx.font = '20px monospace';
+  cctx.fillText(`X →`, 750, 28);
+  cctx.fillText(`Y ↓`, 12, 590);
+  cctx.fillStyle = '#f72585';
+  cctx.fillText(`(0,0)`, 12, 28);
+  document.getElementById('coordInfo').textContent = `Posición: (${x}, ${y})`;
+}
+function aleatorioCoordenadas(){
+  document.getElementById('coordX').value = Math.floor(Math.random()*800);
+  document.getElementById('coordY').value = Math.floor(Math.random()*600);
+  dibujarCoordenadas();
+}
+function centrarCoordenadas(){
+  document.getElementById('coordX').value = 400;
+  document.getElementById('coordY').value = 300;
+  dibujarCoordenadas();
+}
+dibujarCoordenadas();
+
+/* ================= LAB RECT ================= */
+const rc = document.getElementById('rectCanvas');
+const rctx = rc.getContext('2d');
+function dibujarRect(){
+  let x = Math.max(0, Math.min(800, parseInt(document.getElementById('rX').value)||0));
+  let y = Math.max(0, Math.min(600, parseInt(document.getElementById('rY').value)||0));
+  let w = Math.max(1, Math.min(800, parseInt(document.getElementById('rW').value)||1));
+  let h = Math.max(1, Math.min(600, parseInt(document.getElementById('rH').value)||1));
+  document.getElementById('rX').value=x; document.getElementById('rY').value=y;
+  document.getElementById('rW').value=w; document.getElementById('rH').value=h;
+
+  rctx.fillStyle = '#111a33';
+  rctx.fillRect(0,0,800,600);
+  rctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=100){ rctx.beginPath(); rctx.moveTo(i,0); rctx.lineTo(i,600); rctx.stroke(); }
+  for(let j=0;j<=600;j+=100){ rctx.beginPath(); rctx.moveTo(0,j); rctx.lineTo(800,j); rctx.stroke(); }
+  // rectángulo
+  rctx.fillStyle = 'rgba(76,201,240,.75)';
+  rctx.fillRect(x,y,w,h);
+  rctx.strokeStyle = '#fff'; rctx.lineWidth = 2; rctx.strokeRect(x,y,w,h);
+  // líneas de borde
+  rctx.setLineDash([5,5]);
+  rctx.strokeStyle = '#f7b731';
+  rctx.beginPath(); rctx.moveTo(x+w,0); rctx.lineTo(x+w,600); rctx.stroke();
+  rctx.beginPath(); rctx.moveTo(0,y+h); rctx.lineTo(800,y+h); rctx.stroke();
+  rctx.setLineDash([]);
+  document.getElementById('rectInfo').textContent =
+    `Rect(${x}, ${y}, ${w}, ${h}) → izq=${x}, sup=${y}, der=${x+w}, inf=${y+h}`;
+}
+dibujarRect();
+
+/* ================= LAB CAPAS ================= */
+const lc = document.getElementById('layerCanvas');
+const lctx = lc.getContext('2d');
+function dibujarCapas(orden){
+  lctx.clearRect(0,0,800,600);
+  const fondo = ()=>{ lctx.fillStyle = '#87ceeb'; lctx.fillRect(0,0,800,600); };
+  const suelo = ()=>{ lctx.fillStyle = '#32a050'; lctx.fillRect(0,450,800,150); };
+  const jugador = ()=>{ lctx.fillStyle = '#0064ff'; lctx.fillRect(100,350,50,50); };
+
+  if(orden === 'fondoPrimero'){ fondo(); suelo(); jugador(); document.getElementById('layerInfo').textContent = 'Fondo → Suelo → Jugador: el jugador queda visible.'; }
+  else if(orden === 'jugadorPrimero'){ jugador(); suelo(); fondo(); document.getElementById('layerInfo').textContent = 'Jugador → Suelo → Fondo: el fondo tapa todo. El jugador desaparece.'; }
+  else { fondo(); jugador(); suelo(); document.getElementById('layerInfo').textContent = 'Fondo → Jugador → Suelo: el suelo tapa la parte inferior del jugador.'; }
+}
+dibujarCapas('fondoPrimero');
+
+/* ================= LAB MOVIMIENTO ================= */
+const mc = document.getElementById('moveCanvas');
+const mctx = mc.getContext('2d');
+let mPos = {x:375, y:275, w:50, h:50};
+const VEL = 10;
+
+function dibujarMov(){
+  mctx.fillStyle = '#111a33';
+  mctx.fillRect(0,0,800,600);
+  mctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=800;i+=100){ mctx.beginPath(); mctx.moveTo(i,0); mctx.lineTo(i,600); mctx.stroke(); }
+  for(let j=0;j<=600;j+=100){ mctx.beginPath(); mctx.moveTo(0,j); mctx.lineTo(800,j); mctx.stroke(); }
+  mctx.fillStyle = '#4cc9f0';
+  mctx.fillRect(mPos.x, mPos.y, mPos.w, mPos.h);
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.strokeRect(mPos.x, mPos.y, mPos.w, mPos.h);
+  document.getElementById('moveInfo').textContent = `Posición: (${mPos.x}, ${mPos.y})`;
+}
+function mover(dir){
+  if(dir==='left')  mPos.x -= VEL;
+  if(dir==='right') mPos.x += VEL;
+  if(dir==='up')    mPos.y -= VEL;
+  if(dir==='down')  mPos.y += VEL;
+  // clamp_ip
+  if(mPos.x < 0) mPos.x = 0;
+  if(mPos.y < 0) mPos.y = 0;
+  if(mPos.x + mPos.w > 800) mPos.x = 800 - mPos.w;
+  if(mPos.y + mPos.h > 600) mPos.y = 600 - mPos.h;
+  dibujarMov();
+}
+mc.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft'){ e.preventDefault(); mover('left'); }
+  if(e.key==='ArrowRight'){ e.preventDefault(); mover('right'); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); mover('up'); }
+  if(e.key==='ArrowDown'){ e.preventDefault(); mover('down'); }
+});
+mc.addEventListener('click', ()=>mc.focus());
+function resetMovimiento(){ mPos = {x:375,y:275,w:50,h:50}; dibujarMov(); }
+dibujarMov();
+
+/* ================= EDITOR DE CAPAS ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= LAB TRANSFORMACIONES ================= */
+const tc = document.getElementById('transCanvas');
+const tctx = tc.getContext('2d');
+function dibujarTrans(){
+  const alpha = parseInt(document.getElementById('alphaRange').value);
+  const scale = parseFloat(document.getElementById('scaleRange').value);
+  const rot = parseInt(document.getElementById('rotRange').value);
+  const flipH = document.getElementById('flipH').checked;
+
+  tctx.fillStyle = '#111a33';
+  tctx.fillRect(0,0,800,400);
+  // figura
+  const cx = 400, cy = 200;
+  tctx.save();
+  tctx.translate(cx, cy);
+  tctx.rotate(rot * Math.PI / 180);
+  tctx.scale(flipH ? -scale : scale, scale);
+  // círculo semitransparente
+  tctx.fillStyle = `rgba(255, 0, 0, ${alpha/255})`;
+  tctx.beginPath(); tctx.arc(-40, -40, 60, 0, Math.PI*2); tctx.fill();
+  // rectángulo
+  tctx.fillStyle = `rgba(0, 100, 255, ${alpha/255})`;
+  tctx.fillRect(-80, 20, 160, 40);
+  // triángulo
+  tctx.fillStyle = `rgba(247, 183, 49, ${alpha/255})`;
+  tctx.beginPath(); tctx.moveTo(60, -60); tctx.lineTo(100, -60); tctx.lineTo(80, -20); tctx.closePath(); tctx.fill();
+  tctx.restore();
+
+  document.getElementById('transInfo').textContent =
+    `Opacidad ${alpha} · Escala ${scale.toFixed(1)} · Rotación ${rot}° ${flipH?'· Invertida H':''}`;
+}
+dibujarTrans();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Dónde se encuentra el origen del sistema de coordenadas de Pygame y qué ocurre cuando aumenta Y?',
+    ops:['En el centro; Y aumenta hacia arriba','En la esquina superior izquierda; Y aumenta hacia abajo','En la esquina inferior derecha; Y aumenta hacia la izquierda','En el centro; Y aumenta hacia la derecha'],
+    ok:1,
+    expl:'El origen está en (0,0), esquina superior izquierda. Y aumenta hacia abajo, a diferencia de la geometría matemática.'
+  },
+  {
+    q:'Tienes jugador = pygame.Rect(100, 150, 80, 60). ¿Cuál es su borde derecho y su borde inferior?',
+    ops:['derecho=180, inferior=210','derecho=80, inferior=60','derecho=100, inferior=150','derecho=160, inferior=220'],
+    ok:0,
+    expl:'El borde derecho es X + ancho = 100 + 80 = 180. El borde inferior es Y + alto = 150 + 60 = 210.'
+  },
+  {
+    q:'¿Qué instrucción permite mantener el jugador dentro de la ventana?',
+    ops:['jugador.rotate()','jugador.clamp_ip(ventana.get_rect())','pygame.display.flip()','ventana.fill((0,0,0))'],
+    ok:1,
+    expl:'clamp_ip() restringe el rectángulo para que no salga del área de la ventana.'
+  },
+  {
+    q:'¿Qué hace ventana.blit(personaje, rect_personaje)?',
+    ops:['Crea una ventana nueva','Guarda el personaje en un archivo','Copia la superficie del personaje sobre la ventana en la posición indicada','Elimina el personaje de la pantalla'],
+    ok:2,
+    expl:'blit() copia una superficie origen sobre una superficie destino en la posición indicada. El orden importa: las últimas llamadas quedan delante.'
+  },
+  {
+    q:'Necesitas un efecto de luz semitransparente. ¿Qué deberías usar al crear la superficie?',
+    ops:['pygame.Surface((100,100)) sin más parámetros','pygame.Surface((100,100), pygame.SRCALPHA) y un color con cuarto valor de opacidad','pygame.QUIT','pygame.event.get()'],
+    ok:1,
+    expl:'SRCALPHA habilita el canal alfa por píxel. El color (r,g,b,a) usa el cuarto valor para la opacidad: 0 transparente, 255 opaco.'
+  }
+];
+
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir tu propio escenario.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAVEGACIÓN MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Carga y visualización de imágenes en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); color:var(--text); line-height:1.65; overflow-x:hidden}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+header.top{position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border)}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+.hero{min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number],.sim-controls input[type=text]{width:110px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-controls input[type=color]{width:44px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); padding:2px; cursor:pointer}
+.sim-controls input[type=range]{accent-color:var(--accent)}
+.sim-controls select{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--font)}
+.sim-controls input[type=checkbox]{accent-color:var(--accent)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+.hidden{display:none !important}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+.checklist{list-style:none; margin:1rem 0; padding:0}
+.checklist li{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem 1rem; margin-bottom:.5rem; display:flex; align-items:flex-start; gap:.6rem}
+.checklist li::before{content:'✔'; color:var(--ok); font-weight:800; flex-shrink:0}
+
+.filetree{font-family:var(--mono); font-size:.88rem; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem 1.2rem; line-height:1.7; color:#d7e0ff; white-space:pre; overflow-x:auto}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">Carga y visualización de imágenes en Pygame</p>
+  <p class="tagline">Una imagen bien cargada puede transformar una escena geométrica en un mundo vivo.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 560 360" role="img" aria-label="Ilustración de una escena con imágenes: fondo paisajístico, personaje, moneda y enemigo">
+    <defs>
+      <linearGradient id="sky7" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4a7bd0"/>
+        <stop offset="100%" stop-color="#87ceeb"/>
+      </linearGradient>
+      <linearGradient id="gr7" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#2d8a4e"/>
+        <stop offset="100%" stop-color="#1f6b3a"/>
+      </linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffdc00"/>
+        <stop offset="100%" stop-color="#c88c00"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="560" height="360" rx="18" fill="url(#sky7)"/>
+    <!-- sol -->
+    <circle cx="470" cy="80" r="42" fill="#ffdc00"/>
+    <!-- nubes -->
+    <ellipse cx="120" cy="80" rx="50" ry="24" fill="#fff"/>
+    <ellipse cx="160" cy="62" rx="50" ry="32" fill="#fff"/>
+    <ellipse cx="205" cy="80" rx="50" ry="24" fill="#fff"/>
+    <!-- montañas -->
+    <polygon points="0,260 110,130 220,260" fill="#5a6e64"/>
+    <polygon points="180,260 320,110 460,260" fill="#647a6e"/>
+    <!-- suelo -->
+    <rect x="0" y="260" width="560" height="100" fill="url(#gr7)"/>
+    <!-- árboles -->
+    <rect x="70" y="210" width="14" height="60" fill="#6e411e"/>
+    <circle cx="77" cy="200" r="34" fill="#147828"/>
+    <rect x="390" y="215" width="14" height="55" fill="#6e411e"/>
+    <circle cx="397" cy="205" r="30" fill="#147828"/>
+    <!-- personaje -->
+    <circle cx="230" cy="205" r="22" fill="#ffc896"/>
+    <circle cx="222" cy="200" r="3" fill="#000"/>
+    <circle cx="238" cy="200" r="3" fill="#000"/>
+    <rect x="212" y="228" width="36" height="42" rx="6" fill="#0064ff"/>
+    <line x1="212" y1="238" x2="190" y2="258" stroke="#ffc896" stroke-width="6" stroke-linecap="round"/>
+    <line x1="248" y1="238" x2="270" y2="258" stroke="#ffc896" stroke-width="6" stroke-linecap="round"/>
+    <line x1="220" y1="270" x2="214" y2="300" stroke="#000064" stroke-width="7" stroke-linecap="round"/>
+    <line x1="240" y1="270" x2="246" y2="300" stroke="#000064" stroke-width="7" stroke-linecap="round"/>
+    <!-- moneda -->
+    <circle cx="350" cy="200" r="18" fill="url(#gold)" stroke="#fff" stroke-width="2"/>
+    <text x="344" y="206" fill="#7a4a00" font-size="18" font-weight="800" font-family="monospace">$</text>
+    <!-- enemigo -->
+    <polygon points="470,240 490,270 470,300 450,270" fill="#f72585"/>
+    <circle cx="462" cy="268" r="4" fill="#fff"/>
+    <circle cx="478" cy="268" r="4" fill="#fff"/>
+    <!-- etiqueta -->
+    <text x="280" y="345" fill="#e8ecf8" font-size="12" font-family="monospace" text-anchor="middle">imagenes/fondo.png · jugador.png · moneda.png · enemigo.png</text>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Cargar, preparar y visualizar</strong> imágenes externas en Pygame mediante <code class="inline">pygame.image.load()</code>, <code class="inline">convert()</code> y <code class="inline">convert_alpha()</code>, obteniendo sus dimensiones con <code class="inline">get_size()</code>, redimensionándolas con <code class="inline">scale()</code> y <code class="inline">smoothscale()</code>, rotándolas con <code class="inline">rotate()</code>, volteándolas con <code class="inline">flip()</code> y ajustando su opacidad con <code class="inline">set_alpha()</code>, para componer escenas ilustradas con fondos, personajes, objetos coleccionables y enemigos organizados por capas mediante <code class="inline">blit()</code>, aplicando buenas prácticas de organización de archivos y rutas relativas, y reflexionando críticamente sobre cómo los recursos gráficos externos enriquecen la experiencia visual, desarrollando autonomía, creatividad y perseverancia ante los errores de carga y procesamiento de archivos.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>organiza, carga, transforma y compone</strong> imágenes externas en un proyecto Pygame, utilizando correctamente rutas relativas, formatos adecuados (PNG con transparencia para personajes, JPG para fondos), métodos de preparación (<code class="inline">convert()</code>, <code class="inline">convert_alpha()</code>) y transformaciones (<code class="inline">scale</code>, <code class="inline">smoothscale</code>, <code class="inline">rotate</code>, <code class="inline">flip</code>, <code class="inline">set_alpha</code>), demostrando comprensión conceptual del modelo de superficies de imagen, aplicación técnica correcta, creatividad en la composición de escenas y una actitud reflexiva y responsable ante el proceso de creación digital.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Descubre cómo se carga una imagen, qué formatos existen y cómo se organiza un proyecto.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula transparencia, tamaño, rotación, inversión y opacidad en los laboratorios.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu propia escena ilustrada con fondo, personaje, moneda y enemigo.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>La escena que cobra vida</h3>
+    <p>Hasta ahora has construido personajes y escenarios con figuras geométricas: rectángulos, círculos, polígonos y líneas. Funcionan, pero tienen un límite: todo se ve "hecho a mano" con bloques de color.</p>
+    <p>Imagina que ahora puedes traer una ilustración profesional de un bosque, un personaje con detalles, una moneda dorada brillante y un enemigo con forma irregular. ¿Qué cambiaría en tu videojuego?</p>
+    <p>La buena noticia: <strong>Pygame puede cargar imágenes desde archivos externos</strong> y mostrarlas igual que muestra cualquier superficie. Lo único que necesitas es organizar bien tus archivos y conocer las herramientas de carga y transformación.</p>
+    <div class="flow">
+      <span class="step">📁 Archivo PNG/JPG</span><span class="arrow">→</span>
+      <span class="step">🖼 Superficie</span><span class="arrow">→</span>
+      <span class="step">🔄 Transformar</span><span class="arrow">→</span>
+      <span class="step">📍 Blit</span><span class="arrow">→</span>
+      <span class="step">🌍 Escena</span>
+    </div>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>Si pudieras descargar una sola imagen para tu videojuego, ¿qué elegirías y por qué? ¿Un fondo, un personaje, un objeto o un efecto? Anota tu respuesta: la compararemos con lo que aprenderemos.</div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 7.1 -->
+  <h3>7.1. La importancia de las imágenes en los videojuegos</h3>
+  <div class="card">
+    <p>Las imágenes permiten representar visualmente los componentes de un videojuego sin tener que construirlos mediante figuras geométricas. Un personaje puede representarse mediante una ilustración, un enemigo mediante una imagen independiente y el escenario mediante una imagen de fondo.</p>
+    <table>
+      <thead><tr><th>Recurso</th><th>Utilidad</th></tr></thead>
+      <tbody>
+        <tr><td>Fondos</td><td>Representar paisajes, habitaciones y escenarios.</td></tr>
+        <tr><td>Personajes</td><td>Mostrar al protagonista del videojuego.</td></tr>
+        <tr><td>Enemigos</td><td>Representar adversarios y criaturas.</td></tr>
+        <tr><td>Objetos</td><td>Incorporar monedas, llaves, alimentos y herramientas.</td></tr>
+        <tr><td>Botones</td><td>Crear elementos gráficos para los menús.</td></tr>
+        <tr><td>Iconos</td><td>Mostrar vidas, energía, armas y otros indicadores.</td></tr>
+        <tr><td>Efectos</td><td>Representar explosiones, destellos y partículas.</td></tr>
+      </tbody>
+    </table>
+    <div class="chip idea"><strong>Idea clave</strong>Una de las ventajas de utilizar imágenes es que podemos <strong>reutilizar recursos gráficos</strong> en diferentes partes del videojuego. Por ejemplo, una misma imagen de una moneda puede aparecer varias veces en un nivel.</div>
+    <div class="chip conexion"><strong>Conexión digital</strong>Los videojuegos profesionales usan "sprites" (imágenes pequeñas de personajes y objetos) y "tilesets" (conjuntos de piezas para construir escenarios). Pygame te permite trabajar con el mismo enfoque.</div>
+  </div>
+
+  <!-- 7.2 -->
+  <h3>7.2. Formatos de imágenes utilizados en Pygame</h3>
+  <div class="card">
+    <p>Antes de cargar imágenes es importante conocer algunos formatos habituales:</p>
+    <table>
+      <thead><tr><th>Formato</th><th>Características</th><th>Uso recomendado</th></tr></thead>
+      <tbody>
+        <tr><td>PNG</td><td>Permite conservar transparencias.</td><td>Personajes, objetos, iconos y elementos que deben aparecer sobre otros gráficos sin mostrar un fondo rectangular.</td></tr>
+        <tr><td>JPG / JPEG</td><td>Se utiliza principalmente para fotografías e imágenes con muchos colores. Generalmente no conserva transparencias.</td><td>Fondos y fotografías.</td></tr>
+        <tr><td>BMP</td><td>Formato de mapa de bits. Sus archivos suelen ocupar más espacio que otros formatos.</td><td>Almacenamiento general.</td></tr>
+      </tbody>
+    </table>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Para los personajes y objetos que deban superponerse sobre un escenario, utiliza preferentemente archivos <strong>PNG con fondo transparente</strong>.</div>
+
+    <h4>Simulador: formatos y transparencia</h4>
+    <div class="sim">
+      <canvas id="fmtSim" width="800" height="300" aria-label="Comparación de formatos de imagen"></canvas>
+      <div class="sim-controls">
+        <label>Formato:
+          <select id="fmtType" onchange="dibujarFmtSim()">
+            <option value="png">PNG (con transparencia)</option>
+            <option value="jpg">JPG (sin transparencia)</option>
+            <option value="bmp">BMP (sin transparencia)</option>
+          </select>
+        </label>
+      </div>
+      <div class="sim-info" id="fmtSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.3 -->
+  <h3>7.3. Organización de las imágenes del proyecto</h3>
+  <div class="card">
+    <p>Antes de cargar imágenes debemos organizar los archivos del videojuego. Es recomendable guardar los recursos gráficos en una carpeta independiente del archivo principal de Python.</p>
+    <div class="filetree">MiVideojuego/
+│
+├── main.py
+│
+├── imagenes/
+│   ├── fondo.png
+│   ├── jugador.png
+│   ├── enemigo.png
+│   ├── moneda.png
+│   └── plataforma.png
+│
+└── fuentes/
+    └── fuente.ttf</div>
+    <p>En esta organización: <code class="inline">main.py</code> contiene el código del videojuego; <code class="inline">imagenes/</code> almacena los archivos gráficos; <code class="inline">fuentes/</code> contiene archivos de tipografía utilizados por el proyecto. Los nombres de los archivos deben coincidir exactamente con los utilizados en el código.</p>
+
+    <h4>7.3.1. Crear la carpeta de imágenes en Thonny</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny.</li>
+      <li>Guarda tu programa dentro de una carpeta de proyecto.</li>
+      <li>Abre el explorador de archivos del sistema.</li>
+      <li>Crea una carpeta llamada <code class="inline">imagenes</code>.</li>
+      <li>Copia dentro de ella los archivos gráficos que utilizarás.</li>
+      <li>Comprueba que los nombres coincidan con los indicados en el programa.</li>
+    </ol>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Si el programa utiliza la ruta <code class="inline">imagenes/jugador.png</code>, el archivo debe encontrarse exactamente en esa ubicación relativa al directorio desde el que se ejecuta el programa.</div>
+  </div>
+
+  <!-- 7.4 -->
+  <h3>7.4. Cargar imágenes con pygame.image.load()</h3>
+  <div class="card">
+    <p>Para cargar una imagen desde un archivo utilizamos el método <code class="inline">pygame.image.load()</code>:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>imagen = pygame.image.load("imagenes/jugador.png")</pre></div>
+    <p>Esta instrucción lee el archivo y crea una superficie que puede utilizarse dentro del videojuego. El objeto <code class="inline">imagen</code> contiene la información gráfica que posteriormente se mostrará en la ventana.</p>
+
+    <h4>Ejemplo 1. Cargar y visualizar una imagen</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()
+
+# Crear ventana
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mi personaje")
+
+# Cargar imagen
+jugador = pygame.image.load("imagenes/jugador.png")
+
+# Posición del personaje
+x = 350
+y = 250
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((40, 70, 100))
+
+    # Mostrar imagen
+    ventana.blit(jugador, (x, y))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Se inicializa Pygame.</li>
+      <li>Se crea una ventana de 800 × 600 píxeles.</li>
+      <li>Se carga la imagen mediante <code class="inline">pygame.image.load()</code>.</li>
+      <li>Se establecen las coordenadas del personaje.</li>
+      <li>Se utiliza <code class="inline">blit()</code> para dibujar la imagen.</li>
+      <li>Se actualiza la pantalla.</li>
+    </ol>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ventana.blit(imagen, (x, y))</pre></div>
+    <p><code class="inline">blit()</code> permite mostrar imágenes y otras superficies en una posición determinada. Las coordenadas se miden desde la esquina superior izquierda de la ventana.</p>
+
+    <h4>Simulador: cargar y mostrar una imagen</h4>
+    <div class="sim">
+      <canvas id="loadSim" width="800" height="400" aria-label="Simulador de carga de imagen"></canvas>
+      <div class="sim-controls">
+        <label>X: <input type="number" id="ldX" value="350" min="0" max="800"></label>
+        <label>Y: <input type="number" id="ldY" value="150" min="0" max="400"></label>
+        <button class="btn btn-ghost" onclick="dibujarLoadSim()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="loadSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.5 -->
+  <h3>7.5. Conservar la transparencia de las imágenes</h3>
+  <div class="card">
+    <p>Al trabajar con personajes y objetos es habitual utilizar imágenes que contienen zonas transparentes. Si se usa una imagen sin transparencia, podrían aparecer zonas rectangulares alrededor de la figura. Pygame dispone de dos métodos importantes para preparar las imágenes: <code class="inline">convert()</code> y <code class="inline">convert_alpha()</code>.</p>
+
+    <h4>7.5.1. Utilizar convert()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fondo = pygame.image.load("imagenes/fondo.jpg").convert()</pre></div>
+    <p>Adapta una superficie al formato de pantalla para mejorar su rendimiento de representación. Se recomienda con imágenes que no necesitan conservar un canal alfa.</p>
+
+    <h4>7.5.2. Utilizar convert_alpha()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()</pre></div>
+    <p>Permite conservar la información de transparencia de una imagen. Especialmente útil para personajes, monedas, enemigos, iconos, objetos coleccionables y elementos decorativos.</p>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Los métodos <code class="inline">convert()</code> y <code class="inline">convert_alpha()</code> deben utilizarse <strong>después</strong> de crear la ventana o configurar la superficie de visualización. Por eso, en los ejemplos se crea primero la ventana y después se cargan las imágenes.</div>
+
+    <h4>Ejemplo 2. Mostrar un personaje con transparencia</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+# Cargar imagen conservando transparencia
+jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((30, 90, 140))
+    ventana.blit(jugador, (350, 250))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <p>Si el archivo PNG tiene un fondo transparente, solamente se visualizarán sus píxeles visibles sobre el escenario.</p>
+
+    <h4>Simulador: transparencia con y sin convert_alpha()</h4>
+    <div class="sim">
+      <canvas id="alphaSim" width="800" height="300" aria-label="Comparación con y sin convert_alpha"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="aaUse" checked onchange="dibujarAlphaSim()"> Usar convert_alpha()</label>
+      </div>
+      <div class="sim-info" id="alphaSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.6 -->
+  <h3>7.6. Obtener las dimensiones de una imagen</h3>
+  <div class="card">
+    <p>Al cargar imágenes es importante conocer su tamaño para distribuir correctamente los elementos de la escena.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ancho = jugador.get_width()
+alto = jugador.get_height()
+
+# O ambos valores al mismo tiempo
+ancho, alto = jugador.get_size()</pre></div>
+    <p>Estos métodos son útiles cuando necesitamos: centrar un personaje, colocar una imagen en una esquina, calcular la posición de un objeto, comprobar si una imagen cabe en la ventana o preparar elementos para su transformación.</p>
+
+    <h4>Ejemplo 3. Mostrar las dimensiones de una imagen</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()
+ancho, alto = jugador.get_size()
+
+print("Ancho de la imagen:", ancho)
+print("Alto de la imagen:", alto)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((50, 60, 90))
+    ventana.blit(jugador, (100, 100))
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+    <p>Al ejecutar el programa en Thonny, los valores del ancho y del alto aparecerán en la consola.</p>
+
+    <h4>Simulador: dimensiones de una imagen</h4>
+    <div class="sim">
+      <canvas id="sizeSim" width="800" height="300" aria-label="Simulador de dimensiones"></canvas>
+      <div class="sim-controls">
+        <label>Ancho imagen: <input type="number" id="szW" value="200" min="40" max="400" onchange="dibujarSizeSim()"></label>
+        <label>Alto imagen: <input type="number" id="szH" value="150" min="40" max="300" onchange="dibujarSizeSim()"></label>
+      </div>
+      <div class="sim-info" id="sizeSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.7 -->
+  <h3>7.7. Redimensionar imágenes</h3>
+  <div class="card">
+    <p>En ocasiones las imágenes tienen dimensiones demasiado grandes o pequeñas para el videojuego. Pygame permite cambiar las dimensiones mediante el módulo <code class="inline">pygame.transform</code>.</p>
+
+    <h4>7.7.1. Utilizar pygame.transform.scale()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>imagen_nueva = pygame.transform.scale(imagen, (ancho, alto))
+
+# Ejemplo
+jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()
+jugador = pygame.transform.scale(jugador, (80, 80))</pre></div>
+
+    <h4>7.7.2. Mantener las proporciones de la imagen</h4>
+    <p>Cuando modificamos ancho y alto de forma independiente, podemos deformar la apariencia. Para evitarlo, calculamos las dimensiones manteniendo la proporción original:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ancho_original, alto_original = jugador.get_size()
+
+nuevo_ancho = 120
+nuevo_alto = int(alto_original * nuevo_ancho / ancho_original)
+
+jugador = pygame.transform.scale(jugador, (nuevo_ancho, nuevo_alto))</pre></div>
+
+    <h4>7.7.3. Utilizar pygame.transform.smoothscale()</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>jugador = pygame.transform.smoothscale(jugador, (120, 120))</pre></div>
+    <p>Produce resultados más suaves mediante interpolación. Útil para ilustraciones y fotografías. En gráficos <em>pixel art</em>, el escalado normal con <code class="inline">scale()</code> puede resultar preferible cuando se desea conservar los bordes definidos de los píxeles.</p>
+
+    <h4>Simulador: escalado con y sin proporción</h4>
+    <div class="sim">
+      <canvas id="scaleSim" width="800" height="400" aria-label="Simulador de escalado"></canvas>
+      <div class="sim-controls">
+        <label>Nuevo ancho: <input type="number" id="scW" value="180" min="20" max="400" onchange="dibujarScaleSim()"></label>
+        <label>Nuevo alto: <input type="number" id="scH" value="180" min="20" max="400" onchange="dibujarScaleSim()"></label>
+        <label><input type="checkbox" id="scProp" checked onchange="dibujarScaleSim()"> Mantener proporción</label>
+        <label><input type="checkbox" id="scSmooth" onchange="dibujarScaleSim()"> smoothscale()</label>
+      </div>
+      <div class="sim-info" id="scaleSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.8 -->
+  <h3>7.8. Rotar imágenes</h3>
+  <div class="card">
+    <p>Pygame proporciona la función <code class="inline">pygame.transform.rotate()</code> para rotar una imagen. El ángulo se expresa en grados.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>imagen_rotada = pygame.transform.rotate(imagen, angulo)
+
+# Ejemplo
+nave = pygame.image.load("imagenes/nave.png").convert_alpha()
+nave_rotada = pygame.transform.rotate(nave, 45)</pre></div>
+    <p>Esta instrucción genera una nueva superficie con la imagen rotada 45 grados.</p>
+
+    <h4>Ejemplo 5. Rotar una imagen</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+nave = pygame.image.load("imagenes/nave.png").convert_alpha()
+nave = pygame.transform.scale(nave, (100, 100))
+nave_rotada = pygame.transform.rotate(nave, 45)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((10, 10, 40))
+    ventana.blit(nave_rotada, (350, 250))
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>Al rotar una imagen, las dimensiones de la superficie resultante pueden cambiar. Si necesitamos conservar un punto central de referencia, podemos usar <code class="inline">get_rect(center=...)</code> para posicionarla:</div>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>rectangulo = nave_rotada.get_rect(center=(400, 300))
+ventana.blit(nave_rotada, rectangulo)</pre></div>
+
+    <h4>Simulador: rotación de imagen</h4>
+    <div class="sim">
+      <canvas id="rotSim" width="800" height="400" aria-label="Simulador de rotación"></canvas>
+      <div class="sim-controls">
+        <label>Ángulo: <input type="range" id="roAngle" min="0" max="360" value="0" oninput="dibujarRotSim()"></label>
+      </div>
+      <div class="sim-info" id="rotSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.9 -->
+  <h3>7.9. Voltear imágenes</h3>
+  <div class="card">
+    <p>Otra transformación consiste en invertir una imagen horizontal o verticalmente:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.transform.flip(imagen, horizontal, vertical)</pre></div>
+    <p>Los dos últimos parámetros indican si se desea realizar cada tipo de inversión: <code class="inline">True</code> activa la inversión, <code class="inline">False</code> mantiene la orientación original.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre># Invertir horizontalmente
+jugador_invertido = pygame.transform.flip(jugador, True, False)
+
+# Invertir verticalmente
+jugador_invertido = pygame.transform.flip(jugador, False, True)</pre></div>
+
+    <h4>Ejemplo 6. Crear una imagen invertida</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()
+jugador = pygame.transform.scale(jugador, (100, 100))
+jugador_izquierda = pygame.transform.flip(jugador, True, False)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((40, 70, 100))
+    ventana.blit(jugador, (200, 250))
+    ventana.blit(jugador_izquierda, (500, 250))
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+    <div class="chip vida"><strong>En la vida real</strong>Esta transformación es especialmente útil en videojuegos de plataformas donde el personaje debe mirar hacia la izquierda o hacia la derecha. Es como girar una lámina calcomanía: la figura es la misma, pero su orientación cambia.</div>
+
+    <h4>Simulador: inversión horizontal y vertical</h4>
+    <div class="sim">
+      <canvas id="flipSim" width="800" height="300" aria-label="Simulador de inversión"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="flH" onchange="dibujarFlipSim()"> Horizontal</label>
+        <label><input type="checkbox" id="flV" onchange="dibujarFlipSim()"> Vertical</label>
+      </div>
+      <div class="sim-info" id="flipSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.10 -->
+  <h3>7.10. Modificar la transparencia de una imagen</h3>
+  <div class="card">
+    <p>Además de utilizar imágenes que ya contienen transparencias, Pygame permite modificar la opacidad de una superficie mediante <code class="inline">set_alpha()</code>.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>imagen.set_alpha(128)</pre></div>
+    <table>
+      <thead><tr><th>Valor</th><th>Resultado</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Completamente transparente.</td></tr>
+        <tr><td>128</td><td>Parcialmente transparente.</td></tr>
+        <tr><td>255</td><td>Completamente opaco.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Ejemplo 7. Crear un efecto de transparencia</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+objeto = pygame.image.load("imagenes/moneda.png").convert_alpha()
+objeto = pygame.transform.scale(objeto, (100, 100))
+objeto.set_alpha(130)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((20, 60, 100))
+    ventana.blit(objeto, (350, 250))
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+    <p>Este efecto puede utilizarse para representar objetos fantasma, elementos desactivados, sombras sencillas o efectos visuales.</p>
+
+    <h4>Simulador: opacidad con set_alpha()</h4>
+    <div class="sim">
+      <canvas id="setAlphaSim" width="800" height="300" aria-label="Simulador de set_alpha"></canvas>
+      <div class="sim-controls">
+        <label>Alpha: <input type="range" id="saVal" min="0" max="255" value="128" oninput="dibujarSetAlphaSim()"></label>
+      </div>
+      <div class="sim-info" id="setAlphaSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.11 -->
+  <h3>7.11. Cargar y mostrar una imagen de fondo</h3>
+  <div class="card">
+    <p>Una imagen de fondo ocupa una parte importante de la escena y permite representar el entorno donde se desarrolla el videojuego.</p>
+
+    <h4>Ejemplo 8. Crear una escena con fondo</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Escenario con fondo")
+
+# Cargar fondo
+fondo = pygame.image.load("imagenes/fondo.png").convert()
+
+# Ajustar fondo a la ventana
+fondo = pygame.transform.scale(fondo, (800, 600))
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Dibujar fondo
+    ventana.blit(fondo, (0, 0))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Si la proporción original del fondo no coincide con la de la ventana, la imagen puede deformarse. Es conveniente utilizar fondos preparados con una relación de aspecto similar a la de la ventana del videojuego.</div>
+  </div>
+
+  <!-- 7.12 -->
+  <h3>7.12. Combinar varias imágenes en una escena</h3>
+  <div class="card">
+    <p>Una de las aplicaciones más importantes de la carga de imágenes consiste en crear escenarios completos utilizando varios recursos gráficos: fondo, personaje, moneda, enemigo, plataforma. Cada elemento se carga por separado y se dibuja en la posición correspondiente.</p>
+
+    <h4>Ejemplo 9. Escenario con diferentes imágenes</h4>
+    <div class="filetree">MiVideojuego/
+├── main.py
+└── imagenes/
+    ├── fondo.png
+    ├── jugador.png
+    ├── moneda.png
+    └── enemigo.png</div>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Escenario ilustrado")
+
+# Cargar imágenes
+fondo = pygame.image.load("imagenes/fondo.png").convert()
+jugador = pygame.image.load("imagenes/jugador.png").convert_alpha()
+moneda = pygame.image.load("imagenes/moneda.png").convert_alpha()
+enemigo = pygame.image.load("imagenes/enemigo.png").convert_alpha()
+
+# Cambiar dimensiones
+fondo = pygame.transform.scale(fondo, (800, 600))
+jugador = pygame.transform.scale(jugador, (80, 100))
+moneda = pygame.transform.scale(moneda, (40, 40))
+enemigo = pygame.transform.scale(enemigo, (80, 80))
+
+# Posiciones
+pos_jugador = (100, 420)
+pos_moneda = (350, 350)
+pos_enemigo = (600, 440)
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Dibujar fondo
+    ventana.blit(fondo, (0, 0))
+
+    # Dibujar elementos
+    ventana.blit(moneda, pos_moneda)
+    ventana.blit(enemigo, pos_enemigo)
+    ventana.blit(jugador, pos_jugador)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Se cargan cuatro archivos gráficos.</li>
+      <li>El fondo se adapta a las dimensiones de la ventana.</li>
+      <li>Los demás elementos se redimensionan para conseguir tamaños adecuados.</li>
+      <li>Se establecen posiciones independientes para cada imagen.</li>
+      <li>Se dibuja primero el fondo y después los elementos que deben aparecer delante.</li>
+    </ol>
+    <div class="chip idea"><strong>Idea clave</strong>El orden de las instrucciones <code class="inline">blit()</code> determina qué imagen queda delante cuando dos superficies se superponen. Los elementos dibujados posteriormente pueden cubrir los anteriores.</div>
+
+    <h4>Simulador: escena completa con imágenes</h4>
+    <div class="sim">
+      <canvas id="sceneSim" width="800" height="450" aria-label="Simulador de escena ilustrada"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="scFondo" checked onchange="dibujarSceneSim()"> Fondo</label>
+        <label><input type="checkbox" id="scMoneda" checked onchange="dibujarSceneSim()"> Moneda</label>
+        <label><input type="checkbox" id="scEnemigo" checked onchange="dibujarSceneSim()"> Enemigo</label>
+        <label><input type="checkbox" id="scJugador" checked onchange="dibujarSceneSim()"> Jugador</label>
+        <label>Orden:
+          <select id="scOrder" onchange="dibujarSceneSim()">
+            <option value="fondo-primero">Fondo → Moneda → Enemigo → Jugador</option>
+            <option value="jugador-primero">Jugador → Enemigo → Moneda → Fondo</option>
+          </select>
+        </label>
+      </div>
+      <div class="sim-info" id="sceneSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 7.13 -->
+  <h3>7.13. Errores frecuentes al cargar imágenes</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Error o problema</th><th>Posible causa</th><th>Solución</th></tr></thead>
+      <tbody>
+        <tr><td>No se encuentra la imagen</td><td>Ruta incorrecta.</td><td>Revisar la carpeta y el nombre del archivo.</td></tr>
+        <tr><td>No aparece la transparencia</td><td>Se utiliza una imagen sin canal alfa o se convierte sin <code class="inline">convert_alpha()</code>.</td><td>Utilizar un PNG transparente y <code class="inline">convert_alpha()</code>.</td></tr>
+      </tbody>
+    </table>
+    <ul class="checklist">
+      <li><strong>Revisa la ruta relativa.</strong> Si el código dice <code class="inline">imagenes/jugador.png</code>, el archivo debe estar exactamente ahí.</li>
+      <li><strong>Respeta mayúsculas y minúsculas.</strong> <code class="inline">Jugador.png</code> no es lo mismo que <code class="inline">jugador.png</code>.</li>
+      <li><strong>Usa <code class="inline">convert_alpha()</code> para PNG con transparencia.</strong> Sin él, el fondo rectangular de la imagen puede aparecer.</li>
+      <li><strong>Llama a <code class="inline">convert()</code> después de crear la ventana.</strong> Si lo haces antes, Pygame puede dar un error.</li>
+      <li><strong>Verifica el formato del archivo.</strong> Un JPG no tendrá transparencia aunque lo renombres a PNG.</li>
+      <li><strong>Comprueba las dimensiones tras escalar.</strong> Si la imagen se deforma, revisa si mantuviste la proporción.</li>
+      <li><strong>Revisa el orden de <code class="inline">blit()</code>.</strong> Si un elemento no aparece, quizá está detrás del fondo.</li>
+    </ul>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Cuando una imagen no carga, no es un fracaso: es una pista. Revisa la ruta, el nombre, la extensión y el orden de las instrucciones. Cada error corregido te vuelve más autónomo.</div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el comportamiento de la carga y transformación de imágenes en Pygame. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · Organización del proyecto</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> comprender la estructura de carpetas y la importancia de las rutas relativas.</p>
+    <div class="filetree">MiVideojuego/
+├── main.py
+├── imagenes/
+│   ├── fondo.png
+│   ├── jugador.png
+│   ├── enemigo.png
+│   ├── moneda.png
+│   └── plataforma.png
+└── fuentes/
+    └── fuente.ttf</div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>Si mueves el archivo <code class="inline">main.py</code> a otra carpeta sin mover la carpeta <code class="inline">imagenes/</code>, ¿qué ocurrirá? ¿Por qué?</div>
+  </div>
+
+  <h3>Lab 2 · Cargar, convertir y mostrar</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> experimentar con la carga de una imagen, la conversión de formato y la visualización con <code class="inline">blit()</code>.</p>
+    <div class="sim">
+      <canvas id="lab2Sim" width="800" height="400" aria-label="Simulador de carga y conversión"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="l2ConvA" checked onchange="dibujarLab2()"> convert_alpha()</label>
+        <label>X: <input type="number" id="l2X" value="350" min="0" max="800" onchange="dibujarLab2()"></label>
+        <label>Y: <input type="number" id="l2Y" value="130" min="0" max="400" onchange="dibujarLab2()"></label>
+      </div>
+      <div class="sim-info" id="lab2Info"></div>
+    </div>
+  </div>
+
+  <h3>Lab 3 · Transformaciones en cadena</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> aplicar varias transformaciones (escalar, rotar, invertir, cambiar opacidad) y observar el resultado combinado.</p>
+    <div class="sim">
+      <canvas id="lab3Sim" width="800" height="450" aria-label="Simulador de transformaciones en cadena"></canvas>
+      <div class="sim-controls">
+        <label>Escala: <input type="range" id="l3Scale" min="0.3" max="2" step="0.1" value="1" oninput="dibujarLab3()"></label>
+        <label>Rotación: <input type="range" id="l3Rot" min="0" max="360" value="0" oninput="dibujarLab3()"></label>
+        <label><input type="checkbox" id="l3FlipH" onchange="dibujarLab3()"> Invertir H</label>
+        <label><input type="checkbox" id="l3FlipV" onchange="dibujarLab3()"> Invertir V</label>
+        <label>Alpha: <input type="range" id="l3Alpha" min="0" max="255" value="255" oninput="dibujarLab3()"></label>
+      </div>
+      <div class="sim-info" id="lab3Info"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>¿En qué orden aplicarías las transformaciones para que una imagen gire sobre su centro sin "saltar" de posición? Prueba distintas combinaciones.</div>
+  </div>
+
+  <h3>Lab 4 · Editor visual de escena (HTML/CSS aislado)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de composición por capas a un entorno web, observando cómo el orden y las transformaciones determinan el resultado visual.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;div style="position:relative;width:420px;height:280px;background:linear-gradient(180deg,#4a7bd0,#87ceeb);border-radius:12px;overflow:hidden"&gt;
+  &lt;div style="position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(90deg,#2d8a4e,#1f6b3a)"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:60px;bottom:80px;width:50px;height:60px;background:#0064ff;border-radius:8px"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:220px;bottom:120px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffdc00,#c88c00)"&gt;&lt;/div&gt;
+  &lt;div style="position:absolute;left:320px;bottom:80px;width:40px;height:40px;background:#f72585;transform:rotate(45deg)"&gt;&lt;/div&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Prueba a mover el bloque del personaje <em>después</em> del suelo en el código y observa qué pasa. Es la misma lección que el orden de los <code class="inline">blit()</code> en Pygame.</div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«Escena ilustrada con imágenes externas»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un videojuego educativo para la feria de ciencias. Hasta ahora has usado figuras geométricas, pero el jurado quiere ver un escenario más detallado, con personajes y objetos con apariencia elaborada. Necesitas cargar imágenes externas, prepararlas, transformarlas y componer una escena completa.</p>
+    <p><strong>Objetivo:</strong> diseñar e implementar una escena ilustrada en Pygame utilizando <code class="inline">pygame.image.load()</code>, <code class="inline">convert()</code>, <code class="inline">convert_alpha()</code>, <code class="inline">get_size()</code>, <code class="inline">scale()</code>, <code class="inline">rotate()</code>, <code class="inline">flip()</code>, <code class="inline">set_alpha()</code> y <code class="inline">blit()</code>, organizando los archivos en una carpeta <code class="inline">imagenes/</code>.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">main.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño y las transformaciones aplicadas.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Estructura</td><td>Carpeta <code class="inline">imagenes/</code> con al menos cuatro archivos</td></tr>
+        <tr><td>Fondo</td><td>Imagen JPG o PNG cargada con <code class="inline">convert()</code> y escalada a la ventana</td></tr>
+        <tr><td>Personaje</td><td>PNG con transparencia cargado con <code class="inline">convert_alpha()</code></td></tr>
+        <tr><td>Objeto coleccionable</td><td>PNG con transparencia, escalado a tamaño adecuado</td></tr>
+        <tr><td>Enemigo</td><td>PNG con transparencia, escalado a tamaño adecuado</td></tr>
+        <tr><td>Transformaciones</td><td>Al menos una rotación, una inversión o un cambio de opacidad</td></tr>
+        <tr><td>Dimensiones</td><td>Uso de <code class="inline">get_size()</code> para calcular posiciones o proporciones</td></tr>
+        <tr><td>Capas</td><td>Orden correcto de <code class="inline">blit()</code>: fondo primero, elementos después</td></tr>
+        <tr><td>Buenas prácticas</td><td>Rutas relativas, nombres exactos, proporciones cuidadas</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Escena_Ilustrada</code>.</li>
+      <li>Dentro crea la carpeta <code class="inline">imagenes/</code>.</li>
+      <li>Descarga o crea al menos cuatro imágenes: fondo, personaje, moneda y enemigo.</li>
+      <li>Crea <code class="inline">main.py</code> y escribe el código base combinando los ejemplos de los apartados 7.4, 7.5, 7.7, 7.8, 7.9, 7.10, 7.11 y 7.12.</li>
+      <li>Personaliza colores, posiciones y transformaciones.</li>
+      <li>Añade al menos una transformación adicional (rotación, inversión o transparencia).</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones de diseño.</li>
+    </ol>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">main.py</code> funcional.</li>
+      <li>Carpeta <code class="inline">imagenes/</code> con los archivos utilizados.</li>
+      <li>Captura de pantalla de la escena en ejecución.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Organización de archivos y rutas</td><td>15 %</td></tr>
+        <tr><td>Carga y conversión correcta de imágenes</td><td>25 %</td></tr>
+        <tr><td>Transformaciones (escala, rotación, flip, alpha)</td><td>20 %</td></tr>
+        <tr><td>Composición de la escena y orden de capas</td><td>25 %</td></tr>
+        <tr><td>Creatividad y presentación</td><td>15 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué elegiste PNG para el personaje y JPG para el fondo? ¿Qué habría pasado si los intercambias?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión el modelo de superficie de imagen y justifica sus decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde carga, conversión y transformación.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Escena original, bien diseñada, con elementos propios.</td><td>Escena personalizada con algunos elementos creativos.</td><td>Escena básica con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que Pygame puede cargar imágenes externas con <code class="inline">pygame.image.load()</code> y mostrarlas con <code class="inline">blit()</code>, igual que cualquier superficie. Aprendiste a elegir formatos adecuados (PNG con transparencia para personajes, JPG para fondos), a organizar los archivos en una carpeta <code class="inline">imagenes/</code>, a preparar las superficies con <code class="inline">convert()</code> y <code class="inline">convert_alpha()</code>, a obtener sus dimensiones con <code class="inline">get_size()</code> y a transformarlas con <code class="inline">scale()</code>, <code class="inline">smoothscale()</code>, <code class="inline">rotate()</code>, <code class="inline">flip()</code> y <code class="inline">set_alpha()</code>. También construiste escenas completas combinando fondo, personaje, moneda y enemigo.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">pygame.image.load(ruta)</code> lee un archivo y devuelve una superficie.</li>
+      <li><code class="inline">blit(imagen, (x, y))</code> muestra la imagen en la posición indicada.</li>
+      <li><code class="inline">convert()</code> optimiza imágenes sin transparencia; <code class="inline">convert_alpha()</code> conserva el canal alfa.</li>
+      <li><code class="inline">get_width()</code>, <code class="inline">get_height()</code> y <code class="inline">get_size()</code> devuelven las dimensiones.</li>
+      <li><code class="inline">scale()</code> redimensiona; <code class="inline">smoothscale()</code> suaviza; mantener proporciones evita deformaciones.</li>
+      <li><code class="inline">rotate(imagen, angulo)</code> rota en grados; las dimensiones resultantes pueden cambiar.</li>
+      <li><code class="inline">flip(imagen, H, V)</code> invierte horizontal o verticalmente.</li>
+      <li><code class="inline">set_alpha(0–255)</code> ajusta la opacidad global.</li>
+      <li>El orden de <code class="inline">blit()</code> determina qué imagen queda delante.</li>
+      <li>Las rutas relativas y los nombres exactos son esenciales para que la imagen cargue.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar imágenes externas para representar visualmente ese problema en un programa? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>Una imagen bien cargada puede transformar una escena geométrica en un mundo vivo. Cada archivo que organizas, cada transformación que aplicas y cada capa que ordenas es una decisión de diseño. Sigue creando escenas que cuenten historias. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión de la carga y transformación de imágenes en Pygame mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis y de las rutas de archivo.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 7.1–7.4 (importancia, formatos, organización, carga).</li>
+          <li>Sesión 2: apartados 7.5–7.7 (transparencia, dimensiones, redimensionar).</li>
+          <li>Sesión 3: apartados 7.8–7.10 (rotar, voltear, transparencia global).</li>
+          <li>Sesión 4: apartados 7.11–7.12 (fondo, combinar imágenes).</li>
+          <li>Sesión 5: apartado 7.13, proyecto integrador, evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y un conjunto de imágenes ya preparadas. Para contextos con conectividad limitada: los simuladores funcionan offline; las imágenes pueden crearse con herramientas básicas de dibujo o descargarse con anticipación.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar hojas de sprites, animaciones por fotogramas, carga de sonidos con <code class="inline">pygame.mixer</code> y detección de colisiones con <code class="inline">colliderect()</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Qué método de Pygame carga una imagen desde un archivo?', ops:['pygame.draw.image()','pygame.image.load()','pygame.display.set_mode()','pygame.transform.load()'], ok:1 },
+  { q:'¿Qué formato conserva transparencias y es útil para personajes?', ops:['JPG','BMP','PNG','GIF'], ok:2 },
+  { q:'¿Qué método permite conservar la transparencia al preparar una imagen?', ops:['convert()','convert_alpha()','set_alpha()','scale()'], ok:1 },
+  { q:'¿Qué función permite redimensionar una imagen?', ops:['pygame.transform.rotate()','pygame.transform.flip()','pygame.transform.scale()','pygame.image.get_size()'], ok:2 },
+  { q:'¿Qué método invierte una imagen horizontalmente?', ops:['pygame.transform.rotate(imagen, 180)','pygame.transform.flip(imagen, True, False)','pygame.transform.flip(imagen, False, True)','pygame.transform.scale(imagen, (-1, 1))'], ok:1 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= HELPERS ================= */
+function fondoBase(ctx, w, h){
+  ctx.fillStyle = '#111a33';
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=w;i+=50){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,h); ctx.stroke(); }
+  for(let j=0;j<=h;j+=50){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(w,j); ctx.stroke(); }
+}
+/* Dibuja un "personaje" estilizado como imagen simulada */
+function dibujarPersonajeSim(ctx, x, y, w, h, alpha, flipH, flipV, rot, fondo){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x + w/2, y + h/2);
+  ctx.rotate(rot * Math.PI / 180);
+  ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+  // fondo rectangular si no hay transparencia
+  if(fondo){
+    ctx.fillStyle = 'rgba(200,200,200,.9)';
+    ctx.fillRect(-w/2, -h/2, w, h);
+  }
+  // cuerpo
+  ctx.fillStyle = '#ffc896';
+  ctx.beginPath(); ctx.arc(0, -h*0.25, w*0.22, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.arc(-w*0.08, -h*0.28, w*0.03, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc( w*0.08, -h*0.28, w*0.03, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#0064ff';
+  ctx.fillRect(-w*0.25, -h*0.05, w*0.5, h*0.4);
+  // brazos
+  ctx.strokeStyle = '#ffc896'; ctx.lineWidth = Math.max(3, w*0.08); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-w*0.25, 0); ctx.lineTo(-w*0.5, h*0.2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo( w*0.25, 0); ctx.lineTo( w*0.5, h*0.2); ctx.stroke();
+  // piernas
+  ctx.strokeStyle = '#000064';
+  ctx.beginPath(); ctx.moveTo(-w*0.12, h*0.35); ctx.lineTo(-w*0.2, h*0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo( w*0.12, h*0.35); ctx.lineTo( w*0.2, h*0.5); ctx.stroke();
+  ctx.restore();
+}
+function dibujarMonedaSim(ctx, x, y, r, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(x-r*0.3, y-r*0.3, r*0.1, x, y, r);
+  g.addColorStop(0, '#ffdc00');
+  g.addColorStop(1, '#c88c00');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#7a4a00'; ctx.font = `bold ${r}px monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('$', x, y+1);
+  ctx.restore();
+}
+function dibujarEnemigoSim(ctx, x, y, r, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#f72585';
+  ctx.beginPath();
+  ctx.moveTo(x, y-r); ctx.lineTo(x+r*0.8, y); ctx.lineTo(x, y+r); ctx.lineTo(x-r*0.8, y);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x-r*0.25, y-r*0.1, r*0.15, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x+r*0.25, y-r*0.1, r*0.15, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function dibujarFondoSim(ctx, w, h){
+  const sky = ctx.createLinearGradient(0,0,0,h*0.7);
+  sky.addColorStop(0, '#4a7bd0'); sky.addColorStop(1, '#87ceeb');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,w,h*0.7);
+  // montañas
+  ctx.fillStyle = '#5a6e64';
+  ctx.beginPath(); ctx.moveTo(0, h*0.7); ctx.lineTo(w*0.2, h*0.35); ctx.lineTo(w*0.4, h*0.7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#647a6e';
+  ctx.beginPath(); ctx.moveTo(w*0.3, h*0.7); ctx.lineTo(w*0.55, h*0.3); ctx.lineTo(w*0.8, h*0.7); ctx.closePath(); ctx.fill();
+  // suelo
+  const gr = ctx.createLinearGradient(0,0,w,0);
+  gr.addColorStop(0,'#2d8a4e'); gr.addColorStop(1,'#1f6b3a');
+  ctx.fillStyle = gr; ctx.fillRect(0, h*0.7, w, h*0.3);
+  // sol
+  ctx.fillStyle = '#ffdc00';
+  ctx.beginPath(); ctx.arc(w*0.85, h*0.18, h*0.08, 0, Math.PI*2); ctx.fill();
+}
+
+/* ================= SIM FORMATOS ================= */
+const fmtSim = document.getElementById('fmtSim');
+const fmtCtx = fmtSim.getContext('2d');
+function dibujarFmtSim(){
+  const t = document.getElementById('fmtType').value;
+  fondoBase(fmtCtx, 800, 300);
+  const fondoTransparente = (t === 'png');
+  if(fondoTransparente){
+    // patrón de transparencia
+    for(let i=0;i<800;i+=20){
+      for(let j=0;j<300;j+=20){
+        fmtCtx.fillStyle = ((i/20 + j/20) % 2 === 0) ? '#1a2342' : '#222d55';
+        fmtCtx.fillRect(i,j,20,20);
+      }
+    }
+  }
+  dibujarPersonajeSim(fmtCtx, 150, 60, 120, 180, 1, false, false, 0, !fondoTransparente);
+  dibujarMonedaSim(fmtCtx, 400, 150, 40, 1);
+  dibujarEnemigoSim(fmtCtx, 620, 150, 40, 1);
+  fmtCtx.fillStyle = '#e8ecf8'; fmtCtx.font = 'bold 22px monospace';
+  fmtCtx.textAlign = 'left';
+  fmtCtx.fillText(`Formato: ${t.toUpperCase()}`, 30, 30);
+  fmtCtx.font = '16px monospace';
+  fmtCtx.fillStyle = '#9aa7cc';
+  fmtCtx.fillText(fondoTransparente ? 'Conserva transparencia: ideal para personajes y objetos' : 'Sin transparencia: aparece fondo rectangular alrededor', 30, 280);
+  document.getElementById('fmtSimInfo').textContent = fondoTransparente ?
+    'PNG: la silueta irregular se ve limpia sobre el escenario' :
+    'JPG/BMP: aparece un rectángulo de fondo alrededor del personaje';
+}
+dibujarFmtSim();
+
+/* ================= SIM LOAD ================= */
+const loadSim = document.getElementById('loadSim');
+const loadCtx = loadSim.getContext('2d');
+function dibujarLoadSim(){
+  const x = +document.getElementById('ldX').value;
+  const y = +document.getElementById('ldY').value;
+  fondoBase(loadCtx, 800, 400);
+  dibujarFondoSim(loadCtx, 800, 400);
+  dibujarPersonajeSim(loadCtx, x, y, 100, 140, 1, false, false, 0, false);
+  document.getElementById('loadSimInfo').textContent =
+    `ventana.blit(jugador, (${x}, ${y}))`;
+}
+dibujarLoadSim();
+
+/* ================= SIM ALPHA CONVERT ================= */
+const alphaSim = document.getElementById('alphaSim');
+const alphaCtx = alphaSim.getContext('2d');
+function dibujarAlphaSim(){
+  const use = document.getElementById('aaUse').checked;
+  fondoBase(alphaCtx, 800, 300);
+  // escenario de color
+  alphaCtx.fillStyle = '#2d8a4e';
+  alphaCtx.fillRect(0, 180, 800, 120);
+  // personaje izquierda: con o sin transparencia
+  dibujarPersonajeSim(alphaCtx, 150, 60, 120, 180, 1, false, false, 0, !use);
+  // personaje derecha: siempre con transparencia para comparar
+  dibujarPersonajeSim(alphaCtx, 500, 60, 120, 180, 1, false, false, 0, false);
+  alphaCtx.fillStyle = '#e8ecf8'; alphaCtx.font = 'bold 18px monospace';
+  alphaCtx.textAlign = 'center';
+  alphaCtx.fillText(use ? 'convert_alpha()' : 'sin convert_alpha()', 210, 30);
+  alphaCtx.fillText('convert_alpha()', 560, 30);
+  document.getElementById('alphaSimInfo').textContent = use ?
+    'convert_alpha(): la silueta irregular se ve limpia' :
+    'Sin convert_alpha(): aparece un rectángulo gris alrededor';
+}
+dibujarAlphaSim();
+
+/* ================= SIM SIZE ================= */
+const sizeSim = document.getElementById('sizeSim');
+const sizeCtx = sizeSim.getContext('2d');
+function dibujarSizeSim(){
+  const w = +document.getElementById('szW').value;
+  const h = +document.getElementById('szH').value;
+  fondoBase(sizeCtx, 800, 300);
+  dibujarPersonajeSim(sizeCtx, 100, 30, w, h, 1, false, false, 0, false);
+  // cotas
+  sizeCtx.strokeStyle = '#f7b731'; sizeCtx.lineWidth = 2;
+  sizeCtx.beginPath(); sizeCtx.moveTo(100, 30+h+15); sizeCtx.lineTo(100+w, 30+h+15); sizeCtx.stroke();
+  sizeCtx.beginPath(); sizeCtx.moveTo(100+w+15, 30); sizeCtx.lineTo(100+w+15, 30+h); sizeCtx.stroke();
+  sizeCtx.fillStyle = '#f7b731'; sizeCtx.font = 'bold 18px monospace'; sizeCtx.textAlign = 'left';
+  sizeCtx.fillText(`${w} px`, 100 + w/2 - 30, 30+h+35);
+  sizeCtx.fillText(`${h} px`, 100+w+22, 30 + h/2);
+  document.getElementById('sizeSimInfo').textContent = `get_size() → (${w}, ${h})`;
+}
+dibujarSizeSim();
+
+/* ================= SIM SCALE ================= */
+const scaleSim = document.getElementById('scaleSim');
+const scaleCtx = scaleSim.getContext('2d');
+function dibujarScaleSim(){
+  const w = +document.getElementById('scW').value;
+  const h = +document.getElementById('scH').value;
+  const prop = document.getElementById('scProp').checked;
+  const smooth = document.getElementById('scSmooth').checked;
+  fondoBase(scaleCtx, 800, 400);
+  // original a la izquierda
+  dibujarPersonajeSim(scaleCtx, 40, 100, 100, 140, 1, false, false, 0, false);
+  scaleCtx.fillStyle = '#9aa7cc'; scaleCtx.font = '14px monospace'; scaleCtx.textAlign = 'center';
+  scaleCtx.fillText('original 100×140', 90, 270);
+  // escalado a la derecha
+  let finalW = w, finalH = h;
+  if(prop){ finalH = Math.round(140 * w / 100); }
+  scaleCtx.imageSmoothingEnabled = smooth;
+  dibujarPersonajeSim(scaleCtx, 300, 60, finalW, finalH, 1, false, false, 0, false);
+  scaleCtx.fillStyle = smooth ? '#7b61ff' : '#4cc9f0';
+  scaleCtx.font = 'bold 16px monospace';
+  scaleCtx.fillText(smooth ? 'smoothscale()' : 'scale()', 300 + finalW/2, 40);
+  scaleCtx.fillStyle = '#9aa7cc'; scaleCtx.font = '14px monospace';
+  scaleCtx.fillText(`${finalW}×${finalH}`, 300 + finalW/2, 60 + finalH + 20);
+  document.getElementById('scaleSimInfo').textContent =
+    `scale(imagen, (${finalW}, ${finalH})) · proporción=${prop?'sí':'no'} · suavizado=${smooth?'sí':'no'}`;
+}
+dibujarScaleSim();
+
+/* ================= SIM ROTATE ================= */
+const rotSim = document.getElementById('rotSim');
+const rotCtx = rotSim.getContext('2d');
+function dibujarRotSim(){
+  const ang = +document.getElementById('roAngle').value;
+  fondoBase(rotCtx, 800, 400);
+  // original a la izquierda
+  dibujarPersonajeSim(rotCtx, 60, 100, 100, 140, 1, false, false, 0, false);
+  rotCtx.fillStyle = '#9aa7cc'; rotCtx.font = '14px monospace'; rotCtx.textAlign = 'center';
+  rotCtx.fillText('original', 110, 270);
+  // rotada a la derecha
+  dibujarPersonajeSim(rotCtx, 420, 100, 100, 140, 1, false, false, ang, false);
+  rotCtx.fillStyle = '#4cc9f0'; rotCtx.font = 'bold 16px monospace';
+  rotCtx.fillText(`rotate(imagen, ${ang}°)`, 470, 300);
+  document.getElementById('rotSimInfo').textContent =
+    `rotate(imagen, ${ang}) → nueva superficie rotada`;
+}
+dibujarRotSim();
+
+/* ================= SIM FLIP ================= */
+const flipSim = document.getElementById('flipSim');
+const flipCtx = flipSim.getContext('2d');
+function dibujarFlipSim(){
+  const h = document.getElementById('flH').checked;
+  const v = document.getElementById('flV').checked;
+  fondoBase(flipCtx, 800, 300);
+  // original
+  dibujarPersonajeSim(flipCtx, 60, 60, 100, 140, 1, false, false, 0, false);
+  flipCtx.fillStyle = '#9aa7cc'; flipCtx.font = '14px monospace'; flipCtx.textAlign = 'center';
+  flipCtx.fillText('original', 110, 230);
+  // invertida
+  dibujarPersonajeSim(flipCtx, 320, 60, 100, 140, 1, h, v, 0, false);
+  flipCtx.fillStyle = '#4cc9f0'; flipCtx.font = 'bold 16px monospace';
+  flipCtx.fillText(`flip(imagen, ${h}, ${v})`, 370, 260);
+  document.getElementById('flipSimInfo').textContent =
+    `flip(imagen, ${h}, ${v})`;
+}
+dibujarFlipSim();
+
+/* ================= SIM SET_ALPHA ================= */
+const setAlphaSim = document.getElementById('setAlphaSim');
+const setAlphaCtx = setAlphaSim.getContext('2d');
+function dibujarSetAlphaSim(){
+  const val = +document.getElementById('saVal').value;
+  fondoBase(setAlphaCtx, 800, 300);
+  dibujarPersonajeSim(setAlphaCtx, 150, 60, 120, 180, val/255, false, false, 0, false);
+  dibujarMonedaSim(setAlphaCtx, 450, 150, 40, val/255);
+  setAlphaCtx.fillStyle = '#e8ecf8'; setAlphaCtx.font = 'bold 22px monospace';
+  setAlphaCtx.textAlign = 'left';
+  setAlphaCtx.fillText(`set_alpha(${val})`, 30, 30);
+  setAlphaCtx.font = '16px monospace'; setAlphaCtx.fillStyle = '#9aa7cc';
+  setAlphaCtx.fillText(val===0 ? 'completamente transparente' :
+                       val===255 ? 'completamente opaco' :
+                       'transparencia parcial', 30, 280);
+  document.getElementById('setAlphaSimInfo').textContent =
+    `imagen.set_alpha(${val})`;
+}
+dibujarSetAlphaSim();
+
+/* ================= SIM ESCENA ================= */
+const sceneSim = document.getElementById('sceneSim');
+const sceneCtx = sceneSim.getContext('2d');
+function dibujarSceneSim(){
+  const showF = document.getElementById('scFondo').checked;
+  const showM = document.getElementById('scMoneda').checked;
+  const showE = document.getElementById('scEnemigo').checked;
+  const showJ = document.getElementById('scJugador').checked;
+  const order = document.getElementById('scOrder').value;
+  sceneCtx.fillStyle = '#111a33';
+  sceneCtx.fillRect(0,0,800,450);
+
+  const drawF = ()=>{ if(showF) dibujarFondoSim(sceneCtx, 800, 450); };
+  const drawM = ()=>{ if(showM) dibujarMonedaSim(sceneCtx, 380, 260, 25, 1); };
+  const drawE = ()=>{ if(showE) dibujarEnemigoSim(sceneCtx, 620, 340, 40, 1); };
+  const drawJ = ()=>{ if(showJ) dibujarPersonajeSim(sceneCtx, 100, 250, 80, 120, 1, false, false, 0, false); };
+
+  if(order === 'fondo-primero'){
+    drawF(); drawM(); drawE(); drawJ();
+  } else {
+    drawJ(); drawE(); drawM(); drawF();
+  }
+  document.getElementById('sceneSimInfo').textContent =
+    order === 'fondo-primero' ?
+      'Fondo primero: todos los elementos se ven correctamente' :
+      'Fondo último: el fondo cubre los elementos anteriores';
+}
+dibujarSceneSim();
+
+/* ================= LAB 2 ================= */
+const lab2Sim = document.getElementById('lab2Sim');
+const lab2Ctx = lab2Sim.getContext('2d');
+function dibujarLab2(){
+  const useConvA = document.getElementById('l2ConvA').checked;
+  const x = +document.getElementById('l2X').value;
+  const y = +document.getElementById('l2Y').value;
+  fondoBase(lab2Ctx, 800, 400);
+  dibujarFondoSim(lab2Ctx, 800, 400);
+  dibujarPersonajeSim(lab2Ctx, x, y, 100, 140, 1, false, false, 0, !useConvA);
+  document.getElementById('lab2Info').textContent =
+    `blit(jugador, (${x}, ${y})) · convert_alpha=${useConvA}`;
+}
+dibujarLab2();
+
+/* ================= LAB 3 ================= */
+const lab3Sim = document.getElementById('lab3Sim');
+const lab3Ctx = lab3Sim.getContext('2d');
+function dibujarLab3(){
+  const scale = +document.getElementById('l3Scale').value;
+  const rot = +document.getElementById('l3Rot').value;
+  const flipH = document.getElementById('l3FlipH').checked;
+  const flipV = document.getElementById('l3FlipV').checked;
+  const alpha = +document.getElementById('l3Alpha').value;
+  fondoBase(lab3Ctx, 800, 450);
+  const w = 120 * scale, h = 160 * scale;
+  dibujarPersonajeSim(lab3Ctx, 400 - w/2, 225 - h/2, w, h, alpha/255, flipH, flipV, rot, false);
+  document.getElementById('lab3Info').textContent =
+    `scale=${scale.toFixed(1)} · rotate=${rot}° · flipH=${flipH} · flipV=${flipV} · alpha=${alpha}`;
+}
+dibujarLab3();
+
+/* ================= LAB 4: EDITOR ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e;display:flex;justify-content:center;align-items:center;min-height:280px}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Qué instrucción carga correctamente una imagen llamada "jugador.png" que está dentro de la carpeta "imagenes"?',
+    ops:['pygame.image.open("imagenes/jugador.png")','pygame.image.load("imagenes/jugador.png")','pygame.load.image("imagenes/jugador.png")','pygame.surface.load("imagenes/jugador.png")'],
+    ok:1,
+    expl:'pygame.image.load(ruta) lee el archivo y devuelve una superficie. La ruta relativa debe coincidir exactamente con la ubicación del archivo.'
+  },
+  {
+    q:'Quieres un personaje PNG con fondo transparente que se superponga a un escenario. ¿Qué método usas al cargarlo?',
+    ops:['.convert()','.convert_alpha()','.set_alpha(255)','.fill((0,0,0))'],
+    ok:1,
+    expl:'convert_alpha() conserva el canal alfa de la imagen, permitiendo que las zonas transparentes del PNG se respeten al hacer blit().'
+  },
+  {
+    q:'Una imagen mide 100×100 originalmente. Quieres que mida 200 píxeles de ancho sin deformarla. ¿Qué haces?',
+    ops:['scale(imagen, (200, 80))','scale(imagen, (200, 200))','scale(imagen, (200, 100))','rotate(imagen, 200)'],
+    ok:1,
+    expl:'Si el ancho se duplica (100→200) y se mantiene la proporción, el alto también debe duplicarse (100→200).'
+  },
+  {
+    q:'Quieres que un personaje mire hacia la izquierda sin cargar otra imagen. ¿Qué función usas?',
+    ops:['pygame.transform.rotate(imagen, 180)','pygame.transform.flip(imagen, True, False)','pygame.transform.scale(imagen, (-1, 1))','pygame.transform.flip(imagen, False, True)'],
+    ok:1,
+    expl:'flip(imagen, True, False) invierte horizontalmente la imagen, manteniendo la misma figura pero con orientación opuesta.'
+  },
+  {
+    q:'Tienes un objeto moneda y quieres que aparezca semitransparente como si fuera un objeto fantasma. ¿Qué haces?',
+    ops:['convert_alpha()','set_alpha(128)','scale(moneda, (128, 128))','rotate(moneda, 128)'],
+    ok:1,
+    expl:'set_alpha(128) establece una opacidad global de 128 (entre 0 transparente y 255 opaco), produciendo un efecto semitransparente.'
+  }
+];
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir tu propia escena ilustrada.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario7', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario7');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAV MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>

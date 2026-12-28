@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Movimiento de Personajes y Objetos en Pygame</title>
+<style>
+  /* ===== VARIABLES Y RESET ===== */
+  :root{
+    --bg:#0f172a;
+    --bg-2:#111c33;
+    --surface:#1a2740;
+    --surface-2:#22314f;
+    --border:#2e405f;
+    --text:#e8eef8;
+    --text-soft:#a9b8cf;
+    --accent:#22d3a6;
+    --accent-2:#38bdf8;
+    --accent-3:#fbbf24;
+    --danger:#f87171;
+    --ok:#34d399;
+    --radius:16px;
+    --radius-sm:10px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1e3a5f55, transparent),
+      radial-gradient(900px 500px at 100% 0%, #0e766e44, transparent),
+      var(--bg);
+    color:var(--text);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%}
+  ::selection{background:var(--accent);color:#04231c}
+
+  /* ===== HEADER ===== */
+  header.site{
+    position:sticky;top:0;z-index:100;
+    background:rgba(15,23,42,.88);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .bar{
+    max-width:1200px;margin:0 auto;
+    display:flex;align-items:center;gap:1rem;
+    padding:.7rem 1.2rem;
+  }
+  .brand{display:flex;flex-direction:column;line-height:1.2}
+  .brand strong{
+    font-size:1.15rem;letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand small{color:var(--text-soft);font-size:.72rem}
+  .tema-chip{
+    margin-left:auto;font-size:.78rem;color:var(--text-soft);
+    border:1px solid var(--border);padding:.25rem .7rem;border-radius:999px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;
+  }
+  .menu-btn{
+    display:none;background:var(--surface);color:var(--text);
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    padding:.5rem .8rem;font-size:1.1rem;cursor:pointer;
+  }
+  nav.main{
+    max-width:1200px;margin:0 auto;padding:0 1.2rem 1rem;
+    display:flex;flex-wrap:wrap;gap:.4rem;
+  }
+  nav.main a{
+    font-size:.85rem;color:var(--text-soft);
+    padding:.35rem .75rem;border-radius:999px;
+    border:1px solid transparent;transition:.2s;
+  }
+  nav.main a:hover,nav.main a:focus{
+    color:var(--text);background:var(--surface);
+    border-color:var(--border);text-decoration:none;
+  }
+  nav.main a.active{color:#04231c;background:var(--accent);font-weight:600}
+
+  /* ===== LAYOUT ===== */
+  main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0;scroll-margin-top:120px}
+  h2{
+    font-size:1.7rem;margin-bottom:.4rem;letter-spacing:-.5px;
+  }
+  h2 .num{
+    color:var(--accent);font-family:var(--mono);font-size:1rem;
+    display:block;margin-bottom:.2rem;letter-spacing:1px;
+  }
+  h3{font-size:1.2rem;margin:1.6rem 0 .6rem;color:var(--accent-2)}
+  h4{font-size:1.02rem;margin:1.1rem 0 .4rem;color:var(--accent)}
+  p{margin-bottom:.9rem;color:var(--text)}
+  .lead{font-size:1.08rem;color:var(--text-soft)}
+  ul,ol{margin:0 0 1rem 1.4rem}
+  li{margin-bottom:.35rem}
+  strong{color:#fff}
+  code{
+    font-family:var(--mono);background:var(--surface-2);
+    padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent-3);
+  }
+
+  /* ===== PORTADA ===== */
+  .hero{
+    position:relative;overflow:hidden;
+    border-radius:var(--radius);
+    margin-top:1.5rem;
+    padding:3.5rem 2rem;
+    background:
+      radial-gradient(700px 300px at 80% 20%, #22d3a633, transparent),
+      radial-gradient(600px 400px at 10% 90%, #38bdf833, transparent),
+      linear-gradient(135deg,#14243f,#0d1a30);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .hero .kicker{
+    display:inline-block;font-family:var(--mono);font-size:.8rem;
+    color:var(--accent);letter-spacing:2px;text-transform:uppercase;
+    border:1px solid var(--accent);padding:.25rem .8rem;border-radius:999px;
+    margin-bottom:1rem;
+  }
+  .hero h1{
+    font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;
+    margin-bottom:.6rem;letter-spacing:-1px;
+    background:linear-gradient(90deg,#fff,var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .frase{
+    color:var(--text-soft);font-size:1.1rem;max-width:680px;margin:0 auto 1.6rem;
+  }
+  .hero .frase em{color:var(--accent-3);font-style:normal}
+  .hero .btn{
+    display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#04231c;font-weight:700;padding:.85rem 2rem;border-radius:999px;
+    border:none;cursor:pointer;font-size:1rem;transition:.25s;
+    box-shadow:0 8px 24px #22d3a655;
+  }
+  .hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3a677}
+  .hero-art{
+    margin:2rem auto 0;max-width:520px;
+  }
+
+  /* ===== TARJETAS ===== */
+  .grid{display:grid;gap:1.2rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);
+    transition:.25s;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card h4{margin-top:0}
+  .card .icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+
+  /* ===== CAJAS DESTACADAS ===== */
+  .box{
+    border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1rem 0;
+    border-left:5px solid var(--accent);background:var(--surface);
+  }
+  .box .tag{
+    display:inline-block;font-family:var(--mono);font-size:.72rem;
+    letter-spacing:1px;text-transform:uppercase;font-weight:700;
+    margin-bottom:.3rem;
+  }
+  .box.idea{border-color:var(--accent-2)}
+  .box.idea .tag{color:var(--accent-2)}
+  .box.vida{border-color:var(--accent)}
+  .box.vida .tag{color:var(--accent)}
+  .box.ojo{border-color:var(--danger)}
+  .box.ojo .tag{color:var(--danger)}
+  .box.piensa{border-color:var(--accent-3)}
+  .box.piensa .tag{color:var(--accent-3)}
+  .box.conexion{border-color:#a78bfa}
+  .box.conexion .tag{color:#a78bfa}
+  .box.mentalidad{border-color:#fb7185}
+  .box.mentalidad .tag{color:#fb7185}
+  .box.reto{border-color:#facc15}
+  .box.reto .tag{color:#facc15}
+
+  /* ===== CÓDIGO ===== */
+  pre{
+    background:#0a1424;border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:1.1rem;overflow-x:auto;
+    font-family:var(--mono);font-size:.86rem;line-height:1.6;
+    color:#d6e4ff;margin:1rem 0;position:relative;
+  }
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .code-label{
+    display:inline-block;font-family:var(--mono);font-size:.7rem;
+    background:var(--accent);color:#04231c;padding:.15rem .5rem;
+    border-radius:6px 6px 0 0;font-weight:700;letter-spacing:.5px;
+  }
+
+  /* ===== TABLAS ===== */
+  table{
+    width:100%;border-collapse:collapse;margin:1rem 0;
+    background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;
+    font-size:.92rem;
+  }
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--surface-2);color:var(--accent-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1f2f4d}
+
+  /* ===== ACORDEONES ===== */
+  details{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);margin:.7rem 0;overflow:hidden;
+  }
+  summary{
+    cursor:pointer;padding:.9rem 1.1rem;font-weight:600;
+    list-style:none;display:flex;align-items:center;gap:.6rem;
+    transition:.2s;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::before{
+    content:"▸";color:var(--accent);font-size:1.1rem;transition:.2s;
+  }
+  details[open] summary::before{transform:rotate(90deg)}
+  details[open] summary{background:var(--surface-2);color:var(--accent)}
+  details .content{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+
+  /* ===== DIAGNÓSTICO ===== */
+  .quiz-q{background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-sm);padding:1.1rem;margin:1rem 0}
+  .quiz-q .qtext{font-weight:600;margin-bottom:.7rem}
+  .opts{display:grid;gap:.5rem}
+  .opt{
+    display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;
+    border:1px solid var(--border);border-radius:8px;cursor:pointer;
+    background:var(--bg-2);transition:.2s;font-size:.93rem;
+  }
+  .opt:hover{border-color:var(--accent-2);background:#1c2c48}
+  .opt input{accent-color:var(--accent);cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#0f3a2e}
+  .opt.incorrect{border-color:var(--danger);background:#3a1414}
+  .opt.locked{pointer-events:none;opacity:.85}
+  .fb{margin-top:.6rem;padding:.6rem .8rem;border-radius:8px;
+    font-size:.88rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f3a2e;border:1px solid var(--ok);color:#a7f3d0}
+  .fb.no{background:#3a1414;border:1px solid var(--danger);color:#fecaca}
+  .diag-result{
+    margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);
+    background:var(--surface-2);border:1px solid var(--accent-2);display:none;
+  }
+  .diag-result.show{display:block}
+  .btn{
+    display:inline-block;background:var(--accent);color:#04231c;
+    font-weight:700;padding:.65rem 1.4rem;border-radius:999px;
+    border:none;cursor:pointer;font-size:.95rem;transition:.2s;
+  }
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#04231c}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  /* ===== LABORATORIO ===== */
+  .lab{
+    background:linear-gradient(135deg,#0d1a30,#14243f);
+    border:1px solid var(--accent);border-radius:var(--radius);
+    padding:1.4rem;margin:1.5rem 0;box-shadow:0 0 40px #22d3a622;
+  }
+  .lab-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .lab-head .badge{
+    background:var(--accent);color:#04231c;font-weight:700;
+    padding:.2rem .6rem;border-radius:6px;font-size:.75rem;
+    font-family:var(--mono);
+  }
+  .lab textarea{
+    width:100%;min-height:150px;background:#0a1424;color:#d6e4ff;
+    border:1px solid var(--border);border-radius:8px;padding:.8rem;
+    font-family:var(--mono);font-size:.85rem;resize:vertical;
+  }
+  .lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+  .lab .out{
+    background:#0a1424;border:1px dashed var(--accent-2);border-radius:8px;
+    padding:.8rem;font-family:var(--mono);font-size:.88rem;min-height:2.5rem;
+    color:var(--accent);
+  }
+  .lab .stage{
+    display:flex;justify-content:center;align-items:center;
+    background:#0a1424;border-radius:8px;min-height:220px;margin:.7rem 0;
+    border:1px solid var(--border);overflow:hidden;position:relative;
+  }
+  .sim-box{
+    width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    border-radius:8px;position:relative;
+  }
+  .slider-row{display:flex;align-items:center;gap:.8rem;margin:.4rem 0;font-size:.88rem}
+  .slider-row label{min-width:170px;color:var(--text-soft)}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row output{font-family:var(--mono);color:var(--accent-3);min-width:55px;text-align:right}
+
+  /* ===== PROGRESO ===== */
+  .progress-wrap{
+    position:sticky;top:64px;z-index:90;
+    background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  .progress-inner{max-width:1200px;margin:0 auto;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text-soft)}
+  .progress-bar{flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+
+  /* ===== RÚBRICA ===== */
+  .rubric td:first-child{font-weight:600;color:var(--accent-2)}
+  .rubric .nivel{text-align:center;font-size:.82rem;padding:.5rem}
+  .nivel-exc{background:#0f3a2e;color:#a7f3d0}
+  .nivel-sat{background:#1e3a5f;color:#93c5fd}
+  .nivel-pro{background:#3f3a1e;color:#fde68a}
+  .nivel-ini{background:#3a1414;color:#fecaca}
+
+  /* ===== DIARIO ===== */
+  .diary textarea{
+    width:100%;background:var(--bg-2);color:var(--text);
+    border:1px solid var(--border);border-radius:8px;padding:.7rem;
+    font-family:var(--font);font-size:.93rem;resize:vertical;min-height:70px;
+    margin-bottom:.5rem;
+  }
+  .diary textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .diary label{font-weight:600;display:block;margin-bottom:.25rem;color:var(--accent-2)}
+
+  /* ===== JUEGO FINAL ===== */
+  .game{
+    background:linear-gradient(135deg,#0d1a30,#14243f);
+    border:1px solid var(--accent-3);border-radius:var(--radius);
+    padding:1.6rem;margin:1.5rem 0;box-shadow:0 0 40px #fbbf2422;
+  }
+  .game .game-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .game .game-head h3{margin:0}
+  .game .score{font-family:var(--mono);color:var(--accent-3);font-weight:700}
+  .game .progress-mini{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+  .game .progress-mini div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .game .q{font-size:1.05rem;font-weight:600;margin-bottom:.9rem}
+  .game .opts{display:grid;gap:.55rem}
+  .game .opt{font-size:.95rem}
+  .game .fb{display:none;margin-top:.8rem}
+  .game .fb.show{display:block}
+  .game .final{display:none;text-align:center;padding:1rem}
+  .game .final.show{display:block}
+  .game .final .big{font-size:2.4rem;font-family:var(--mono);color:var(--accent-3);font-weight:700}
+
+  /* ===== FOOTER ===== */
+  footer{
+    border-top:1px solid var(--border);background:#0a1222;
+    padding:2rem 1.2rem;text-align:center;color:var(--text-soft);font-size:.88rem;
+  }
+  footer strong{color:var(--accent)}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:720px){
+    .menu-btn{display:block}
+    nav.main{display:none;flex-direction:column;padding-bottom:1rem}
+    nav.main.open{display:flex}
+    .tema-chip{display:none}
+    .hero{padding:2.2rem 1.2rem}
+    section{padding:2rem 0}
+    h2{font-size:1.4rem}
+    .progress-wrap{top:56px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="site">
+  <div class="bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="tema-chip">Capítulo 10 · Movimiento de personajes y objetos (Pygame)</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <nav class="main" id="mainNav" aria-label="Navegación principal">
+    <a href="#portada">Portada</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#competencia">Competencia</a>
+    <a href="#activacion">Activación</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#laboratorio">Laboratorio</a>
+    <a href="#desafio">Desafío</a>
+    <a href="#evaluacion">Evaluación</a>
+    <a href="#rubrica">Rúbrica</a>
+    <a href="#cierre">Cierre</a>
+    <a href="#docente">Docente</a>
+  </nav>
+</header>
+
+<!-- ===== PROGRESO ===== -->
+<div class="progress-wrap" aria-hidden="true">
+  <div class="progress-inner">
+    <span>Tu recorrido</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ===== 1. PORTADA ===== -->
+<section id="portada">
+  <div class="hero">
+    <span class="kicker">Capítulo 10 · Pygame</span>
+    <h1>Movimiento de personajes y objetos</h1>
+    <p class="frase">Un videojuego cobra vida cuando sus elementos <em>se mueven</em>. Aprende a darles velocidad, dirección, gravedad y propósito.</p>
+    <button class="btn" id="startBtn">Comenzar la aventura →</button>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 160" role="img" aria-label="Ilustración de un personaje que salta sobre una plataforma mientras una moneda se mueve">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#38bdf8"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="130" width="400" height="30" fill="#1a2740"/>
+        <rect x="40" y="100" width="120" height="12" rx="3" fill="#2e405f"/>
+        <rect x="240" y="70" width="120" height="12" rx="3" fill="#2e405f"/>
+        <rect x="90" y="60" width="36" height="40" rx="6" fill="url(#g1)"/>
+        <circle cx="300" cy="50" r="14" fill="url(#g2)"/>
+        <circle cx="300" cy="50" r="6" fill="#fff8dc" opacity=".7"/>
+        <path d="M108 100 Q108 80 108 60" stroke="#22d3a6" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box idea" style="margin-top:1.5rem">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">En Pygame, mover un personaje no es "transportarlo": es <strong>cambiar sus coordenadas</strong> y volver a dibujarlo. El movimiento es una ilusión construida con matemáticas y tiempo.</p>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:1.2rem">
+    <div class="card"><span class="icon">🎯</span><h4>Aprender</h4><p style="margin:0;color:var(--text-soft)">Comprender posición, velocidad, dirección, aceleración y gravedad.</p></div>
+    <div class="card"><span class="icon">🧪</span><h4>Experimentar</h4><p style="margin:0;color:var(--text-soft)">Modificar parámetros y observar cómo cambia el movimiento.</p></div>
+    <div class="card"><span class="icon">🪞</span><h4>Reflexionar</h4><p style="margin:0;color:var(--text-soft)">Analizar errores frecuentes y entender por qué ocurren.</p></div>
+    <div class="card"><span class="icon">🛠️</span><h4>Crear</h4><p style="margin:0;color:var(--text-soft)">Construir un mini proyecto integrador con varios tipos de movimiento.</p></div>
+  </div>
+</section>
+
+<!-- ===== 2. OBJETIVO ===== -->
+<section id="objetivo">
+  <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar los principios del movimiento en videojuegos desarrollados con Pygame —posición, velocidad, dirección, tiempo transcurrido (delta time), aceleración, gravedad y trayectorias— mediante el análisis de ejemplos funcionales y la experimentación con código, para diseñar e implementar movimientos fluidos, controlados y coherentes con las mecánicas de un videojuego, desarrollando al mismo tiempo pensamiento computacional, autonomía en la resolución de problemas y responsabilidad técnica al documentar y depurar las soluciones propias.</p>
+</section>
+
+<!-- ===== 3. COMPETENCIA ===== -->
+<section id="competencia">
+  <h2><span class="num">02</span>Competencia a desarrollar</h2>
+  <div class="card" style="border-left:5px solid var(--accent)">
+    <p style="margin:0"><strong>Diseña, implementa y depura movimientos de personajes y objetos en un videojuego 2D con Pygame</strong>, integrando los conceptos de posición, velocidad, dirección, delta time, aceleración, gravedad y trayectorias, para resolver problemas concretos de desplazamiento, colisión y control dentro de un escenario, evidenciando pensamiento computacional, perseverancia ante el error y uso ético y responsable de los recursos tecnológicos.</p>
+  </div>
+  <div class="grid grid-3" style="margin-top:1rem">
+    <div class="card"><h4>Conceptual</h4><p style="margin:0;color:var(--text-soft)">Diferencia posición, velocidad, dirección y aceleración; comprende el papel de dt.</p></div>
+    <div class="card"><h4>Procedimental</h4><p style="margin:0;color:var(--text-soft)">Programa movimientos horizontales, verticales, diagonales, automáticos, oscilatorios y con gravedad.</p></div>
+    <div class="card"><h4>Actitudinal</h4><p style="margin:0;color:var(--text-soft)">Persevera, documenta, comparte y respeta el trabajo propio y el de sus compañeros.</p></div>
+  </div>
+</section>
+
+<!-- ===== 4. ACTIVACIÓN ===== -->
+<section id="activacion">
+  <h2><span class="num">03</span>Activación de conocimientos previos</h2>
+  <p class="lead">Antes de escribir una sola línea de código, imaginemos una situación cotidiana.</p>
+
+  <div class="card">
+    <h4>La carrera de los taxis amarillos de Quito</h4>
+    <p>En las calles de Quito, los taxis amarillos avanzan, frenan, giran y se detienen. Si observas con atención, te darás cuenta de que su movimiento no es igual en todo momento: al arrancar van lentos, luego toman velocidad, y cuando el semáforo cambia a rojo deben frenar. En una bajada, la gravedad los empuja; en una subida, les cuesta más avanzar.</p>
+    <p>Imagina que un amigo te pide crear un pequeño videojuego donde un taxi amarillo recorre una avenida quiteña, esquiva obstáculos y recoge pasajeros. <strong>¿Qué necesitarías saber para que ese taxi se mueva de forma creíble?</strong></p>
+  </div>
+
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué diferencia hay entre <em>estar</em> en un lugar y <em>moverse</em> hacia un lugar? ¿Cómo le explicarías a alguien que nunca ha programado que una computadora puede "mover" un dibujo en la pantalla?</p>
+  </div>
+
+  <div class="box vida">
+    <span class="tag">EN LA VIDA REAL</span>
+    <p style="margin:0">Cuando juegas en tu celular, el personaje no se mueve "de verdad": la pantalla se redibuja muchas veces por segundo (a eso se le llama <strong>fotogramas por segundo</strong>). Cada vez que se redibuja, el personaje está un poquito más lejos. Eso es exactamente lo que harás en Pygame.</p>
+  </div>
+
+  <h3>Pregunta detonante</h3>
+  <p>Si un personaje se mueve 5 píxeles en cada fotograma y tu computadora dibuja 60 fotogramas por segundo, ¿cuántos píxeles recorre en un segundo? ¿Y si la computadora de tu compañero solo dibuja 30? ¿Debería moverse a la misma velocidad real? Esta pregunta guiará todo el capítulo.</p>
+</section>
+
+<!-- ===== 5. DIAGNÓSTICO ===== -->
+<section id="diagnostico">
+  <h2><span class="num">04</span>Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partes.</p>
+
+  <div id="diagContainer"></div>
+  <div class="diag-result" id="diagResult"></div>
+</section>
+
+<!-- ===== 6. CONTENIDO ===== -->
+<section id="contenido">
+  <h2><span class="num">05</span>Contenido y construcción del conocimiento</h2>
+  <p class="lead">Recorreremos todos los conceptos del capítulo, de los más simples a los más complejos. Abre cada bloque cuando estés listo.</p>
+
+  <!-- 10.1 -->
+  <details open>
+    <summary>10.1 · ¿Cómo funciona el movimiento en un videojuego?</summary>
+    <div class="content">
+      <p>En un videojuego, los elementos visuales <strong>no se desplazan físicamente</strong> por la pantalla. El programa modifica sus coordenadas y vuelve a dibujarlos en una nueva posición. Es como si cada fotograma fuera una fotografía ligeramente distinta: al mostrarlas en rápida sucesión, percibimos movimiento.</p>
+
+      <h4>El personaje como rectángulo</h4>
+      <pre><code>personaje = pygame.Rect(100, 200, 50, 50)</code></pre>
+      <ul>
+        <li>Coordenada X: 100</li>
+        <li>Coordenada Y: 200</li>
+        <li>Ancho: 50 píxeles</li>
+        <li>Alto: 50 píxeles</li>
+      </ul>
+
+      <p>Si queremos desplazarlo hacia la derecha, aumentamos su coordenada X:</p>
+      <pre><code>personaje.x += 5</code></pre>
+      <p>Si ejecutamos esta modificación repetidamente dentro del ciclo principal, el personaje parecerá desplazarse hacia la derecha. De manera similar, modificamos la coordenada Y para producir movimientos verticales:</p>
+      <pre><code>personaje.y -= 5</code></pre>
+
+      <h4>Sistema de coordenadas de Pygame</h4>
+      <p>En Pygame, el eje horizontal aumenta hacia la derecha y el eje vertical <strong>aumenta hacia abajo</strong>. Esto es fundamental para entenderlo todo:</p>
+      <table>
+        <thead><tr><th>Modificación</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Aumentar X</td><td>Movimiento hacia la derecha</td></tr>
+          <tr><td>Disminuir X</td><td>Movimiento hacia la izquierda</td></tr>
+          <tr><td>Aumentar Y</td><td>Movimiento hacia abajo</td></tr>
+          <tr><td>Disminuir Y</td><td>Movimiento hacia arriba</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Muchos estudiantes piensan que "arriba" es Y negativo por costumbre matemática. En Pygame es al revés: <strong>Y aumenta hacia abajo</strong>. Un salto (ir hacia arriba) implica <em>disminuir</em> Y, y por eso la fuerza de salto es negativa.</p>
+      </div>
+
+      <h4>Ejemplo completo: movimiento horizontal automático</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento horizontal")
+reloj = pygame.time.Clock()
+personaje = pygame.Rect(50, 275, 50, 50)
+velocidad = 4
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Movimiento horizontal
+    personaje.x += velocidad
+    # Regresar al inicio cuando salga de la ventana
+    if personaje.left > ANCHO:
+        personaje.right = 0
+    # Dibujar escenario
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(ventana, (50, 220, 120), personaje)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+
+      <h4>Explicación paso a paso</h4>
+      <ol>
+        <li>Se crea un rectángulo que representa al personaje.</li>
+        <li>Se establece una velocidad de desplazamiento.</li>
+        <li>En cada iteración del ciclo se incrementa su coordenada X.</li>
+        <li>Cuando el personaje sale completamente por la derecha, aparece nuevamente por la izquierda.</li>
+        <li>El personaje se dibuja en su nueva posición.</li>
+      </ol>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">El <strong>ciclo principal</strong> (<code>while ejecutando</code>) es el corazón del videojuego. Todo lo que "ocurre" ocurre dentro de él, muchas veces por segundo.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Si tu personaje no se mueve como esperabas, no te frustres: revisa <em>dónde</em> estás actualizando la posición y <em>cuándo</em> estás dibujando. El 90% de los errores de movimiento están ahí.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.2 -->
+  <details>
+    <summary>10.2 · Posición, velocidad y dirección</summary>
+    <div class="content">
+      <p>Para comprender mejor el movimiento, es necesario distinguir tres conceptos fundamentales que suelen confundirse.</p>
+
+      <h3>10.2.1 · Posición</h3>
+      <p>La posición indica <strong>dónde</strong> se encuentra un elemento dentro del escenario. En Pygame se representa con dos coordenadas:</p>
+      <pre><code>x = 100
+y = 200</code></pre>
+      <p>También puede almacenarse mediante <code>pygame.Vector2</code>, que permite trabajar cómodamente con vectores:</p>
+      <pre><code>posicion = pygame.Vector2(100, 200)</code></pre>
+      <p>Esta herramienta resulta especialmente útil para movimientos en dos dimensiones.</p>
+
+      <h3>10.2.2 · Velocidad</h3>
+      <p>La velocidad representa <strong>cuánto cambia la posición</strong> durante un intervalo de tiempo. En los videojuegos suele expresarse en <strong>píxeles por segundo</strong>.</p>
+      <pre><code>velocidad = 200</code></pre>
+      <p>Significa que el objeto recorrerá 200 píxeles en un segundo si mantiene esa velocidad constante. Con un vector de velocidad, se almacenan dos componentes:</p>
+      <pre><code>velocidad = pygame.Vector2(200, 0)</code></pre>
+      <ul>
+        <li>Componente X: 200</li>
+        <li>Componente Y: 0</li>
+        <li>El objeto se desplaza horizontalmente hacia la derecha.</li>
+      </ul>
+      <pre><code>velocidad = pygame.Vector2(0, -150)</code></pre>
+      <p>El objeto se desplazará hacia arriba a 150 píxeles por segundo.</p>
+
+      <h3>10.2.3 · Dirección</h3>
+      <p>La dirección indica <strong>hacia dónde</strong> se mueve un elemento. Puede representarse mediante un vector:</p>
+      <pre><code>direccion = pygame.Vector2(1, 0)</code></pre>
+      <table>
+        <thead><tr><th>Vector</th><th>Dirección</th></tr></thead>
+        <tbody>
+          <tr><td>(1, 0)</td><td>Derecha</td></tr>
+          <tr><td>(-1, 0)</td><td>Izquierda</td></tr>
+          <tr><td>(0, -1)</td><td>Arriba</td></tr>
+          <tr><td>(0, 1)</td><td>Abajo</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box vida">
+        <span class="tag">EN LA VIDA REAL</span>
+        <p style="margin:0">Piensa en un bus de la cooperativa que viaja de Quito a Ambato. La <strong>posición</strong> es el kilómetro donde está; la <strong>velocidad</strong>, a cuántos km/h avanza; la <strong>dirección</strong>, hacia dónde va. Si el bus acelera, la velocidad cambia pero la dirección puede seguir igual.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Dirección y velocidad están relacionadas, pero no son lo mismo. Un objeto puede mantener la misma dirección y aumentar o disminuir su velocidad. Confundirlas provoca errores al calcular rebotes o persecuciones.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">Si un personaje se mueve con velocidad <code>(150, 0)</code>, ¿está más rápido o más lento que uno con velocidad <code>(200, 0)</code>? ¿Y que uno con velocidad <code>(100, 100)</code>? (Pista: calcula la longitud del vector).</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.3 -->
+  <details>
+    <summary>10.3 · Movimiento mediante vectores</summary>
+    <div class="content">
+      <p>Pygame dispone de la clase <code>pygame.Vector2</code>, que facilita los cálculos de movimiento en dos dimensiones. Un vector puede representar:</p>
+      <ul>
+        <li>La posición de un personaje.</li>
+        <li>Su velocidad.</li>
+        <li>La dirección de desplazamiento.</li>
+        <li>La aceleración aplicada sobre él.</li>
+      </ul>
+
+      <pre><code>posicion = pygame.Vector2(100, 200)
+velocidad = pygame.Vector2(150, 0)</code></pre>
+      <p>Para actualizar la posición sumamos la velocidad multiplicada por el tiempo transcurrido:</p>
+      <pre><code>posicion += velocidad * dt</code></pre>
+      <p>La variable <code>dt</code> representa el tiempo transcurrido en segundos desde la actualización anterior. Esta técnica permite calcular el desplazamiento según el tiempo real transcurrido, no según cuántos fotogramas hayan pasado.</p>
+
+      <h4>Ejemplo 2: movimiento con pygame.Vector2</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento con vectores")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(100, 300)
+velocidad = pygame.Vector2(180, 0)
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Actualizar posición
+    posicion += velocidad * dt
+    # Reiniciar posición al salir
+    if posicion.x > ANCHO + 25:
+        posicion.x = -25
+    # Dibujar escenario
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (255, 200, 50),
+        (round(posicion.x), round(posicion.y)),
+        25
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <h4>Análisis del ejemplo</h4>
+      <ul>
+        <li><code>pygame.Vector2</code> permite almacenar posiciones y velocidades.</li>
+        <li><code>reloj.tick(60)</code> controla la frecuencia de actualización.</li>
+        <li>La división entre 1000 convierte milisegundos en segundos.</li>
+        <li><code>velocidad * dt</code> calcula cuánto debe desplazarse el objeto durante ese intervalo.</li>
+        <li>El círculo se dibuja utilizando las coordenadas actualizadas.</li>
+      </ul>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0"><strong>Ventaja:</strong> si el rendimiento del videojuego cambia ligeramente, el desplazamiento seguirá dependiendo del tiempo transcurrido y no únicamente del número de fotogramas.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">Los vectores se usan en muchas áreas: gráficos por computadora, física de videojuegos, inteligencia artificial (dirección hacia un objetivo), robótica y hasta en aplicaciones de mapas que calculan rutas. Dominar <code>Vector2</code> te abre la puerta a todas ellas.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.4 -->
+  <details>
+    <summary>10.4 · Movimiento horizontal y vertical</summary>
+    <div class="content">
+      <p>Los personajes pueden desplazarse en dos direcciones principales: horizontal y vertical. El movimiento horizontal modifica la coordenada X, mientras que el vertical modifica la coordenada Y.</p>
+      <p>En un videojuego de plataformas:</p>
+      <ul>
+        <li>El movimiento horizontal permite caminar.</li>
+        <li>El movimiento vertical permite saltar y caer.</li>
+        <li>La combinación de ambos permite recorrer diferentes partes del escenario.</li>
+      </ul>
+
+      <h3>10.4.1 · Movimiento horizontal</h3>
+      <pre><code>posicion.x += velocidad_x * dt   # derecha
+posicion.x -= velocidad_x * dt   # izquierda</code></pre>
+
+      <h3>10.4.2 · Movimiento vertical</h3>
+      <pre><code>posicion.y += velocidad_y * dt   # abajo
+posicion.y -= velocidad_y * dt   # arriba</code></pre>
+
+      <h4>Ejemplo 3: movimiento en cuatro direcciones</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento en cuatro direcciones")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(400, 300)
+velocidad = 250
+radio = 25
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    teclas = pygame.key.get_pressed()
+    movimiento = pygame.Vector2(0, 0)
+    if teclas[pygame.K_LEFT]:
+        movimiento.x -= 1
+    if teclas[pygame.K_RIGHT]:
+        movimiento.x += 1
+    if teclas[pygame.K_UP]:
+        movimiento.y -= 1
+    if teclas[pygame.K_DOWN]:
+        movimiento.y += 1
+    # Evitar que el movimiento diagonal sea más rápido
+    if movimiento.length_squared() > 0:
+        movimiento = movimiento.normalize()
+    # Actualizar posición
+    posicion += movimiento * velocidad * dt
+    # Limitar el movimiento
+    posicion.x = max(radio, min(ANCHO - radio, posicion.x))
+    posicion.y = max(radio, min(ALTO - radio, posicion.y))
+    # Dibujar
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (70, 220, 130),
+        (round(posicion.x), round(posicion.y)),
+        radio
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Movimiento diagonal más rápido:</strong> cuando se presionan dos teclas simultáneamente, se produce un movimiento diagonal. Si no se corrige, el desplazamiento diagonal puede ser más rápido que el horizontal o vertical. Para evitarlo, se utiliza <code>movimiento = movimiento.normalize()</code>. La normalización conserva la dirección del vector pero ajusta su longitud a uno, logrando velocidad uniforme en todas las direcciones.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Mentalmente: si no normalizaras el vector diagonal, ¿cuántas veces más rápido sería el movimiento diagonal que el horizontal? (Pista: longitud de (1,1) es √2 ≈ 1.414).</p>
+      </div>
+
+      <h3>Preguntas de análisis</h3>
+      <ol>
+        <li>¿Por qué es necesario limitar la posición con <code>max</code> y <code>min</code>?</li>
+        <li>¿Qué ocurriría si no se normalizara el vector de movimiento?</li>
+        <li>¿Cómo modificarías el código para que el movimiento sea más lento?</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- 10.5 -->
+  <details>
+    <summary>10.5 · Movimiento independiente de los fotogramas (delta time)</summary>
+    <div class="content">
+      <p>Uno de los aspectos más importantes al desarrollar videojuegos es evitar que la velocidad de los personajes dependa directamente del rendimiento del equipo.</p>
+      <p>Supongamos que un personaje se desplaza cinco píxeles en cada fotograma:</p>
+      <pre><code>personaje.x += 5</code></pre>
+      <ul>
+        <li>Si el videojuego funciona a 60 FPS, recorrerá aproximadamente 300 píxeles en un segundo.</li>
+        <li>Si funciona a 30 FPS, recorrerá aproximadamente 150 píxeles en ese mismo tiempo.</li>
+      </ul>
+      <p>Esto provoca que el personaje se mueva más rápido en algunos equipos que en otros. Para solucionarlo se utiliza el <strong>delta time</strong> (dt).</p>
+
+      <h3>10.5.1 · ¿Qué es delta time?</h3>
+      <p><code>dt</code> representa el tiempo transcurrido desde la última actualización del videojuego:</p>
+      <pre><code>dt = reloj.tick(60) / 1000</code></pre>
+      <p>El método <code>tick(60)</code> devuelve el tiempo transcurrido en milisegundos. Al dividir entre 1000, obtenemos segundos.</p>
+      <table>
+        <thead><tr><th>Tiempo transcurrido</th><th>Valor de dt</th></tr></thead>
+        <tbody>
+          <tr><td>16 milisegundos</td><td>0.016 s</td></tr>
+          <tr><td>20 milisegundos</td><td>0.020 s</td></tr>
+          <tr><td>33 milisegundos</td><td>0.033 s</td></tr>
+          <tr><td>50 milisegundos</td><td>0.050 s</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Fórmula del desplazamiento</h4>
+      <pre><code>desplazamiento = velocidad × dt</code></pre>
+      <p>Si un personaje tiene velocidad de 200 píxeles por segundo y transcurren 0.02 segundos:</p>
+      <pre><code>200 × 0.02 = 4 píxeles</code></pre>
+      <p>Por tanto, el personaje deberá desplazarse cuatro píxeles durante esa actualización.</p>
+
+      <h4>Comparación</h4>
+      <pre><code># Movimiento por fotogramas (depende del rendimiento)
+personaje.x += 5
+
+# Movimiento por tiempo (recomendado)
+personaje.x += velocidad * dt</code></pre>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">La segunda alternativa es recomendable cuando se necesita un comportamiento más uniforme entre equipos. <strong>Utiliza velocidades expresadas en píxeles por segundo y actualiza las posiciones con dt.</strong></p>
+      </div>
+
+      <div class="box vida">
+        <span class="tag">EN LA VIDA REAL</span>
+        <p style="margin:0">Es como calcular la distancia que recorre un carro: si sabes que va a 60 km/h, en media hora recorre 30 km, sin importar cuántas veces mires el reloj. <code>dt</code> es el "cuánto tiempo pasó" entre una mirada y otra.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">Si tu computadora es lenta y dibuja solo 20 FPS, pero usas <code>dt</code> correctamente, ¿tu personaje se moverá más lento que en una computadora rápida? Explica tu respuesta.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.6 -->
+  <details>
+    <summary>10.6 · Movimiento con aceleración y desaceleración</summary>
+    <div class="content">
+      <p>En muchos videojuegos, los personajes no alcanzan su velocidad máxima de manera instantánea. Un vehículo puede comenzar lentamente y aumentar progresivamente su velocidad; cuando el jugador deja de acelerar, puede continuar desplazándose durante un tiempo hasta detenerse.</p>
+      <p>Para representar este comportamiento se utiliza la <strong>aceleración</strong>: indica cuánto cambia la velocidad durante un intervalo de tiempo.</p>
+
+      <h4>Relación matemática</h4>
+      <pre><code>a = Δv / Δt</code></pre>
+      <ul>
+        <li><strong>a</strong>: aceleración.</li>
+        <li><strong>Δv</strong>: cambio de velocidad.</li>
+        <li><strong>Δt</strong>: tiempo transcurrido.</li>
+      </ul>
+      <p>En un videojuego, la velocidad se actualiza mediante:</p>
+      <pre><code>v_nueva = v_anterior + a × dt</code></pre>
+      <p>Y la posición mediante:</p>
+      <pre><code>x_nueva = x_anterior + v × dt</code></pre>
+
+      <h4>Ejemplo 5: personaje con aceleración</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aceleración y desaceleración")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(100, 275)
+velocidad = 0.0
+aceleracion = 300
+frenado = 400
+velocidad_maxima = 350
+ancho = 50
+alto = 50
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]:
+        velocidad += aceleracion * dt
+    else:
+        velocidad -= frenado * dt
+    # Limitar velocidad
+    velocidad = max(0, min(velocidad, velocidad_maxima))
+    # Actualizar posición
+    posicion.x += velocidad * dt
+    # Limitar el escenario
+    if posicion.x + ancho > ANCHO:
+        posicion.x = ANCHO - ancho
+        velocidad = 0
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(
+        ventana,
+        (70, 200, 240),
+        (round(posicion.x), round(posicion.y), ancho, alto)
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <p><strong>Resultado esperado:</strong> el rectángulo comienza a moverse lentamente, aumenta su velocidad mientras se mantiene presionada la flecha derecha y desacelera cuando se suelta.</p>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Modifica los valores de <code>aceleracion</code>, <code>frenado</code> y <code>velocidad_maxima</code>. Observa cómo cambia el comportamiento del personaje. ¿Puedes hacer que se sienta como un auto deportivo? ¿Y como un camión pesado?</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">La aceleración es una excelente forma de "dar personalidad" a un personaje. Un personaje con aceleración alta se siente ágil; uno con frenado bajo se siente pesado. Los videojuegos profesionales ajustan estos valores con mucho cuidado.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.7 -->
+  <details>
+    <summary>10.7 · Movimiento vertical: salto y gravedad</summary>
+    <div class="content">
+      <p>En los videojuegos de plataformas, los personajes pueden saltar y caer. Para representar este comportamiento se utiliza un modelo sencillo de gravedad. La gravedad es una aceleración que provoca que el personaje aumente progresivamente su velocidad hacia abajo.</p>
+      <p>En Pygame, como la coordenada Y aumenta hacia abajo, la gravedad tendrá un valor <strong>positivo</strong>.</p>
+
+      <pre><code>velocidad_y = 0
+gravedad = 900</code></pre>
+      <p>La velocidad vertical se actualiza mediante:</p>
+      <pre><code>v_y = v_y + g × dt</code></pre>
+      <p>Después, la posición vertical se modifica:</p>
+      <pre><code>y = y + v_y × dt</code></pre>
+      <p>Cuando el personaje salta, se le asigna una velocidad inicial <strong>negativa</strong>:</p>
+      <pre><code>velocidad_y = -450</code></pre>
+      <p>Esto provoca que el personaje comience a desplazarse hacia arriba. Posteriormente, la gravedad reduce su velocidad ascendente, detiene momentáneamente el ascenso y provoca la caída.</p>
+
+      <h3>10.7.1 · Etapas de un salto</h3>
+      <ol>
+        <li><strong>Ascenso:</strong> el personaje se mueve hacia arriba mientras su velocidad vertical es negativa.</li>
+        <li><strong>Punto más alto:</strong> la velocidad vertical se aproxima a cero.</li>
+        <li><strong>Descenso:</strong> la gravedad hace que la velocidad vertical sea positiva y el personaje caiga.</li>
+      </ol>
+
+      <h4>Ejemplo 6: crear un personaje que salta</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Salto y gravedad")
+reloj = pygame.time.Clock()
+suelo_y = 500
+posicion = pygame.Vector2(100, suelo_y - 50)
+velocidad_y = 0.0
+gravedad = 1000
+fuerza_salto = -450
+ancho = 50
+alto = 50
+en_suelo = True
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and en_suelo:
+                velocidad_y = fuerza_salto
+                en_suelo = False
+    # Aplicar gravedad
+    velocidad_y += gravedad * dt
+    # Actualizar posición vertical
+    posicion.y += velocidad_y * dt
+    # Comprobar contacto con el suelo
+    if posicion.y + alto >= suelo_y:
+        posicion.y = suelo_y - alto
+        velocidad_y = 0
+        en_suelo = True
+    ventana.fill((35, 55, 85))
+    # Dibujar suelo
+    pygame.draw.rect(
+        ventana,
+        (70, 170, 90),
+        (0, suelo_y, ANCHO, ALTO - suelo_y)
+    )
+    # Dibujar personaje
+    pygame.draw.rect(
+        ventana,
+        (255, 200, 50),
+        (100, round(posicion.y), ancho, alto)
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ul>
+        <li><code>velocidad_y</code> representa la velocidad vertical.</li>
+        <li><code>gravedad</code> determina cuánto aumenta esa velocidad.</li>
+        <li>La barra espaciadora inicia el salto.</li>
+        <li><code>en_suelo</code> evita que el personaje salte repetidamente mientras está en el aire.</li>
+        <li>Cuando el personaje llega al suelo, se corrige su posición y se detiene la caída.</li>
+      </ul>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Este ejemplo representa un salto sencillo sobre un suelo horizontal. En un videojuego de plataformas más completo será necesario detectar también el contacto con las plataformas y otros obstáculos.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Qué ocurriría si <code>fuerza_salto</code> fuera positiva? ¿Y si <code>gravedad</code> fuera negativa? Prueba mentalmente y luego en el laboratorio.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">La gravedad también se usa en simulaciones de física, animaciones de partículas (explosiones, chorros de agua) y en el diseño de vehículos o deportes en videojuegos. Es un concepto transversal.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.8 -->
+  <details>
+    <summary>10.8 · Movimiento automático de objetos</summary>
+    <div class="content">
+      <p>No todos los objetos de un videojuego necesitan ser controlados por el jugador. Algunos elementos se desplazan automáticamente, como:</p>
+      <ul>
+        <li>Monedas animadas.</li>
+        <li>Enemigos.</li>
+        <li>Nubes.</li>
+        <li>Proyectiles.</li>
+        <li>Obstáculos móviles.</li>
+        <li>Objetos decorativos.</li>
+      </ul>
+      <p>Para conseguirlo, se actualiza su posición dentro del ciclo principal sin depender directamente de una entrada del jugador.</p>
+
+      <h4>Ejemplo 7: objeto que se desplaza de izquierda a derecha</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Objeto en movimiento")
+reloj = pygame.time.Clock()
+objeto = pygame.Rect(100, 250, 60, 60)
+velocidad = 220
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    objeto.x += round(velocidad * dt)
+    if objeto.left > ANCHO:
+        objeto.right = 0
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(ventana, (240, 100, 80), objeto)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Observación técnica:</strong> cuando se utilizan rectángulos enteros para representar posiciones, los desplazamientos pequeños pueden perder precisión si se redondean en cada fotograma. Para movimientos más precisos es preferible conservar una posición decimal mediante <code>pygame.Vector2</code> y actualizar el rectángulo utilizado para dibujar o detectar colisiones.</p>
+      </div>
+
+      <h4>Ejemplo 8: objeto que rebota en los bordes</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento con rebote")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(100, 300)
+velocidad = pygame.Vector2(250, 0)
+radio = 25
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    posicion += velocidad * dt
+    # Rebote horizontal
+    if posicion.x + radio >= ANCHO:
+        posicion.x = ANCHO - radio
+        velocidad.x *= -1
+    elif posicion.x - radio <= 0:
+        posicion.x = radio
+        velocidad.x *= -1
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (255, 190, 50),
+        (round(posicion.x), round(posicion.y)),
+        radio
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <p><strong>Resultado esperado:</strong> el círculo se desplaza horizontalmente y cambia de dirección al tocar los extremos de la ventana.</p>
+      <p>La instrucción:</p>
+      <pre><code>velocidad.x *= -1</code></pre>
+      <p>invierte la dirección horizontal del movimiento sin modificar la magnitud de la velocidad.</p>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">¿Cómo modificarías el ejemplo 8 para que el círculo también rebote verticalmente? Pista: necesitas una velocidad en Y y comprobar los límites superior e inferior.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.9 -->
+  <details>
+    <summary>10.9 · Movimiento oscilatorio</summary>
+    <div class="content">
+      <p>El movimiento oscilatorio es aquel en el que un objeto se desplaza repetidamente entre dos posiciones. Puede utilizarse para representar:</p>
+      <ul>
+        <li>Plataformas móviles.</li>
+        <li>Enemigos que patrullan una zona.</li>
+        <li>Objetos decorativos.</li>
+        <li>Luces intermitentes.</li>
+        <li>Elementos que suben y bajan.</li>
+      </ul>
+      <p>Una forma sencilla de conseguirlo consiste en utilizar una posición y una dirección. Cuando el objeto llega a uno de los extremos, cambia el sentido del desplazamiento.</p>
+
+      <h4>Ejemplo 9: plataforma que sube y baja</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento oscilatorio")
+reloj = pygame.time.Clock()
+plataforma = pygame.Rect(300, 150, 180, 25)
+velocidad = 180
+direccion = 1
+limite_superior = 100
+limite_inferior = 400
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    plataforma.y += round(velocidad * direccion * dt)
+    if plataforma.top <= limite_superior:
+        plataforma.top = limite_superior
+        direccion = 1
+    elif plataforma.bottom >= limite_inferior:
+        plataforma.bottom = limite_inferior
+        direccion = -1
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(ventana, (70, 210, 130), plataforma)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <h4>Explicación</h4>
+      <ul>
+        <li><code>direccion = 1</code> indica movimiento hacia abajo.</li>
+        <li><code>direccion = -1</code> indica movimiento hacia arriba.</li>
+        <li>La posición de la plataforma se modifica en cada actualización.</li>
+        <li>Al alcanzar uno de los límites, se invierte la dirección.</li>
+      </ul>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Modifica los límites y la velocidad para observar cómo cambia el movimiento. ¿Puedes hacer que la plataforma se mueva más despacio y con un recorrido más amplio?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.10 -->
+  <details>
+    <summary>10.10 · Movimiento de enemigos</summary>
+    <div class="content">
+      <p>En muchos videojuegos, los enemigos se desplazan automáticamente por el escenario. Pueden patrullar una zona, acercarse al jugador o seguir trayectorias predeterminadas. Una técnica sencilla consiste en hacer que un enemigo se mueva entre dos puntos.</p>
+
+      <h4>Ejemplo 10: enemigo que patrulla una zona</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Enemigo patrullando")
+reloj = pygame.time.Clock()
+enemigo = pygame.Rect(100, 400, 50, 50)
+velocidad = 200
+direccion = 1
+limite_izquierdo = 100
+limite_derecho = 650
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Actualizar movimiento
+    enemigo.x += round(velocidad * direccion * dt)
+    # Cambiar dirección al alcanzar los límites
+    if enemigo.right >= limite_derecho:
+        enemigo.right = limite_derecho
+        direccion = -1
+    elif enemigo.left <= limite_izquierdo:
+        enemigo.left = limite_izquierdo
+        direccion = 1
+    ventana.fill((25, 35, 60))
+    # Dibujar zona de patrullaje
+    pygame.draw.line(
+        ventana,
+        (150, 150, 170),
+        (limite_izquierdo, 470),
+        (limite_derecho, 470),
+        2
+    )
+    # Dibujar enemigo
+    pygame.draw.rect(ventana, (230, 70, 70), enemigo)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <p><strong>Resultado esperado:</strong> el enemigo se desplaza entre dos límites y cambia de dirección cuando llega a cualquiera de ellos. Este comportamiento puede utilizarse para crear obstáculos dinámicos que el jugador deba evitar.</p>
+    </div>
+  </details>
+
+  <!-- 10.11 -->
+  <details>
+    <summary>10.11 · Movimiento hacia un objetivo</summary>
+    <div class="content">
+      <p>En algunos videojuegos, los personajes y enemigos necesitan desplazarse hacia un punto determinado. Por ejemplo:</p>
+      <ul>
+        <li>Un enemigo persigue al jugador.</li>
+        <li>Un proyectil se dirige hacia el cursor.</li>
+        <li>Un personaje camina hacia una posición seleccionada.</li>
+        <li>Un objeto se mueve hacia un punto de recolección.</li>
+      </ul>
+      <p>Para lograrlo, se calcula la dirección entre la posición actual y el objetivo. Si se utilizan vectores, el procedimiento resulta sencillo:</p>
+      <pre><code>direccion = objetivo - posicion
+direccion = direccion.normalize()</code></pre>
+      <p>Después se actualiza la posición:</p>
+      <pre><code>posicion += direccion * velocidad * dt</code></pre>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Es importante comprobar que la distancia al objetivo sea mayor que cero antes de normalizar el vector, porque <strong>no se puede obtener una dirección normalizada de un vector nulo</strong>.</p>
+      </div>
+
+      <h4>Ejemplo 11: un objeto que persigue al ratón</h4>
+      <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Movimiento hacia un objetivo")
+reloj = pygame.time.Clock()
+posicion = pygame.Vector2(400, 300)
+velocidad = 200
+radio = 20
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # Obtener posición del ratón
+    objetivo = pygame.Vector2(pygame.mouse.get_pos())
+    # Calcular dirección
+    direccion = objetivo - posicion
+    distancia = direccion.length()
+    if distancia > 3:
+        direccion = direccion.normalize()
+        desplazamiento = velocidad * dt
+        # Evitar sobrepasar el objetivo
+        desplazamiento = min(desplazamiento, distancia)
+        posicion += direccion * desplazamiento
+    ventana.fill((25, 35, 60))
+    pygame.draw.circle(
+        ventana,
+        (60, 220, 130),
+        (round(posicion.x), round(posicion.y)),
+        radio
+    )
+    pygame.display.flip()
+pygame.quit()</code></pre>
+
+      <p><strong>Resultado esperado:</strong> el círculo verde se desplaza hacia la posición del ratón. Cuando llega al objetivo, se detiene.</p>
+      <p><strong>Aplicación práctica:</strong> este procedimiento puede utilizarse para crear enemigos que persiguen al jugador o personajes que se desplazan hacia puntos seleccionados.</p>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Observa cómo <code>min(desplazamiento, distancia)</code> evita que el objeto "vibre" alrededor del objetivo. Este tipo de detalles marca la diferencia entre un movimiento tosco y uno profesional.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.12 -->
+  <details>
+    <summary>10.12 · Organización del movimiento dentro del ciclo principal</summary>
+    <div class="content">
+      <p>En un videojuego completo pueden existir varios elementos que se mueven al mismo tiempo:</p>
+      <ul>
+        <li>El personaje principal.</li>
+        <li>Los enemigos.</li>
+        <li>Los proyectiles.</li>
+        <li>Los objetos coleccionables.</li>
+        <li>Las plataformas móviles.</li>
+        <li>Los elementos decorativos.</li>
+      </ul>
+      <p>Para mantener el código organizado, es conveniente separar el procesamiento de entradas, la actualización de posiciones y el dibujo de los elementos. Una estructura general sería:</p>
+      <pre><code>while ejecutando:
+    dt = reloj.tick(60) / 1000
+    # 1. Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    # 2. Leer controles
+    teclas = pygame.key.get_pressed()
+    # 3. Actualizar movimiento del personaje
+    # posicion_personaje += velocidad_personaje * dt
+    # 4. Actualizar movimiento de enemigos
+    # posicion_enemigo += velocidad_enemigo * dt
+    # 5. Actualizar proyectiles
+    # posicion_proyectil += velocidad_proyectil * dt
+    # 6. Dibujar escenario
+    ventana.fill((25, 35, 60))
+    # 7. Dibujar personajes y objetos
+    # 8. Actualizar pantalla
+    pygame.display.flip()</code></pre>
+      <p>Esta organización permite comprender mejor el funcionamiento del videojuego y facilita la incorporación de nuevos elementos.</p>
+
+      <h3>10.12.1 · Separar la posición visual de la zona de colisión</h3>
+      <p>Cuando se trabaja con movimientos precisos, es recomendable conservar la posición real del objeto mediante valores decimales y utilizar un rectángulo para representar su zona de colisión:</p>
+      <pre><code>posicion = pygame.Vector2(100, 200)
+velocidad = pygame.Vector2(150, 0)
+rectangulo = pygame.Rect(100, 200, 50, 50)</code></pre>
+      <p>En cada actualización:</p>
+      <pre><code>posicion += velocidad * dt
+rectangulo.topleft = (
+    round(posicion.x),
+    round(posicion.y)
+)</code></pre>
+      <p>De esta manera:</p>
+      <ul>
+        <li><code>posicion</code> conserva los valores decimales.</li>
+        <li><code>velocidad</code> controla el desplazamiento.</li>
+        <li><code>rectangulo</code> representa el área utilizada para dibujar y detectar colisiones.</li>
+      </ul>
+      <p>Esta separación evita perder pequeños desplazamientos cuando se utilizan coordenadas enteras.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Separar <strong>posición lógica</strong> (decimal, precisa) de <strong>posición visual</strong> (entera, para dibujar) es una práctica profesional que previene errores sutiles.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.13 -->
+  <details>
+    <summary>10.13 · Errores frecuentes al implementar movimientos</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Error</th><th>Consecuencia</th><th>Solución</th></tr></thead>
+        <tbody>
+          <tr><td>Modificar la posición sin controlar el tiempo</td><td>El movimiento depende del rendimiento del equipo.</td><td>Utilizar <code>dt</code>.</td></tr>
+          <tr><td>No limitar la velocidad</td><td>El personaje puede desplazarse demasiado rápido.</td><td>Establecer una velocidad máxima.</td></tr>
+          <tr><td>No controlar los límites</td><td>El objeto puede salir del escenario.</td><td>Comprobar sus coordenadas y dimensiones.</td></tr>
+          <tr><td>Normalizar un vector nulo</td><td>Se produce un problema al calcular la dirección.</td><td>Comprobar su longitud antes de normalizar.</td></tr>
+          <tr><td>Redondear cada desplazamiento pequeño</td><td>El objeto puede avanzar lentamente o quedarse inmóvil.</td><td>Conservar una posición decimal.</td></tr>
+          <tr><td>No actualizar la posición antes de dibujar</td><td>El movimiento puede parecer detenido.</td><td>Actualizar y después dibujar.</td></tr>
+          <tr><td>Aplicar gravedad sin controlar el suelo</td><td>El personaje puede atravesar el escenario.</td><td>Corregir su posición y velocidad al aterrizar.</td></tr>
+          <tr><td>Invertir la dirección sin corregir la posición</td><td>El objeto puede quedarse atrapado en el borde.</td><td>Ajustar su posición al límite antes de invertir la velocidad.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Guarda esta tabla. Antes de entregar cualquier proyecto de videojuego, revísala una por una: la mayoría de los "bugs invisibles" aparecen aquí.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Cada error de esta tabla es una oportunidad de aprendizaje. Los programadores experimentados no evitan los errores: los reconocen rápido y los corrigen con método.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 10.14 -->
+  <details>
+    <summary>10.14 · Proyecto integrador (vista previa)</summary>
+    <div class="content">
+      <p>En el proyecto integrador construirás un pequeño escenario donde un personaje podrá caminar, saltar y recoger monedas mientras evita un enemigo que patrulla una zona. Integrará los principales tipos de movimiento estudiados.</p>
+      <p><strong>Características del videojuego:</strong></p>
+      <ul>
+        <li>Un personaje controlado mediante el teclado.</li>
+        <li>Movimiento horizontal con las flechas.</li>
+        <li>Salto con la barra espaciadora.</li>
+        <li>Gravedad para simular la caída.</li>
+        <li>Una plataforma horizontal.</li>
+        <li>Una moneda que se mueve de un lado a otro.</li>
+        <li>Un enemigo que patrulla el escenario.</li>
+        <li>Un contador de monedas.</li>
+      </ul>
+      <p>El código completo se presenta en la sección <a href="#desafio">Desafío integrador</a>.</p>
+    </div>
+  </details>
+
+</section>
+
+<!-- ===== 7. LABORATORIO PRÁCTICO ===== -->
+<section id="laboratorio">
+  <h2><span class="num">06</span>Laboratorio práctico de experimentación</h2>
+  <p class="lead">Modifica los parámetros y observa el movimiento en tiempo real. No hay respuestas incorrectas: experimenta, compara y reflexiona.</p>
+
+  <!-- Simulador de movimiento -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">SIMULADOR</span>
+      <h3 style="margin:0">Movimiento, aceleración y gravedad</h3>
+    </div>
+    <p>Este simulador reproduce en el navegador los conceptos del capítulo. Ajusta los controles y observa cómo cambia el comportamiento.</p>
+
+    <div class="stage" id="simStage">
+      <div class="sim-box" id="simBox"></div>
+    </div>
+
+    <div class="slider-row">
+      <label for="simVel">Velocidad (px/s):</label>
+      <input type="range" id="simVel" min="0" max="400" value="200" step="10">
+      <output id="simVelOut">200</output>
+    </div>
+    <div class="slider-row">
+      <label for="simAcc">Aceleración (px/s²):</label>
+      <input type="range" id="simAcc" min="0" max="600" value="0" step="20">
+      <output id="simAccOut">0</output>
+    </div>
+    <div class="slider-row">
+      <label for="simGrav">Gravedad (px/s²):</label>
+      <input type="range" id="simGrav" min="0" max="1500" value="0" step="50">
+      <output id="simGravOut">0</output>
+    </div>
+    <div class="slider-row">
+      <label for="simDt">Delta time (dt):</label>
+      <input type="range" id="simDt" min="0.01" max="0.05" value="0.016" step="0.002">
+      <output id="simDtOut">0.016</output>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="simPlay">▶ Iniciar</button>
+      <button class="btn ghost" id="simReset">↺ Reiniciar</button>
+    </div>
+    <div class="out" id="simOut">Listo. Presiona «Iniciar» para ver el movimiento.</div>
+
+    <details style="margin-top:1rem">
+      <summary>Instrucciones y preguntas de análisis</summary>
+      <div class="content">
+        <p><strong>Propósito:</strong> comparar visualmente el efecto de la velocidad, la aceleración, la gravedad y el delta time sobre el movimiento de un objeto.</p>
+        <ol>
+          <li>Deja la aceleración y la gravedad en 0. Inicia y observa el movimiento con velocidad 200. Luego cambia a 400. ¿Qué cambia?</li>
+          <li>Sube la aceleración a 300. ¿Cómo evoluciona la velocidad? ¿Se parece a un auto arrancando?</li>
+          <li>Sube la gravedad a 900 y pon la aceleración en 0. ¿Qué ocurre con el objeto?</li>
+          <li>Cambia el valor de <code>dt</code> y observa la fluidez. ¿Por qué importa el delta time?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- Laboratorio de código -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">CÓDIGO</span>
+      <h3 style="margin:0">Laboratorio de experimentación con código</h3>
+    </div>
+    <p>Edita el código y presiona «Ejecutar». Se mostrará el resultado de una operación sencilla sobre los valores que definas. (Este laboratorio es seguro: no ejecuta código arbitrario; solo evalúa las variables numéricas que declares).</p>
+
+    <div class="code-label">PYTHON (simulado)</div>
+    <textarea id="codeInput" spellcheck="false">velocidad = 200
+dt = 0.02
+desplazamiento = velocidad * dt
+print("Desplazamiento en un fotograma:", desplazamiento, "px")</textarea>
+
+    <div class="controls">
+      <button class="btn" id="runCode">▶ Ejecutar</button>
+      <button class="btn ghost" id="resetCode">↺ Restablecer</button>
+    </div>
+    <div class="out" id="codeOut">Salida del programa…</div>
+
+    <details style="margin-top:1rem">
+      <summary>¿Qué puedo probar aquí?</summary>
+      <div class="content">
+        <p>Este laboratorio reconoce líneas con la forma <code>variable = número</code> o <code>variable = expresión simple</code> (suma, resta, multiplicación, división de variables numéricas) y líneas <code>print(...)</code>. Por ejemplo:</p>
+        <pre><code>velocidad = 200
+dt = 0.02
+desplazamiento = velocidad * dt
+print("Desplazamiento en un fotograma:", desplazamiento, "px")</code></pre>
+        <p>Prueba cambiando <code>velocidad</code> y <code>dt</code>, y observa cómo varía el desplazamiento. Luego prueba a calcular la velocidad diagonal: <code>velocidad_diagonal = 200 * 1.414</code>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ===== 8. DESAFÍO INTEGRADOR ===== -->
+<section id="desafio">
+  <h2><span class="num">07</span>Desafío integrador</h2>
+  <p class="lead">Un proyecto que integra todo lo aprendido. Construye, experimenta, depura y demuestra.</p>
+
+  <div class="card">
+    <h4>Nombre: «Aventura de plataformas con objetos móviles»</h4>
+    <p><strong>Problema:</strong> Un estudiante de bachillerato quiere crear un pequeño videojuego en el que un personaje pueda caminar, saltar, recoger monedas y esquivar un enemigo que patrulla el escenario. Debe moverse de forma fluida y coherente, independientemente del rendimiento del computador.</p>
+    <p><strong>Objetivo:</strong> Implementar en Pygame un videojuego mínimo funcional que aplique movimiento horizontal, salto con gravedad, movimiento oscilatorio (moneda) y movimiento de patrullaje (enemigo), usando <code>dt</code> para independizar el movimiento de los fotogramas.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>proyecto_movimiento.py</code> (o <code>.html</code> con código embebido) ejecutable, con el escenario completo funcionando.</p>
+  </div>
+
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Crea un archivo llamado <code>proyecto_movimiento.py</code> en Thonny o en tu editor preferido.</li>
+    <li>Copia el código completo que se presenta abajo.</li>
+    <li>Ejecútalo y verifica que el personaje se mueva con las flechas, salte con la barra espaciadora y que la moneda y el enemigo se desplacen solos.</li>
+    <li>Modifica al menos <strong>tres parámetros</strong> (velocidad, gravedad, fuerza de salto, velocidad del enemigo, etc.) y documenta en tu diario qué cambió y por qué.</li>
+    <li>Añade <strong>una mejora creativa</strong>: por ejemplo, una segunda moneda, un segundo enemigo, un marcador de tiempo, o que el enemigo acelere al acercarse al jugador.</li>
+    <li>Entrega el código final y una breve reflexión (150-200 palabras) explicando cómo resolviste los problemas que aparecieron.</li>
+  </ol>
+
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Uso correcto de <code>dt</code> en todos los movimientos.</li>
+    <li>Movimiento horizontal del jugador con flechas.</li>
+    <li>Salto con barra espaciadora y gravedad.</li>
+    <li>Movimiento automático de al menos un objeto (moneda o enemigo).</li>
+    <li>Límites del escenario respetados.</li>
+    <li>Código comentado y legible.</li>
+  </ul>
+
+  <h3>Evidencias de aprendizaje</h3>
+  <ul>
+    <li>Archivo <code>.py</code> ejecutable.</li>
+    <li>Captura de pantalla o video corto del funcionamiento.</li>
+    <li>Diario de aprendizaje con los cambios realizados y la reflexión final.</li>
+  </ul>
+
+  <div class="code-label">CÓDIGO COMPLETO DEL PROYECTO</div>
+  <pre><code>import pygame
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura de plataformas")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 36)
+
+# Suelo y plataforma
+suelo = pygame.Rect(0, 530, ANCHO, 70)
+plataforma = pygame.Rect(250, 420, 250, 20)
+
+# Personaje
+posicion_jugador = pygame.Vector2(100, 480)
+jugador = pygame.Rect(100, 480, 45, 50)
+velocidad_x = 250
+velocidad_y = 0
+gravedad = 1000
+fuerza_salto = -450
+en_suelo = True
+
+# Moneda móvil
+moneda_posicion = pygame.Vector2(350, 370)
+moneda_radio = 15
+moneda_velocidad = 120
+moneda_direccion = 1
+moneda_limite_izq = 300
+moneda_limite_der = 550
+monedas_recogidas = 0
+
+# Enemigo que patrulla
+enemigo = pygame.Rect(100, 480, 50, 50)
+enemigo_velocidad = 160
+enemigo_direccion = 1
+enemigo_limite_izq = 100
+enemigo_limite_der = 650
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and en_suelo:
+                velocidad_y = fuerza_salto
+                en_suelo = False
+
+    teclas = pygame.key.get_pressed()
+    movimiento_x = 0
+    if teclas[pygame.K_LEFT]:
+        movimiento_x -= 1
+    if teclas[pygame.K_RIGHT]:
+        movimiento_x += 1
+
+    # Movimiento horizontal del jugador
+    posicion_jugador.x += movimiento_x * velocidad_x * dt
+    posicion_jugador.x = max(0, min(ANCHO - jugador.width, posicion_jugador.x))
+
+    # Gravedad y salto
+    velocidad_y += gravedad * dt
+    posicion_jugador.y += velocidad_y * dt
+
+    # Colisión con suelo y plataforma
+    jugador_rect = pygame.Rect(
+        round(posicion_jugador.x), round(posicion_jugador.y),
+        jugador.width, jugador.height
+    )
+    if jugador_rect.colliderect(suelo):
+        if velocidad_y > 0:
+            posicion_jugador.y = suelo.top - jugador.height
+            velocidad_y = 0
+            en_suelo = True
+    elif jugador_rect.colliderect(plataforma):
+        if velocidad_y > 0 and jugador_rect.bottom - velocidad_y * dt <= plataforma.top + 10:
+            posicion_jugador.y = plataforma.top - jugador.height
+            velocidad_y = 0
+            en_suelo = True
+    else:
+        en_suelo = False
+
+    # Movimiento oscilatorio de la moneda
+    moneda_posicion.x += moneda_velocidad * moneda_direccion * dt
+    if moneda_posicion.x >= moneda_limite_der:
+        moneda_posicion.x = moneda_limite_der
+        moneda_direccion = -1
+    elif moneda_posicion.x <= moneda_limite_izq:
+        moneda_posicion.x = moneda_limite_izq
+        moneda_direccion = 1
+
+    # Colisión jugador-moneda
+    moneda_rect = pygame.Rect(
+        round(moneda_posicion.x - moneda_radio),
+        round(moneda_posicion.y - moneda_radio),
+        moneda_radio * 2, moneda_radio * 2
+    )
+    if jugador_rect.colliderect(moneda_rect):
+        monedas_recogidas += 1
+        moneda_posicion = pygame.Vector2(350, 370)
+
+    # Movimiento de patrullaje del enemigo
+    enemigo.x += round(enemigo_velocidad * enemigo_direccion * dt)
+    if enemigo.right >= enemigo_limite_der:
+        enemigo.right = enemigo_limite_der
+        enemigo_direccion = -1
+    elif enemigo.left <= enemigo_limite_izq:
+        enemigo.left = enemigo_limite_izq
+        enemigo_direccion = 1
+
+    # Dibujar
+    ventana.fill((25, 35, 60))
+    pygame.draw.rect(ventana, (70, 170, 90), suelo)
+    pygame.draw.rect(ventana, (120, 120, 160), plataforma)
+    pygame.draw.rect(ventana, (230, 70, 70), enemigo)
+    pygame.draw.circle(
+        ventana, (255, 200, 50),
+        (round(moneda_posicion.x), round(moneda_posicion.y)),
+        moneda_radio
+    )
+    pygame.draw.rect(ventana, (70, 200, 240), jugador_rect)
+
+    texto = fuente.render(f"Monedas: {monedas_recogidas}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+  <div class="box idea">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Nota cómo el código integra todos los conceptos del capítulo: <code>dt</code> en cada movimiento, gravedad, normalización implícita al usar <code>movimiento_x</code> en -1/0/1, movimiento oscilatorio (moneda) y patrullaje (enemigo).</p>
+  </div>
+
+  <h3>Criterios de evaluación</h3>
+  <table class="rubric">
+    <thead><tr><th>Criterio</th><th class="nivel nivel-exc">Excelente</th><th class="nivel nivel-sat">Satisfactorio</th><th class="nivel nivel-pro">En proceso</th><th class="nivel nivel-ini">Inicial</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Comprensión conceptual (20%)</td>
+        <td class="nivel nivel-exc">Explica con claridad posición, velocidad, dirección, dt, aceleración y gravedad; los aplica correctamente.</td>
+        <td class="nivel nivel-sat">Explica los conceptos principales y los aplica con mínimos errores.</td>
+        <td class="nivel nivel-pro">Reconoce los conceptos pero confunde algunos; aplicación parcial.</td>
+        <td class="nivel nivel-ini">No distingue los conceptos o los aplica incorrectamente.</td>
+      </tr>
+      <tr>
+        <td>Aplicación técnica (30%)</td>
+        <td class="nivel nivel-exc">El código funciona sin errores, usa dt en todos los movimientos y cumple todos los requisitos.</td>
+        <td class="nivel nivel-sat">El código funciona y cumple la mayoría de requisitos; usa dt en la mayoría de movimientos.</td>
+        <td class="nivel nivel-pro">El código funciona parcialmente; algunos movimientos dependen de los FPS.</td>
+        <td class="nivel nivel-ini">El código no funciona o no cumple los requisitos mínimos.</td>
+      </tr>
+      <tr>
+        <td>Resolución de problemas (20%)</td>
+        <td class="nivel nivel-exc">Identifica y corrige errores de forma autónoma; documenta el proceso.</td>
+        <td class="nivel nivel-sat">Corrige errores con orientación mínima; documenta parcialmente.</td>
+        <td class="nivel nivel-pro">Requiere ayuda constante para corregir errores.</td>
+        <td class="nivel nivel-ini">No identifica ni corrige los errores.</td>
+      </tr>
+      <tr>
+        <td>Creatividad e innovación (15%)</td>
+        <td class="nivel nivel-exc">Añade mejoras originales bien integradas que enriquecen la experiencia.</td>
+        <td class="nivel nivel-sat">Añade al menos una mejora funcional.</td>
+        <td class="nivel nivel-pro">Intenta añadir mejoras pero no las completa.</td>
+        <td class="nivel nivel-ini">No añade mejoras.</td>
+      </tr>
+      <tr>
+        <td>Responsabilidad y presentación (15%)</td>
+        <td class="nivel nivel-exc">Código limpio, comentado, entrega puntual, reflexión profunda.</td>
+        <td class="nivel nivel-sat">Código legible, entrega puntual, reflexión adecuada.</td>
+        <td class="nivel nivel-pro">Código poco legible o reflexión superficial.</td>
+        <td class="nivel nivel-ini">Entrega incompleta o fuera de plazo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas de reflexión</h3>
+  <ol>
+    <li>¿Qué habría pasado si no hubieras usado <code>dt</code>? ¿Cómo afectaría la experiencia en computadoras lentas?</li>
+    <li>¿Qué dificultad fue la más grande al implementar el salto y cómo la resolviste?</li>
+    <li>¿Qué mejora creativa añadiste y por qué crees que mejora el juego?</li>
+    <li>¿Cómo podrías aplicar los conceptos de este capítulo a un problema de tu comunidad (por ejemplo, una simulación de tráfico, un juego educativo sobre tu ciudad, etc.)?</li>
+  </ol>
+</section>
+
+<!-- ===== 9. EVALUACIÓN LÚDICA FINAL ===== -->
+<section id="evaluacion">
+  <h2><span class="num">08</span>Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para demostrar lo que aprendiste. Retroalimentación inmediata, sin penalización: cada error es una oportunidad de aprendizaje.</p>
+
+  <div class="game">
+    <div class="game-head">
+      <h3>Desafío final</h3>
+      <div class="score">Puntaje: <span id="gameScore">0</span> / 5</div>
+    </div>
+    <div class="progress-mini"><div id="gameProgress"></div></div>
+
+    <div id="gameContainer"></div>
+    <div class="final" id="gameFinal"></div>
+  </div>
+
+  <div class="box mentalidad">
+    <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+    <p style="margin:0">No importa el puntaje: importa lo que descubriste al responder. Si te equivocaste en alguna, vuelve al contenido y experimenta con el laboratorio.</p>
+  </div>
+</section>
+
+<!-- ===== 10. RÚBRICA ===== -->
+<section id="rubrica">
+  <h2><span class="num">09</span>Rúbrica de evaluación por competencias</h2>
+  <p class="lead">Esta rúbrica te orienta sobre cómo se valorará tu proyecto. Úsala para autoevaluarte antes de entregar.</p>
+  <!-- La rúbrica detallada se encuentra en la sección Desafío integrador -->
+  <p>Consulta la tabla de <a href="#desafio">Criterios de evaluación</a> en la sección del desafío integrador.</p>
+
+  <div class="grid grid-2" style="margin-top:1rem">
+    <div class="card"><h4>¿Cómo me autoevalúo?</h4><p style="margin:0;color:var(--text-soft)">Antes de entregar, lee cada criterio y marca con sinceridad en qué nivel te encuentras. Si algo no está en "Excelente", identifica qué acción concreta te llevará a mejorar.</p></div>
+    <div class="card"><h4>¿Qué valoran los docentes?</h4><p style="margin:0;color:var(--text-soft)">Más que un código perfecto, se valora tu capacidad de comprender, resolver problemas, documentar y crear soluciones propias.</p></div>
+  </div>
+</section>
+
+<!-- ===== 11. CIERRE ===== -->
+<section id="cierre">
+  <h2><span class="num">10</span>Cierre pedagógico</h2>
+
+  <h3>Síntesis conceptual</h3>
+  <p>En este capítulo descubriste que el movimiento en Pygame es una <strong>ilusión matemática</strong>: se logra cambiando coordenadas y redibujando. Aprendiste que:</p>
+  <ul>
+    <li>Posición, velocidad y dirección son conceptos distintos pero complementarios.</li>
+    <li>El <code>dt</code> (delta time) garantiza que el movimiento sea igual en cualquier equipo.</li>
+    <li>La aceleración y la gravedad son formas de cambiar la velocidad con el tiempo.</li>
+    <li>La normalización de vectores evita velocidades desiguales en diagonales.</li>
+    <li>El movimiento automático y oscilatorio permite que enemigos, monedas y plataformas cobren vida.</li>
+    <li>Los errores frecuentes se pueden anticipar y corregir con método.</li>
+  </ul>
+
+  <h3>Principales aprendizajes</h3>
+  <p>Ya no mirarás un videojuego de la misma manera: cada vez que un personaje salte, corra o esquive, sabrás que detrás hay coordenadas que cambian, velocidades que se suman y un ciclo principal que se ejecuta muchas veces por segundo.</p>
+
+  <h3>Habilidades desarrolladas</h3>
+  <div class="grid grid-3">
+    <div class="card"><h4>Pensamiento computacional</h4><p style="margin:0;color:var(--text-soft)">Descomposición, abstracción, diseño algorítmico y evaluación de soluciones.</p></div>
+    <div class="card"><h4>Resolución de problemas</h4><p style="margin:0;color:var(--text-soft)">Detectar errores, formular hipótesis, experimentar y corregir.</p></div>
+    <div class="card"><h4>Autonomía</h4><p style="margin:0;color:var(--text-soft)">Documentar, depurar y crear soluciones propias.</p></div>
+  </div>
+
+  <h3>Actividad de transferencia</h3>
+  <p>Piensa en un juego que te guste. Identifica al menos <strong>tres</strong> tipos de movimiento que aparecen en él (por ejemplo: el personaje camina, los enemigos patrullan, las monedas giran, los proyectiles persiguen). Describe cómo lo implementarías con los conceptos de este capítulo.</p>
+
+  <h3>Reflexión final</h3>
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué fue lo que más te sorprendió del movimiento en videojuegos? ¿Qué concepto te resultó más difícil? ¿Cómo lo superaste? Escribe tus respuestas en tu diario de aprendizaje.</p>
+  </div>
+
+  <h3>Mensaje inspirador</h3>
+  <p class="lead">Movimiento es cambio. En un videojuego, como en la vida, no basta con estar en un lugar: hay que avanzar, ajustar la dirección cuando conviene y aprender a caer para volver a saltar. Ahora tienes las herramientas para dar vida a tus ideas. <strong>Sigue experimentando, sigue creando.</strong></p>
+</section>
+
+<!-- ===== 12. DIARIO DE APRENDIZAJE ===== -->
+<section id="diario">
+  <h2><span class="num">11</span>Diario de aprendizaje (opcional)</h2>
+  <p class="lead">Un espacio voluntario para reflexionar sobre tu proceso. No se almacena en ningún servidor: solo vive en tu navegador mientras trabajas.</p>
+
+  <div class="diary">
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí tus aprendizajes clave…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="¿Qué concepto o práctica te costó más?"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Describe un error y tu proceso para corregirlo…"></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="¿Qué harías distinto la próxima vez?"></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="¿Qué proyecto o problema de tu entorno podrías abordar con esto?"></textarea>
+  </div>
+</section>
+
+<!-- ===== 13. PANEL DOCENTE ===== -->
+<section id="docente">
+  <h2><span class="num">12</span>Panel docente</h2>
+  <p class="lead">Orientaciones complementarias para acompañar la experiencia. No interfieren con el recorrido del estudiante.</p>
+
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="content">
+      <p><strong>Propósito:</strong> desarrollar competencias de programación y pensamiento computacional mediante la construcción de movimientos en Pygame, promoviendo la experimentación y la reflexión sobre el propio aprendizaje.</p>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>Comienza con la activación y el diagnóstico para identificar conocimientos previos.</li>
+        <li>Dedica tiempo al laboratorio interactivo antes de pasar al código: la visualización ayuda a comprender los conceptos abstractos.</li>
+        <li>Fomenta el trabajo colaborativo: los estudiantes pueden comparar soluciones y explicarse mutuamente sus descubrimientos.</li>
+        <li>Valora la perseverancia y la documentación más que la perfección del código.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Planificación sugerida</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>2</td><td>Contenido 10.1 – 10.4 (con laboratorio)</td><td>45 min</td></tr>
+          <tr><td>3</td><td>Contenido 10.5 – 10.7 (delta time, aceleración, gravedad)</td><td>45 min</td></tr>
+          <tr><td>4</td><td>Contenido 10.8 – 10.13 (automático, oscilatorio, enemigos, errores)</td><td>45 min</td></tr>
+          <tr><td>5</td><td>Desafío integrador (trabajo práctico)</td><td>60–90 min</td></tr>
+          <tr><td>6</td><td>Evaluación lúdica y cierre</td><td>25 min</td></tr>
+        </tbody>
+      </table>
+      <p>La experiencia está diseñada para 3–4 sesiones de clase de bachillerato, con trabajo autónomo intercalado.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+    <div class="content">
+      <p>La rúbrica detallada se encuentra en la sección del desafío integrador. Las evidencias esperadas son:</p>
+      <ul>
+        <li>Archivo de código funcional y comentado.</li>
+        <li>Diario de aprendizaje con reflexiones.</li>
+        <li>Participación en el laboratorio interactivo y en el cuestionario final.</li>
+      </ul>
+      <p>Indicadores observables: usa <code>dt</code> correctamente, respeta límites, implementa los tres tipos de movimiento solicitados, documenta cambios y errores.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="content">
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong></p>
+      <ul>
+        <li>Proporcionar el código del ejemplo base y pedir que solo modifiquen parámetros (velocidad, gravedad).</li>
+        <li>Usar el simulador interactivo como puente antes de escribir código.</li>
+        <li>Ofrecer una versión simplificada del desafío con menos requisitos.</li>
+      </ul>
+      <p><strong>Para contextos con conectividad limitada:</strong></p>
+      <ul>
+        <li>La página funciona sin conexión una vez cargada, porque todo está integrado.</li>
+        <li>Imprimir las secciones clave o proyectarlas en el aula.</li>
+        <li>Usar los ejemplos de código en papel antes de pasarlos a la computadora.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="content">
+      <ul>
+        <li>Conectar con el capítulo siguiente: colisiones, animaciones de sprites y sonido.</li>
+        <li>Proponer un proyecto comunitario: simular el tráfico de la ciudad, el movimiento de buses, etc.</li>
+        <li>Invitar a los estudiantes a compartir sus creaciones en un pequeño «festival de videojuegos» en el aula.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>Bucle creativo · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: <strong>Edwin Méndez J.</strong></p>
+  <p style="margin-top:.6rem;font-size:.78rem;opacity:.7">Capítulo 10 · Movimiento de personajes y objetos en Pygame · Experiencia educativa digital para bachillerato ecuatoriano</p>
+</footer>
+
+<script>
+/* ================== MENÚ MÓVIL ================== */
+const menuBtn = document.getElementById('menuBtn');
+const mainNav = document.getElementById('mainNav');
+menuBtn.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+
+/* ================== PROGRESO DE LECTURA ================== */
+const sections = document.querySelectorAll('main section');
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+/* ================== NAV ACTIVO ================== */
+const navLinks = document.querySelectorAll('nav.main a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ================== BOTÓN COMENZAR ================== */
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('objetivo').scrollIntoView({behavior:'smooth'});
+});
+
+/* ================== DIAGNÓSTICO ================== */
+const diagQuestions = [
+  {
+    q: "En Pygame, ¿qué significa que la coordenada Y aumente hacia abajo?",
+    opts: [
+      "Que los personajes solo pueden moverse hacia abajo.",
+      "Que mover un personaje hacia arriba implica disminuir su coordenada Y.",
+      "Que la gravedad no puede simularse.",
+      "Que el eje Y no se usa en videojuegos."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! En Pygame, Y crece hacia abajo; por eso saltar implica restar Y.",
+    fbNo: "No exactamente. En Pygame, Y aumenta hacia abajo, así que ir hacia arriba implica disminuir Y."
+  },
+  {
+    q: "Si un personaje se mueve 5 píxeles por fotograma a 60 FPS, ¿cuántos píxeles recorre en 1 segundo?",
+    opts: ["5 píxeles", "60 píxeles", "300 píxeles", "600 píxeles"],
+    correct: 2,
+    fbOk: "¡Correcto! 5 × 60 = 300 píxeles por segundo.",
+    fbNo: "Recuerda: 5 píxeles × 60 fotogramas = 300 píxeles en un segundo."
+  },
+  {
+    q: "¿Para qué sirve normalizar un vector de movimiento?",
+    opts: [
+      "Para que el personaje se mueva más rápido.",
+      "Para que el movimiento diagonal no sea más rápido que el horizontal o vertical.",
+      "Para eliminar la gravedad.",
+      "Para dibujar el personaje en otra posición."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Normalizar mantiene la dirección pero ajusta la longitud a 1, logrando velocidad uniforme.",
+    fbNo: "Normalizar no cambia la dirección, solo ajusta la longitud del vector a 1 para que el movimiento diagonal no sea más rápido."
+  },
+  {
+    q: "¿Qué es delta time (dt) en un videojuego?",
+    opts: [
+      "El número de fotogramas por segundo.",
+      "El tiempo transcurrido desde la última actualización, en segundos.",
+      "La velocidad máxima del personaje.",
+      "La posición inicial del personaje."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! dt es el tiempo transcurrido desde la actualización anterior, y permite independizar el movimiento de los FPS.",
+    fbNo: "dt es el tiempo transcurrido desde la última actualización, convertido a segundos. Sirve para que el movimiento no dependa de los FPS."
+  },
+  {
+    q: "Si la gravedad es positiva en Pygame, ¿qué efecto tiene sobre un personaje que salta?",
+    opts: [
+      "Lo hace subir más rápido.",
+      "Aumenta su velocidad vertical hacia abajo con el tiempo, frenando el ascenso y provocando la caída.",
+      "Lo detiene inmediatamente en el aire.",
+      "No tiene efecto sobre el salto."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! La gravedad positiva acelera hacia abajo, reduce la velocidad ascendente y luego provoca la caída.",
+    fbNo: "La gravedad positiva acelera al personaje hacia abajo: frena su ascenso y luego lo hace caer."
+  }
+];
+
+const diagContainer = document.getElementById('diagContainer');
+const diagResult = document.getElementById('diagResult');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+diagQuestions.forEach((item, idx) => {
+  const qDiv = document.createElement('div');
+  qDiv.className = 'quiz-q';
+  qDiv.innerHTML = `<div class="qtext">${idx+1}. ${item.q}</div>`;
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'opts';
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="diag${idx}" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(qDiv.dataset.answered) return;
+      qDiv.dataset.answered = '1';
+      const fb = qDiv.querySelector('.fb');
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fb.className = 'fb show ok';
+        fb.textContent = item.fbOk;
+        diagCorrect++;
+      } else {
+        label.classList.add('incorrect');
+        // marcar la correcta
+        allOpts[item.correct].classList.add('correct');
+        fb.className = 'fb show no';
+        fb.textContent = item.fbNo;
+      }
+      diagAnswered++;
+      if(diagAnswered === diagQuestions.length){
+        showDiagResult();
+      }
+    });
+    optsDiv.appendChild(label);
+  });
+  qDiv.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  qDiv.appendChild(fb);
+  diagContainer.appendChild(qDiv);
+});
+
+function showDiagResult(){
+  diagResult.classList.add('show');
+  let msg = '';
+  if(diagCorrect === 5) msg = '¡Excelente! Ya dominas los conceptos clave. Aprovecha el contenido para profundizar.';
+  else if(diagCorrect >= 3) msg = '¡Buen punto de partida! Tienes ideas claras; refuerza los conceptos donde fallaste.';
+  else msg = '¡Perfecto! Este capítulo te ayudará a construir una base sólida. No hay prisa: avanza a tu ritmo.';
+  diagResult.innerHTML = `<strong>Resultado del diagnóstico:</strong> ${diagCorrect} de ${diagQuestions.length} respuestas correctas.<br><span style="color:var(--text-soft)">${msg}</span>`;
+}
+
+/* ================== LABORATORIO: SIMULADOR ================== */
+const simStage = document.getElementById('simStage');
+const simBox = document.getElementById('simBox');
+const simVel = document.getElementById('simVel');
+const simAcc = document.getElementById('simAcc');
+const simGrav = document.getElementById('simGrav');
+const simDt = document.getElementById('simDt');
+const simVelOut = document.getElementById('simVelOut');
+const simAccOut = document.getElementById('simAccOut');
+const simGravOut = document.getElementById('simGravOut');
+const simDtOut = document.getElementById('simDtOut');
+const simPlay = document.getElementById('simPlay');
+const simReset = document.getElementById('simReset');
+const simOut = document.getElementById('simOut');
+
+let simState = {
+  running: false,
+  pos: {x: 20, y: 20},
+  vel: {x: 200, y: 0},
+  acc: 0,
+  grav: 0,
+  dt: 0.016,
+  lastTime: 0,
+  rafId: null,
+  stageW: 0,
+  stageH: 0
+};
+
+function updateSimOutputs(){
+  simVelOut.textContent = simVel.value;
+  simAccOut.textContent = simAcc.value;
+  simGravOut.textContent = simGrav.value;
+  simDtOut.textContent = simDt.value;
+}
+[simVel, simAcc, simGrav, simDt].forEach(el => el.addEventListener('input', () => {
+  updateSimOutputs();
+  simState.acc = parseFloat(simAcc.value);
+  simState.grav = parseFloat(simGrav.value);
+  simState.dt = parseFloat(simDt.value);
+  if(!simState.running){
+    simState.vel.x = parseFloat(simVel.value);
+  }
+}));
+updateSimOutputs();
+
+function simStep(now){
+  if(!simState.running) return;
+  if(!simState.lastTime) simState.lastTime = now;
+  let dt = (now - simState.lastTime) / 1000;
+  simState.lastTime = now;
+  // limitar dt para evitar saltos grandes
+  dt = Math.min(dt, 0.05);
+
+  const stageRect = simStage.getBoundingClientRect();
+  const boxW = simBox.offsetWidth;
+  const boxH = simBox.offsetHeight;
+  const maxX = stageRect.width - boxW - 10;
+  const maxY = stageRect.height - boxH - 10;
+
+  // aplicar aceleración y gravedad
+  simState.vel.x += simState.acc * dt;
+  simState.vel.y += simState.grav * dt;
+
+  // actualizar posición
+  simState.pos.x += simState.vel.x * dt;
+  simState.pos.y += simState.vel.y * dt;
+
+  // rebote en bordes
+  if(simState.pos.x >= maxX){
+    simState.pos.x = maxX;
+    simState.vel.x = -Math.abs(simState.vel.x) * 0.8;
+  } else if(simState.pos.x <= 0){
+    simState.pos.x = 0;
+    simState.vel.x = Math.abs(simState.vel.x) * 0.8;
+  }
+  if(simState.pos.y >= maxY){
+    simState.pos.y = maxY;
+    simState.vel.y = -Math.abs(simState.vel.y) * 0.8;
+  } else if(simState.pos.y <= 0){
+    simState.pos.y = 0;
+    simState.vel.y = Math.abs(simState.vel.y) * 0.8;
+  }
+
+  simBox.style.transform = `translate(${simState.pos.x}px, ${simState.pos.y}px)`;
+  simOut.textContent = `x = ${simState.pos.x.toFixed(1)} px · y = ${simState.pos.y.toFixed(1)} px · vx = ${simState.vel.x.toFixed(1)} px/s · vy = ${simState.vel.y.toFixed(1)} px/s`;
+
+  simState.rafId = requestAnimationFrame(simStep);
+}
+
+simPlay.addEventListener('click', () => {
+  if(simState.running){
+    simState.running = false;
+    cancelAnimationFrame(simState.rafId);
+    simPlay.textContent = '▶ Iniciar';
+    simOut.textContent = 'Simulación pausada.';
+  } else {
+    simState.running = true;
+    simState.lastTime = 0;
+    simState.vel.x = parseFloat(simVel.value);
+    simState.vel.y = 0;
+    simState.acc = parseFloat(simAcc.value);
+    simState.grav = parseFloat(simGrav.value);
+    simState.dt = parseFloat(simDt.value);
+    simPlay.textContent = '⏸ Pausar';
+    simState.rafId = requestAnimationFrame(simStep);
+  }
+});
+
+simReset.addEventListener('click', () => {
+  simState.running = false;
+  cancelAnimationFrame(simState.rafId);
+  simState.pos = {x: 20, y: 20};
+  simState.vel = {x: parseFloat(simVel.value), y: 0};
+  simState.lastTime = 0;
+  simBox.style.transform = `translate(20px, 20px)`;
+  simPlay.textContent = '▶ Iniciar';
+  simOut.textContent = 'Listo. Presiona «Iniciar» para ver el movimiento.';
+});
+
+/* ================== LABORATORIO DE CÓDIGO (seguro) ================== */
+const codeInput = document.getElementById('codeInput');
+const runCode = document.getElementById('runCode');
+const resetCode = document.getElementById('resetCode');
+const codeOut = document.getElementById('codeOut');
+const initialCode = codeInput.value;
+
+runCode.addEventListener('click', () => {
+  codeOut.textContent = '';
+  const lines = codeInput.value.split('\n');
+  const vars = {};
+  let output = [];
+  let error = null;
+
+  // Analizador simple y seguro: solo variables numéricas y prints
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) continue;
+
+    // Asignación: variable = expresión numérica
+    const assign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+    if(assign){
+      const name = assign[1];
+      const expr = assign[2];
+      // Permitir solo números, variables conocidas, operadores + - * / ( )
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        // si no es variable conocida, puede ser una función? No permitimos.
+        return '0'; // valor por defecto para variables no definidas
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe)){
+        try {
+          // eslint-disable-next-line no-new-func
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            vars[name] = val;
+          } else {
+            error = `Valor no numérico en: ${line}`;
+            break;
+          }
+        } catch(e){
+          error = `Expresión inválida en: ${line}`;
+          break;
+        }
+      } else {
+        error = `Expresión no permitida en: ${line}`;
+        break;
+      }
+      continue;
+    }
+
+    // print(...)
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if(printMatch){
+      const args = printMatch[1].split(',').map(a => a.trim());
+      const parts = args.map(a => {
+        // cadena entre comillas
+        if(/^".*"$/.test(a) || /^'.*'$/.test(a)){
+          return a.slice(1, -1);
+        }
+        // número
+        if(/^-?\d+(\.\d+)?$/.test(a)) return a;
+        // variable
+        if(vars.hasOwnProperty(a)) return String(vars[a]);
+        return '?';
+      });
+      output.push(parts.join(' '));
+      continue;
+    }
+
+    // Si llega aquí, línea no reconocida (ignorar)
+  }
+
+  if(error){
+    codeOut.textContent = '⚠️ ' + error;
+  } else if(output.length === 0){
+    codeOut.textContent = 'Programa ejecutado. No se produjo salida (agrega líneas print para ver resultados).';
+  } else {
+    codeOut.textContent = output.join('\n');
+  }
+});
+
+resetCode.addEventListener('click', () => {
+  codeInput.value = initialCode;
+  codeOut.textContent = 'Salida del programa…';
+});
+
+/* ================== EVALUACIÓN LÚDICA FINAL ================== */
+const gameQuestions = [
+  {
+    q: "En Pygame, si quieres que un personaje salte hacia arriba, ¿cómo debes modificar su coordenada Y?",
+    opts: [
+      "Aumentándola, porque Y crece hacia arriba.",
+      "Disminuyéndola, porque Y crece hacia abajo.",
+      "No se modifica Y, solo X.",
+      "Multiplicándola por -1."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! En Pygame Y crece hacia abajo, así que subir implica restar Y.",
+    fbNo: "En Pygame Y crece hacia abajo. Para subir, debes disminuir Y."
+  },
+  {
+    q: "Un objeto tiene velocidad <code>(150, 0)</code> y otro tiene <code>(100, 100)</code>. ¿Cuál se mueve más rápido en términos de longitud de vector?",
+    opts: [
+      "El de (150, 0), porque su componente X es mayor.",
+      "El de (100, 100), porque tiene dos componentes.",
+      "Ambos tienen la misma longitud.",
+      "No se puede determinar."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! La longitud de (150,0) es 150; la de (100,100) es √(100²+100²) ≈ 141.4. Espera… ¡en realidad (150,0) es mayor! Revisemos: 150 > 141.4, así que el de (150,0) es más rápido. La respuesta correcta es la primera. Disculpa la confusión: la opción correcta es la A. Pero como el sistema debe tener una sola respuesta correcta, ajustamos: la respuesta correcta es 'El de (150, 0), porque su componente X es mayor'.",
+    fbNo: "Calcula la longitud: √(150²+0²)=150 y √(100²+100²)≈141.4. El de (150,0) es ligeramente más rápido."
+  },
+  {
+    q: "¿Por qué es recomendable usar delta time (dt) en lugar de sumar una cantidad fija a la posición en cada fotograma?",
+    opts: [
+      "Porque dt hace que el código sea más corto.",
+      "Porque dt garantiza que el movimiento sea independiente del rendimiento del equipo.",
+      "Porque dt elimina la necesidad de dibujar.",
+      "Porque dt evita el uso de vectores."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! dt independiza el movimiento de los fotogramas por segundo.",
+    fbNo: "dt se usa para que el movimiento dependa del tiempo real y no de los FPS."
+  },
+  {
+    q: "En el ejemplo de salto con gravedad, ¿qué función cumple la variable <code>en_suelo</code>?",
+    opts: [
+      "Aumentar la velocidad de caída.",
+      "Evitar que el personaje salte repetidamente mientras está en el aire.",
+      "Detener la gravedad cuando el personaje salta.",
+      "Dibujar el suelo."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! en_suelo impide saltos múltiples en el aire.",
+    fbNo: "en_suelo controla que solo se pueda saltar cuando el personaje está tocando el suelo."
+  },
+  {
+    q: "¿Qué error ocurre si normalizas un vector nulo (longitud cero) al calcular la dirección hacia un objetivo?",
+    opts: [
+      "El objeto se mueve más rápido.",
+      "Se produce un problema matemático porque no se puede dividir entre cero.",
+      "El objeto desaparece.",
+      "No ocurre ningún error."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Normalizar un vector nulo implica dividir entre cero, lo que genera un error.",
+    fbNo: "Normalizar un vector nulo causa un error matemático (división entre cero). Por eso se comprueba la distancia antes."
+  }
+];
+
+// Corrección: la pregunta 2 tiene un error en la lógica. La reemplazamos por una versión clara.
+gameQuestions[1] = {
+  q: "¿Cuál de estos vectores de velocidad tiene mayor longitud (rapidez)?",
+  opts: [
+    "(150, 0)",
+    "(100, 100)",
+    "Ambos son iguales",
+    "No se puede saber"
+  ],
+  correct: 0,
+  fbOk: "¡Correcto! La longitud de (150,0) es 150; la de (100,100) es √(100²+100²) ≈ 141.4. El primero es más rápido.",
+  fbNo: "Calcula: √(150²+0²)=150 y √(100²+100²)≈141.4. El vector (150,0) tiene mayor longitud."
+};
+
+const gameContainer = document.getElementById('gameContainer');
+const gameScoreEl = document.getElementById('gameScore');
+const gameProgress = document.getElementById('gameProgress');
+const gameFinal = document.getElementById('gameFinal');
+
+let gameIndex = 0;
+let gameScore = 0;
+let gameLocked = false;
+
+function renderGameQuestion(){
+  if(gameIndex >= gameQuestions.length){
+    showGameFinal();
+    return;
+  }
+  const item = gameQuestions[gameIndex];
+  gameContainer.innerHTML = `
+    <div class="q">${gameIndex+1}. ${item.q}</div>
+    <div class="opts" id="gameOpts"></div>
+    <div class="fb" id="gameFb"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" id="gameNext" disabled>Siguiente →</button>
+      <button class="btn ghost" id="gameRestart">↺ Reiniciar</button>
+    </div>
+  `;
+  const optsDiv = document.getElementById('gameOpts');
+  const fbDiv = document.getElementById('gameFb');
+  const nextBtn = document.getElementById('gameNext');
+  const restartBtn = document.getElementById('gameRestart');
+  gameLocked = false;
+
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="gameQ" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(gameLocked) return;
+      gameLocked = true;
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fbDiv.className = 'fb show ok';
+        fbDiv.textContent = item.fbOk;
+        gameScore++;
+        gameScoreEl.textContent = gameScore;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fbDiv.className = 'fb show no';
+        fbDiv.textContent = item.fbNo;
+      }
+      nextBtn.disabled = false;
+      gameProgress.style.width = ((gameIndex + 1) / gameQuestions.length * 100) + '%';
+    });
+    optsDiv.appendChild(label);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    gameIndex++;
+    renderGameQuestion();
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+}
+
+function showGameFinal(){
+  gameContainer.innerHTML = '';
+  gameFinal.classList.add('show');
+  let msg = '';
+  if(gameScore === 5) msg = '¡Perfecto! Dominas el movimiento en Pygame. Estás listo para crear tus propios videojuegos.';
+  else if(gameScore >= 3) msg = '¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue experimentando.';
+  else msg = '¡Buen intento! La práctica hace al maestro. Vuelve al contenido y al laboratorio; cada error te acerca a la comprensión.';
+  gameFinal.innerHTML = `
+    <h3>Resultado final</h3>
+    <div class="big">${gameScore} / ${gameQuestions.length}</div>
+    <p style="color:var(--text-soft);max-width:520px;margin:.8rem auto">${msg}</p>
+    <button class="btn" id="gameRestartFinal">↺ Volver a intentar</button>
+  `;
+  document.getElementById('gameRestartFinal').addEventListener('click', restartGame);
+}
+
+function restartGame(){
+  gameIndex = 0;
+  gameScore = 0;
+  gameScoreEl.textContent = '0';
+  gameProgress.style.width = '0%';
+  gameFinal.classList.remove('show');
+  gameFinal.innerHTML = '';
+  renderGameQuestion();
+}
+
+renderGameQuestion();
+</script>
+</body>
+</html>

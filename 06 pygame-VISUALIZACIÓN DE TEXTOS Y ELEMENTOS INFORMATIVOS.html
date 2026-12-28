@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Visualización de textos y elementos informativos en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); color:var(--text); line-height:1.65; overflow-x:hidden}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+header.top{position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border)}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+.hero{min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number],.sim-controls input[type=text]{width:110px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-controls input[type=color]{width:44px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); padding:2px; cursor:pointer}
+.sim-controls input[type=range]{accent-color:var(--accent)}
+.sim-controls select{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--font)}
+.sim-controls input[type=checkbox]{accent-color:var(--accent)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+.hidden{display:none !important}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+.checklist{list-style:none; margin:1rem 0; padding:0}
+.checklist li{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem 1rem; margin-bottom:.5rem; display:flex; align-items:flex-start; gap:.6rem}
+.checklist li::before{content:'✔'; color:var(--ok); font-weight:800; flex-shrink:0}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">Visualización de textos y elementos informativos en Pygame</p>
+  <p class="tagline">Una palabra bien colocada puede cambiar la experiencia completa de un juego.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 560 360" role="img" aria-label="Ilustración de una interfaz de videojuego con textos: puntuación, vidas, temporizador, mensajes y una barra de energía">
+    <defs>
+      <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1a2a5e"/>
+        <stop offset="100%" stop-color="#0a0f1e"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="560" height="360" rx="18" fill="url(#sky3)"/>
+    <!-- panel HUD superior -->
+    <rect x="20" y="20" width="520" height="56" rx="10" fill="#1a2342" stroke="#7b61ff" stroke-width="2"/>
+    <text x="40" y="54" fill="#ffffff" font-size="18" font-family="monospace">Puntos: 250</text>
+    <text x="230" y="54" fill="#ff6464" font-size="18" font-family="monospace">Vidas: ♥♥♥</text>
+    <text x="420" y="54" fill="#ffdc00" font-size="18" font-family="monospace">Nivel 2</text>
+    <!-- temporizador central -->
+    <text x="280" y="140" fill="#e8ecf8" font-size="34" font-family="monospace" font-weight="700" text-anchor="middle">Tiempo: 28</text>
+    <!-- barra de energía -->
+    <rect x="80" y="180" width="400" height="28" rx="6" fill="#505050"/>
+    <rect x="80" y="180" width="280" height="28" rx="6" fill="#2ecc71"/>
+    <rect x="80" y="180" width="400" height="28" rx="6" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <text x="280" y="240" fill="#e8ecf8" font-size="18" font-family="monospace" text-anchor="middle">Energía: 70%</text>
+    <!-- mensaje central -->
+    <rect x="120" y="260" width="320" height="56" rx="10" fill="rgba(76,201,240,.18)" stroke="#4cc9f0" stroke-width="2"/>
+    <text x="280" y="296" fill="#4cc9f0" font-size="22" font-family="monospace" font-weight="700" text-anchor="middle">¡VICTORIA!</text>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Crear y utilizar</strong> fuentes de texto en Pygame mediante el módulo <code class="inline">pygame.font</code>, convirtiendo cadenas, números y mensajes en superficies gráficas con <code class="inline">render()</code> para construir marcadores de puntuación, contadores de vidas, temporizadores, paneles informativos y mensajes de estado que se integren con figuras geométricas en una interfaz de videojuego legible, ordenada y visualmente coherente, aplicando buenas prácticas de contraste, jerarquía y actualización dinámica, y reflexionando críticamente sobre cómo la información textual mejora la comprensión del jugador, desarrollando autonomía, creatividad y perseverancia ante los errores de programación.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>diseña e implementa</strong> interfaces informativas para videojuegos en Pygame utilizando <code class="inline">pygame.font.Font</code> y <code class="inline">SysFont</code>, <code class="inline">render()</code>, <code class="inline">blit()</code>, <code class="inline">get_rect()</code> y <code class="inline">pygame.time.get_ticks()</code>, integrando textos con figuras geométricas y variables dinámicas para comunicar puntuación, vidas, tiempo y estados del juego, demostrando comprensión conceptual del texto como superficie, aplicación técnica correcta, creatividad en el diseño de la interfaz y una actitud reflexiva y responsable ante el proceso de creación digital.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Descubre cómo el texto se convierte en superficie y cómo se muestra en la ventana.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula fuentes, tamaños, colores, alineaciones y textos dinámicos en los laboratorios.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu propia interfaz informativa para un videojuego completo.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>El juego sin instrucciones</h3>
+    <p>Imagina que alguien te entrega un videojuego, pero la pantalla no muestra absolutamente ningún texto: no sabes cuántos puntos tienes, cuántas vidas te quedan, cuánto tiempo falta ni qué teclas debes presionar. Solo ves figuras moviéndose.</p>
+    <p>¿Cuánto tardarías en entender cómo se juega? ¿Qué sensación tendrías? ¿Qué información te gustaría ver primero?</p>
+    <p>Los textos son la <strong>voz</strong> del videojuego: explican, guían, felicitan y advierten. En Pygame, cada texto se convierte en una <strong>superficie gráfica</strong> que se coloca con <code class="inline">blit()</code>, igual que una imagen.</p>
+    <div class="flow">
+      <span class="step">📝 Texto</span><span class="arrow">→</span>
+      <span class="step">🖼 Superficie</span><span class="arrow">→</span>
+      <span class="step">📍 Posición</span><span class="arrow">→</span>
+      <span class="step">🎮 Interfaz</span>
+    </div>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>Si tu videojuego pudiera mostrar solo <em>tres</em> textos en pantalla, ¿cuáles elegirías y por qué? Anota tu respuesta: la compararemos con lo que aprenderemos.</div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 6.1 -->
+  <h3>6.1. La importancia del texto en los videojuegos</h3>
+  <div class="card">
+    <p>Los videojuegos necesitan comunicar información de manera clara. Aunque los gráficos permiten representar visualmente el mundo del juego, los textos ayudan a explicar situaciones que no siempre pueden comprenderse mediante imágenes.</p>
+    <table>
+      <thead><tr><th>Elemento</th><th>Información que comunica</th></tr></thead>
+      <tbody>
+        <tr><td>Puntuación</td><td>Cantidad de puntos obtenidos.</td></tr>
+        <tr><td>Vidas</td><td>Número de oportunidades restantes.</td></tr>
+        <tr><td>Tiempo</td><td>Duración de la partida o tiempo restante.</td></tr>
+        <tr><td>Instrucciones</td><td>Acciones que debe realizar el jugador.</td></tr>
+        <tr><td>Mensajes</td><td>Avisos, advertencias y notificaciones.</td></tr>
+        <tr><td>Estado</td><td>Situación actual del personaje o del juego.</td></tr>
+        <tr><td>Menús</td><td>Opciones disponibles para el jugador.</td></tr>
+      </tbody>
+    </table>
+    <div class="chip idea"><strong>Idea clave</strong>En Pygame, los textos se representan como <strong>superficies gráficas</strong>. Después de crear un texto, podemos mostrarlo en la ventana con <code class="inline">blit()</code>, de manera similar a como se muestran imágenes.</div>
+    <div class="chip conexion"><strong>Conexión digital</strong>El HUD (Heads-Up Display) de un videojuego es como el tablero de un automóvil: te muestra velocidad, combustible y advertencias sin que tengas que apartar la vista del camino. Un buen HUD informa sin distraer.</div>
+  </div>
+
+  <!-- 6.2 -->
+  <h3>6.2. El módulo pygame.font</h3>
+  <div class="card">
+    <p>El módulo <code class="inline">pygame.font</code> permite crear y utilizar fuentes para representar texto dentro de un videojuego.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+pygame.init()</pre></div>
+    <p>Después se crea un objeto de fuente indicando el tipo de letra y su tamaño:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fuente = pygame.font.Font(None, 36)</pre></div>
+    <p><code class="inline">pygame.font.Font()</code> crea una fuente; <code class="inline">None</code> indica la fuente predeterminada de Pygame; <code class="inline">36</code> establece el tamaño aproximado de los caracteres. También se puede usar una fuente del sistema:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fuente = pygame.font.SysFont("Arial", 36)</pre></div>
+    <p>Si la fuente no está disponible, Pygame usará una alternativa.</p>
+
+    <h4>Ejemplo 1. Crear una fuente y mostrar un texto</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mi primer texto")
+
+fuente = pygame.font.Font(None, 48)
+
+texto = fuente.render("Hola, jugador", True, (255, 255, 255))
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((30, 30, 60))
+    ventana.blit(texto, (250, 270))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Se importa Pygame y se inicializan sus módulos.</li>
+      <li>Se crea una ventana de 800 por 600 píxeles.</li>
+      <li>Se establece una fuente de tamaño 48.</li>
+      <li>Se genera una superficie de texto mediante <code class="inline">render()</code>.</li>
+      <li>Se utiliza <code class="inline">blit()</code> para colocar el texto en la ventana.</li>
+      <li>Se actualiza la pantalla para mostrar el resultado.</li>
+    </ol>
+    <div class="chip ojo"><strong>Ojo con esto</strong>La creación del texto y la selección de la fuente se realizan <strong>antes</strong> del bucle principal porque no es necesario generar nuevamente el mismo texto en cada fotograma.</div>
+  </div>
+
+  <!-- 6.3 -->
+  <h3>6.3. El método render(): convertir texto en una superficie</h3>
+  <div class="card">
+    <p><code class="inline">render()</code> transforma una cadena de caracteres en una superficie que Pygame puede dibujar en la ventana.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>superficie_texto = fuente.render(texto, antialias, color)</pre></div>
+    <table>
+      <thead><tr><th>Parámetro</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>texto</td><td>Palabras, números o mensajes que se mostrarán.</td></tr>
+        <tr><td>antialias</td><td>Indica si se suavizan los bordes de los caracteres.</td></tr>
+        <tr><td>color</td><td>Color del texto en formato RGB.</td></tr>
+      </tbody>
+    </table>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>texto = fuente.render("Nivel 1", True, (255, 255, 0))</pre></div>
+    <p>Esta instrucción crea un texto amarillo con bordes suavizados. El segundo argumento normalmente se establece en <code class="inline">True</code> para conseguir una apariencia más agradable.</p>
+
+    <h4>6.3.1. Mostrar diferentes mensajes</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+fuente = pygame.font.Font(None, 42)
+
+titulo = fuente.render("AVENTURA ESPACIAL", True, (255, 255, 0))
+instruccion = fuente.render("Presiona una tecla para jugar", True, (255, 255, 255))
+autor = fuente.render("Mi primer videojuego", True, (150, 200, 255))
+
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    ventana.fill((10, 10, 40))
+    ventana.blit(titulo, (230, 180))
+    ventana.blit(instruccion, (190, 280))
+    ventana.blit(autor, (270, 380))
+    pygame.display.flip()
+pygame.quit()</pre></div>
+
+    <h4>6.3.2. Mostrar números</h4>
+    <p>Los videojuegos usan frecuentemente números para representar puntuaciones, cantidades de objetos, niveles y tiempos. Podemos convertir un número en texto con <code class="inline">str()</code> o con cadenas formateadas.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>puntos = 150
+texto_puntos = fuente.render("Puntos: " + str(puntos), True, (255, 255, 255))
+
+# Cadenas formateadas (más cómodo)
+texto_puntos = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>La <em>f-string</em> <code class="inline">f"Puntos: {puntos}"</code> facilita la incorporación de valores variables en un mensaje. Es la forma recomendada cuando el texto cambia durante la partida.</div>
+
+    <h4>Simulador: texto como superficie</h4>
+    <div class="sim">
+      <canvas id="textSim" width="800" height="400" aria-label="Simulador de texto como superficie"></canvas>
+      <div class="sim-controls">
+        <label>Texto: <input type="text" id="tsText" value="Hola, jugador" maxlength="40"></label>
+        <label>Tamaño: <input type="number" id="tsSize" value="48" min="12" max="120"></label>
+        <label>Color: <input type="color" id="tsColor" value="#ffffff"></label>
+        <label><input type="checkbox" id="tsAA" checked> Antialias</label>
+        <button class="btn btn-ghost" onclick="dibujarTextSim()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="textSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.4 -->
+  <h3>6.4. Personalización de las fuentes</h3>
+  <div class="card">
+    <h4>6.4.1. Cambiar el tamaño</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fuente_pequena = pygame.font.Font(None, 24)
+fuente_mediana = pygame.font.Font(None, 36)
+fuente_grande = pygame.font.Font(None, 64)</pre></div>
+    <p>Estas fuentes pueden utilizarse para diferentes propósitos: tamaño pequeño para información secundaria, tamaño mediano para puntuación y mensajes, tamaño grande para títulos y avisos importantes.</p>
+
+    <h4>6.4.2. Cambiar el tipo de fuente</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>fuente = pygame.font.SysFont("Arial", 36)
+fuente = pygame.font.SysFont("Arial", 36, bold=True)
+fuente = pygame.font.SysFont("Arial", 36, italic=True)
+fuente = pygame.font.Font("fuentes/mi_fuente.ttf", 36)</pre></div>
+    <p>Para este último ejemplo, el archivo <code class="inline">mi_fuente.ttf</code> debe encontrarse dentro de la carpeta <code class="inline">fuentes</code>.</p>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Utiliza fuentes fáciles de leer. Los estilos demasiado decorativos pueden dificultar la comprensión de las instrucciones y los marcadores.</div>
+
+    <h4>6.4.3. Cambiar el color</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>BLANCO = (255, 255, 255)
+NEGRO = (0, 0, 0)
+ROJO = (255, 0, 0)
+VERDE = (0, 255, 0)
+AZUL = (0, 0, 255)
+AMARILLO = (255, 255, 0)
+
+texto = fuente.render("¡Nivel completado!", True, VERDE)</pre></div>
+    <p>El color permite transmitir información de manera visual: verde para éxito o progreso, rojo para peligro o advertencia, amarillo para atención, blanco para información general.</p>
+
+    <h4>Simulador: catálogo de estilos</h4>
+    <div class="sim">
+      <canvas id="styleSim" width="800" height="400" aria-label="Catálogo de estilos de texto"></canvas>
+      <div class="sim-controls">
+        <label>Tamaño: <input type="range" id="stSize" min="14" max="72" value="36" oninput="dibujarStyleSim()"></label>
+        <label><input type="checkbox" id="stBold" onchange="dibujarStyleSim()"> Negrita</label>
+        <label><input type="checkbox" id="stItalic" onchange="dibujarStyleSim()"> Cursiva</label>
+        <label>Color: <input type="color" id="stColor" value="#ffffff" oninput="dibujarStyleSim()"></label>
+      </div>
+      <div class="sim-info" id="styleSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.5 -->
+  <h3>6.5. Posicionar textos en la ventana</h3>
+  <div class="card">
+    <p><code class="inline">blit()</code> permite dibujar la superficie de texto utilizando coordenadas:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ventana.blit(texto, (100, 50))</pre></div>
+    <p>El texto comienza en la posición horizontal 100 y vertical 50. El primer valor corresponde al eje X; el segundo al eje Y; el punto de referencia es la esquina superior izquierda de la superficie de texto.</p>
+
+    <h4>6.5.1. Centrar un texto</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>texto = fuente.render("BIENVENIDO", True, BLANCO)
+rectangulo = texto.get_rect(center=(400, 300))
+ventana.blit(texto, rectangulo)</pre></div>
+    <p><code class="inline">get_rect(center=(400, 300))</code> crea un rectángulo de posicionamiento cuyo centro coincide con las coordenadas indicadas. Útil para títulos, mensajes de victoria y pantallas de inicio.</p>
+
+    <h4>6.5.2. Alinear textos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>texto = fuente.render("PUNTUACIÓN", True, BLANCO)
+rectangulo = texto.get_rect()
+rectangulo.topright = (780, 20)
+ventana.blit(texto, rectangulo)</pre></div>
+    <table>
+      <thead><tr><th>Propiedad</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>topleft</td><td>Esquina superior izquierda.</td></tr>
+        <tr><td>topright</td><td>Esquina superior derecha.</td></tr>
+        <tr><td>center</td><td>Centro del rectángulo.</td></tr>
+        <tr><td>midtop</td><td>Centro del borde superior.</td></tr>
+        <tr><td>midbottom</td><td>Centro del borde inferior.</td></tr>
+        <tr><td>bottomleft</td><td>Esquina inferior izquierda.</td></tr>
+        <tr><td>bottomright</td><td>Esquina inferior derecha.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Simulador: alineaciones de texto</h4>
+    <div class="sim">
+      <canvas id="alignSim" width="800" height="400" aria-label="Simulador de alineación de texto"></canvas>
+      <div class="sim-controls">
+        <label>Propiedad:
+          <select id="alProp" onchange="dibujarAlignSim()">
+            <option value="topleft">topleft</option>
+            <option value="topright">topright</option>
+            <option value="center" selected>center</option>
+            <option value="midtop">midtop</option>
+            <option value="midbottom">midbottom</option>
+            <option value="bottomleft">bottomleft</option>
+            <option value="bottomright">bottomright</option>
+          </select>
+        </label>
+        <label>X: <input type="number" id="alX" value="400" min="0" max="800" onchange="dibujarAlignSim()"></label>
+        <label>Y: <input type="number" id="alY" value="200" min="0" max="400" onchange="dibujarAlignSim()"></label>
+        <label>Texto: <input type="text" id="alText" value="BIENVENIDO" maxlength="30" onchange="dibujarAlignSim()"></label>
+      </div>
+      <div class="sim-info" id="alignSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.6 -->
+  <h3>6.6. Crear un marcador de puntuación</h3>
+  <div class="card">
+    <p>Supongamos que estamos desarrollando un videojuego donde el personaje recoge monedas. Cada moneda recogida aumenta la puntuación en diez puntos. Podemos crear una variable <code class="inline">puntos</code> y mostrar su valor en pantalla.</p>
+
+    <h4>Ejemplo 2. Marcador de puntuación</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Marcador de puntuación")
+fuente = pygame.font.Font(None, 40)
+
+puntos = 0
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                puntos += 10
+
+    ventana.fill((25, 45, 80))
+    texto = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>La puntuación comienza en cero.</li>
+      <li>El programa detecta cuando el jugador presiona la barra espaciadora.</li>
+      <li>Cada pulsación aumenta diez puntos.</li>
+      <li>El nuevo valor se convierte en texto.</li>
+      <li>El marcador se actualiza en la ventana.</li>
+    </ol>
+    <div class="chip idea"><strong>Idea clave</strong>Cuando un texto depende de un valor que cambia, debemos actualizar su superficie para que muestre el nuevo contenido. Si el valor no cambia, podemos crear la superficie una sola vez y reutilizarla.</div>
+
+    <h4>Simulador: marcador de puntuación interactivo</h4>
+    <div class="sim">
+      <canvas id="scoreSim" width="800" height="300" aria-label="Simulador de marcador de puntuación"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="sumarPuntos()">+10 puntos (Espacio)</button>
+        <button class="btn btn-ghost" onclick="resetPuntos()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="scoreSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.7 -->
+  <h3>6.7. Crear contadores de vidas</h3>
+  <div class="card">
+    <p>Además de la puntuación, los videojuegos suelen mostrar cuántas vidas le quedan al jugador. Podemos representar las vidas mediante un número acompañado de un mensaje o utilizando símbolos.</p>
+
+    <h4>Ejemplo 3. Contador de vidas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Contador de vidas")
+fuente = pygame.font.Font(None, 40)
+
+vidas = 3
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and vidas > 0:
+                vidas -= 1
+
+    ventana.fill((40, 20, 35))
+    texto = fuente.render(f"Vidas: {vidas}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+
+    if vidas == 0:
+        mensaje = fuente.render("GAME OVER", True, (255, 60, 60))
+        rectangulo = mensaje.get_rect(center=(400, 300))
+        ventana.blit(mensaje, rectangulo)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+
+    <h4>6.7.1. Representar las vidas con símbolos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>vidas = 3
+texto_vidas = fuente.render("Vidas: " + "♥ " * vidas, True, (255, 80, 100))</pre></div>
+    <p>El resultado será un texto parecido a <code class="inline">Vidas: ♥ ♥ ♥</code>. La representación mediante símbolos depende de que la fuente incluya los caracteres correspondientes. Si no aparecen correctamente, se puede usar una fuente compatible o representar las vidas con pequeños círculos dibujados con <code class="inline">pygame.draw.circle()</code>.</p>
+
+    <h4>Simulador: contador de vidas</h4>
+    <div class="sim">
+      <canvas id="livesSim" width="800" height="300" aria-label="Simulador de contador de vidas"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="perderVida()">−1 vida (Espacio)</button>
+        <button class="btn btn-ghost" onclick="resetVidas()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="livesSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.8 -->
+  <h3>6.8. Mostrar temporizadores</h3>
+  <div class="card">
+    <p>El tiempo es otro elemento importante en muchos videojuegos. Pygame dispone de <code class="inline">pygame.time.get_ticks()</code>, que devuelve el tiempo transcurrido desde la inicialización de Pygame, expresado en milisegundos.</p>
+
+    <h4>Ejemplo 4. Temporizador de cuenta regresiva</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Temporizador")
+fuente = pygame.font.Font(None, 50)
+
+duracion = 30
+inicio = pygame.time.get_ticks()
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    tiempo_transcurrido = (pygame.time.get_ticks() - inicio) // 1000
+    tiempo_restante = max(0, duracion - tiempo_transcurrido)
+
+    ventana.fill((20, 40, 60))
+    texto = fuente.render(f"Tiempo: {tiempo_restante}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+
+    if tiempo_restante == 0:
+        mensaje = fuente.render("¡Tiempo terminado!", True, (255, 80, 80))
+        rectangulo = mensaje.get_rect(center=(400, 300))
+        ventana.blit(mensaje, rectangulo)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">inicio</code> almacena el momento en que comienza la partida.</li>
+      <li><code class="inline">pygame.time.get_ticks()</code> obtiene el tiempo actual desde la inicialización de Pygame.</li>
+      <li>La resta permite calcular el tiempo transcurrido.</li>
+      <li>La división entera entre 1000 convierte milisegundos en segundos.</li>
+      <li><code class="inline">max(0, ...)</code> evita que el contador muestre valores negativos.</li>
+    </ul>
+    <div class="chip conexion"><strong>Conexión digital</strong>Este temporizador puede usarse en juegos de preguntas, carreras, desafíos de supervivencia o niveles donde el jugador debe recoger objetos antes de que se agote el tiempo.</div>
+
+    <h4>Simulador: temporizador de cuenta regresiva</h4>
+    <div class="sim">
+      <canvas id="timerSim" width="800" height="300" aria-label="Simulador de temporizador"></canvas>
+      <div class="sim-controls">
+        <label>Duración: <input type="number" id="tmDur" value="15" min="5" max="60" onchange="reiniciarTimer()"></label>
+        <button class="btn btn-primary" onclick="iniciarTimer()">▶ Iniciar</button>
+        <button class="btn btn-ghost" onclick="reiniciarTimer()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="timerSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.9 -->
+  <h3>6.9. Crear paneles informativos</h3>
+  <div class="card">
+    <p>Un panel informativo es una zona de la pantalla donde se agrupan diferentes datos del videojuego: puntuación, vidas, tiempo, nivel y otros indicadores. Se construye combinando rectángulos y textos.</p>
+
+    <h4>Ejemplo 5. Panel informativo</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Panel informativo")
+fuente = pygame.font.Font(None, 32)
+
+puntos = 250
+vidas = 3
+nivel = 2
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((40, 70, 100))
+
+    # Fondo del panel
+    pygame.draw.rect(ventana, (20, 20, 40), (10, 10, 780, 60), border_radius=10)
+
+    # Información del juego
+    texto_puntos = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+    texto_vidas = fuente.render(f"Vidas: {vidas}", True, (255, 100, 100))
+    texto_nivel = fuente.render(f"Nivel: {nivel}", True, (255, 255, 0))
+
+    # Dibujar los textos
+    ventana.blit(texto_puntos, (30, 28))
+    ventana.blit(texto_vidas, (320, 28))
+    ventana.blit(texto_nivel, (600, 28))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p>El resultado es un panel horizontal que muestra tres indicadores: puntos, vidas y nivel actual. Este tipo de panel puede permanecer visible durante toda la partida.</p>
+
+    <h4>Simulador: panel informativo editable</h4>
+    <div class="sim">
+      <canvas id="panelSim" width="800" height="400" aria-label="Simulador de panel informativo"></canvas>
+      <div class="sim-controls">
+        <label>Puntos: <input type="number" id="pnP" value="250" min="0" max="9999" oninput="dibujarPanel()"></label>
+        <label>Vidas: <input type="number" id="pnV" value="3" min="0" max="9" oninput="dibujarPanel()"></label>
+        <label>Nivel: <input type="number" id="pnN" value="2" min="1" max="99" oninput="dibujarPanel()"></label>
+      </div>
+      <div class="sim-info" id="panelSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.10 -->
+  <h3>6.10. Mostrar mensajes según el estado del videojuego</h3>
+  <div class="card">
+    <p>Los textos pueden cambiar dependiendo de lo que suceda durante una partida: «Presiona ESPACIO para comenzar», «¡Has conseguido una moneda!», «¡Nivel completado!», «Game Over», «¡Has ganado!». Para conseguirlo, podemos usar una variable que represente el estado del juego.</p>
+
+    <h4>Ejemplo 6. Mensajes de estado</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mensajes del videojuego")
+fuente = pygame.font.Font(None, 52)
+fuente_pequena = pygame.font.Font(None, 32)
+
+estado = "inicio"
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if estado == "inicio" and evento.key == pygame.K_SPACE:
+                estado = "jugando"
+            elif estado == "jugando" and evento.key == pygame.K_SPACE:
+                estado = "victoria"
+            elif estado == "victoria" and evento.key == pygame.K_RETURN:
+                estado = "inicio"
+
+    ventana.fill((20, 30, 60))
+
+    if estado == "inicio":
+        mensaje = fuente.render("MI VIDEOJUEGO", True, (255, 255, 0))
+        ayuda = fuente_pequena.render("Presiona ESPACIO para comenzar", True, (255, 255, 255))
+    elif estado == "jugando":
+        mensaje = fuente.render("¡ESTÁS JUGANDO!", True, (100, 255, 100))
+        ayuda = fuente_pequena.render("Presiona ESPACIO para ganar", True, (255, 255, 255))
+    else:
+        mensaje = fuente.render("¡VICTORIA!", True, (255, 220, 0))
+        ayuda = fuente_pequena.render("Presiona ENTER para volver", True, (255, 255, 255))
+
+    rect_mensaje = mensaje.get_rect(center=(400, 250))
+    rect_ayuda = ayuda.get_rect(center=(400, 340))
+
+    ventana.blit(mensaje, rect_mensaje)
+    ventana.blit(ayuda, rect_ayuda)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>Una variable <code class="inline">estado</code> permite cambiar los mensajes según la situación del juego. Este mecanismo constituye una introducción a la creación de menús y pantallas de juego.</div>
+
+    <h4>Simulador: máquina de estados</h4>
+    <div class="sim">
+      <canvas id="stateSim" width="800" height="400" aria-label="Simulador de estados del videojuego"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-primary" onclick="avanzarEstado()">Avanzar estado</button>
+        <button class="btn btn-ghost" onclick="resetEstado()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="stateSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.11 -->
+  <h3>6.11. Combinar textos con elementos gráficos</h3>
+  <div class="card">
+    <p>Los textos pueden integrarse con figuras geométricas, personajes y objetos para crear interfaces más completas. Por ejemplo, una barra de energía con un texto que indique el porcentaje disponible.</p>
+
+    <h4>Ejemplo 7. Barra de energía con información</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Barra de energía")
+fuente = pygame.font.Font(None, 32)
+
+energia = 70
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                energia = max(0, energia - 10)
+
+    ventana.fill((30, 40, 60))
+
+    # Fondo de la barra
+    pygame.draw.rect(ventana, (70, 70, 70), (250, 200, 300, 30))
+    # Barra de energía
+    pygame.draw.rect(ventana, (40, 220, 80), (250, 200, energia * 3, 30))
+    # Borde
+    pygame.draw.rect(ventana, (255, 255, 255), (250, 200, 300, 30), 2)
+
+    texto = fuente.render(f"Energía: {energia}%", True, (255, 255, 255))
+    ventana.blit(texto, (320, 250))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p>Cada vez que se presiona la barra espaciadora, la energía disminuye diez unidades. La longitud de la barra se ajusta al nuevo valor.</p>
+    <div class="chip vida"><strong>En la vida real</strong>Así como el indicador de batería del celular combina un ícono con un porcentaje, una barra de energía en un videojuego combina una figura geométrica con un texto. Ambos comunican lo mismo de formas complementarias.</div>
+
+    <h4>Simulador: barra de energía con texto</h4>
+    <div class="sim">
+      <canvas id="energySim" width="800" height="300" aria-label="Simulador de barra de energía"></canvas>
+      <div class="sim-controls">
+        <label>Energía: <input type="range" id="enE" min="0" max="100" value="70" oninput="dibujarEnergySim()"></label>
+      </div>
+      <div class="sim-info" id="energySimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 6.12 -->
+  <h3>6.12. Buenas prácticas para mostrar textos</h3>
+  <div class="card">
+    <p>Al desarrollar videojuegos es importante que los textos sean legibles y no interfieran con la experiencia del jugador.</p>
+    <ul class="checklist">
+      <li><strong>Utilizar tamaños adecuados.</strong> Los textos importantes deben poder leerse fácilmente, incluso cuando la ventana contiene muchos elementos.</li>
+      <li><strong>Elegir colores con suficiente contraste.</strong> Un texto oscuro sobre un fondo oscuro puede resultar difícil de distinguir.</li>
+      <li><strong>Mantener una distribución ordenada.</strong> Los marcadores deben ocupar posiciones consistentes y no cubrir innecesariamente la zona de juego.</li>
+      <li><strong>Evitar demasiada información.</strong> Una interfaz sobrecargada puede distraer al jugador.</li>
+      <li><strong>Actualizar los textos cuando cambien sus valores.</strong> Si la puntuación aumenta, el marcador debe reflejar el nuevo resultado.</li>
+      <li><strong>Evitar generar textos innecesariamente.</strong> Si un texto no cambia, es mejor crear su superficie una sola vez y reutilizarla.</li>
+      <li><strong>Utilizar mensajes breves.</strong> Las instrucciones deben comunicar su propósito de manera directa.</li>
+      <li><strong>Organizar los elementos informativos.</strong> Es conveniente reservar una zona de la pantalla para puntuación, vidas y tiempo.</li>
+    </ul>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Un buen HUD es como un buen maestro: está presente cuando se necesita, informa con claridad y no interrumpe el aprendizaje. Diseñar con esta idea te ayudará a crear experiencias más agradables.</div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el comportamiento de <code class="inline">pygame.font</code> en un navegador. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · Texto como superficie</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> observar que el texto se convierte en una superficie con dimensiones propias y que puede colocarse en cualquier posición.</p>
+    <div class="sim">
+      <canvas id="lab1Sim" width="800" height="300" aria-label="Simulador de texto como superficie"></canvas>
+      <div class="sim-controls">
+        <label>Texto: <input type="text" id="l1Text" value="Puntos: 100" maxlength="30"></label>
+        <label>X: <input type="number" id="l1X" value="40" min="0" max="800"></label>
+        <label>Y: <input type="number" id="l1Y" value="40" min="0" max="300"></label>
+        <label>Tamaño: <input type="number" id="l1Size" value="40" min="12" max="120"></label>
+        <label>Color: <input type="color" id="l1Color" value="#ffffff"></label>
+        <button class="btn btn-ghost" onclick="dibujarLab1()">Actualizar</button>
+      </div>
+      <div class="sim-info" id="lab1Info"></div>
+    </div>
+    <div class="chip piensa"><strong>Piensa un momento</strong>¿Qué diferencia hay entre <code class="inline">blit()</code> un texto y <code class="inline">blit()</code> una superficie con un círculo? ¿En qué se parecen?</div>
+  </div>
+
+  <h3>Lab 2 · Constructor de HUD</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> componer un HUD completo con panel, puntuación, vidas, nivel y temporizador, observando cómo interactúan los textos y las figuras.</p>
+    <div class="sim">
+      <canvas id="lab2Sim" width="800" height="450" aria-label="Constructor de HUD"></canvas>
+      <div class="sim-controls">
+        <label>Puntos: <input type="number" id="l2P" value="150" min="0" max="9999" oninput="dibujarLab2()"></label>
+        <label>Vidas: <input type="number" id="l2V" value="3" min="0" max="9" oninput="dibujarLab2()"></label>
+        <label>Nivel: <input type="number" id="l2N" value="1" min="1" max="99" oninput="dibujarLab2()"></label>
+        <label>Energía: <input type="range" id="l2E" min="0" max="100" value="80" oninput="dibujarLab2()"></label>
+        <label><input type="checkbox" id="l2Panel" checked onchange="dibujarLab2()"> Mostrar panel</label>
+      </div>
+      <div class="sim-info" id="lab2Info"></div>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Si activas y desactivas el panel, observa cómo cambia la legibilidad. El panel ayuda a que los textos destaquen sobre cualquier fondo.</div>
+  </div>
+
+  <h3>Lab 3 · Editor visual de HUD (HTML/CSS aislado)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de HUD a un entorno web, observando cómo el orden, los colores y la tipografía determinan la legibilidad.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;div style="position:relative;width:420px;height:280px;background:linear-gradient(180deg,#1a2a5e,#0a0f1e);border-radius:12px;overflow:hidden;font-family:monospace;color:#fff"&gt;
+  &lt;div style="position:absolute;top:10px;left:10px;right:10px;height:44px;background:rgba(26,35,66,.85);border:1px solid #7b61ff;border-radius:8px;display:flex;align-items:center;justify-content:space-around;font-size:14px"&gt;
+    &lt;span&gt;Puntos: 250&lt;/span&gt;
+    &lt;span style="color:#ff6464"&gt;Vidas: ♥♥♥&lt;/span&gt;
+    &lt;span style="color:#ffdc00"&gt;Nivel 2&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div style="position:absolute;top:80px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:700"&gt;Tiempo: 28&lt;/div&gt;
+  &lt;div style="position:absolute;bottom:40px;left:40px;right:40px;height:24px;background:#505050;border-radius:6px;overflow:hidden"&gt;
+    &lt;div style="height:100%;width:70%;background:#2ecc71"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:13px"&gt;Energía: 70%&lt;/div&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Cambia los colores, tamaños y posiciones para crear tu propio HUD. ¿Puedes hacer que la barra de energía cambie de color según el porcentaje?</div>
+  </div>
+
+  <h3>Lab 4 · Máquina de estados y mensajes dinámicos</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> experimentar con una variable de estado que controla los mensajes mostrados en pantalla.</p>
+    <div class="sim">
+      <canvas id="lab4Sim" width="800" height="400" aria-label="Simulador de estados"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-primary" onclick="lab4Avanzar()">Avanzar estado</button>
+        <button class="btn btn-ghost" onclick="lab4Reset()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="lab4Info"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«La interfaz que habla»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un videojuego educativo para la feria de ciencias. El juego debe comunicar claramente al jugador su puntuación, sus vidas, el tiempo restante, su nivel y los mensajes de estado (inicio, jugando, victoria, derrota). Sin textos claros, el jugador no entenderá qué está pasando.</p>
+    <p><strong>Objetivo:</strong> diseñar e implementar una interfaz informativa completa en Pygame que integre textos con figuras geométricas, usando <code class="inline">pygame.font</code>, <code class="inline">render()</code>, <code class="inline">blit()</code>, <code class="inline">get_rect()</code> y <code class="inline">pygame.time.get_ticks()</code>.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">main.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño de la interfaz.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Panel superior</td><td>Rectángulo con <code class="inline">border_radius</code> que agrupe indicadores</td></tr>
+        <tr><td>Puntuación</td><td>Texto dinámico que cambie con una variable</td></tr>
+        <tr><td>Vidas</td><td>Texto con número o símbolos (♥) que disminuya</td></tr>
+        <tr><td>Nivel</td><td>Texto que muestre el nivel actual</td></tr>
+        <tr><td>Temporizador</td><td>Cuenta regresiva con <code class="inline">get_ticks()</code></td></tr>
+        <tr><td>Barra de energía</td><td>Rectángulo + texto con porcentaje</td></tr>
+        <tr><td>Mensajes de estado</td><td>Al menos tres estados: inicio, jugando, victoria/derrota</td></tr>
+        <tr><td>Alineación</td><td>Uso de <code class="inline">get_rect(center=...)</code> o <code class="inline">topright</code></td></tr>
+        <tr><td>Buenas prácticas</td><td>Contraste, tamaños legibles, orden y mensajes breves</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Interfaz_Que_Habla</code>.</li>
+      <li>Dentro crea <code class="inline">main.py</code>.</li>
+      <li>Escribe el código base combinando los ejemplos de los apartados 6.6, 6.7, 6.8, 6.9, 6.10 y 6.11.</li>
+      <li>Personaliza colores, tamaños y posiciones.</li>
+      <li>Añade al menos un estado adicional (por ejemplo, «pausa»).</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones de diseño.</li>
+    </ol>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">main.py</code> funcional.</li>
+      <li>Captura de pantalla de la interfaz en cada estado.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Uso correcto de pygame.font y render()</td><td>20 %</td></tr>
+        <tr><td>Integración de textos con figuras geométricas</td><td>25 %</td></tr>
+        <tr><td>Posicionamiento y alineación de textos</td><td>20 %</td></tr>
+        <tr><td>Textos dinámicos (puntuación, vidas, tiempo, estado)</td><td>20 %</td></tr>
+        <tr><td>Buenas prácticas de legibilidad y presentación</td><td>15 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué elegiste esos colores y tamaños para cada texto? ¿Qué criterio aplicaste?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión el modelo de texto como superficie y justifica sus decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde fuentes, render y blit.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Interfaz original, bien diseñada, con elementos propios.</td><td>Interfaz personalizada con algunos elementos creativos.</td><td>Interfaz básica con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que en Pygame los textos se convierten en superficies gráficas mediante <code class="inline">render()</code> y se muestran con <code class="inline">blit()</code>, igual que las imágenes. Aprendiste a crear fuentes con <code class="inline">pygame.font.Font</code> y <code class="inline">SysFont</code>, a personalizar tamaño, tipo y color, a posicionar y alinear textos con <code class="inline">get_rect()</code>, y a construir marcadores de puntuación, contadores de vidas, temporizadores con <code class="inline">get_ticks()</code>, paneles informativos, mensajes de estado y barras de energía con texto.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>El texto es una superficie: se crea con <code class="inline">render(texto, antialias, color)</code> y se muestra con <code class="inline">blit()</code>.</li>
+      <li><code class="inline">pygame.font.Font(None, tamaño)</code> usa la fuente predeterminada; <code class="inline">SysFont</code> usa fuentes del sistema.</li>
+      <li>Los textos dinámicos deben regenerarse cuando cambia su valor; los estáticos pueden crearse una sola vez.</li>
+      <li><code class="inline">get_rect(center=...)</code> centra un texto; otras propiedades permiten alinear en cualquier esquina o borde.</li>
+      <li><code class="inline">pygame.time.get_ticks()</code> devuelve milisegundos desde la inicialización; se usa para temporizadores.</li>
+      <li>Una variable <code class="inline">estado</code> permite cambiar los mensajes según la situación del juego.</li>
+      <li>Buenas prácticas: contraste, tamaños legibles, orden, mensajes breves y actualización oportuna.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar textos informativos en una interfaz para comunicar el estado de ese sistema? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>Un buen texto puede convertir un juego confuso en una experiencia clara y disfrutable. Cada palabra que colocas en pantalla es una decisión de diseño; cada decisión comunica algo al jugador. Sigue creando interfaces que hablen con claridad. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión de <code class="inline">pygame.font</code> y del diseño de interfaces informativas mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 6.1–6.3 (importancia, módulo, render).</li>
+          <li>Sesión 2: apartados 6.4–6.5 (personalización, posicionamiento).</li>
+          <li>Sesión 3: apartados 6.6–6.8 (puntuación, vidas, temporizador).</li>
+          <li>Sesión 4: apartados 6.9–6.11 (paneles, estados, combinación).</li>
+          <li>Sesión 5: apartado 6.12, proyecto integrador, evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y pedir modificaciones puntuales. Para contextos con conectividad limitada: los simuladores funcionan offline; el editor de HUD puede reemplazarse por dibujo en papel cuadriculado.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar fuentes personalizadas con archivos <code class="inline">.ttf</code>, animaciones de texto (parpadeo, desplazamiento) y menús interactivos con selección por teclado.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Qué módulo de Pygame permite crear y utilizar fuentes de texto?', ops:['pygame.draw','pygame.font','pygame.time','pygame.event'], ok:1 },
+  { q:'¿Qué método convierte una cadena de texto en una superficie gráfica?', ops:['blit()','get_rect()','render()','fill()'], ok:2 },
+  { q:'¿Qué parámetro de render() controla el suavizado de los bordes?', ops:['texto','antialias','color','tamaño'], ok:1 },
+  { q:'¿Qué función devuelve el tiempo transcurrido desde la inicialización de Pygame?', ops:['pygame.time.get_ticks()','pygame.time.delay()','pygame.clock.tick()','pygame.event.get()'], ok:0 },
+  { q:'¿Qué propiedad de get_rect() centra un texto en las coordenadas indicadas?', ops:['topleft','topright','center','bottomleft'], ok:2 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= HELPERS ================= */
+function fondoBase(ctx, w, h){
+  ctx.fillStyle = '#111a33';
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=w;i+=50){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,h); ctx.stroke(); }
+  for(let j=0;j<=h;j+=50){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(w,j); ctx.stroke(); }
+}
+function dibujarTexto(ctx, texto, x, y, size, color, bold, italic, align){
+  ctx.save();
+  ctx.font = `${italic?'italic ':''}${bold?'bold ':''}${size}px monospace`;
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'alphabetic';
+  if(align === 'center'){
+    ctx.textAlign = 'center';
+    ctx.fillText(texto, x, y + size/2);
+  } else if(align === 'right'){
+    ctx.textAlign = 'right';
+    ctx.fillText(texto, x, y + size);
+  } else {
+    ctx.textAlign = 'left';
+    ctx.fillText(texto, x, y + size);
+  }
+  ctx.restore();
+}
+function medirTexto(ctx, texto, size, bold, italic){
+  ctx.save();
+  ctx.font = `${italic?'italic ':''}${bold?'bold ':''}${size}px monospace`;
+  const m = ctx.measureText(texto);
+  ctx.restore();
+  return { w: m.width, h: size };
+}
+
+/* ================= SIM TEXTO ================= */
+const textSim = document.getElementById('textSim');
+const textCtx = textSim.getContext('2d');
+function dibujarTextSim(){
+  const t = document.getElementById('tsText').value || ' ';
+  const size = +document.getElementById('tsSize').value;
+  const color = document.getElementById('tsColor').value;
+  const aa = document.getElementById('tsAA').checked;
+  fondoBase(textCtx, 800, 400);
+  textCtx.imageSmoothingEnabled = aa;
+  textCtx.save();
+  textCtx.font = `${size}px monospace`;
+  textCtx.fillStyle = color;
+  textCtx.textAlign = 'center';
+  textCtx.textBaseline = 'middle';
+  textCtx.fillText(t, 400, 200);
+  textCtx.restore();
+  const m = medirTexto(textCtx, t, size, false, false);
+  document.getElementById('textSimInfo').textContent =
+    `render("${t}", ${aa}, color) → superficie de ${Math.round(m.w)}×${Math.round(m.h)} px`;
+}
+dibujarTextSim();
+
+/* ================= SIM ESTILOS ================= */
+const styleSim = document.getElementById('styleSim');
+const styleCtx = styleSim.getContext('2d');
+function dibujarStyleSim(){
+  const size = +document.getElementById('stSize').value;
+  const bold = document.getElementById('stBold').checked;
+  const italic = document.getElementById('stItalic').checked;
+  const color = document.getElementById('stColor').value;
+  fondoBase(styleCtx, 800, 400);
+  const muestras = [
+    ['Título grande', 56, true, false, color],
+    ['Puntuación: 250', 36, bold, italic, color],
+    ['Texto secundario', 24, false, false, '#9aa7cc']
+  ];
+  let y = 80;
+  muestras.forEach(m=>{
+    dibujarTexto(styleCtx, m[0], 40, y, m[1], m[4], m[2], m[3], 'left');
+    y += m[1] + 40;
+  });
+  document.getElementById('styleSimInfo').textContent =
+    `tamaño=${size} · bold=${bold} · italic=${italic}`;
+}
+dibujarStyleSim();
+
+/* ================= SIM ALINEACIÓN ================= */
+const alignSim = document.getElementById('alignSim');
+const alignCtx = alignSim.getContext('2d');
+function dibujarAlignSim(){
+  const prop = document.getElementById('alProp').value;
+  const x = +document.getElementById('alX').value;
+  const y = +document.getElementById('alY').value;
+  const t = document.getElementById('alText').value || ' ';
+  fondoBase(alignCtx, 800, 400);
+  // punto de referencia
+  alignCtx.fillStyle = '#f72585';
+  alignCtx.beginPath(); alignCtx.arc(x, y, 6, 0, Math.PI*2); alignCtx.fill();
+  // líneas guía
+  alignCtx.strokeStyle = 'rgba(247,37,133,.5)';
+  alignCtx.setLineDash([5,5]);
+  alignCtx.beginPath(); alignCtx.moveTo(x,0); alignCtx.lineTo(x,400); alignCtx.stroke();
+  alignCtx.beginPath(); alignCtx.moveTo(0,y); alignCtx.lineTo(800,y); alignCtx.stroke();
+  alignCtx.setLineDash([]);
+  // texto según propiedad
+  alignCtx.font = '48px monospace';
+  alignCtx.fillStyle = '#ffffff';
+  alignCtx.textBaseline = 'alphabetic';
+  if(prop === 'center'){ alignCtx.textAlign = 'center'; alignCtx.fillText(t, x, y + 16); }
+  else if(prop === 'topleft'){ alignCtx.textAlign = 'left'; alignCtx.fillText(t, x, y + 48); }
+  else if(prop === 'topright'){ alignCtx.textAlign = 'right'; alignCtx.fillText(t, x, y + 48); }
+  else if(prop === 'midtop'){ alignCtx.textAlign = 'center'; alignCtx.fillText(t, x, y + 48); }
+  else if(prop === 'midbottom'){ alignCtx.textAlign = 'center'; alignCtx.fillText(t, x, y - 8); }
+  else if(prop === 'bottomleft'){ alignCtx.textAlign = 'left'; alignCtx.fillText(t, x, y); }
+  else if(prop === 'bottomright'){ alignCtx.textAlign = 'right'; alignCtx.fillText(t, x, y); }
+  document.getElementById('alignSimInfo').textContent =
+    `get_rect(${prop}=(${x},${y}))`;
+}
+dibujarAlignSim();
+
+/* ================= SIM PUNTUACIÓN ================= */
+const scoreSim = document.getElementById('scoreSim');
+const scoreCtx = scoreSim.getContext('2d');
+let scoreVal = 0;
+function dibujarScoreSim(){
+  fondoBase(scoreCtx, 800, 300);
+  scoreCtx.font = 'bold 48px monospace';
+  scoreCtx.fillStyle = '#ffffff';
+  scoreCtx.textAlign = 'left';
+  scoreCtx.fillText(`Puntos: ${scoreVal}`, 40, 80);
+  document.getElementById('scoreSimInfo').textContent = `puntos = ${scoreVal}`;
+}
+function sumarPuntos(){ scoreVal += 10; dibujarScoreSim(); }
+function resetPuntos(){ scoreVal = 0; dibujarScoreSim(); }
+dibujarScoreSim();
+// Atajo: barra espaciadora cuando el canvas está visible
+document.addEventListener('keydown', e=>{
+  if(e.code === 'Space'){
+    const rect = scoreSim.getBoundingClientRect();
+    if(rect.top < window.innerHeight && rect.bottom > 0){
+      e.preventDefault();
+      sumarPuntos();
+    }
+  }
+});
+
+/* ================= SIM VIDAS ================= */
+const livesSim = document.getElementById('livesSim');
+const livesCtx = livesSim.getContext('2d');
+let vidasVal = 3;
+function dibujarLivesSim(){
+  fondoBase(livesCtx, 800, 300);
+  livesCtx.font = 'bold 44px monospace';
+  livesCtx.fillStyle = '#ffffff';
+  livesCtx.textAlign = 'left';
+  livesCtx.fillText(`Vidas: ${'♥ '.repeat(vidasVal)}`, 40, 80);
+  if(vidasVal === 0){
+    livesCtx.font = 'bold 56px monospace';
+    livesCtx.fillStyle = '#ff3c3c';
+    livesCtx.textAlign = 'center';
+    livesCtx.fillText('GAME OVER', 400, 220);
+  }
+  document.getElementById('livesSimInfo').textContent = `vidas = ${vidasVal}`;
+}
+function perderVida(){ if(vidasVal > 0){ vidasVal--; dibujarLivesSim(); } }
+function resetVidas(){ vidasVal = 3; dibujarLivesSim(); }
+dibujarLivesSim();
+
+/* ================= SIM TEMPORIZADOR ================= */
+const timerSim = document.getElementById('timerSim');
+const timerCtx = timerSim.getContext('2d');
+let timerInicio = null, timerDur = 15, timerActivo = false, timerAnim = null;
+function dibujarTimer(){
+  fondoBase(timerCtx, 800, 300);
+  const restante = timerActivo ? Math.max(0, timerDur - Math.floor((Date.now() - timerInicio)/1000)) : timerDur;
+  timerCtx.font = 'bold 64px monospace';
+  timerCtx.fillStyle = restante <= 5 ? '#ff6464' : '#ffffff';
+  timerCtx.textAlign = 'center';
+  timerCtx.fillText(`Tiempo: ${restante}`, 400, 130);
+  if(timerActivo && restante === 0){
+    timerCtx.font = 'bold 40px monospace';
+    timerCtx.fillStyle = '#ff3c3c';
+    timerCtx.fillText('¡Tiempo terminado!', 400, 220);
+    timerActivo = false;
+  }
+  document.getElementById('timerSimInfo').textContent =
+    `duración=${timerDur} · restante=${restante}`;
+  if(timerActivo) timerAnim = requestAnimationFrame(dibujarTimer);
+}
+function iniciarTimer(){
+  timerDur = +document.getElementById('tmDur').value;
+  timerInicio = Date.now();
+  timerActivo = true;
+  dibujarTimer();
+}
+function reiniciarTimer(){
+  timerActivo = false;
+  if(timerAnim) cancelAnimationFrame(timerAnim);
+  timerDur = +document.getElementById('tmDur').value;
+  dibujarTimer();
+}
+dibujarTimer();
+
+/* ================= SIM PANEL ================= */
+const panelSim = document.getElementById('panelSim');
+const panelCtx = panelSim.getContext('2d');
+function dibujarPanel(){
+  const p = +document.getElementById('pnP').value;
+  const v = +document.getElementById('pnV').value;
+  const n = +document.getElementById('pnN').value;
+  fondoBase(panelCtx, 800, 400);
+  // panel
+  panelCtx.fillStyle = '#141428';
+  panelCtx.strokeStyle = '#7b61ff';
+  panelCtx.lineWidth = 2;
+  roundedRect(panelCtx, 10, 10, 780, 60, 10);
+  panelCtx.fill(); panelCtx.stroke();
+  // textos
+  panelCtx.font = 'bold 28px monospace';
+  panelCtx.fillStyle = '#ffffff';
+  panelCtx.textAlign = 'left';
+  panelCtx.fillText(`Puntos: ${p}`, 30, 48);
+  panelCtx.fillStyle = '#ff6464';
+  panelCtx.fillText(`Vidas: ${v}`, 320, 48);
+  panelCtx.fillStyle = '#ffdc00';
+  panelCtx.fillText(`Nivel: ${n}`, 600, 48);
+  document.getElementById('panelSimInfo').textContent =
+    `puntos=${p} · vidas=${v} · nivel=${n}`;
+}
+function roundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+dibujarPanel();
+
+/* ================= SIM ESTADOS ================= */
+const stateSim = document.getElementById('stateSim');
+const stateCtx = stateSim.getContext('2d');
+let estadoActual = 'inicio';
+const estados = ['inicio','jugando','victoria','derrota'];
+function dibujarStateSim(){
+  fondoBase(stateCtx, 800, 400);
+  stateCtx.textAlign = 'center';
+  if(estadoActual === 'inicio'){
+    stateCtx.font = 'bold 56px monospace'; stateCtx.fillStyle = '#ffdc00';
+    stateCtx.fillText('MI VIDEOJUEGO', 400, 160);
+    stateCtx.font = '28px monospace'; stateCtx.fillStyle = '#ffffff';
+    stateCtx.fillText('Presiona ESPACIO para comenzar', 400, 230);
+  } else if(estadoActual === 'jugando'){
+    stateCtx.font = 'bold 52px monospace'; stateCtx.fillStyle = '#64ff64';
+    stateCtx.fillText('¡ESTÁS JUGANDO!', 400, 160);
+    stateCtx.font = '28px monospace'; stateCtx.fillStyle = '#ffffff';
+    stateCtx.fillText('Presiona ESPACIO para ganar', 400, 230);
+  } else if(estadoActual === 'victoria'){
+    stateCtx.font = 'bold 64px monospace'; stateCtx.fillStyle = '#ffdc00';
+    stateCtx.fillText('¡VICTORIA!', 400, 160);
+    stateCtx.font = '28px monospace'; stateCtx.fillStyle = '#ffffff';
+    stateCtx.fillText('Presiona ENTER para volver', 400, 230);
+  } else {
+    stateCtx.font = 'bold 64px monospace'; stateCtx.fillStyle = '#ff3c3c';
+    stateCtx.fillText('GAME OVER', 400, 160);
+    stateCtx.font = '28px monospace'; stateCtx.fillStyle = '#ffffff';
+    stateCtx.fillText('Presiona ENTER para volver', 400, 230);
+  }
+  document.getElementById('stateSimInfo').textContent = `estado = "${estadoActual}"`;
+}
+function avanzarEstado(){
+  const i = estados.indexOf(estadoActual);
+  estadoActual = estados[(i+1) % estados.length];
+  dibujarStateSim();
+}
+function resetEstado(){ estadoActual = 'inicio'; dibujarStateSim(); }
+dibujarStateSim();
+
+/* ================= SIM BARRA DE ENERGÍA ================= */
+const energySim = document.getElementById('energySim');
+const energyCtx = energySim.getContext('2d');
+function dibujarEnergySim(){
+  const e = +document.getElementById('enE').value;
+  fondoBase(energyCtx, 800, 300);
+  // fondo
+  energyCtx.fillStyle = '#464646';
+  energyCtx.fillRect(200, 100, 400, 40);
+  // barra
+  let color = '#28dc50';
+  if(e < 30) color = '#e74c3c';
+  else if(e < 60) color = '#f7b731';
+  energyCtx.fillStyle = color;
+  energyCtx.fillRect(200, 100, 400 * e/100, 40);
+  // borde
+  energyCtx.strokeStyle = '#ffffff';
+  energyCtx.lineWidth = 2;
+  energyCtx.strokeRect(200, 100, 400, 40);
+  // texto
+  energyCtx.font = 'bold 28px monospace';
+  energyCtx.fillStyle = '#ffffff';
+  energyCtx.textAlign = 'center';
+  energyCtx.fillText(`Energía: ${e}%`, 400, 190);
+  document.getElementById('energySimInfo').textContent =
+    `energia=${e}% · ancho barra=${Math.round(400*e/100)} px`;
+}
+dibujarEnergySim();
+
+/* ================= LAB 1 ================= */
+const lab1Sim = document.getElementById('lab1Sim');
+const lab1Ctx = lab1Sim.getContext('2d');
+function dibujarLab1(){
+  const t = document.getElementById('l1Text').value || ' ';
+  const x = +document.getElementById('l1X').value;
+  const y = +document.getElementById('l1Y').value;
+  const size = +document.getElementById('l1Size').value;
+  const color = document.getElementById('l1Color').value;
+  fondoBase(lab1Ctx, 800, 300);
+  // rectángulo que representa la "superficie" del texto
+  lab1Ctx.font = `${size}px monospace`;
+  const m = lab1Ctx.measureText(t);
+  lab1Ctx.strokeStyle = 'rgba(76,201,240,.6)';
+  lab1Ctx.setLineDash([4,4]);
+  lab1Ctx.strokeRect(x, y, m.width, size);
+  lab1Ctx.setLineDash([]);
+  // texto
+  lab1Ctx.fillStyle = color;
+  lab1Ctx.textAlign = 'left';
+  lab1Ctx.textBaseline = 'top';
+  lab1Ctx.fillText(t, x, y);
+  // etiqueta
+  lab1Ctx.fillStyle = '#9aa7cc';
+  lab1Ctx.font = '14px monospace';
+  lab1Ctx.fillText(`superficie de ${Math.round(m.width)}×${size} px`, x, y + size + 6);
+  document.getElementById('lab1Info').textContent =
+    `blit(texto, (${x}, ${y})) · tamaño=${size}`;
+}
+dibujarLab1();
+
+/* ================= LAB 2 ================= */
+const lab2Sim = document.getElementById('lab2Sim');
+const lab2Ctx = lab2Sim.getContext('2d');
+function dibujarLab2(){
+  const p = +document.getElementById('l2P').value;
+  const v = +document.getElementById('l2V').value;
+  const n = +document.getElementById('l2N').value;
+  const e = +document.getElementById('l2E').value;
+  const showPanel = document.getElementById('l2Panel').checked;
+  fondoBase(lab2Ctx, 800, 450);
+  if(showPanel){
+    lab2Ctx.fillStyle = '#141428';
+    lab2Ctx.strokeStyle = '#7b61ff';
+    lab2Ctx.lineWidth = 2;
+    roundedRect(lab2Ctx, 10, 10, 780, 70, 10);
+    lab2Ctx.fill(); lab2Ctx.stroke();
+  }
+  lab2Ctx.font = 'bold 26px monospace';
+  lab2Ctx.textAlign = 'left';
+  lab2Ctx.fillStyle = showPanel ? '#ffffff' : '#ffffff';
+  lab2Ctx.fillText(`Puntos: ${p}`, 30, 55);
+  lab2Ctx.fillStyle = showPanel ? '#ff6464' : '#ff6464';
+  lab2Ctx.fillText(`Vidas: ${v}`, 240, 55);
+  lab2Ctx.fillStyle = showPanel ? '#ffdc00' : '#ffdc00';
+  lab2Ctx.fillText(`Nivel: ${n}`, 420, 55);
+  lab2Ctx.fillStyle = '#64ff64';
+  lab2Ctx.fillText(`Tiempo: 28`, 600, 55);
+  // barra de energía
+  lab2Ctx.fillStyle = '#464646';
+  lab2Ctx.fillRect(40, 380, 720, 36);
+  let color = '#28dc50';
+  if(e < 30) color = '#e74c3c';
+  else if(e < 60) color = '#f7b731';
+  lab2Ctx.fillStyle = color;
+  lab2Ctx.fillRect(40, 380, 720 * e/100, 36);
+  lab2Ctx.strokeStyle = '#ffffff'; lab2Ctx.lineWidth = 2;
+  lab2Ctx.strokeRect(40, 380, 720, 36);
+  lab2Ctx.font = 'bold 22px monospace';
+  lab2Ctx.fillStyle = '#ffffff';
+  lab2Ctx.textAlign = 'center';
+  lab2Ctx.fillText(`Energía: ${e}%`, 400, 405);
+  document.getElementById('lab2Info').textContent =
+    `puntos=${p} · vidas=${v} · nivel=${n} · energía=${e}% · panel=${showPanel?'sí':'no'}`;
+}
+dibujarLab2();
+
+/* ================= LAB 3: EDITOR ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e;display:flex;justify-content:center;align-items:center;min-height:280px}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= LAB 4 ================= */
+const lab4Sim = document.getElementById('lab4Sim');
+const lab4Ctx = lab4Sim.getContext('2d');
+let lab4Estado = 'inicio';
+function dibujarLab4(){
+  fondoBase(lab4Ctx, 800, 400);
+  lab4Ctx.textAlign = 'center';
+  if(lab4Estado === 'inicio'){
+    lab4Ctx.font = 'bold 56px monospace'; lab4Ctx.fillStyle = '#ffdc00';
+    lab4Ctx.fillText('MI VIDEOJUEGO', 400, 160);
+    lab4Ctx.font = '28px monospace'; lab4Ctx.fillStyle = '#ffffff';
+    lab4Ctx.fillText('Presiona ESPACIO para comenzar', 400, 230);
+  } else if(lab4Estado === 'jugando'){
+    lab4Ctx.font = 'bold 52px monospace'; lab4Ctx.fillStyle = '#64ff64';
+    lab4Ctx.fillText('¡ESTÁS JUGANDO!', 400, 160);
+    lab4Ctx.font = '28px monospace'; lab4Ctx.fillStyle = '#ffffff';
+    lab4Ctx.fillText('Recoge las monedas', 400, 230);
+  } else if(lab4Estado === 'victoria'){
+    lab4Ctx.font = 'bold 64px monospace'; lab4Ctx.fillStyle = '#ffdc00';
+    lab4Ctx.fillText('¡VICTORIA!', 400, 160);
+    lab4Ctx.font = '28px monospace'; lab4Ctx.fillStyle = '#ffffff';
+    lab4Ctx.fillText('Presiona ENTER para volver', 400, 230);
+  } else {
+    lab4Ctx.font = 'bold 64px monospace'; lab4Ctx.fillStyle = '#ff3c3c';
+    lab4Ctx.fillText('GAME OVER', 400, 160);
+    lab4Ctx.font = '28px monospace'; lab4Ctx.fillStyle = '#ffffff';
+    lab4Ctx.fillText('Presiona ENTER para volver', 400, 230);
+  }
+  document.getElementById('lab4Info').textContent = `estado = "${lab4Estado}"`;
+}
+function lab4Avanzar(){
+  const arr = ['inicio','jugando','victoria','derrota'];
+  const i = arr.indexOf(lab4Estado);
+  lab4Estado = arr[(i+1) % arr.length];
+  dibujarLab4();
+}
+function lab4Reset(){ lab4Estado = 'inicio'; dibujarLab4(); }
+dibujarLab4();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Qué instrucción crea una fuente de tamaño 36 usando la fuente predeterminada de Pygame?',
+    ops:['pygame.font.SysFont("Arial", 36)','pygame.font.Font(None, 36)','pygame.font.render(36)','pygame.font.Font(36, None)'],
+    ok:1,
+    expl:'pygame.font.Font(None, 36) crea una fuente con la fuente predeterminada de Pygame y tamaño 36.'
+  },
+  {
+    q:'¿Qué devuelve fuente.render("Nivel 1", True, (255, 255, 0))?',
+    ops:['Una cadena de texto','Un número','Una superficie gráfica con el texto','Un rectángulo vacío'],
+    ok:2,
+    expl:'render() convierte el texto en una superficie que puede mostrarse con blit().'
+  },
+  {
+    q:'Quieres centrar el texto "BIENVENIDO" en el punto (400, 300). ¿Qué instrucción usas?',
+    ops:['texto.get_rect(topleft=(400, 300))','texto.get_rect(center=(400, 300))','texto.blit((400, 300))','texto.move(400, 300)'],
+    ok:1,
+    expl:'get_rect(center=(400, 300)) crea un rectángulo cuyo centro coincide con esas coordenadas; luego se pasa a blit().'
+  },
+  {
+    q:'¿Por qué se genera el texto dentro del bucle principal en el ejemplo del marcador de puntuación?',
+    ops:['Porque Pygame no permite crear textos fuera del bucle','Porque la puntuación cambia y el texto debe actualizarse','Porque render() solo funciona dentro del while','Porque así el texto se ve más grande'],
+    ok:1,
+    expl:'Cuando el valor cambia (puntos), la superficie del texto debe regenerarse para mostrar el nuevo contenido.'
+  },
+  {
+    q:'¿Qué hace pygame.time.get_ticks() en el ejemplo del temporizador?',
+    ops:['Devuelve la hora del sistema en formato de texto','Devuelve los milisegundos transcurridos desde la inicialización de Pygame','Pausa el programa durante un segundo','Cuenta cuántos fotogramas se han dibujado'],
+    ok:1,
+    expl:'get_ticks() devuelve el tiempo en milisegundos desde pygame.init(). Restándolo de "inicio" se obtiene el tiempo transcurrido.'
+  }
+];
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir tu propia interfaz informativa.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario6', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario6');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAV MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Creación y Gestión de Personajes mediante Sprites</title>
+<style>
+  :root{
+    --bg:#0f172a; --bg-2:#111c33; --surface:#1a2740; --surface-2:#22314f;
+    --border:#2e405f; --text:#e8eef8; --text-soft:#a9b8cf;
+    --accent:#22d3a6; --accent-2:#38bdf8; --accent-3:#fbbf24;
+    --danger:#f87171; --ok:#34d399; --purple:#a78bfa;
+    --radius:16px; --radius-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(1200px 600px at 10% -10%, #1e3a5f55, transparent),
+               radial-gradient(900px 500px at 100% 0%, #0e766e44, transparent), var(--bg);
+    color:var(--text); line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%}
+  ::selection{background:var(--accent);color:#04231c}
+
+  header.site{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .bar{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem}
+  .brand{display:flex;flex-direction:column;line-height:1.2}
+  .brand strong{font-size:1.15rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{color:var(--text-soft);font-size:.72rem}
+  .tema-chip{margin-left:auto;font-size:.78rem;color:var(--text-soft);border:1px solid var(--border);padding:.25rem .7rem;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .menu-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .8rem;font-size:1.1rem;cursor:pointer}
+  nav.main{max-width:1200px;margin:0 auto;padding:0 1.2rem 1rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  nav.main a{font-size:.85rem;color:var(--text-soft);padding:.35rem .75rem;border-radius:999px;border:1px solid transparent;transition:.2s}
+  nav.main a:hover,nav.main a:focus{color:var(--text);background:var(--surface);border-color:var(--border);text-decoration:none}
+  nav.main a.active{color:#04231c;background:var(--accent);font-weight:600}
+
+  main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0;scroll-margin-top:120px}
+  h2{font-size:1.7rem;margin-bottom:.4rem;letter-spacing:-.5px}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:1rem;display:block;margin-bottom:.2rem;letter-spacing:1px}
+  h3{font-size:1.2rem;margin:1.6rem 0 .6rem;color:var(--accent-2)}
+  h4{font-size:1.02rem;margin:1.1rem 0 .4rem;color:var(--accent)}
+  p{margin-bottom:.9rem;color:var(--text)}
+  .lead{font-size:1.08rem;color:var(--text-soft)}
+  ul,ol{margin:0 0 1rem 1.4rem}
+  li{margin-bottom:.35rem}
+  strong{color:#fff}
+  code{font-family:var(--mono);background:var(--surface-2);padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent-3)}
+
+  .hero{position:relative;overflow:hidden;border-radius:var(--radius);margin-top:1.5rem;padding:3.5rem 2rem;background:radial-gradient(700px 300px at 80% 20%, #22d3a633, transparent),radial-gradient(600px 400px at 10% 90%, #38bdf833, transparent),linear-gradient(135deg,#14243f,#0d1a30);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+  .hero .kicker{display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;border:1px solid var(--accent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1rem}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:.6rem;letter-spacing:-1px;background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .frase{color:var(--text-soft);font-size:1.1rem;max-width:680px;margin:0 auto 1.6rem}
+  .hero .frase em{color:var(--accent-3);font-style:normal}
+  .hero .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04231c;font-weight:700;padding:.85rem 2rem;border-radius:999px;border:none;cursor:pointer;font-size:1rem;transition:.25s;box-shadow:0 8px 24px #22d3a655}
+  .hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3a677}
+  .hero-art{margin:2rem auto 0;max-width:520px}
+
+  .grid{display:grid;gap:1.2rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card h4{margin-top:0}
+  .card .icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+
+  .box{border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1rem 0;border-left:5px solid var(--accent);background:var(--surface)}
+  .box .tag{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:.3rem}
+  .box.idea{border-color:var(--accent-2)} .box.idea .tag{color:var(--accent-2)}
+  .box.vida{border-color:var(--accent)} .box.vida .tag{color:var(--accent)}
+  .box.ojo{border-color:var(--danger)} .box.ojo .tag{color:var(--danger)}
+  .box.piensa{border-color:var(--accent-3)} .box.piensa .tag{color:var(--accent-3)}
+  .box.conexion{border-color:var(--purple)} .box.conexion .tag{color:var(--purple)}
+  .box.mentalidad{border-color:#fb7185} .box.mentalidad .tag{color:#fb7185}
+  .box.reto{border-color:#facc15} .box.reto .tag{color:#facc15}
+
+  pre{background:#0a1424;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#d6e4ff;margin:1rem 0;position:relative}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .code-label{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--accent);color:#04231c;padding:.15rem .5rem;border-radius:6px 6px 0 0;font-weight:700;letter-spacing:.5px}
+
+  table{width:100%;border-collapse:collapse;margin:1rem 0;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;font-size:.92rem}
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--surface-2);color:var(--accent-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1f2f4d}
+
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin:.7rem 0;overflow:hidden}
+  summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:.6rem;transition:.2s}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);font-size:1.1rem;transition:.2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  details[open] summary{background:var(--surface-2);color:var(--accent)}
+  details .content{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+
+  .quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;margin:1rem 0}
+  .quiz-q .qtext{font-weight:600;margin-bottom:.7rem}
+  .opts{display:grid;gap:.5rem}
+  .opt{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg-2);transition:.2s;font-size:.93rem}
+  .opt:hover{border-color:var(--accent-2);background:#1c2c48}
+  .opt input{accent-color:var(--accent);cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#0f3a2e}
+  .opt.incorrect{border-color:var(--danger);background:#3a1414}
+  .opt.locked{pointer-events:none;opacity:.85}
+  .fb{margin-top:.6rem;padding:.6rem .8rem;border-radius:8px;font-size:.88rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f3a2e;border:1px solid var(--ok);color:#a7f3d0}
+  .fb.no{background:#3a1414;border:1px solid var(--danger);color:#fecaca}
+  .diag-result{margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--accent-2);display:none}
+  .diag-result.show{display:block}
+  .btn{display:inline-block;background:var(--accent);color:#04231c;font-weight:700;padding:.65rem 1.4rem;border-radius:999px;border:none;cursor:pointer;font-size:.95rem;transition:.2s}
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#04231c}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  .lab{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent);border-radius:var(--radius);padding:1.4rem;margin:1.5rem 0;box-shadow:0 0 40px #22d3a622}
+  .lab-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .lab-head .badge{background:var(--accent);color:#04231c;font-weight:700;padding:.2rem .6rem;border-radius:6px;font-size:.75rem;font-family:var(--mono)}
+  .lab textarea{width:100%;min-height:150px;background:#0a1424;color:#d6e4ff;border:1px solid var(--border);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.85rem;resize:vertical}
+  .lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+  .lab .out{background:#0a1424;border:1px dashed var(--accent-2);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.88rem;min-height:2.5rem;color:var(--accent)}
+  .lab .stage{display:flex;justify-content:center;align-items:center;background:#0a1424;border-radius:8px;min-height:260px;margin:.7rem 0;border:1px solid var(--border);overflow:hidden;position:relative}
+  .sprite-demo{position:absolute;transition:transform .1s linear;display:flex;align-items:center;justify-content:center}
+  .sprite-box{width:64px;height:80px;border-radius:10px;background:linear-gradient(135deg,#22d3a6,#38bdf8);box-shadow:0 0 20px #22d3a655;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+  .slider-row{display:flex;align-items:center;gap:.8rem;margin:.4rem 0;font-size:.88rem}
+  .slider-row label{min-width:190px;color:var(--text-soft)}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row output{font-family:var(--mono);color:var(--accent-3);min-width:60px;text-align:right}
+  .sim-readout{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--accent-2);margin-top:.4rem}
+  .sim-readout span{background:var(--surface-2);padding:.25rem .6rem;border-radius:6px}
+
+  .progress-wrap{position:sticky;top:64px;z-index:90;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .progress-inner{max-width:1200px;margin:0 auto;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text-soft)}
+  .progress-bar{flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+
+  .rubric td:first-child{font-weight:600;color:var(--accent-2)}
+  .rubric .nivel{text-align:center;font-size:.82rem;padding:.5rem}
+  .nivel-exc{background:#0f3a2e;color:#a7f3d0}
+  .nivel-sat{background:#1e3a5f;color:#93c5fd}
+  .nivel-pro{background:#3f3a1e;color:#fde68a}
+  .nivel-ini{background:#3a1414;color:#fecaca}
+
+  .diary textarea{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.7rem;font-family:var(--font);font-size:.93rem;resize:vertical;min-height:70px;margin-bottom:.5rem}
+  .diary textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .diary label{font-weight:600;display:block;margin-bottom:.25rem;color:var(--accent-2)}
+
+  .game{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent-3);border-radius:var(--radius);padding:1.6rem;margin:1.5rem 0;box-shadow:0 0 40px #fbbf2422}
+  .game .game-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .game .game-head h3{margin:0}
+  .game .score{font-family:var(--mono);color:var(--accent-3);font-weight:700}
+  .game .progress-mini{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+  .game .progress-mini div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .game .q{font-size:1.05rem;font-weight:600;margin-bottom:.9rem}
+  .game .opts{display:grid;gap:.55rem}
+  .game .opt{font-size:.95rem}
+  .game .fb{display:none;margin-top:.8rem}
+  .game .fb.show{display:block}
+  .game .final{display:none;text-align:center;padding:1rem}
+  .game .final.show{display:block}
+  .game .final .big{font-size:2.4rem;font-family:var(--mono);color:var(--accent-3);font-weight:700}
+
+  footer{border-top:1px solid var(--border);background:#0a1222;padding:2rem 1.2rem;text-align:center;color:var(--text-soft);font-size:.88rem}
+  footer strong{color:var(--accent)}
+
+  @media(max-width:720px){
+    .menu-btn{display:block}
+    nav.main{display:none;flex-direction:column;padding-bottom:1rem}
+    nav.main.open{display:flex}
+    .tema-chip{display:none}
+    .hero{padding:2.2rem 1.2rem}
+    section{padding:2rem 0}
+    h2{font-size:1.4rem}
+    .progress-wrap{top:56px}
+    .slider-row label{min-width:120px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="tema-chip">Capítulo 12 · Sprites: creación y gestión de personajes</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <nav class="main" id="mainNav" aria-label="Navegación principal">
+    <a href="#portada">Portada</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#competencia">Competencia</a>
+    <a href="#activacion">Activación</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#laboratorio">Laboratorio</a>
+    <a href="#desafio">Desafío</a>
+    <a href="#evaluacion">Evaluación</a>
+    <a href="#cierre">Cierre</a>
+    <a href="#docente">Docente</a>
+  </nav>
+</header>
+
+<div class="progress-wrap" aria-hidden="true">
+  <div class="progress-inner">
+    <span>Tu recorrido</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<main>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div class="hero">
+    <span class="kicker">Capítulo 12 · Pygame</span>
+    <h1>Creación y gestión de personajes mediante sprites</h1>
+    <p class="frase">Un personaje no es solo una imagen: es una <em>entidad viva</em> con posición, estado, animación y comportamiento. Aprende a darles vida con sprites.</p>
+    <button class="btn" id="startBtn">Comenzar la aventura →</button>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 160" role="img" aria-label="Ilustración de un sprite animado con varios fotogramas y un grupo de personajes">
+        <defs>
+          <linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+          <linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+        </defs>
+        <rect x="20" y="50" width="70" height="80" rx="10" fill="url(#sg1)"/>
+        <rect x="110" y="50" width="70" height="80" rx="10" fill="url(#sg1)" opacity=".7"/>
+        <rect x="200" y="50" width="70" height="80" rx="10" fill="url(#sg1)" opacity=".4"/>
+        <rect x="290" y="50" width="70" height="80" rx="10" fill="url(#sg2)"/>
+        <circle cx="55" cy="40" r="6" fill="#fff"/>
+        <circle cx="145" cy="40" r="6" fill="#fff" opacity=".7"/>
+        <circle cx="235" cy="40" r="6" fill="#fff" opacity=".4"/>
+        <text x="20" y="150" fill="#a9b8cf" font-family="monospace" font-size="12">Grupo de sprites · animación por fotogramas</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box idea" style="margin-top:1.5rem">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Un <strong>sprite</strong> es una imagen con identidad: sabe dónde está, cómo se mueve, qué estado tiene y cómo se anima. Organizar personajes como sprites es el primer paso hacia videojuegos profesionales.</p>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:1.2rem">
+    <div class="card"><span class="icon">🖼️</span><h4>Comprender</h4><p style="margin:0;color:var(--text-soft)">Qué es un sprite y en qué se diferencia de una imagen común.</p></div>
+    <div class="card"><span class="icon">🧩</span><h4>Organizar</h4><p style="margin:0;color:var(--text-soft)">Clases, grupos de sprites y propiedades de los personajes.</p></div>
+    <div class="card"><span class="icon">🎞️</span><h4>Animar</h4><p style="margin:0;color:var(--text-soft)">Fotogramas, estados y cambio de animación según la acción.</p></div>
+    <div class="card"><span class="icon">🛠️</span><h4>Crear</h4><p style="margin:0;color:var(--text-soft)">Un personaje principal que se mueve y cambia de animación.</p></div>
+  </div>
+</section>
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar la creación y gestión de personajes mediante sprites en Pygame —carga de imágenes, organización en clases, grupos de sprites, animación por fotogramas, estados y orientación— mediante el análisis de ejemplos funcionales y la experimentación con código, para diseñar personajes con movimiento, animación y comportamiento coherente dentro de un videojuego, desarrollando pensamiento computacional, autonomía en la depuración y responsabilidad técnica al documentar las soluciones propias.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2><span class="num">02</span>Competencia a desarrollar</h2>
+  <div class="card" style="border-left:5px solid var(--accent)">
+    <p style="margin:0"><strong>Diseña, implementa y depura personajes mediante sprites en un videojuego 2D con Pygame</strong>, integrando la clase <code>pygame.sprite.Sprite</code>, grupos de sprites, animación por fotogramas, estados (reposo, caminar, salto) y orientación, para resolver problemas concretos de representación, movimiento y comportamiento, evidenciando pensamiento computacional, perseverancia ante el error y uso ético y responsable de los recursos tecnológicos.</p>
+  </div>
+  <div class="grid grid-3" style="margin-top:1rem">
+    <div class="card"><h4>Conceptual</h4><p style="margin:0;color:var(--text-soft)">Distingue imagen y sprite; comprende clases, grupos, animación y estados.</p></div>
+    <div class="card"><h4>Procedimental</h4><p style="margin:0;color:var(--text-soft)">Crea clases de personaje, grupos de sprites y animaciones por fotogramas.</p></div>
+    <div class="card"><h4>Actitudinal</h4><p style="margin:0;color:var(--text-soft)">Persevera, documenta, comparte y respeta el trabajo propio y el de sus compañeros.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2><span class="num">03</span>Activación de conocimientos previos</h2>
+  <p class="lead">Antes de programar, conectemos el tema con algo que vives cada día.</p>
+
+  <div class="card">
+    <h4>El teatro de marionetas</h4>
+    <p>Imagina una obra de teatro con marionetas. Cada marioneta tiene un <strong>cuerpo</strong> (la imagen), una <strong>posición</strong> en el escenario, un <strong>titiritero</strong> que la mueve, y una <strong>personalidad</strong> que determina cómo reacciona. Si el titiritero quisiera manejar diez marionetas a la vez, necesitaría organizarlas: por grupos, por escenas, por estados de ánimo.</p>
+    <p>En un videojuego ocurre lo mismo: cada personaje es una marioneta digital con propiedades y comportamiento. <strong>¿Cómo organizarías diez personajes para que no se enredaran entre sí?</strong></p>
+  </div>
+
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué diferencia hay entre una foto y un personaje de videojuego? ¿Una foto puede "caminar"? ¿Qué necesita para hacerlo?</p>
+  </div>
+
+  <div class="box vida">
+    <span class="tag">EN LA VIDA REAL</span>
+    <p style="margin:0">Cuando ves una animación en tu celular, en realidad estás viendo muchas imágenes fijas mostradas rápidamente. Cada imagen es un <strong>fotograma</strong>. Un sprite animado es exactamente eso: una secuencia de imágenes que, al mostrarse en orden, dan la ilusión de movimiento.</p>
+  </div>
+
+  <h3>Pregunta detonante</h3>
+  <p>Si tuvieras que crear un personaje que camine, salte y se quede quieto, ¿cuántas imágenes necesitarías? ¿Cómo le dirías al programa cuál mostrar en cada momento? Esta pregunta guiará todo el capítulo.</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2><span class="num">04</span>Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partes.</p>
+  <div id="diagContainer"></div>
+  <div class="diag-result" id="diagResult"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2><span class="num">05</span>Contenido y construcción del conocimiento</h2>
+  <p class="lead">Recorreremos todos los conceptos del capítulo, de los más simples a los más complejos. Abre cada bloque cuando estés listo.</p>
+
+  <!-- 12.1 -->
+  <details open>
+    <summary>12.1 · ¿Qué es un sprite?</summary>
+    <div class="content">
+      <p>Un <strong>sprite</strong> es una imagen bidimensional que representa un elemento visual de un videojuego. Puede ser un personaje, un enemigo, una moneda, un proyectil, una plataforma o cualquier otro objeto gráfico.</p>
+      <p>Los sprites permiten reemplazar las figuras geométricas simples por imágenes más elaboradas y atractivas. Por ejemplo, en un videojuego de aventuras podemos utilizar:</p>
+      <ul>
+        <li><strong>Personaje principal:</strong> controlado por el jugador.</li>
+        <li><strong>Enemigo:</strong> representa un obstáculo o adversario.</li>
+        <li><strong>Objeto coleccionable:</strong> puede aumentar la puntuación.</li>
+        <li><strong>Objeto del escenario:</strong> puede contener recompensas.</li>
+      </ul>
+      <p>Un sprite no es solamente una imagen estática. También puede formar parte de una secuencia de imágenes que, al mostrarse rápidamente, producen una animación. Por ejemplo, un personaje puede tener diferentes imágenes para representar:</p>
+      <ul>
+        <li>Su posición de reposo.</li>
+        <li>El movimiento hacia la izquierda.</li>
+        <li>El movimiento hacia la derecha.</li>
+        <li>El salto.</li>
+        <li>La caída.</li>
+        <li>Una acción de ataque.</li>
+      </ul>
+      <p>Cada imagen representa un <strong>fotograma</strong> de la animación.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Un sprite es una imagen <strong>con identidad</strong>: sabe dónde está, cómo se ve y qué puede hacer. Esa identidad es lo que lo diferencia de una simple imagen decorativa.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">El término "sprite" proviene de los antiguos videojuegos de arcade, donde ciertos objetos gráficos se dibujaban "flotando" sobre el fondo. Hoy se usa en motores como Unity, Godot, Unreal y, por supuesto, Pygame.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.2 -->
+  <details>
+    <summary>12.2 · Diferencia entre imagen y sprite</summary>
+    <div class="content">
+      <p>Aunque los términos <strong>imagen</strong> y <strong>sprite</strong> están relacionados, no significan exactamente lo mismo.</p>
+      <p>Una <strong>imagen</strong> es un recurso gráfico que puede mostrarse en la pantalla. Un <strong>sprite</strong>, en cambio, es un elemento gráfico que se utiliza dentro del videojuego y que normalmente tiene asociadas propiedades como posición, tamaño, movimiento, estado y comportamiento.</p>
+      <p>Por ejemplo, una fotografía puede cargarse como imagen y mostrarse en una ventana. Si esa imagen representa un personaje que se mueve, tiene una posición y participa en las interacciones del videojuego, está funcionando como sprite.</p>
+
+      <table>
+        <thead><tr><th>Característica</th><th>Imagen</th><th>Sprite</th></tr></thead>
+        <tbody>
+          <tr><td>Representación visual</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Posición dentro del juego</td><td>Puede tenerla</td><td>Sí</td></tr>
+          <tr><td>Movimiento</td><td>No necesariamente</td><td>Habitualmente</td></tr>
+          <tr><td>Animación</td><td>No necesariamente</td><td>Puede tenerla</td></tr>
+          <tr><td>Interacción con otros elementos</td><td>No necesariamente</td><td>Puede tenerla</td></tr>
+          <tr><td>Comportamiento propio</td><td>No necesariamente</td><td>Puede tenerlo</td></tr>
+        </tbody>
+      </table>
+
+      <p>Esta diferencia es importante porque un videojuego puede contener cientos de imágenes, pero cada personaje necesita una organización que permita controlar sus características y comportamiento.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">No toda imagen es un sprite. Si cargas una imagen y solo la dibujas con <code>blit()</code>, es una imagen. Si además le das posición, movimiento y comportamiento, se convierte en sprite.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Un fondo de pantalla es un sprite? ¿Por qué sí o por qué no? ¿Qué propiedades tendría que tener para serlo?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.3 -->
+  <details>
+    <summary>12.3 · Preparación de imágenes para los personajes</summary>
+    <div class="content">
+      <p>Antes de programar un personaje, es necesario disponer de sus imágenes. Los recursos gráficos pueden obtenerse de diferentes fuentes:</p>
+      <ul>
+        <li>Dibujos realizados por el propio estudiante.</li>
+        <li>Programas de edición gráfica.</li>
+        <li>Bancos de recursos gratuitos para videojuegos.</li>
+        <li>Paquetes de sprites diseñados para proyectos educativos.</li>
+      </ul>
+      <p>Para que las imágenes funcionen correctamente, conviene tener en cuenta algunas recomendaciones:</p>
+
+      <h4>1. Utilizar imágenes con fondo transparente</h4>
+      <p>Los archivos PNG permiten conservar zonas transparentes. Esto facilita colocar un personaje sobre un escenario sin mostrar un rectángulo de fondo.</p>
+
+      <h4>2. Mantener proporciones coherentes</h4>
+      <p>Si las imágenes de un personaje tienen tamaños muy diferentes, su apariencia puede cambiar durante la animación.</p>
+
+      <h4>3. Utilizar una escala apropiada</h4>
+      <p>Un personaje demasiado grande puede ocupar una parte excesiva de la pantalla, mientras que uno demasiado pequeño puede resultar difícil de distinguir.</p>
+
+      <h4>4. Organizar los recursos en carpetas</h4>
+      <p>Una estructura sencilla puede ser:</p>
+      <pre><code>MiVideojuego/
+├── main.py
+└── imagenes/
+    ├── personaje.png
+    ├── personaje_caminar_1.png
+    ├── personaje_caminar_2.png
+    ├── personaje_caminar_3.png
+    └── enemigo.png</code></pre>
+      <p>Esta organización facilita localizar los archivos y mantener el proyecto ordenado.</p>
+
+      <div class="box vida">
+        <span class="tag">EN LA VIDA REAL</span>
+        <p style="margin:0">Es como organizar tu mochila: si tienes los cuadernos por materias y en orden, encuentras lo que necesitas rápido. Si todo está revuelto, pierdes tiempo. Tus imágenes de sprites merecen la misma organización.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Crea una carpeta llamada <code>imagenes</code> junto a tu archivo <code>main.py</code>. Descarga o dibuja tres imágenes PNG con fondo transparente y guárdalas allí. ¡Ya tienes tu primer recurso de sprites!</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.4 -->
+  <details>
+    <summary>12.4 · Carga y preparación de un sprite</summary>
+    <div class="content">
+      <p>Para utilizar una imagen como personaje, podemos cargarla mediante <code>pygame.image.load()</code>. Después, podemos cambiar sus dimensiones con <code>pygame.transform.scale()</code> y mostrarla utilizando <code>blit()</code>.</p>
+
+      <h4>Ejemplo 1: mostrar un personaje mediante un sprite</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Mi personaje")
+
+# Cargar el sprite
+personaje = pygame.image.load(
+    "imagenes/personaje.png"
+).convert_alpha()
+
+# Cambiar el tamaño
+personaje = pygame.transform.scale(
+    personaje, (80, 100)
+)
+
+# Posición inicial
+x = 350
+y = 400
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((135, 206, 235))
+
+    # Dibujar el personaje
+    ventana.blit(personaje, (x, y))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+
+      <h4>Explicación del ejemplo</h4>
+      <ul>
+        <li><code>pygame.image.load()</code> carga la imagen del personaje.</li>
+        <li><code>convert_alpha()</code> conserva la transparencia del archivo.</li>
+        <li><code>pygame.transform.scale()</code> adapta el tamaño del sprite.</li>
+        <li>Las variables <code>x</code> e <code>y</code> indican dónde aparece el personaje.</li>
+        <li><code>ventana.blit()</code> dibuja la imagen en la posición establecida.</li>
+      </ul>
+      <p>El resultado será una ventana en la que aparecerá el personaje sobre un fondo de color celeste.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">El archivo <code>personaje.png</code> debe encontrarse dentro de la carpeta <code>imagenes</code>, que debe estar ubicada junto al archivo <code>main.py</code>. Si la ruta está mal, Pygame lanzará un error.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Si tu personaje no aparece, revisa primero la ruta del archivo. El 80% de los errores con imágenes son rutas incorrectas o nombres mal escritos.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.5 -->
+  <details>
+    <summary>12.5 · Organización de personajes mediante clases</summary>
+    <div class="content">
+      <p>Cuando un videojuego contiene varios personajes, no resulta práctico controlar todas sus propiedades mediante variables independientes. Por ejemplo, un personaje puede necesitar:</p>
+      <ul>
+        <li>Una imagen.</li>
+        <li>Una posición horizontal.</li>
+        <li>Una posición vertical.</li>
+        <li>Un ancho y una altura.</li>
+        <li>Una velocidad de movimiento.</li>
+        <li>Una dirección.</li>
+        <li>Un estado de animación.</li>
+      </ul>
+      <p>Para organizar estas características, Pygame permite utilizar la clase <code>pygame.sprite.Sprite</code>. Esta clase proporciona una estructura básica para administrar elementos gráficos dentro de un videojuego. Una de sus ventajas es que permite agrupar personajes en colecciones llamadas <strong>grupos de sprites</strong>.</p>
+
+      <h3>12.5.1 · Crear una clase de personaje</h3>
+      <p>Para comenzar, crearemos una clase llamada <code>Personaje</code>, que heredará de <code>pygame.sprite.Sprite</code>.</p>
+
+      <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Personaje mediante Sprite")
+
+class Personaje(pygame.sprite.Sprite):
+
+    def __init__(self, imagen, x, y):
+
+        super().__init__()
+
+        self.image = pygame.image.load(
+            imagen
+        ).convert_alpha()
+
+        self.image = pygame.transform.scale(
+            self.image, (80, 100)
+        )
+
+        self.rect = self.image.get_rect()
+
+        self.rect.x = x
+        self.rect.y = y
+
+    def dibujar(self, superficie):
+
+        superficie.blit(self.image, self.rect)
+
+# Crear el personaje
+jugador = Personaje(
+    "imagenes/personaje.png",
+    350,
+    400
+)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((180, 220, 250))
+
+    jugador.dibujar(ventana)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+
+      <h4>Análisis de la clase</h4>
+      <ul>
+        <li><code>class Personaje(pygame.sprite.Sprite)</code>: define una clase que hereda las características básicas de un sprite de Pygame.</li>
+        <li><code>super().__init__()</code>: inicializa la parte heredada de la clase Sprite.</li>
+        <li><code>self.image</code>: almacena la imagen que representa visualmente al personaje.</li>
+        <li><code>self.rect</code>: almacena el rectángulo que define la posición y las dimensiones del personaje.</li>
+        <li><code>self.rect.x</code> y <code>self.rect.y</code>: permiten establecer la ubicación del personaje dentro de la ventana.</li>
+        <li><code>dibujar()</code>: es un método creado para mostrar el personaje en una superficie determinada.</li>
+      </ul>
+      <p>La clase permite crear diferentes personajes sin tener que repetir toda la estructura del código.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Una clase es un <strong>molde</strong>. Cada personaje que creas con <code>Personaje(...)</code> es una instancia con su propia imagen, posición y comportamiento. Cambiar el molde no afecta a las instancias ya creadas.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">La programación orientada a objetos (POO) es la base de casi todos los motores de videojuegos modernos. Cada personaje, enemigo, proyectil o plataforma es una clase con propiedades y métodos. Lo que aprendes aquí es la base de Unity, Godot y Unreal.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.6 -->
+  <details>
+    <summary>12.6 · Gestión de varios personajes con grupos de sprites</summary>
+    <div class="content">
+      <p>Un videojuego puede tener varios personajes, enemigos y objetos que deben actualizarse y dibujarse continuamente. Para facilitar esta tarea, Pygame ofrece <code>pygame.sprite.Group()</code>. Un grupo permite reunir varios sprites y realizar operaciones sobre todos ellos.</p>
+      <p>Entre sus métodos más utilizados se encuentran:</p>
+      <table>
+        <thead><tr><th>Método</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><code>add()</code></td><td>Añade un sprite al grupo.</td></tr>
+          <tr><td><code>remove()</code></td><td>Elimina un sprite del grupo.</td></tr>
+          <tr><td><code>empty()</code></td><td>Elimina todos los sprites del grupo.</td></tr>
+          <tr><td><code>draw()</code></td><td>Dibuja los sprites del grupo.</td></tr>
+          <tr><td><code>update()</code></td><td>Ejecuta el método <code>update()</code> de cada sprite.</td></tr>
+          <tr><td><code>sprites()</code></td><td>Devuelve los sprites que contiene el grupo.</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Ejemplo 2: crear varios personajes</h4>
+      <pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Grupo de personajes")
+
+class Personaje(pygame.sprite.Sprite):
+    def __init__(self, imagen, x, y):
+        super().__init__()
+        self.image = pygame.image.load(
+            imagen
+        ).convert_alpha()
+        self.image = pygame.transform.scale(
+            self.image, (70, 90)
+        )
+        self.rect = self.image.get_rect(
+            topleft=(x, y)
+        )
+    def update(self):
+        pass
+
+# Crear el grupo
+personajes = pygame.sprite.Group()
+
+# Crear personajes
+p1 = Personaje("imagenes/personaje.png", 100, 400)
+p2 = Personaje("imagenes/personaje.png", 350, 400)
+p3 = Personaje("imagenes/personaje.png", 600, 400)
+
+# Añadirlos al grupo
+personajes.add(p1, p2, p3)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((190, 225, 245))
+
+    personajes.update()
+    personajes.draw(ventana)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+
+      <p>En este ejemplo:</p>
+      <ol>
+        <li>Se crea un grupo llamado <code>personajes</code>.</li>
+        <li>Se construyen tres instancias de la clase <code>Personaje</code>.</li>
+        <li>Los tres sprites se incorporan al grupo.</li>
+        <li>El método <code>personajes.update()</code> ejecuta la actualización de cada sprite.</li>
+        <li>El método <code>personajes.draw(ventana)</code> dibuja todos los personajes.</li>
+      </ol>
+      <p>Observa que los tres personajes utilizan la misma imagen, pero tienen posiciones diferentes. Esto permite reutilizar un recurso gráfico sin tener que cargar una imagen distinta para cada instancia.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Un grupo dibuja todos sus sprites automáticamente, pero <strong>no</strong> actualiza sus animaciones ni su movimiento a menos que implementes el método <code>update()</code> en cada sprite. El grupo solo llama a <code>update()</code>; tú decides qué hace.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Añade un cuarto personaje al grupo y colócalo en una posición distinta. ¿Qué ocurre? ¿Necesitas cambiar algo más del código?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.7 -->
+  <details>
+    <summary>12.7 · Incorporación del movimiento a los sprites</summary>
+    <div class="content">
+      <p>Un personaje necesita desplazarse por el escenario para participar en el videojuego. Podemos incorporar el movimiento directamente en la clase mediante un método <code>update()</code>. Este método será ejecutado por el grupo de sprites cuando llamemos a <code>personajes.update()</code>.</p>
+
+      <h4>Ejemplo 3: personaje con movimiento horizontal</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento del sprite")
+
+class Personaje(pygame.sprite.Sprite):
+
+    def __init__(self, imagen, x, y):
+
+        super().__init__()
+
+        self.image = pygame.image.load(
+            imagen
+        ).convert_alpha()
+
+        self.image = pygame.transform.scale(
+            self.image, (80, 100)
+        )
+
+        self.rect = self.image.get_rect(
+            topleft=(x, y)
+        )
+
+        self.velocidad = 5
+
+    def update(self, direccion):
+
+        self.rect.x += direccion * self.velocidad
+
+        # Evitar que salga de la ventana
+        if self.rect.left < 0:
+            self.rect.left = 0
+        if self.rect.right > 800:
+            self.rect.right = 800
+
+jugador = Personaje(
+    "imagenes/personaje.png",
+    350,
+    400
+)
+
+jugadores = pygame.sprite.Group(jugador)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    direccion = 0
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    if teclas[pygame.K_LEFT]:
+        direccion = -1
+
+    if teclas[pygame.K_RIGHT]:
+        direccion = 1
+
+    jugadores.update(direccion)
+
+    ventana.fill((180, 220, 250))
+
+    jugadores.draw(ventana)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+
+      <p>En este ejercicio, el personaje puede desplazarse horizontalmente mediante las flechas del teclado. La variable <code>direccion</code> determina el sentido del movimiento:</p>
+      <ul>
+        <li><code>-1</code>: desplazamiento hacia la izquierda.</li>
+        <li><code>1</code>: desplazamiento hacia la derecha.</li>
+        <li><code>0</code>: el personaje permanece quieto.</li>
+      </ul>
+      <p>El método <code>update()</code> también comprueba que el personaje no salga de los límites de la ventana.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Este ejemplo utiliza una velocidad expresada en píxeles por fotograma. En proyectos más avanzados conviene integrar el desplazamiento con el tiempo transcurrido, utilizando el procedimiento estudiado en el capítulo 11.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Observa cómo el método <code>update()</code> recibe un parámetro (<code>direccion</code>). Esto permite que el grupo llame a <code>update(direccion)</code> y todos los sprites respondan al mismo tiempo. Es una forma elegante de coordinar comportamientos.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.8 -->
+  <details>
+    <summary>12.8 · Animación de personajes mediante sprites</summary>
+    <div class="content">
+      <p>Un personaje que se desplaza con una imagen fija puede parecer que se desliza por el escenario. Para conseguir una apariencia más natural, se utilizan varias imágenes que representan diferentes momentos de una acción. Este procedimiento se conoce como <strong>animación por fotogramas</strong>.</p>
+      <p>Por ejemplo, una animación de caminar puede estar formada por cuatro imágenes:</p>
+      <ol>
+        <li>Primer fotograma: una pierna adelantada.</li>
+        <li>Segundo fotograma: las piernas en transición.</li>
+        <li>Tercer fotograma: la otra pierna adelantada.</li>
+        <li>Cuarto fotograma: regreso a una posición similar a la inicial.</li>
+      </ol>
+      <p>Cuando estas imágenes se muestran de forma sucesiva, el cerebro interpreta el movimiento como una acción continua.</p>
+
+      <h3>12.8.1 · Crear una lista de imágenes para la animación</h3>
+      <p>Podemos almacenar las imágenes del personaje en una lista:</p>
+      <pre><code>imagenes_caminar = [
+    pygame.image.load(
+        "imagenes/personaje_caminar_1.png"
+    ).convert_alpha(),
+    pygame.image.load(
+        "imagenes/personaje_caminar_2.png"
+    ).convert_alpha(),
+    pygame.image.load(
+        "imagenes/personaje_caminar_3.png"
+    ).convert_alpha(),
+    pygame.image.load(
+        "imagenes/personaje_caminar_4.png"
+    ).convert_alpha()
+]</code></pre>
+      <p>Cada posición de la lista contiene un fotograma diferente. Para que la animación funcione correctamente, las imágenes deben tener dimensiones coherentes y representar la misma acción desde una perspectiva similar.</p>
+
+      <h3>12.8.2 · Controlar el cambio de fotogramas</h3>
+      <p>La animación necesita cambiar de imagen periódicamente. No es recomendable cambiar el fotograma en cada vuelta del ciclo principal, porque la animación dependería directamente de los FPS. En su lugar, utilizaremos el tiempo transcurrido para controlar el intervalo entre imágenes.</p>
+
+      <h4>Ejemplo 4: animación de caminar</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Animación de personaje")
+
+class Personaje(pygame.sprite.Sprite):
+
+    def __init__(self, x, y):
+        super().__init__()
+        self.imagenes = []
+        for numero in range(1, 5):
+            imagen = pygame.image.load(
+                f"imagenes/personaje_caminar_{numero}.png"
+            ).convert_alpha()
+            imagen = pygame.transform.scale(
+                imagen, (80, 100)
+            )
+            self.imagenes.append(imagen)
+
+        self.indice = 0
+        self.image = self.imagenes[self.indice]
+
+        self.rect = self.image.get_rect(
+            topleft=(x, y)
+        )
+
+        self.tiempo_animacion = 0
+        self.intervalo = 120
+
+    def actualizar_animacion(self, dt):
+        self.tiempo_animacion += dt
+        if self.tiempo_animacion >= self.intervalo:
+            self.indice += 1
+            if self.indice >= len(self.imagenes):
+                self.indice = 0
+            self.image = self.imagenes[self.indice]
+            self.tiempo_animacion = 0
+
+jugador = Personaje(350, 400)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    jugador.actualizar_animacion(dt)
+
+    ventana.fill((180, 220, 250))
+
+    ventana.blit(jugador.image, jugador.rect)
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Funcionamiento de la animación</h4>
+      <ul>
+        <li><code>self.imagenes</code> almacena los fotogramas.</li>
+        <li><code>self.indice</code> identifica la imagen que se está mostrando.</li>
+        <li><code>self.tiempo_animacion</code> acumula el tiempo transcurrido.</li>
+        <li><code>self.intervalo</code> determina cuánto debe pasar antes de cambiar de imagen.</li>
+        <li><code>self.image</code> contiene el fotograma que se dibuja actualmente.</li>
+      </ul>
+      <p>En este ejemplo, el cambio de imagen ocurre aproximadamente cada 120 milisegundos. El personaje se animará continuamente, aunque todavía no se haya incorporado el movimiento.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Nota técnica:</strong> el ejemplo reinicia el acumulador al cambiar de fotograma para mantener una estructura sencilla. En animaciones más exigentes se puede restar el intervalo en lugar de poner el acumulador a cero, evitando perder tiempo acumulado cuando un fotograma tarda más de lo esperado.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Cambia <code>self.intervalo</code> a 60 y a 300. Observa cómo cambia la velocidad de la animación. ¿Qué intervalo te parece más natural para un personaje que camina?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.9 -->
+  <details>
+    <summary>12.9 · Diferentes estados de un personaje</summary>
+    <div class="content">
+      <p>En un videojuego, un personaje no realiza siempre la misma acción. Puede permanecer quieto, caminar, saltar, caer o ejecutar un ataque. Cada una de estas situaciones se conoce como un <strong>estado</strong> del personaje. Un estado determina qué animación debe mostrarse y, en muchos casos, qué acciones puede realizar el personaje.</p>
+      <p>Por ejemplo:</p>
+      <ul>
+        <li><strong>Estado de reposo:</strong> el personaje permanece quieto cuando el jugador no pulsa ninguna tecla de movimiento.</li>
+        <li><strong>Estado de movimiento:</strong> se activa cuando el personaje se desplaza por el escenario.</li>
+        <li><strong>Estado de salto:</strong> representa al personaje mientras se encuentra en el aire.</li>
+        <li><strong>Estado de ataque:</strong> muestra una acción ofensiva del personaje.</li>
+      </ul>
+      <p>Para administrar estos estados, podemos utilizar una variable llamada <code>estado</code>:</p>
+      <pre><code>estado = "reposo"</code></pre>
+      <p>Cuando el jugador se desplaza, el estado puede cambiar:</p>
+      <pre><code>if direccion != 0:
+    estado = "caminar"
+else:
+    estado = "reposo"</code></pre>
+      <p>La clase del personaje puede tener listas de imágenes independientes para cada estado.</p>
+
+      <h4>Ejemplo 5: selección de animación según el estado</h4>
+      <p>Se supone que el proyecto contiene estos archivos:</p>
+      <pre><code>imagenes/
+├── reposo_1.png
+├── reposo_2.png
+├── caminar_1.png
+├── caminar_2.png
+├── caminar_3.png
+└── caminar_4.png</code></pre>
+
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Estados del personaje")
+
+class Personaje(pygame.sprite.Sprite):
+
+    def __init__(self, x, y):
+
+        super().__init__()
+
+        self.animaciones = {
+            "reposo": [],
+            "caminar": []
+        }
+
+        for numero in range(1, 3):
+            imagen = pygame.image.load(
+                f"imagenes/reposo_{numero}.png"
+            ).convert_alpha()
+            imagen = pygame.transform.scale(
+                imagen, (80, 100)
+            )
+            self.animaciones["reposo"].append(imagen)
+
+        for numero in range(1, 5):
+            imagen = pygame.image.load(
+                f"imagenes/caminar_{numero}.png"
+            ).convert_alpha()
+            imagen = pygame.transform.scale(
+                imagen, (80, 100)
+            )
+            self.animaciones["caminar"].append(imagen)
+
+        self.estado = "reposo"
+        self.indice = 0
+
+        self.image = self.animaciones[self.estado][0]
+        self.rect = self.image.get_rect(topleft=(x, y))
+
+        self.velocidad = 5
+        self.tiempo = 0
+        self.intervalo = 120
+
+    def update(self, direccion, dt):
+
+        # Determinar el estado
+        if direccion != 0:
+            self.estado = "caminar"
+        else:
+            self.estado = "reposo"
+
+        # Actualizar la posición
+        self.rect.x += direccion * self.velocidad
+
+        # Mantener al personaje en pantalla
+        self.rect.clamp_ip(pygame.Rect(0, 0, 800, 600))
+
+        # Actualizar la animación
+        self.tiempo += dt
+
+        if self.tiempo >= self.intervalo:
+
+            self.indice += 1
+
+            cantidad = len(self.animaciones[self.estado])
+
+            self.indice %= cantidad
+
+            self.tiempo -= self.intervalo
+
+        self.image = self.animaciones[self.estado][self.indice]
+
+jugador = Personaje(350, 400)
+
+grupo = pygame.sprite.Group(jugador)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60)
+
+    direccion = 0
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    if teclas[pygame.K_LEFT]:
+        direccion = -1
+
+    if teclas[pygame.K_RIGHT]:
+        direccion = 1
+
+    grupo.update(direccion, dt)
+
+    ventana.fill((185, 225, 245))
+    grupo.draw(ventana)
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>Este programa introduce un sistema básico de estados. Cuando no se pulsa ninguna tecla, el personaje utiliza las imágenes de reposo. Cuando se pulsa una tecla de dirección, utiliza las imágenes de caminar. El operador <code>%</code> permite mantener el índice dentro de los límites de la lista de imágenes.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Los estados son la base de la <strong>máquina de estados</strong> de un personaje. Reposo, caminar, saltar, atacar… cada estado tiene su propia animación y reglas. Dominar esto te permite crear personajes complejos y expresivos.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Observación:</strong> para evitar saltos visuales al cambiar de estado, en un videojuego más avanzado conviene reiniciar el índice y el tiempo de animación cuando el estado cambia. También es conveniente disponer de una imagen de reposo si solo se tiene un fotograma para esa acción.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">Si tu personaje cambia de caminar a reposo, ¿qué debería pasar con el índice de la animación? ¿Y si cambia de caminar a saltar? ¿Qué harías para que la transición se vea natural?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 12.10 -->
+  <details>
+    <summary>12.10 · Orientación del personaje</summary>
+    <div class="content">
+      <p>En algunos videojuegos, el personaje debe mirar hacia la izquierda o hacia la derecha según el sentido de su movimiento. No siempre es necesario disponer de dos conjuntos de imágenes. Si el personaje tiene una imagen que mira hacia la derecha, podemos crear una versión invertida horizontalmente.</p>
+      <p>Pygame ofrece la función:</p>
+      <pre><code>pygame.transform.flip(imagen, True, False)</code></pre>
+      <p>Sus parámetros indican:</p>
+      <ul>
+        <li>Primer valor: invertir horizontalmente.</li>
+        <li>Segundo valor: invertir verticalmente.</li>
+      </ul>
+
+      <h4>Ejemplo 6: cambiar la orientación del personaje</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+
+imagen_original = pygame.image.load(
+    "imagenes/personaje.png"
+).convert_alpha()
+
+imagen_original = pygame.transform.scale(
+    imagen_original, (80, 100)
+)
+
+imagen_derecha = imagen_original
+imagen_izquierda = pygame.transform.flip(
+    imagen_original, True, False
+)</code></pre>
+      <p>Con estas dos imágenes, puedes elegir cuál dibujar según la dirección del movimiento:</p>
+      <pre><code>if direccion < 0:
+    imagen_actual = imagen_izquierda
+else:
+    imagen_actual = imagen_derecha</code></pre>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Invertir una imagen es más eficiente que cargar dos conjuntos de sprites. Ahorras memoria y mantienes consistencia visual. Es una técnica muy usada en videojuegos 2D.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Integra la orientación en el ejemplo 5: haz que el personaje mire hacia la izquierda cuando se mueve a la izquierda, y hacia la derecha cuando se mueve a la derecha. Pista: necesitarás guardar la última dirección.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">La inversión horizontal también se usa en animaciones, efectos de espejo y diseño de niveles. Es un recurso básico que todo desarrollador de videojuegos debe dominar.</p>
+      </div>
+    </div>
+  </details>
+
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2><span class="num">06</span>Laboratorio práctico de experimentación</h2>
+  <p class="lead">Modifica los parámetros y observa el comportamiento de un sprite en tiempo real. No hay respuestas incorrectas: experimenta, compara y reflexiona.</p>
+
+  <!-- Simulador de sprite -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">SIMULADOR</span>
+      <h3 style="margin:0">Sprite, animación y estados</h3>
+    </div>
+    <p>Este simulador reproduce el comportamiento de un sprite con animación por fotogramas y estados. Ajusta los controles y observa cómo cambia.</p>
+
+    <div class="stage" id="spriteStage">
+      <div class="sprite-demo" id="spriteDemo" style="left:50%;top:50%;transform:translate(-50%,-50%)">
+        <div class="sprite-box" id="spriteBox">🧍</div>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <label for="spriteInterval">Intervalo de animación (ms):</label>
+      <input type="range" id="spriteInterval" min="50" max="500" value="120" step="10">
+      <output id="spriteIntervalOut">120</output>
+    </div>
+    <div class="slider-row">
+      <label for="spriteSpeed">Velocidad (px/s):</label>
+      <input type="range" id="spriteSpeed" min="50" max="400" value="200" step="10">
+      <output id="spriteSpeedOut">200</output>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="spritePlay">▶ Iniciar animación</button>
+      <button class="btn ghost" id="spriteReset">↺ Reiniciar</button>
+      <button class="btn ghost" id="spriteState">🔄 Cambiar estado</button>
+    </div>
+
+    <div class="sim-readout">
+      <span id="spriteReadState">Estado: reposo</span>
+      <span id="spriteReadFrame">Fotograma: 0</span>
+      <span id="spriteReadPos">x: 0</span>
+    </div>
+    <div class="out" id="spriteOut">Listo. Presiona «Iniciar animación» para ver el sprite en movimiento.</div>
+
+    <details style="margin-top:1rem">
+      <summary>Instrucciones y preguntas de análisis</summary>
+      <div class="content">
+        <p><strong>Propósito:</strong> comparar visualmente el efecto del intervalo de animación, la velocidad y el estado sobre el comportamiento de un sprite.</p>
+        <ol>
+          <li>Inicia con intervalo 120 ms y velocidad 200 px/s. Observa la animación.</li>
+          <li>Cambia el intervalo a 60 ms. ¿La animación se ve más rápida o más lenta?</li>
+          <li>Cambia la velocidad a 400 px/s. ¿Cómo afecta al movimiento?</li>
+          <li>Presiona «Cambiar estado». ¿Qué ocurre con la animación y el movimiento?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- Laboratorio de código -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">CÓDIGO</span>
+      <h3 style="margin:0">Laboratorio de experimentación con código</h3>
+    </div>
+    <p>Edita el código y presiona «Ejecutar». Se mostrará el resultado de operaciones numéricas sencillas sobre los valores que definas. (Este laboratorio es seguro: no ejecuta código arbitrario; solo evalúa variables numéricas que declares).</p>
+
+    <div class="code-label">PYTHON (simulado)</div>
+    <textarea id="codeInput" spellcheck="false">intervalo = 120
+dt = 16.67
+tiempo = 0
+fotogramas = 0
+tiempo += dt
+if tiempo >= intervalo:
+    fotogramas += 1
+    tiempo -= intervalo
+print("Fotogramas avanzados:", fotogramas)
+print("Tiempo restante:", tiempo, "ms")</textarea>
+
+    <div class="controls">
+      <button class="btn" id="runCode">▶ Ejecutar</button>
+      <button class="btn ghost" id="resetCode">↺ Restablecer</button>
+    </div>
+    <div class="out" id="codeOut">Salida del programa…</div>
+
+    <details style="margin-top:1rem">
+      <summary>¿Qué puedo probar aquí?</summary>
+      <div class="content">
+        <p>Este laboratorio reconoce líneas con la forma <code>variable = número</code> o <code>variable = expresión simple</code> (suma, resta, multiplicación, división de variables numéricas) y líneas <code>print(...)</code>. Por ejemplo:</p>
+        <pre><code>intervalo = 120
+dt = 16.67
+tiempo = 0
+fotogramas = 0
+tiempo += dt
+if tiempo >= intervalo:
+    fotogramas += 1
+    tiempo -= intervalo
+print("Fotogramas avanzados:", fotogramas)
+print("Tiempo restante:", tiempo, "ms")</code></pre>
+        <p>Prueba cambiando <code>intervalo</code> a 60 y a 300, y observa cómo cambia el número de fotogramas avanzados. Luego agrega más líneas de acumulación para simular varios fotogramas.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- DESAFÍO INTEGRADOR -->
+<section id="desafio">
+  <h2><span class="num">07</span>Desafío integrador</h2>
+  <p class="lead">Un proyecto que integra todo lo aprendido. Construye, experimenta, depura y demuestra.</p>
+
+  <div class="card">
+    <h4>Nombre: «Personaje animado con estados»</h4>
+    <p><strong>Problema:</strong> Un estudiante de bachillerato quiere crear un videojuego en el que un personaje principal pueda caminar hacia la izquierda y hacia la derecha, cambiar de animación según su estado (reposo o caminar) y mirar en la dirección de su movimiento. El personaje debe estar organizado como un sprite dentro de un grupo, y su animación debe ser independiente de los FPS.</p>
+    <p><strong>Objetivo:</strong> Implementar en Pygame una clase <code>Personaje</code> que herede de <code>pygame.sprite.Sprite</code>, con animaciones para los estados «reposo» y «caminar», orientación según la dirección, movimiento con las flechas y control de la animación mediante <code>dt</code>.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>proyecto_sprites.py</code> ejecutable, con el personaje animado funcionando.</p>
+  </div>
+
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Crea un archivo llamado <code>proyecto_sprites.py</code> en Thonny o en tu editor preferido.</li>
+    <li>Organiza tus imágenes en una carpeta <code>imagenes/</code> con los archivos: <code>reposo_1.png</code>, <code>reposo_2.png</code>, <code>caminar_1.png</code>, <code>caminar_2.png</code>, <code>caminar_3.png</code>, <code>caminar_4.png</code>.</li>
+    <li>Copia el código completo que se presenta abajo.</li>
+    <li>Ejecútalo y verifica que el personaje se mueva con las flechas, que cambie de animación según su estado y que mire en la dirección correcta.</li>
+    <li>Modifica al menos <strong>tres parámetros</strong> (velocidad, intervalo de animación, tamaño del sprite) y documenta en tu diario qué cambió y por qué.</li>
+    <li>Añade <strong>una mejora creativa</strong>: por ejemplo, un estado «salto» con su propia animación, un segundo personaje enemigo, o un fondo con plataformas.</li>
+    <li>Entrega el código final y una breve reflexión (150-200 palabras) explicando cómo resolviste los problemas que aparecieron.</li>
+  </ol>
+
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Clase <code>Personaje</code> que herede de <code>pygame.sprite.Sprite</code>.</li>
+    <li>Uso de <code>pygame.sprite.Group()</code> para gestionar el personaje.</li>
+    <li>Animaciones separadas para «reposo» y «caminar».</li>
+    <li>Control de la animación mediante <code>dt</code> y un acumulador de tiempo.</li>
+    <li>Orientación del personaje según la dirección del movimiento.</li>
+    <li>Límites del escenario respetados.</li>
+    <li>Código comentado y legible.</li>
+  </ul>
+
+  <h3>Evidencias de aprendizaje</h3>
+  <ul>
+    <li>Archivo <code>.py</code> ejecutable.</li>
+    <li>Captura de pantalla o video corto del funcionamiento.</li>
+    <li>Diario de aprendizaje con los cambios realizados y la reflexión final.</li>
+  </ul>
+
+  <div class="code-label">CÓDIGO COMPLETO DEL PROYECTO</div>
+  <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Personaje animado con estados")
+
+class Personaje(pygame.sprite.Sprite):
+
+    def __init__(self, x, y):
+
+        super().__init__()
+
+        self.animaciones = {
+            "reposo": [],
+            "caminar": []
+        }
+
+        # Cargar animación de reposo
+        for numero in range(1, 3):
+            imagen = pygame.image.load(
+                f"imagenes/reposo_{numero}.png"
+            ).convert_alpha()
+            imagen = pygame.transform.scale(
+                imagen, (80, 100)
+            )
+            self.animaciones["reposo"].append(imagen)
+
+        # Cargar animación de caminar
+        for numero in range(1, 5):
+            imagen = pygame.image.load(
+                f"imagenes/caminar_{numero}.png"
+            ).convert_alpha()
+            imagen = pygame.transform.scale(
+                imagen, (80, 100)
+            )
+            self.animaciones["caminar"].append(imagen)
+
+        # Versiones invertidas para mirar a la izquierda
+        self.animaciones_invertidas = {
+            "reposo": [],
+            "caminar": []
+        }
+        for estado in self.animaciones:
+            for imagen in self.animaciones[estado]:
+                invertida = pygame.transform.flip(
+                    imagen, True, False
+                )
+                self.animaciones_invertidas[estado].append(invertida)
+
+        self.estado = "reposo"
+        self.mirando_derecha = True
+        self.indice = 0
+        self.image = self.animaciones[self.estado][0]
+        self.rect = self.image.get_rect(topleft=(x, y))
+
+        self.velocidad = 250
+        self.tiempo = 0
+        self.intervalo = 0.12  # segundos
+
+    def update(self, direccion, dt):
+
+        # Determinar estado y orientación
+        if direccion != 0:
+            self.estado = "caminar"
+            self.mirando_derecha = direccion > 0
+        else:
+            self.estado = "reposo"
+
+        # Mover al personaje
+        self.rect.x += direccion * self.velocidad * dt
+
+        # Mantener dentro de la pantalla
+        self.rect.clamp_ip(pygame.Rect(0, 0, ANCHO, ALTO))
+
+        # Actualizar animación
+        self.tiempo += dt
+        if self.tiempo >= self.intervalo:
+            self.indice += 1
+            cantidad = len(self.animaciones[self.estado])
+            self.indice %= cantidad
+            self.tiempo -= self.intervalo
+
+        # Seleccionar imagen según estado y orientación
+        if self.mirando_derecha:
+            self.image = self.animaciones[self.estado][self.indice]
+        else:
+            self.image = self.animaciones_invertidas[self.estado][self.indice]
+
+jugador = Personaje(350, 400)
+grupo = pygame.sprite.Group(jugador)
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+
+    dt = reloj.tick(60) / 1000
+
+    direccion = 0
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    if teclas[pygame.K_LEFT]:
+        direccion = -1
+    if teclas[pygame.K_RIGHT]:
+        direccion = 1
+
+    grupo.update(direccion, dt)
+
+    ventana.fill((185, 225, 245))
+    grupo.draw(ventana)
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+  <div class="box idea">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Observa cómo el código integra todos los conceptos: clase que hereda de <code>pygame.sprite.Sprite</code>, grupo de sprites, animaciones separadas por estado, acumulador de tiempo con <code>dt</code>, orientación con <code>flip</code> y límites del escenario con <code>clamp_ip</code>.</p>
+  </div>
+
+  <h3>Criterios de evaluación</h3>
+  <table class="rubric">
+    <thead><tr><th>Criterio</th><th class="nivel nivel-exc">Excelente</th><th class="nivel nivel-sat">Satisfactorio</th><th class="nivel nivel-pro">En proceso</th><th class="nivel nivel-ini">Inicial</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Comprensión conceptual (20%)</td>
+        <td class="nivel nivel-exc">Explica con claridad qué es un sprite, la diferencia con una imagen, el rol de las clases y los estados; los aplica correctamente.</td>
+        <td class="nivel nivel-sat">Explica los conceptos principales y los aplica con mínimos errores.</td>
+        <td class="nivel nivel-pro">Reconoce los conceptos pero confunde algunos; aplicación parcial.</td>
+        <td class="nivel nivel-ini">No distingue los conceptos o los aplica incorrectamente.</td>
+      </tr>
+      <tr>
+        <td>Aplicación técnica (30%)</td>
+        <td class="nivel nivel-exc">El código funciona sin errores, usa <code>dt</code> en la animación, implementa estados y orientación, y cumple todos los requisitos.</td>
+        <td class="nivel nivel-sat">El código funciona y cumple la mayoría de requisitos; usa <code>dt</code> en la mayoría de procesos.</td>
+        <td class="nivel nivel-pro">El código funciona parcialmente; algunos procesos dependen de los FPS.</td>
+        <td class="nivel nivel-ini">El código no funciona o no cumple los requisitos mínimos.</td>
+      </tr>
+      <tr>
+        <td>Resolución de problemas (20%)</td>
+        <td class="nivel nivel-exc">Identifica y corrige errores de forma autónoma; documenta el proceso.</td>
+        <td class="nivel nivel-sat">Corrige errores con orientación mínima; documenta parcialmente.</td>
+        <td class="nivel nivel-pro">Requiere ayuda constante para corregir errores.</td>
+        <td class="nivel nivel-ini">No identifica ni corrige los errores.</td>
+      </tr>
+      <tr>
+        <td>Creatividad e innovación (15%)</td>
+        <td class="nivel nivel-exc">Añade mejoras originales bien integradas que enriquecen la experiencia.</td>
+        <td class="nivel nivel-sat">Añade al menos una mejora funcional.</td>
+        <td class="nivel nivel-pro">Intenta añadir mejoras pero no las completa.</td>
+        <td class="nivel nivel-ini">No añade mejoras.</td>
+      </tr>
+      <tr>
+        <td>Responsabilidad y presentación (15%)</td>
+        <td class="nivel nivel-exc">Código limpio, comentado, entrega puntual, reflexión profunda.</td>
+        <td class="nivel nivel-sat">Código legible, entrega puntual, reflexión adecuada.</td>
+        <td class="nivel nivel-pro">Código poco legible o reflexión superficial.</td>
+        <td class="nivel nivel-ini">Entrega incompleta o fuera de plazo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas de reflexión</h3>
+  <ol>
+    <li>¿Qué habría pasado si no hubieras usado <code>dt</code> en la animación? ¿Cómo afectaría la experiencia en computadoras lentas?</li>
+    <li>¿Qué dificultad fue la más grande al implementar los estados y la orientación, y cómo la resolviste?</li>
+    <li>¿Qué mejora creativa añadiste y por qué crees que mejora el juego?</li>
+    <li>¿Cómo podrías aplicar los conceptos de este capítulo a un problema de tu comunidad (por ejemplo, una simulación de tráfico, un juego educativo sobre tu ciudad, etc.)?</li>
+  </ol>
+</section>
+
+<!-- EVALUACIÓN LÚDICA -->
+<section id="evaluacion">
+  <h2><span class="num">08</span>Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para demostrar lo que aprendiste. Retroalimentación inmediata, sin penalización: cada error es una oportunidad de aprendizaje.</p>
+
+  <div class="game">
+    <div class="game-head">
+      <h3>Desafío final</h3>
+      <div class="score">Puntaje: <span id="gameScore">0</span> / 5</div>
+    </div>
+    <div class="progress-mini"><div id="gameProgress"></div></div>
+
+    <div id="gameContainer"></div>
+    <div class="final" id="gameFinal"></div>
+  </div>
+
+  <div class="box mentalidad">
+    <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+    <p style="margin:0">No importa el puntaje: importa lo que descubriste al responder. Si te equivocaste en alguna, vuelve al contenido y experimenta con el laboratorio.</p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2><span class="num">09</span>Cierre pedagógico</h2>
+
+  <h3>Síntesis conceptual</h3>
+  <p>En este capítulo descubriste que un personaje de videojuego es mucho más que una imagen: es un <strong>sprite</strong> con identidad, posición, estado y comportamiento. Aprendiste que:</p>
+  <ul>
+    <li>Un <strong>sprite</strong> es una imagen con propiedades y comportamiento dentro del juego.</li>
+    <li>La diferencia entre imagen y sprite radica en la <strong>organización y el comportamiento</strong>.</li>
+    <li>La clase <code>pygame.sprite.Sprite</code> permite organizar personajes con <code>self.image</code> y <code>self.rect</code>.</li>
+    <li>Los <strong>grupos de sprites</strong> permiten actualizar y dibujar varios personajes a la vez.</li>
+    <li>La <strong>animación por fotogramas</strong> se controla con un acumulador de tiempo y <code>dt</code>.</li>
+    <li>Los <strong>estados</strong> (reposo, caminar, salto) determinan qué animación mostrar.</li>
+    <li>La <strong>orientación</strong> se logra con <code>pygame.transform.flip()</code>.</li>
+    <li>La organización de carpetas y recursos facilita el mantenimiento del proyecto.</li>
+  </ul>
+
+  <h3>Principales aprendizajes</h3>
+  <p>Ya no mirarás un personaje de videojuego de la misma manera: cada vez que camine, salte o cambie de dirección, sabrás que detrás hay una clase, un grupo, una lista de fotogramas y un acumulador de tiempo. Los sprites ya no son un misterio: son una herramienta que controlas.</p>
+
+  <h3>Habilidades desarrolladas</h3>
+  <div class="grid grid-3">
+    <div class="card"><h4>Pensamiento computacional</h4><p style="margin:0;color:var(--text-soft)">Descomposición, abstracción, diseño algorítmico y evaluación de soluciones con sprites.</p></div>
+    <div class="card"><h4>Resolución de problemas</h4><p style="margin:0;color:var(--text-soft)">Detectar errores de animación, estado y orientación; formular hipótesis y corregir.</p></div>
+    <div class="card"><h4>Autonomía</h4><p style="margin:0;color:var(--text-soft)">Documentar, depurar y crear soluciones propias con criterio de organización.</p></div>
+  </div>
+
+  <h3>Actividad de transferencia</h3>
+  <p>Piensa en un juego que te guste. Identifica al menos <strong>tres</strong> personajes u objetos que funcionen como sprites (por ejemplo: el personaje principal, un enemigo, una moneda). Describe cómo los organizarías en clases, qué estados tendrían y qué animaciones usarían.</p>
+
+  <h3>Reflexión final</h3>
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué fue lo que más te sorprendió de los sprites? ¿Qué concepto te resultó más difícil? ¿Cómo lo superaste? Escribe tus respuestas en tu diario de aprendizaje.</p>
+  </div>
+
+  <h3>Mensaje inspirador</h3>
+  <p class="lead">Cada personaje de videojuego es una pequeña obra de arte y de ingeniería: una imagen que cobra vida gracias a la organización, la animación y el comportamiento. Ahora tienes las herramientas para crear personajes que caminen, miren, salten y expresen emociones. <strong>Sigue experimentando, sigue creando.</strong></p>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2><span class="num">10</span>Diario de aprendizaje (opcional)</h2>
+  <p class="lead">Un espacio voluntario para reflexionar sobre tu proceso. No se almacena en ningún servidor: solo vive en tu navegador mientras trabajas.</p>
+
+  <div class="diary">
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí tus aprendizajes clave…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="¿Qué concepto o práctica te costó más?"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Describe un error y tu proceso para corregirlo…"></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="¿Qué harías distinto la próxima vez?"></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="¿Qué proyecto o problema de tu entorno podrías abordar con esto?"></textarea>
+  </div>
+</section>
+
+<!-- PANEL DOCENTE -->
+<section id="docente">
+  <h2><span class="num">11</span>Panel docente</h2>
+  <p class="lead">Orientaciones complementarias para acompañar la experiencia. No interfieren con el recorrido del estudiante.</p>
+
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="content">
+      <p><strong>Propósito:</strong> desarrollar competencias de programación y pensamiento computacional mediante la creación y gestión de personajes con sprites en Pygame, promoviendo la experimentación y la reflexión sobre el propio aprendizaje.</p>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>Comienza con la activación y el diagnóstico para identificar conocimientos previos.</li>
+        <li>Dedica tiempo al laboratorio interactivo antes de pasar al código: la visualización ayuda a comprender los conceptos abstractos.</li>
+        <li>Fomenta el trabajo colaborativo: los estudiantes pueden comparar soluciones y explicarse mutuamente sus descubrimientos.</li>
+        <li>Valora la perseverancia y la documentación más que la perfección del código.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Planificación sugerida</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>2</td><td>Contenido 12.1 – 12.5 (conceptos, preparación, clases)</td><td>45 min</td></tr>
+          <tr><td>3</td><td>Contenido 12.6 – 12.8 (grupos, movimiento, animación)</td><td>45 min</td></tr>
+          <tr><td>4</td><td>Contenido 12.9 – 12.10 (estados, orientación)</td><td>45 min</td></tr>
+          <tr><td>5</td><td>Desafío integrador (trabajo práctico)</td><td>60–90 min</td></tr>
+          <tr><td>6</td><td>Evaluación lúdica y cierre</td><td>25 min</td></tr>
+        </tbody>
+      </table>
+      <p>La experiencia está diseñada para 3–4 sesiones de clase de bachillerato, con trabajo autónomo intercalado.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+    <div class="content">
+      <p>La rúbrica detallada se encuentra en la sección del desafío integrador. Las evidencias esperadas son:</p>
+      <ul>
+        <li>Archivo de código funcional y comentado.</li>
+        <li>Diario de aprendizaje con reflexiones.</li>
+        <li>Participación en el laboratorio interactivo y en el cuestionario final.</li>
+      </ul>
+      <p>Indicadores observables: usa <code>pygame.sprite.Sprite</code> y <code>Group</code>, implementa animaciones por estado, controla la animación con <code>dt</code>, orienta el personaje según la dirección, documenta cambios y errores.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="content">
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong></p>
+      <ul>
+        <li>Proporcionar el código del ejemplo base y pedir que solo modifiquen parámetros (velocidad, intervalo, tamaño).</li>
+        <li>Usar el simulador interactivo como puente antes de escribir código.</li>
+        <li>Ofrecer una versión simplificada del desafío con menos requisitos (solo estado reposo y caminar, sin orientación).</li>
+      </ul>
+      <p><strong>Para contextos con conectividad limitada:</strong></p>
+      <ul>
+        <li>La página funciona sin conexión una vez cargada, porque todo está integrado.</li>
+        <li>Imprimir las secciones clave o proyectarlas en el aula.</li>
+        <li>Usar los ejemplos de código en papel antes de pasarlos a la computadora.</li>
+        <li>Proporcionar sprites impresos o dibujados por los estudiantes para escanear.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="content">
+      <ul>
+        <li>Conectar con el capítulo siguiente: colisiones avanzadas, sonido y escenarios.</li>
+        <li>Proponer un proyecto comunitario: crear personajes para un juego educativo sobre la ciudad.</li>
+        <li>Invitar a los estudiantes a compartir sus sprites en un «festival de personajes» en el aula.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Bucle creativo · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: <strong>Edwin Méndez J.</strong></p>
+  <p style="margin-top:.6rem;font-size:.78rem;opacity:.7">Capítulo 12 · Creación y gestión de personajes mediante sprites · Experiencia educativa digital para bachillerato ecuatoriano</p>
+</footer>
+
+<script>
+/* ================== MENÚ MÓVIL ================== */
+const menuBtn = document.getElementById('menuBtn');
+const mainNav = document.getElementById('mainNav');
+menuBtn.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+
+/* ================== PROGRESO ================== */
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+/* ================== NAV ACTIVO ================== */
+const sections = document.querySelectorAll('main section');
+const navLinks = document.querySelectorAll('nav.main a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ================== BOTÓN COMENZAR ================== */
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('objetivo').scrollIntoView({behavior:'smooth'});
+});
+
+/* ================== DIAGNÓSTICO ================== */
+const diagQuestions = [
+  {
+    q: "¿Qué es un sprite en un videojuego?",
+    opts: [
+      "Una imagen decorativa que no interactúa con nada.",
+      "Una imagen con propiedades como posición, movimiento, estado y comportamiento.",
+      "Un tipo de sonido del juego.",
+      "Un archivo de configuración del juego."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Un sprite es una imagen con identidad y comportamiento dentro del juego.",
+    fbNo: "Un sprite es una imagen que tiene propiedades como posición, movimiento y comportamiento, no solo una imagen decorativa."
+  },
+  {
+    q: "¿Qué método se usa para cargar una imagen en Pygame conservando su transparencia?",
+    opts: [
+      "pygame.image.load('img.png')",
+      "pygame.image.load('img.png').convert_alpha()",
+      "pygame.draw.image('img.png')",
+      "pygame.surface.load('img.png')"
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! convert_alpha() conserva la transparencia del archivo PNG.",
+    fbNo: "Se usa pygame.image.load(...).convert_alpha() para conservar la transparencia."
+  },
+  {
+    q: "¿Qué clase de Pygame se usa como base para crear personajes organizados?",
+    opts: [
+      "pygame.Rect",
+      "pygame.sprite.Sprite",
+      "pygame.Surface",
+      "pygame.display"
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! pygame.sprite.Sprite es la clase base para organizar sprites.",
+    fbNo: "La clase base para organizar personajes es pygame.sprite.Sprite."
+  },
+  {
+    q: "¿Para qué sirve pygame.sprite.Group()?",
+    opts: [
+      "Para dibujar un solo sprite.",
+      "Para reunir varios sprites y actualizarlos/dibujarlos juntos.",
+      "Para cargar imágenes desde el disco.",
+      "Para cambiar el color de fondo."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Un Group permite gestionar varios sprites como una colección.",
+    fbNo: "pygame.sprite.Group() reúne varios sprites para actualizarlos y dibujarlos juntos."
+  },
+  {
+    q: "¿Cómo se invierte horizontalmente una imagen en Pygame?",
+    opts: [
+      "pygame.transform.rotate(imagen, 180)",
+      "pygame.transform.flip(imagen, True, False)",
+      "pygame.transform.scale(imagen, (-1, 1))",
+      "pygame.image.invert(imagen)"
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! pygame.transform.flip(imagen, True, False) invierte horizontalmente.",
+    fbNo: "La función correcta es pygame.transform.flip(imagen, True, False)."
+  }
+];
+
+const diagContainer = document.getElementById('diagContainer');
+const diagResult = document.getElementById('diagResult');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+diagQuestions.forEach((item, idx) => {
+  const qDiv = document.createElement('div');
+  qDiv.className = 'quiz-q';
+  qDiv.innerHTML = `<div class="qtext">${idx+1}. ${item.q}</div>`;
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'opts';
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="diag${idx}" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(qDiv.dataset.answered) return;
+      qDiv.dataset.answered = '1';
+      const fb = qDiv.querySelector('.fb');
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fb.className = 'fb show ok';
+        fb.textContent = item.fbOk;
+        diagCorrect++;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fb.className = 'fb show no';
+        fb.textContent = item.fbNo;
+      }
+      diagAnswered++;
+      if(diagAnswered === diagQuestions.length){
+        showDiagResult();
+      }
+    });
+    optsDiv.appendChild(label);
+  });
+  qDiv.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  qDiv.appendChild(fb);
+  diagContainer.appendChild(qDiv);
+});
+
+function showDiagResult(){
+  diagResult.classList.add('show');
+  let msg = '';
+  if(diagCorrect === 5) msg = '¡Excelente! Ya dominas los conceptos clave. Aprovecha el contenido para profundizar.';
+  else if(diagCorrect >= 3) msg = '¡Buen punto de partida! Tienes ideas claras; refuerza los conceptos donde fallaste.';
+  else msg = '¡Perfecto! Este capítulo te ayudará a construir una base sólida. No hay prisa: avanza a tu ritmo.';
+  diagResult.innerHTML = `<strong>Resultado del diagnóstico:</strong> ${diagCorrect} de ${diagQuestions.length} respuestas correctas.<br><span style="color:var(--text-soft)">${msg}</span>`;
+}
+
+/* ================== LABORATORIO: SIMULADOR DE SPRITE ================== */
+const spriteStage = document.getElementById('spriteStage');
+const spriteDemo = document.getElementById('spriteDemo');
+const spriteBox = document.getElementById('spriteBox');
+const spriteInterval = document.getElementById('spriteInterval');
+const spriteSpeed = document.getElementById('spriteSpeed');
+const spriteIntervalOut = document.getElementById('spriteIntervalOut');
+const spriteSpeedOut = document.getElementById('spriteSpeedOut');
+const spritePlay = document.getElementById('spritePlay');
+const spriteReset = document.getElementById('spriteReset');
+const spriteState = document.getElementById('spriteState');
+const spriteOut = document.getElementById('spriteOut');
+const spriteReadState = document.getElementById('spriteReadState');
+const spriteReadFrame = document.getElementById('spriteReadFrame');
+const spriteReadPos = document.getElementById('spriteReadPos');
+
+const ESTADOS = {
+  reposo: ['🧍', '🧍‍♂️'],
+  caminar: ['🚶', '🏃', '🚶‍♂️', '🏃‍♂️']
+};
+
+let spriteStateObj = {
+  running: false,
+  estado: 'reposo',
+  frame: 0,
+  posX: 0,
+  direccion: 1,
+  tiempo: 0,
+  lastTime: 0,
+  rafId: null,
+  intervalo: 0.12,
+  velocidad: 200
+};
+
+function updateSpriteOutputs(){
+  spriteIntervalOut.textContent = spriteInterval.value;
+  spriteSpeedOut.textContent = spriteSpeed.value;
+}
+[spriteInterval, spriteSpeed].forEach(el => el.addEventListener('input', () => {
+  updateSpriteOutputs();
+  spriteStateObj.intervalo = parseFloat(spriteInterval.value) / 1000;
+  spriteStateObj.velocidad = parseFloat(spriteSpeed.value);
+}));
+updateSpriteOutputs();
+
+function spriteStep(now){
+  if(!spriteStateObj.running) return;
+  if(!spriteStateObj.lastTime) spriteStateObj.lastTime = now;
+  let dt = (now - spriteStateObj.lastTime) / 1000;
+  spriteStateObj.lastTime = now;
+  dt = Math.min(dt, 0.1);
+
+  const stageRect = spriteStage.getBoundingClientRect();
+  const boxW = spriteBox.offsetWidth;
+  const maxX = stageRect.width - boxW - 10;
+
+  // Movimiento
+  if(spriteStateObj.estado === 'caminar'){
+    spriteStateObj.posX += spriteStateObj.velocidad * spriteStateObj.direccion * dt;
+    if(spriteStateObj.posX >= maxX){
+      spriteStateObj.posX = maxX;
+      spriteStateObj.direccion = -1;
+    } else if(spriteStateObj.posX <= 0){
+      spriteStateObj.posX = 0;
+      spriteStateObj.direccion = 1;
+    }
+  }
+
+  // Animación
+  spriteStateObj.tiempo += dt;
+  if(spriteStateObj.tiempo >= spriteStateObj.intervalo){
+    spriteStateObj.frame++;
+    const frames = ESTADOS[spriteStateObj.estado];
+    spriteStateObj.frame %= frames.length;
+    spriteStateObj.tiempo -= spriteStateObj.intervalo;
+  }
+
+  // Dibujar
+  const frames = ESTADOS[spriteStateObj.estado];
+  spriteBox.textContent = frames[spriteStateObj.frame];
+  spriteDemo.style.left = spriteStateObj.posX + 'px';
+  spriteDemo.style.top = '50%';
+  spriteDemo.style.transform = 'translateY(-50%)';
+  if(spriteStateObj.direccion < 0){
+    spriteDemo.style.transform = 'translateY(-50%) scaleX(-1)';
+  } else {
+    spriteDemo.style.transform = 'translateY(-50%)';
+  }
+
+  spriteReadState.textContent = `Estado: ${spriteStateObj.estado}`;
+  spriteReadFrame.textContent = `Fotograma: ${spriteStateObj.frame}`;
+  spriteReadPos.textContent = `x: ${spriteStateObj.posX.toFixed(1)} px`;
+
+  spriteOut.textContent = spriteStateObj.estado === 'caminar'
+    ? `Caminando a ${spriteStateObj.velocidad} px/s · intervalo ${(spriteStateObj.intervalo*1000).toFixed(0)} ms`
+    : `En reposo · intervalo ${(spriteStateObj.intervalo*1000).toFixed(0)} ms`;
+
+  spriteStateObj.rafId = requestAnimationFrame(spriteStep);
+}
+
+spritePlay.addEventListener('click', () => {
+  if(spriteStateObj.running){
+    spriteStateObj.running = false;
+    cancelAnimationFrame(spriteStateObj.rafId);
+    spritePlay.textContent = '▶ Iniciar animación';
+  } else {
+    spriteStateObj.running = true;
+    spriteStateObj.lastTime = 0;
+    spritePlay.textContent = '⏸ Pausar';
+    spriteStateObj.rafId = requestAnimationFrame(spriteStep);
+  }
+});
+
+spriteReset.addEventListener('click', () => {
+  spriteStateObj.running = false;
+  cancelAnimationFrame(spriteStateObj.rafId);
+  spriteStateObj.estado = 'reposo';
+  spriteStateObj.frame = 0;
+  spriteStateObj.posX = 0;
+  spriteStateObj.direccion = 1;
+  spriteStateObj.tiempo = 0;
+  spriteStateObj.lastTime = 0;
+  spriteBox.textContent = ESTADOS.reposo[0];
+  spriteDemo.style.left = '0px';
+  spriteDemo.style.top = '50%';
+  spriteDemo.style.transform = 'translateY(-50%)';
+  spritePlay.textContent = '▶ Iniciar animación';
+  spriteReadState.textContent = 'Estado: reposo';
+  spriteReadFrame.textContent = 'Fotograma: 0';
+  spriteReadPos.textContent = 'x: 0 px';
+  spriteOut.textContent = 'Listo. Presiona «Iniciar animación» para ver el sprite en movimiento.';
+});
+
+spriteState.addEventListener('click', () => {
+  spriteStateObj.estado = spriteStateObj.estado === 'reposo' ? 'caminar' : 'reposo';
+  spriteStateObj.frame = 0;
+  spriteStateObj.tiempo = 0;
+  spriteReadState.textContent = `Estado: ${spriteStateObj.estado}`;
+});
+
+/* ================== LABORATORIO DE CÓDIGO (seguro) ================== */
+const codeInput = document.getElementById('codeInput');
+const runCode = document.getElementById('runCode');
+const resetCode = document.getElementById('resetCode');
+const codeOut = document.getElementById('codeOut');
+const initialCode = codeInput.value;
+
+runCode.addEventListener('click', () => {
+  codeOut.textContent = '';
+  const lines = codeInput.value.split('\n');
+  const vars = {};
+  let output = [];
+  let error = null;
+
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) continue;
+
+    const assign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+    if(assign){
+      const name = assign[1];
+      const expr = assign[2];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            vars[name] = val;
+          } else {
+            error = `Valor no numérico en: ${line}`;
+            break;
+          }
+        } catch(e){
+          error = `Expresión inválida en: ${line}`;
+          break;
+        }
+      } else {
+        error = `Expresión no permitida en: ${line}`;
+        break;
+      }
+      continue;
+    }
+
+    // +=, -=
+    const opAssign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+    if(opAssign){
+      const name = opAssign[1];
+      const op = opAssign[2];
+      const expr = opAssign[3];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe) && vars.hasOwnProperty(name)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            if(op === '+=') vars[name] += val;
+            else if(op === '-=') vars[name] -= val;
+            else if(op === '*=') vars[name] *= val;
+            else if(op === '/=') vars[name] /= val;
+          }
+        } catch(e){}
+      }
+      continue;
+    }
+
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if(printMatch){
+      const args = printMatch[1].split(',').map(a => a.trim());
+      const parts = args.map(a => {
+        if(/^".*"$/.test(a) || /^'.*'$/.test(a)){
+          return a.slice(1, -1);
+        }
+        if(/^-?\d+(\.\d+)?$/.test(a)) return a;
+        if(vars.hasOwnProperty(a)) return String(vars[a]);
+        return '?';
+      });
+      output.push(parts.join(' '));
+      continue;
+    }
+  }
+
+  if(error){
+    codeOut.textContent = '⚠️ ' + error;
+  } else if(output.length === 0){
+    codeOut.textContent = 'Programa ejecutado. No se produjo salida (agrega líneas print para ver resultados).';
+  } else {
+    codeOut.textContent = output.join('\n');
+  }
+});
+
+resetCode.addEventListener('click', () => {
+  codeInput.value = initialCode;
+  codeOut.textContent = 'Salida del programa…';
+});
+
+/* ================== EVALUACIÓN LÚDICA FINAL ================== */
+const gameQuestions = [
+  {
+    q: "¿Cuál es la diferencia principal entre una imagen y un sprite?",
+    opts: [
+      "El sprite ocupa más memoria.",
+      "El sprite tiene propiedades como posición, movimiento, estado y comportamiento.",
+      "La imagen no se puede mostrar en pantalla.",
+      "El sprite solo funciona en 3D."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Un sprite es una imagen con identidad y comportamiento dentro del juego.",
+    fbNo: "Un sprite tiene propiedades como posición, movimiento y comportamiento; una imagen sola no."
+  },
+  {
+    q: "¿Qué atributo de un sprite almacena su posición y dimensiones?",
+    opts: [
+      "self.image",
+      "self.rect",
+      "self.estado",
+      "self.velocidad"
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! self.rect almacena el rectángulo con posición y dimensiones.",
+    fbNo: "self.rect es el rectángulo que define posición y dimensiones del sprite."
+  },
+  {
+    q: "¿Qué hace el método draw() de un pygame.sprite.Group?",
+    opts: [
+      "Ejecuta update() de cada sprite.",
+      "Dibuja todos los sprites del grupo en la superficie indicada.",
+      "Elimina todos los sprites del grupo.",
+      "Crea nuevos sprites."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! draw() dibuja todos los sprites del grupo en la superficie.",
+    fbNo: "draw(superficie) dibuja todos los sprites del grupo en la superficie indicada."
+  },
+  {
+    q: "¿Por qué es importante usar dt para controlar la animación por fotogramas?",
+    opts: [
+      "Para que la animación sea más colorida.",
+      "Para que la velocidad de la animación no dependa de los FPS del equipo.",
+      "Para que el sprite ocupe menos memoria.",
+      "Para que el sprite se mueva más rápido."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Usar dt hace que la animación sea independiente del rendimiento del equipo.",
+    fbNo: "dt permite que la animación dependa del tiempo real y no de los FPS."
+  },
+  {
+    q: "Si un personaje cambia de estado de «caminar» a «reposo», ¿qué debería ocurrir con su animación?",
+    opts: [
+      "Debe seguir mostrando los fotogramas de caminar.",
+      "Debe cambiar a la animación de reposo y, idealmente, reiniciar el índice.",
+      "Debe desaparecer de la pantalla.",
+      "Debe duplicar su velocidad."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Al cambiar de estado, la animación debe cambiar y es recomendable reiniciar el índice para evitar saltos visuales.",
+    fbNo: "Al cambiar de estado, la animación debe cambiar a la del nuevo estado y reiniciar el índice para una transición natural."
+  }
+];
+
+const gameContainer = document.getElementById('gameContainer');
+const gameScoreEl = document.getElementById('gameScore');
+const gameProgress = document.getElementById('gameProgress');
+const gameFinal = document.getElementById('gameFinal');
+
+let gameIndex = 0;
+let gameScore = 0;
+let gameLocked = false;
+
+function renderGameQuestion(){
+  if(gameIndex >= gameQuestions.length){
+    showGameFinal();
+    return;
+  }
+  const item = gameQuestions[gameIndex];
+  gameContainer.innerHTML = `
+    <div class="q">${gameIndex+1}. ${item.q}</div>
+    <div class="opts" id="gameOpts"></div>
+    <div class="fb" id="gameFb"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" id="gameNext" disabled>Siguiente →</button>
+      <button class="btn ghost" id="gameRestart">↺ Reiniciar</button>
+    </div>
+  `;
+  const optsDiv = document.getElementById('gameOpts');
+  const fbDiv = document.getElementById('gameFb');
+  const nextBtn = document.getElementById('gameNext');
+  const restartBtn = document.getElementById('gameRestart');
+  gameLocked = false;
+
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="gameQ" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(gameLocked) return;
+      gameLocked = true;
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fbDiv.className = 'fb show ok';
+        fbDiv.textContent = item.fbOk;
+        gameScore++;
+        gameScoreEl.textContent = gameScore;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fbDiv.className = 'fb show no';
+        fbDiv.textContent = item.fbNo;
+      }
+      nextBtn.disabled = false;
+      gameProgress.style.width = ((gameIndex + 1) / gameQuestions.length * 100) + '%';
+    });
+    optsDiv.appendChild(label);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    gameIndex++;
+    renderGameQuestion();
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+}
+
+function showGameFinal(){
+  gameContainer.innerHTML = '';
+  gameFinal.classList.add('show');
+  let msg = '';
+  if(gameScore === 5) msg = '¡Perfecto! Dominas la creación y gestión de sprites en Pygame. Estás listo para crear personajes con personalidad propia.';
+  else if(gameScore >= 3) msg = '¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue experimentando.';
+  else msg = '¡Buen intento! La práctica hace al maestro. Vuelve al contenido y al laboratorio; cada error te acerca a la comprensión.';
+  gameFinal.innerHTML = `
+    <h3>Resultado final</h3>
+    <div class="big">${gameScore} / ${gameQuestions.length}</div>
+    <p style="color:var(--text-soft);max-width:520px;margin:.8rem auto">${msg}</p>
+    <button class="btn" id="gameRestartFinal">↺ Volver a intentar</button>
+  `;
+  document.getElementById('gameRestartFinal').addEventListener('click', restartGame);
+}
+
+function restartGame(){
+  gameIndex = 0;
+  gameScore = 0;
+  gameScoreEl.textContent = '0';
+  gameProgress.style.width = '0%';
+  gameFinal.classList.remove('show');
+  gameFinal.innerHTML = '';
+  renderGameQuestion();
+}
+
+renderGameQuestion();
+</script>
+</body>
+</html>

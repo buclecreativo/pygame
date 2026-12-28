@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Estados y Comportamiento de los Personajes en Pygame</title>
+<style>
+  :root{
+    --bg:#0f172a; --bg-2:#111c33; --surface:#1a2740; --surface-2:#22314f;
+    --border:#2e405f; --text:#e8eef8; --text-soft:#a9b8cf;
+    --accent:#22d3a6; --accent-2:#38bdf8; --accent-3:#fbbf24;
+    --danger:#f87171; --ok:#34d399; --purple:#a78bfa;
+    --radius:16px; --radius-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --mono:'Consolas','Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(1200px 600px at 10% -10%, #1e3a5f55, transparent),
+               radial-gradient(900px 500px at 100% 0%, #0e766e44, transparent), var(--bg);
+    color:var(--text); line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img{max-width:100%}
+  ::selection{background:var(--accent);color:#04231c}
+
+  header.site{position:sticky;top:0;z-index:100;background:rgba(15,23,42,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .bar{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem}
+  .brand{display:flex;flex-direction:column;line-height:1.2}
+  .brand strong{font-size:1.15rem;letter-spacing:.5px;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand small{color:var(--text-soft);font-size:.72rem}
+  .tema-chip{margin-left:auto;font-size:.78rem;color:var(--text-soft);border:1px solid var(--border);padding:.25rem .7rem;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .menu-btn{display:none;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .8rem;font-size:1.1rem;cursor:pointer}
+  nav.main{max-width:1200px;margin:0 auto;padding:0 1.2rem 1rem;display:flex;flex-wrap:wrap;gap:.4rem}
+  nav.main a{font-size:.85rem;color:var(--text-soft);padding:.35rem .75rem;border-radius:999px;border:1px solid transparent;transition:.2s}
+  nav.main a:hover,nav.main a:focus{color:var(--text);background:var(--surface);border-color:var(--border);text-decoration:none}
+  nav.main a.active{color:#04231c;background:var(--accent);font-weight:600}
+
+  main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+  section{padding:3rem 0;scroll-margin-top:120px}
+  h2{font-size:1.7rem;margin-bottom:.4rem;letter-spacing:-.5px}
+  h2 .num{color:var(--accent);font-family:var(--mono);font-size:1rem;display:block;margin-bottom:.2rem;letter-spacing:1px}
+  h3{font-size:1.2rem;margin:1.6rem 0 .6rem;color:var(--accent-2)}
+  h4{font-size:1.02rem;margin:1.1rem 0 .4rem;color:var(--accent)}
+  p{margin-bottom:.9rem;color:var(--text)}
+  .lead{font-size:1.08rem;color:var(--text-soft)}
+  ul,ol{margin:0 0 1rem 1.4rem}
+  li{margin-bottom:.35rem}
+  strong{color:#fff}
+  code{font-family:var(--mono);background:var(--surface-2);padding:.1rem .4rem;border-radius:6px;font-size:.9em;color:var(--accent-3)}
+
+  .hero{position:relative;overflow:hidden;border-radius:var(--radius);margin-top:1.5rem;padding:3.5rem 2rem;background:radial-gradient(700px 300px at 80% 20%, #22d3a633, transparent),radial-gradient(600px 400px at 10% 90%, #38bdf833, transparent),linear-gradient(135deg,#14243f,#0d1a30);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}
+  .hero .kicker{display:inline-block;font-family:var(--mono);font-size:.8rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;border:1px solid var(--accent);padding:.25rem .8rem;border-radius:999px;margin-bottom:1rem}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:.6rem;letter-spacing:-1px;background:linear-gradient(90deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .frase{color:var(--text-soft);font-size:1.1rem;max-width:680px;margin:0 auto 1.6rem}
+  .hero .frase em{color:var(--accent-3);font-style:normal}
+  .hero .btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#04231c;font-weight:700;padding:.85rem 2rem;border-radius:999px;border:none;cursor:pointer;font-size:1rem;transition:.25s;box-shadow:0 8px 24px #22d3a655}
+  .hero .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3a677}
+  .hero-art{margin:2rem auto 0;max-width:520px}
+
+  .grid{display:grid;gap:1.2rem}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);transition:.25s}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card h4{margin-top:0}
+  .card .icon{font-size:1.6rem;margin-bottom:.5rem;display:block}
+
+  .box{border-radius:var(--radius-sm);padding:1.1rem 1.2rem;margin:1rem 0;border-left:5px solid var(--accent);background:var(--surface)}
+  .box .tag{display:inline-block;font-family:var(--mono);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:.3rem}
+  .box.idea{border-color:var(--accent-2)} .box.idea .tag{color:var(--accent-2)}
+  .box.vida{border-color:var(--accent)} .box.vida .tag{color:var(--accent)}
+  .box.ojo{border-color:var(--danger)} .box.ojo .tag{color:var(--danger)}
+  .box.piensa{border-color:var(--accent-3)} .box.piensa .tag{color:var(--accent-3)}
+  .box.conexion{border-color:var(--purple)} .box.conexion .tag{color:var(--purple)}
+  .box.mentalidad{border-color:#fb7185} .box.mentalidad .tag{color:#fb7185}
+  .box.reto{border-color:#facc15} .box.reto .tag{color:#facc15}
+
+  pre{background:#0a1424;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#d6e4ff;margin:1rem 0;position:relative}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  .code-label{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--accent);color:#04231c;padding:.15rem .5rem;border-radius:6px 6px 0 0;font-weight:700;letter-spacing:.5px}
+
+  table{width:100%;border-collapse:collapse;margin:1rem 0;background:var(--surface);border-radius:var(--radius-sm);overflow:hidden;font-size:.92rem}
+  th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--surface-2);color:var(--accent-2);font-weight:700}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1f2f4d}
+
+  details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin:.7rem 0;overflow:hidden}
+  summary{cursor:pointer;padding:.9rem 1.1rem;font-weight:600;list-style:none;display:flex;align-items:center;gap:.6rem;transition:.2s}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";color:var(--accent);font-size:1.1rem;transition:.2s}
+  details[open] summary::before{transform:rotate(90deg)}
+  details[open] summary{background:var(--surface-2);color:var(--accent)}
+  details .content{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+
+  .quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;margin:1rem 0}
+  .quiz-q .qtext{font-weight:600;margin-bottom:.7rem}
+  .opts{display:grid;gap:.5rem}
+  .opt{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--bg-2);transition:.2s;font-size:.93rem}
+  .opt:hover{border-color:var(--accent-2);background:#1c2c48}
+  .opt input{accent-color:var(--accent);cursor:pointer}
+  .opt.correct{border-color:var(--ok);background:#0f3a2e}
+  .opt.incorrect{border-color:var(--danger);background:#3a1414}
+  .opt.locked{pointer-events:none;opacity:.85}
+  .fb{margin-top:.6rem;padding:.6rem .8rem;border-radius:8px;font-size:.88rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#0f3a2e;border:1px solid var(--ok);color:#a7f3d0}
+  .fb.no{background:#3a1414;border:1px solid var(--danger);color:#fecaca}
+  .diag-result{margin-top:1rem;padding:1rem;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--accent-2);display:none}
+  .diag-result.show{display:block}
+  .btn{display:inline-block;background:var(--accent);color:#04231c;font-weight:700;padding:.65rem 1.4rem;border-radius:999px;border:none;cursor:pointer;font-size:.95rem;transition:.2s}
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent);color:#04231c}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+  .lab{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent);border-radius:var(--radius);padding:1.4rem;margin:1.5rem 0;box-shadow:0 0 40px #22d3a622}
+  .lab-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem}
+  .lab-head .badge{background:var(--accent);color:#04231c;font-weight:700;padding:.2rem .6rem;border-radius:6px;font-size:.75rem;font-family:var(--mono)}
+  .lab textarea{width:100%;min-height:150px;background:#0a1424;color:#d6e4ff;border:1px solid var(--border);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.85rem;resize:vertical}
+  .lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}
+  .lab .out{background:#0a1424;border:1px dashed var(--accent-2);border-radius:8px;padding:.8rem;font-family:var(--mono);font-size:.88rem;min-height:2.5rem;color:var(--accent)}
+  .lab .stage{display:flex;justify-content:center;align-items:center;background:#0a1424;border-radius:8px;min-height:280px;margin:.7rem 0;border:1px solid var(--border);overflow:hidden;position:relative}
+  .fsm-node{position:absolute;padding:.5rem .9rem;border-radius:999px;font-size:.8rem;font-family:var(--mono);font-weight:700;border:2px solid;transition:.3s}
+  .fsm-node.active{box-shadow:0 0 20px currentColor;transform:scale(1.1)}
+  .player-box{position:absolute;width:44px;height:64px;border-radius:8px;transition:background .2s,transform .1s;top:60%;left:50%;transform:translate(-50%,-50%)}
+  .enemy-box{position:absolute;width:40px;height:56px;border-radius:8px;background:#f87171;top:60%;left:20%;transform:translate(-50%,-50%);transition:.1s}
+  .slider-row{display:flex;align-items:center;gap:.8rem;margin:.4rem 0;font-size:.88rem}
+  .slider-row label{min-width:200px;color:var(--text-soft)}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+  .slider-row output{font-family:var(--mono);color:var(--accent-3);min-width:60px;text-align:right}
+  .sim-readout{display:flex;gap:1rem;flex-wrap:wrap;font-family:var(--mono);font-size:.85rem;color:var(--accent-2);margin-top:.4rem}
+  .sim-readout span{background:var(--surface-2);padding:.25rem .6rem;border-radius:6px}
+
+  .progress-wrap{position:sticky;top:64px;z-index:90;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .progress-inner{max-width:1200px;margin:0 auto;padding:.5rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-size:.8rem;color:var(--text-soft)}
+  .progress-bar{flex:1;height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+
+  .rubric td:first-child{font-weight:600;color:var(--accent-2)}
+  .rubric .nivel{text-align:center;font-size:.82rem;padding:.5rem}
+  .nivel-exc{background:#0f3a2e;color:#a7f3d0}
+  .nivel-sat{background:#1e3a5f;color:#93c5fd}
+  .nivel-pro{background:#3f3a1e;color:#fde68a}
+  .nivel-ini{background:#3a1414;color:#fecaca}
+
+  .diary textarea{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.7rem;font-family:var(--font);font-size:.93rem;resize:vertical;min-height:70px;margin-bottom:.5rem}
+  .diary textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .diary label{font-weight:600;display:block;margin-bottom:.25rem;color:var(--accent-2)}
+
+  .game{background:linear-gradient(135deg,#0d1a30,#14243f);border:1px solid var(--accent-3);border-radius:var(--radius);padding:1.6rem;margin:1.5rem 0;box-shadow:0 0 40px #fbbf2422}
+  .game .game-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+  .game .game-head h3{margin:0}
+  .game .score{font-family:var(--mono);color:var(--accent-3);font-weight:700}
+  .game .progress-mini{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-bottom:1rem}
+  .game .progress-mini div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .game .q{font-size:1.05rem;font-weight:600;margin-bottom:.9rem}
+  .game .opts{display:grid;gap:.55rem}
+  .game .opt{font-size:.95rem}
+  .game .fb{display:none;margin-top:.8rem}
+  .game .fb.show{display:block}
+  .game .final{display:none;text-align:center;padding:1rem}
+  .game .final.show{display:block}
+  .game .final .big{font-size:2.4rem;font-family:var(--mono);color:var(--accent-3);font-weight:700}
+
+  footer{border-top:1px solid var(--border);background:#0a1222;padding:2rem 1.2rem;text-align:center;color:var(--text-soft);font-size:.88rem}
+  footer strong{color:var(--accent)}
+
+  @media(max-width:720px){
+    .menu-btn{display:block}
+    nav.main{display:none;flex-direction:column;padding-bottom:1rem}
+    nav.main.open{display:flex}
+    .tema-chip{display:none}
+    .hero{padding:2.2rem 1.2rem}
+    section{padding:2rem 0}
+    h2{font-size:1.4rem}
+    .progress-wrap{top:56px}
+    .slider-row label{min-width:120px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+    </div>
+    <div class="tema-chip">Capítulo 14 · Estados y comportamiento de los personajes</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+  <nav class="main" id="mainNav" aria-label="Navegación principal">
+    <a href="#portada">Portada</a>
+    <a href="#objetivo">Objetivo</a>
+    <a href="#competencia">Competencia</a>
+    <a href="#activacion">Activación</a>
+    <a href="#diagnostico">Diagnóstico</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#laboratorio">Laboratorio</a>
+    <a href="#desafio">Desafío</a>
+    <a href="#evaluacion">Evaluación</a>
+    <a href="#cierre">Cierre</a>
+    <a href="#docente">Docente</a>
+  </nav>
+</header>
+
+<div class="progress-wrap" aria-hidden="true">
+  <div class="progress-inner">
+    <span>Tu recorrido</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<main>
+
+<!-- PORTADA -->
+<section id="portada">
+  <div class="hero">
+    <span class="kicker">Capítulo 14 · Pygame</span>
+    <h1>Estados y comportamiento de los personajes</h1>
+    <p class="frase">Un personaje no es solo un muñeco que se mueve: es un <em>actor</em> que decide, reacciona y cambia según lo que ocurre. Aprende a darle reglas y personalidad con máquinas de estados.</p>
+    <button class="btn" id="startBtn">Comenzar la aventura →</button>
+    <div class="hero-art">
+      <svg viewBox="0 0 400 160" role="img" aria-label="Ilustración de una máquina de estados con nodos conectados">
+        <defs>
+          <linearGradient id="fg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+          <linearGradient id="fg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+        </defs>
+        <circle cx="70" cy="50" r="30" fill="none" stroke="url(#fg1)" stroke-width="4"/>
+        <text x="70" y="55" text-anchor="middle" fill="#22d3a6" font-family="monospace" font-size="11">REPOSO</text>
+        <circle cx="200" cy="50" r="30" fill="none" stroke="url(#fg2)" stroke-width="4"/>
+        <text x="200" y="55" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11">CAMINAR</text>
+        <circle cx="330" cy="50" r="30" fill="none" stroke="#38bdf8" stroke-width="4"/>
+        <text x="330" y="55" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="11">ATACAR</text>
+        <line x1="100" y1="50" x2="170" y2="50" stroke="#a9b8cf" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="230" y1="50" x2="300" y2="50" stroke="#a9b8cf" stroke-width="2"/>
+        <path d="M330 80 Q330 120 200 120 Q70 120 70 80" fill="none" stroke="#a9b8cf" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="200" y="140" text-anchor="middle" fill="#a9b8cf" font-family="monospace" font-size="10">transiciones según reglas</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="box idea" style="margin-top:1.5rem">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Un <strong>estado</strong> no es solo una imagen diferente: es un conjunto de reglas que determinan qué puede y qué no puede hacer el personaje en ese momento. Sin estados, los personajes hacen cosas imposibles.</p>
+  </div>
+
+  <div class="grid grid-3" style="margin-top:1.2rem">
+    <div class="card"><span class="icon">🧠</span><h4>Comprender</h4><p style="margin:0;color:var(--text-soft)">Qué son los estados, las acciones y los comportamientos.</p></div>
+    <div class="card"><span class="icon">🔀</span><h4>Diseñar</h4><p style="margin:0;color:var(--text-soft)">Transiciones, reglas y máquinas de estados finitos.</p></div>
+    <div class="card"><span class="icon">🤖</span><h4>Programar</h4><p style="margin:0;color:var(--text-soft)">Estados del jugador y comportamiento de enemigos.</p></div>
+    <div class="card"><span class="icon">🛠️</span><h4>Crear</h4><p style="margin:0;color:var(--text-soft)">Un personaje con estados y un enemigo con IA básica.</p></div>
+  </div>
+</section>
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2><span class="num">01</span>Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar sistemas de estados y comportamiento en Pygame —diferenciando estado, acción y comportamiento, diseñando transiciones y reglas, implementando máquinas de estados finitos, estados temporales (ataque, daño) y comportamientos de enemigos (patrulla, persecución, ataque)— mediante el análisis de ejemplos funcionales y la experimentación con código, para diseñar personajes coherentes que respondan a las acciones del jugador y a los acontecimientos del juego, desarrollando pensamiento computacional, autonomía en la depuración y responsabilidad técnica al documentar las soluciones propias.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2><span class="num">02</span>Competencia a desarrollar</h2>
+  <div class="card" style="border-left:5px solid var(--accent)">
+    <p style="margin:0"><strong>Diseña, implementa y depura sistemas de estados y comportamiento para personajes en un videojuego 2D con Pygame</strong>, integrando variables de estado, transiciones condicionadas, máquinas de estados finitos, estados temporales y comportamientos de enemigos, para resolver problemas concretos de coherencia, reglas y respuesta ante el jugador, evidenciando pensamiento computacional, perseverancia ante el error y uso ético y responsable de los recursos tecnológicos.</p>
+  </div>
+  <div class="grid grid-3" style="margin-top:1rem">
+    <div class="card"><h4>Conceptual</h4><p style="margin:0;color:var(--text-soft)">Distingue estado, acción y comportamiento; comprende FSM y transiciones.</p></div>
+    <div class="card"><h4>Procedimental</h4><p style="margin:0;color:var(--text-soft)">Programa estados del jugador, estados temporales y enemigos con IA básica.</p></div>
+    <div class="card"><h4>Actitudinal</h4><p style="margin:0;color:var(--text-soft)">Persevera, documenta, comparte y respeta el trabajo propio y el de sus compañeros.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2><span class="num">03</span>Activación de conocimientos previos</h2>
+  <p class="lead">Antes de programar, conectemos el tema con algo que vives cada día.</p>
+
+  <div class="card">
+    <h4>El semáforo y el cruce peatonal</h4>
+    <p>Imagina un cruce peatonal con semáforo. El semáforo tiene <strong>estados</strong>: verde, amarillo y rojo. No puede estar en dos a la vez, y las transiciones siguen reglas: verde → amarillo → rojo → verde. Si el semáforo se pusiera en verde y rojo simultáneamente, los autos y los peatones chocarían.</p>
+    <p>Un personaje de videojuego funciona igual: tiene estados (reposo, caminar, atacar, recibir daño) y transiciones que siguen reglas. Si un personaje pudiera atacar y caminar al mismo tiempo sin control, el juego sería incoherente. <strong>¿Qué reglas establecerías para que tu personaje se comporte de forma coherente?</strong></p>
+  </div>
+
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Puedes estar sentado y corriendo al mismo tiempo? ¿Puedes dormir y comer a la vez? En la vida real, los estados se excluyen. En un videojuego también deberían excluirse, salvo excepciones diseñadas con cuidado.</p>
+  </div>
+
+  <div class="box vida">
+    <span class="tag">EN LA VIDA REAL</span>
+    <p style="margin:0">Cuando usas una aplicación de mensajería, tu contacto tiene estados: "en línea", "escribiendo…", "ausente". La aplicación cambia el estado según tus acciones. Los videojuegos hacen lo mismo con sus personajes.</p>
+  </div>
+
+  <h3>Pregunta detonante</h3>
+  <p>Si tu personaje está atacando y el jugador pulsa la tecla de salto, ¿debería saltar? ¿Y si está recibiendo daño? ¿Y si está muerto? Estas preguntas guiarán todo el capítulo.</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2><span class="num">04</span>Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partes.</p>
+  <div id="diagContainer"></div>
+  <div class="diag-result" id="diagResult"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2><span class="num">05</span>Contenido y construcción del conocimiento</h2>
+  <p class="lead">Recorreremos todos los conceptos del capítulo, de los más simples a los más complejos. Abre cada bloque cuando estés listo.</p>
+
+  <!-- 14.1 -->
+  <details open>
+    <summary>14.1 · ¿Qué son los estados de un personaje?</summary>
+    <div class="content">
+      <p>Un <strong>estado</strong> es una condición que determina qué está haciendo un personaje y cómo debe comportarse en un momento determinado. Por ejemplo, un personaje puede encontrarse en alguno de los siguientes estados:</p>
+      <ul>
+        <li><strong>Reposo:</strong> el personaje permanece quieto.</li>
+        <li><strong>Caminar:</strong> se desplaza a una velocidad moderada.</li>
+        <li><strong>Correr:</strong> se desplaza a mayor velocidad.</li>
+        <li><strong>Saltar:</strong> se encuentra en el aire realizando un salto.</li>
+        <li><strong>Atacar:</strong> ejecuta una acción ofensiva.</li>
+        <li><strong>Defenderse:</strong> bloquea o reduce el efecto de un ataque.</li>
+        <li><strong>Recibir daño:</strong> reacciona después de recibir un impacto.</li>
+        <li><strong>Morir:</strong> ha perdido toda su energía y deja de participar en el juego.</li>
+      </ul>
+      <p>Cada estado puede tener sus propias reglas. Por ejemplo, cuando un personaje está en estado de ataque:</p>
+      <ul>
+        <li>Puede mostrar una animación de ataque.</li>
+        <li>Puede producir daño a un enemigo.</li>
+        <li>Puede reproducir un efecto de sonido.</li>
+        <li>Puede impedir que comience otro ataque.</li>
+        <li>Puede limitar temporalmente el movimiento.</li>
+      </ul>
+      <p>Por lo tanto, un estado no es solamente una imagen diferente. También representa un conjunto de condiciones que determinan el funcionamiento del personaje.</p>
+
+      <h3>14.1.1 · Diferencia entre estado, acción y comportamiento</h3>
+      <p>Aunque estos conceptos están relacionados, es conveniente diferenciarlos:</p>
+      <table>
+        <thead><tr><th>Concepto</th><th>Significado</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td>Estado</td><td>Situación actual del personaje.</td><td>Atacando.</td></tr>
+          <tr><td>Acción</td><td>Operación que realiza el personaje.</td><td>Ejecutar un golpe.</td></tr>
+          <tr><td>Comportamiento</td><td>Conjunto de reglas que determinan sus respuestas.</td><td>Atacar cuando un enemigo está cerca.</td></tr>
+        </tbody>
+      </table>
+      <p>Un personaje puede tener el estado de reposo y, al mismo tiempo, realizar una animación de respiración. También puede estar en estado de persecución y ejecutar acciones de desplazamiento para acercarse a un jugador.</p>
+
+      <h3>14.1.2 · ¿Por qué necesitamos estados?</h3>
+      <p>Imagina un videojuego en el que el personaje puede caminar, saltar y atacar. Si cada acción se programa sin establecer reglas, podrían aparecer situaciones incorrectas:</p>
+      <ul>
+        <li>El personaje salta y ataca simultáneamente cuando no debería.</li>
+        <li>La animación de caminar continúa durante un ataque.</li>
+        <li>El personaje vuelve a caminar antes de terminar de recibir daño.</li>
+        <li>Una animación de muerte es interrumpida por una acción del jugador.</li>
+        <li>El personaje ejecuta varias veces una acción que debería ocurrir una sola vez.</li>
+      </ul>
+      <p>El sistema de estados permite establecer reglas para evitar estos problemas.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Los estados son las <strong>reglas del juego</strong> para cada personaje. Sin ellas, el personaje hace cosas incoherentes. Con ellas, se comporta como un actor con personalidad.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">Confundir estado con animación es un error común. La animación es solo una <em>consecuencia visual</em> del estado. Un mismo estado podría tener varias animaciones (por ejemplo, reposo con parpadeo y reposo con bostezo).</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">Las máquinas de estados se usan en videojuegos, robótica, sistemas embebidos, protocolos de red y hasta en el diseño de videojuegos de mesa. Es un concepto transversal de la informática.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.2 -->
+  <details>
+    <summary>14.2 · Diseño de los estados de un personaje</summary>
+    <div class="content">
+      <p>Antes de programar un personaje, conviene identificar las acciones que podrá realizar. Un personaje sencillo de un videojuego de plataformas podría tener los siguientes estados:</p>
+      <ul>
+        <li><strong>REPOSO:</strong> el personaje permanece quieto.</li>
+        <li><strong>CAMINAR:</strong> movimiento horizontal.</li>
+        <li><strong>CORRER:</strong> movimiento rápido.</li>
+        <li><strong>SALTAR:</strong> desplazamiento ascendente.</li>
+        <li><strong>ATACAR:</strong> acción ofensiva.</li>
+        <li><strong>DAÑO:</strong> reacción a un impacto.</li>
+        <li><strong>MUERTO:</strong> fin de la actividad.</li>
+      </ul>
+      <p>No todos los personajes necesitan los mismos estados. Un personaje de un juego de carreras puede tener estados como <em>acelerando</em>, <em>frenando</em>, <em>derrapando</em> y <em>chocando</em>. Un enemigo puede tener estados como <em>patrullando</em>, <em>persiguiendo</em>, <em>atacando</em> y <em>huyendo</em>. La selección depende del tipo de videojuego y de las acciones que se desean implementar.</p>
+
+      <h3>14.2.1 · Tabla de estados y condiciones</h3>
+      <p>Una forma sencilla de organizar el comportamiento consiste en crear una tabla que indique cuándo debe cambiar de estado el personaje:</p>
+      <table>
+        <thead><tr><th>Estado actual</th><th>Condición</th><th>Nuevo estado</th></tr></thead>
+        <tbody>
+          <tr><td>Reposo</td><td>Se pulsa una dirección</td><td>Caminar</td></tr>
+          <tr><td>Caminar</td><td>Se sueltan las direcciones</td><td>Reposo</td></tr>
+          <tr><td>Caminar</td><td>Se mantiene la tecla de correr</td><td>Correr</td></tr>
+          <tr><td>Reposo</td><td>Se pulsa salto</td><td>Saltar</td></tr>
+          <tr><td>Caminar</td><td>Se pulsa ataque</td><td>Atacar</td></tr>
+          <tr><td>Atacar</td><td>Termina la animación</td><td>Reposo</td></tr>
+          <tr><td>Cualquier estado activo</td><td>Recibe daño</td><td>Daño</td></tr>
+          <tr><td>Daño</td><td>Termina la reacción</td><td>Reposo</td></tr>
+          <tr><td>Cualquier estado</td><td>Energía llega a cero</td><td>Muerto</td></tr>
+        </tbody>
+      </table>
+      <p>Esta tabla permite definir las reglas antes de escribir el código.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Diseñar la tabla de estados <strong>antes</strong> de programar es como hacer un plano antes de construir una casa. Ahorra tiempo, evita errores y facilita la depuración.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Diseña en papel una tabla de estados para un personaje de tu videojuego favorito. ¿Qué estados tiene? ¿Qué condiciones provocan cada transición? ¿Hay transiciones prohibidas?</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Puede un personaje estar en estado "muerto" y, aun así, recibir daño? ¿Qué regla evitaría eso? ¿Y puede un personaje atacar mientras está saltando? ¿Depende del juego?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.3 -->
+  <details>
+    <summary>14.3 · Implementación de estados mediante variables</summary>
+    <div class="content">
+      <p>La forma más sencilla de implementar un sistema de estados consiste en utilizar una variable que almacene el estado actual del personaje:</p>
+      <pre><code>estado = "reposo"</code></pre>
+      <p>Cuando el jugador realiza una acción, el programa puede modificar esa variable:</p>
+      <pre><code>if teclas[pygame.K_RIGHT]:
+    estado = "caminar"
+else:
+    estado = "reposo"</code></pre>
+      <p>Después, el programa comprueba el estado para determinar qué debe hacer el personaje:</p>
+      <pre><code>if estado == "reposo":
+    print("El personaje está quieto")
+elif estado == "caminar":
+    print("El personaje está caminando")
+elif estado == "saltar":
+    print("El personaje está saltando")</code></pre>
+      <p>Este procedimiento funciona bien cuando el personaje tiene pocos estados. Sin embargo, cuando aparecen ataques, daños, saltos y otras acciones, conviene organizar mejor las reglas.</p>
+
+      <h4>Ejemplo 1: personaje con estados de reposo y movimiento</h4>
+      <p>En este ejemplo crearemos un personaje que cambia de estado según las teclas pulsadas. Para simplificar, utilizaremos figuras geométricas en lugar de imágenes.</p>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Estados del personaje")
+
+# Propiedades del personaje
+x = 350
+y = 400
+
+velocidad = 250
+
+estado = "reposo"
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 36)
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    # Determinar estado
+    if teclas[pygame.K_LEFT] or teclas[pygame.K_RIGHT]:
+        estado = "caminar"
+    else:
+        estado = "reposo"
+
+    # Movimiento
+    if estado == "caminar":
+        if teclas[pygame.K_LEFT]:
+            x -= velocidad * dt
+        if teclas[pygame.K_RIGHT]:
+            x += velocidad * dt
+
+    # Límites
+    x = max(0, min(x, 760))
+
+    ventana.fill((190, 220, 245))
+
+    # Dibujar personaje
+    if estado == "reposo":
+        color = (50, 100, 220)
+    else:
+        color = (40, 180, 90)
+
+    pygame.draw.rect(
+        ventana,
+        color,
+        (round(x), y, 40, 60)
+    )
+
+    texto = fuente.render(
+        f"Estado: {estado}",
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <h4>Análisis del ejemplo</h4>
+      <ul>
+        <li>Cuando no se pulsa ninguna dirección, el personaje permanece en reposo.</li>
+        <li>Cuando se pulsa izquierda o derecha, cambia al estado de caminar.</li>
+        <li>El movimiento solo se ejecuta cuando el personaje está caminando.</li>
+        <li>El color del personaje permite identificar visualmente su estado.</li>
+      </ul>
+      <p>Este programa introduce la idea fundamental: <strong>el estado actual determina el comportamiento del personaje</strong>.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Una variable de estado es el punto de partida. Es simple, pero suficiente para personajes con pocos estados. Cuando el personaje crece, necesitarás algo más organizado.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Si tu personaje hace cosas raras (salta mientras camina, ataca dos veces seguidas), revisa primero tu variable de estado. El 80% de los errores de comportamiento están ahí.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.4 -->
+  <details>
+    <summary>14.4 · Transiciones entre estados</summary>
+    <div class="content">
+      <p>Una <strong>transición</strong> es el cambio de un estado a otro. Por ejemplo, cuando un personaje está caminando y el jugador pulsa la barra espaciadora, puede pasar al estado de salto:</p>
+      <pre><code>REPOSO --(se pulsa dirección)--> CAMINAR
+CAMINAR --(se pulsa salto)--> SALTAR
+SALTAR --(el personaje aterriza)--> REPOSO</code></pre>
+      <p>Las transiciones deben cumplir determinadas condiciones. Por ejemplo, un personaje que ya está saltando no debería iniciar otro salto si el videojuego no permite saltos múltiples. Para controlar esta situación, podemos comprobar el estado antes de realizar el cambio:</p>
+      <pre><code>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_SPACE:
+        if estado == "reposo":
+            estado = "saltar"</code></pre>
+      <p>En este caso, el salto solamente puede comenzar cuando el personaje se encuentra en reposo.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">En un videojuego completo, la condición debería basarse en si el personaje está apoyado sobre una superficie, no únicamente en el nombre de su estado. Esto permite que también pueda saltar después de caminar o correr.</p>
+      </div>
+
+      <h3>14.4.1 · Transiciones permitidas y no permitidas</h3>
+      <p>No todos los cambios entre estados deben estar permitidos. Por ejemplo:</p>
+      <table>
+        <thead><tr><th>Estado actual</th><th>Nuevo estado</th><th>¿Permitido?</th></tr></thead>
+        <tbody>
+          <tr><td>Reposo</td><td>Caminar</td><td>Sí</td></tr>
+          <tr><td>Caminar</td><td>Saltar</td><td>Sí</td></tr>
+          <tr><td>Saltar</td><td>Atacar</td><td>Depende del juego</td></tr>
+          <tr><td>Atacar</td><td>Atacar</td><td>Generalmente no</td></tr>
+          <tr><td>Muerto</td><td>Caminar</td><td>No</td></tr>
+          <tr><td>Daño</td><td>Reposo</td><td>Sí, al terminar la reacción</td></tr>
+        </tbody>
+      </table>
+      <p>Estas reglas ayudan a construir un comportamiento coherente.</p>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Piensa en tu personaje favorito. ¿Qué transiciones le permitirías? ¿Cuáles prohibirías? ¿Por qué? Escribe tu lista y compárala con la de un compañero.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Puede un personaje pasar de "muerto" a "reposo"? ¿Qué implicaría eso? ¿Sería un "respawn" o una incoherencia? Diseñar bien las transiciones es diseñar bien la lógica del juego.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.5 -->
+  <details>
+    <summary>14.5 · Máquina de estados finitos</summary>
+    <div class="content">
+      <p>Cuando un personaje tiene varios estados y transiciones, podemos utilizar una estructura conocida como <strong>máquina de estados finitos</strong>, también llamada FSM (<em>Finite State Machine</em>). Una máquina de estados finitos es un sistema que:</p>
+      <ol>
+        <li>Mantiene un estado actual.</li>
+        <li>Recibe información sobre lo que ocurre.</li>
+        <li>Comprueba las condiciones de transición.</li>
+        <li>Cambia de estado cuando corresponde.</li>
+        <li>Ejecuta el comportamiento asociado al estado.</li>
+      </ol>
+      <p>Por ejemplo, un enemigo puede tener tres estados:</p>
+      <ul>
+        <li><strong>Patrullar:</strong> camina entre dos puntos.</li>
+        <li><strong>Perseguir:</strong> se desplaza hacia el jugador.</li>
+        <li><strong>Atacar:</strong> ejecuta una acción ofensiva.</li>
+      </ul>
+      <pre><code>PATRULLAR --(detecta al jugador)--> PERSEGUIR
+PERSEGUIR --(el jugador está cerca)--> ATACAR
+ATACAR --(el jugador se aleja)--> PATRULLAR</code></pre>
+      <p>La máquina de estados permite que el enemigo cambie su comportamiento de acuerdo con lo que sucede en el escenario.</p>
+
+      <h3>14.5.1 · Ventajas de una máquina de estados</h3>
+      <ul>
+        <li>Facilita organizar las acciones de los personajes.</li>
+        <li>Evita que se ejecuten comportamientos incompatibles.</li>
+        <li>Permite agregar nuevos estados.</li>
+        <li>Hace más sencillo localizar errores.</li>
+        <li>Facilita la reutilización del código.</li>
+        <li>Permite desarrollar enemigos con comportamientos variados.</li>
+      </ul>
+
+      <h3>14.5.2 · Diferencia entre una máquina de estados y una variable de estado</h3>
+      <p>Una variable como <code>estado = "caminar"</code> puede ser suficiente para un personaje sencillo. Una máquina de estados incorpora además reglas organizadas para decidir cuándo cambiar de estado y qué acciones ejecutar durante cada uno. Por tanto, una máquina de estados no es necesariamente una herramienta especial de Pygame. Es una forma de organizar la lógica del videojuego utilizando las posibilidades del lenguaje.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">Una máquina de estados es una <strong>forma de pensar</strong>, no una librería. Puedes implementarla con <code>if/elif</code>, con diccionarios, con clases o con cualquier estructura que organice tus reglas.</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">Las FSM son la base de la inteligencia artificial de muchos videojuegos, de los compiladores, de los protocolos de comunicación y de los sistemas de control. Aprender FSM te abre puertas en muchas áreas de la informática.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.6 -->
+  <details>
+    <summary>14.6 · Estados del personaje jugador</summary>
+    <div class="content">
+      <p>Vamos a desarrollar un personaje que pueda cambiar entre los siguientes estados: reposo, caminar, correr, saltar, atacar, recibir daño y muerto. Para evitar que el código sea demasiado complejo, primero trabajaremos con figuras geométricas. Después podrás sustituirlas por las imágenes de las animaciones del capítulo anterior.</p>
+
+      <h4>Ejemplo 2: personaje con movimiento, salto y estados</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Estados del jugador")
+
+fuente = pygame.font.Font(None, 32)
+
+# Personaje
+x = 350
+y = 410
+
+ancho = 40
+alto = 60
+
+velocidad = 200
+velocidad_y = 0
+
+gravedad = 900
+fuerza_salto = -450
+
+en_suelo = True
+
+estado = "reposo"
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                if en_suelo:
+                    velocidad_y = fuerza_salto
+                    en_suelo = False
+
+    teclas = pygame.key.get_pressed()
+
+    movimiento = 0
+
+    if teclas[pygame.K_LEFT]:
+        movimiento = -1
+
+    if teclas[pygame.K_RIGHT]:
+        movimiento = 1
+
+    # Movimiento horizontal
+    x += movimiento * velocidad * dt
+
+    x = max(0, min(x, ANCHO - ancho))
+
+    # Movimiento vertical
+    if not en_suelo:
+        velocidad_y += gravedad * dt
+        y += velocidad_y * dt
+
+        if y >= 410:
+            y = 410
+            velocidad_y = 0
+            en_suelo = True
+
+    # Determinar estado
+    if not en_suelo:
+        estado = "saltar"
+    elif movimiento != 0:
+        estado = "caminar"
+    else:
+        estado = "reposo"
+
+    # Apariencia según el estado
+    if estado == "reposo":
+        color = (50, 100, 220)
+    elif estado == "caminar":
+        color = (40, 180, 90)
+    else:
+        color = (220, 150, 30)
+
+    ventana.fill((190, 220, 245))
+
+    pygame.draw.rect(
+        ventana,
+        (70, 160, 70),
+        (0, 470, ANCHO, 130)
+    )
+
+    pygame.draw.rect(
+        ventana,
+        color,
+        (round(x), round(y), ancho, alto)
+    )
+
+    texto = fuente.render(
+        "Estado: " + estado,
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>En este ejemplo, el estado del personaje se determina a partir de su movimiento y de su situación vertical. Observa que <strong>el estado de salto tiene prioridad sobre caminar y reposo</strong>. Esto evita que el personaje cambie a caminar mientras permanece en el aire.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">La <strong>prioridad de estados</strong> es clave. Si no estableces prioridades, un personaje podría "cambiar de opinión" varias veces en un mismo fotograma. Decide qué estado tiene prioridad cuando hay varias condiciones activas.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Añade el estado "correr" que se active cuando el jugador mantenga presionada la tecla Shift además de una dirección. ¿Qué prioridad le darías frente a "caminar"? ¿Y frente a "saltar"?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.7 -->
+  <details>
+    <summary>14.7 · Estados temporales: ataque y daño</summary>
+    <div class="content">
+      <p>Algunos estados no deben permanecer activos indefinidamente. Por ejemplo, una animación de ataque comienza, se ejecuta durante un tiempo y termina. Lo mismo ocurre con una reacción de daño. Para administrar estos comportamientos se puede utilizar un temporizador.</p>
+      <p>La lógica general es:</p>
+      <ol>
+        <li>Se activa el estado.</li>
+        <li>Se inicializa su temporizador.</li>
+        <li>El programa acumula el tiempo transcurrido.</li>
+        <li>Cuando se alcanza la duración establecida, se cambia a otro estado.</li>
+      </ol>
+
+      <h4>Ejemplo 3: estado de ataque con duración limitada</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Estado de ataque")
+
+fuente = pygame.font.Font(None, 36)
+
+estado = "reposo"
+
+tiempo_estado = 0
+duracion_ataque = 500
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                if estado == "reposo":
+                    estado = "atacar"
+                    tiempo_estado = 0
+
+    # Actualizar estado
+    if estado == "atacar":
+        tiempo_estado += dt
+
+        if tiempo_estado >= duracion_ataque:
+            estado = "reposo"
+            tiempo_estado = 0
+
+    ventana.fill((190, 220, 245))
+
+    if estado == "reposo":
+        color = (50, 100, 220)
+    else:
+        color = (220, 60, 50)
+
+    pygame.draw.rect(
+        ventana,
+        color,
+        (350, 300, 70, 100)
+    )
+
+    texto = fuente.render(
+        "Estado: " + estado,
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>En este programa, el personaje cambia de color cuando está atacando. El ataque comienza al pulsar la barra espaciadora y termina después de 500 milisegundos. Durante ese tiempo, el personaje no puede iniciar otro ataque porque el programa comprueba que su estado sea reposo.</p>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">En un videojuego con sprites, este temporizador puede sustituirse o complementarse con la duración real de la animación. Lo importante es que el estado temporal tenga un <strong>inicio y un final claros</strong>.</p>
+      </div>
+
+      <div class="box piensa">
+        <span class="tag">PIENSA UN MOMENTO</span>
+        <p style="margin:0">¿Qué ocurriría si el ataque no tuviera duración? El personaje atacaría para siempre y nunca podría hacer otra cosa. Los estados temporales son los que devuelven al personaje a la acción normal.</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Los estados temporales son como los "enfriamientos" (cooldowns) de las habilidades en los juegos. Sin ellos, el personaje podría hacer cosas infinitamente. Diseñar bien su duración es diseñar bien el ritmo del juego.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.8 -->
+  <details>
+    <summary>14.8 · Control de las reglas de comportamiento</summary>
+    <div class="content">
+      <p>Un sistema de estados también permite determinar qué acciones están permitidas en cada situación. Por ejemplo, podemos establecer las siguientes reglas:</p>
+      <ul>
+        <li>El personaje puede caminar cuando está en reposo.</li>
+        <li>Puede saltar cuando está apoyado sobre el suelo.</li>
+        <li>Puede atacar cuando no está ejecutando otro ataque.</li>
+        <li>No puede moverse mientras recibe daño.</li>
+        <li>No puede realizar ninguna acción después de morir.</li>
+      </ul>
+      <p>Estas reglas se conocen como <strong>restricciones de comportamiento</strong>.</p>
+
+      <h4>Ejemplo 4: limitar acciones según el estado</h4>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Reglas de comportamiento")
+
+fuente = pygame.font.Font(None, 36)
+
+estado = "reposo"
+
+tiempo_estado = 0
+
+x = 350
+velocidad = 200
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                if estado == "reposo":
+                    estado = "atacar"
+                    tiempo_estado = 0
+
+            if evento.key == pygame.K_d:
+                if estado == "reposo":
+                    estado = "danio"
+                    tiempo_estado = 0
+
+    teclas = pygame.key.get_pressed()
+
+    # Actualizar estados temporales
+    if estado == "atacar":
+        tiempo_estado += dt
+
+        if tiempo_estado >= 500:
+            estado = "reposo"
+
+    elif estado == "danio":
+        tiempo_estado += dt
+
+        if tiempo_estado >= 700:
+            estado = "reposo"
+
+    # Permitir movimiento solo en reposo
+    if estado == "reposo":
+        if teclas[pygame.K_LEFT]:
+            x -= velocidad * dt / 1000
+
+        if teclas[pygame.K_RIGHT]:
+            x += velocidad * dt / 1000
+
+    x = max(0, min(x, 760))
+
+    # Apariencia
+    colores = {
+        "reposo": (50, 100, 220),
+        "atacar": (220, 60, 50),
+        "danio": (240, 190, 40)
+    }
+
+    ventana.fill((190, 220, 245))
+
+    pygame.draw.rect(
+        ventana,
+        colores[estado],
+        (round(x), 350, 40, 60)
+    )
+
+    texto = fuente.render(
+        "Estado: " + estado,
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <p>En este ejemplo, el personaje puede caminar solamente cuando está en reposo. Cuando ataca o recibe daño, el movimiento queda temporalmente bloqueado. La tecla D se utiliza únicamente para simular que el personaje recibe daño.</p>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0"><strong>Importante:</strong> en este ejemplo los estados se utilizan con fines didácticos. En un videojuego real, el estado de daño debería activarse mediante una colisión, un ataque enemigo u otro acontecimiento del juego, y no mediante una tecla del jugador.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Añade el estado "muerto" que se active cuando el personaje reciba daño tres veces seguidas. Mientras esté muerto, no debe poder hacer ninguna acción. ¿Cómo reiniciarías el juego para "revivirlo"?</p>
+      </div>
+
+      <div class="box conexion">
+        <span class="tag">CONEXIÓN DIGITAL</span>
+        <p style="margin:0">Las restricciones de comportamiento son como las reglas de un juego de mesa: sin ellas, cada jugador haría lo que quisiera. En un videojuego, las reglas las define el desarrollador y las ejecuta la máquina de estados.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 14.9 -->
+  <details>
+    <summary>14.9 · Comportamiento de los personajes enemigos</summary>
+    <div class="content">
+      <p>Los enemigos también necesitan estados para determinar cómo reaccionan ante el jugador. Un enemigo sencillo puede tener los siguientes comportamientos:</p>
+      <ul>
+        <li>Patrullar una zona.</li>
+        <li>Detectar al jugador.</li>
+        <li>Perseguirlo.</li>
+        <li>Atacarlo cuando está cerca.</li>
+        <li>Regresar a su zona inicial.</li>
+      </ul>
+      <p>La diferencia principal entre un personaje controlado por el jugador y un enemigo es la <strong>fuente de las decisiones</strong>. El jugador responde a las entradas del teclado o del control. El enemigo responde a las reglas programadas por el desarrollador.</p>
+
+      <h3>14.9.1 · Estado de patrulla</h3>
+      <p>Un enemigo que patrulla se desplaza entre dos posiciones. Por ejemplo, puede recorrer una plataforma de izquierda a derecha y regresar cuando llega a uno de sus extremos.</p>
+
+      <h3>14.9.2 · Estado de persecución</h3>
+      <p>Cuando el jugador se encuentra dentro de una distancia determinada, el enemigo puede cambiar a un estado de persecución. Para calcular la distancia horizontal entre ambos personajes, podemos utilizar:</p>
+      <pre><code>d = |x_jugador - x_enemigo|</code></pre>
+      <p>Si la distancia es menor que un valor establecido, el enemigo comienza a perseguir al jugador.</p>
+
+      <h3>14.9.3 · Estado de ataque</h3>
+      <p>Cuando el enemigo está suficientemente cerca, puede iniciar una animación de ataque. Para evitar que ataque continuamente, conviene establecer un tiempo de espera entre ataques.</p>
+
+      <h4>Ejemplo 5: enemigo con patrulla y persecución</h4>
+      <p>En este ejemplo crearemos un enemigo que se mueve entre dos límites y persigue al jugador cuando se acerca.</p>
+      <pre><code>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Enemigo inteligente")
+
+# Jugador
+jugador_x = 150
+jugador_y = 400
+
+# Enemigo
+enemigo_x = 550
+enemigo_y = 400
+
+velocidad_enemigo = 120
+
+limite_izquierdo = 450
+limite_derecho = 720
+
+direccion = 1
+
+estado_enemigo = "patrullar"
+
+distancia_vision = 220
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 32)
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+
+    # Movimiento del jugador
+    if teclas[pygame.K_LEFT]:
+        jugador_x -= 200 * dt
+
+    if teclas[pygame.K_RIGHT]:
+        jugador_x += 200 * dt
+
+    jugador_x = max(0, min(jugador_x, 760))
+
+    # Calcular distancia horizontal
+    distancia = abs(jugador_x - enemigo_x)
+
+    # Determinar estado del enemigo
+    if distancia <= distancia_vision:
+        estado_enemigo = "perseguir"
+    else:
+        estado_enemigo = "patrullar"
+
+    # Comportamiento del enemigo
+    if estado_enemigo == "patrullar":
+        enemigo_x += velocidad_enemigo * direccion * dt
+
+        if enemigo_x >= limite_derecho:
+            enemigo_x = limite_derecho
+            direccion = -1
+        elif enemigo_x <= limite_izquierdo:
+            enemigo_x = limite_izquierdo
+            direccion = 1
+
+    elif estado_enemigo == "perseguir":
+        if jugador_x < enemigo_x:
+            enemigo_x -= velocidad_enemigo * dt
+        elif jugador_x > enemigo_x:
+            enemigo_x += velocidad_enemigo * dt
+
+    ventana.fill((190, 220, 245))
+
+    # Dibujar personajes
+    pygame.draw.rect(
+        ventana,
+        (50, 100, 220),
+        (round(jugador_x), jugador_y, 40, 60)
+    )
+
+    if estado_enemigo == "patrullar":
+        color_enemigo = (220, 100, 50)
+    else:
+        color_enemigo = (220, 50, 50)
+
+    pygame.draw.rect(
+        ventana,
+        color_enemigo,
+        (round(enemigo_x), enemigo_y, 40, 60)
+    )
+
+    texto = fuente.render(
+        "Enemigo: " + estado_enemigo,
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto, (20, 20))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+      <div class="box idea">
+        <span class="tag">IDEA CLAVE</span>
+        <p style="margin:0">La <strong>distancia de visión</strong> es el "sentido" del enemigo. Si el jugador entra en su rango, el enemigo cambia de estado. Ajustar esta distancia es ajustar la dificultad del juego.</p>
+      </div>
+
+      <div class="box ojo">
+        <span class="tag">OJO CON ESTO</span>
+        <p style="margin:0">En el ejemplo, el enemigo persigue al jugador sin límites. En un juego real, deberías limitar su movimiento a una zona o hacer que regrese a su posición inicial si el jugador se aleja demasiado. De lo contrario, el enemigo podría salirse del escenario.</p>
+      </div>
+
+      <div class="box reto">
+        <span class="tag">RETO RÁPIDO</span>
+        <p style="margin:0">Añade el estado "atacar" al enemigo: cuando esté a menos de 50 píxeles del jugador, que cambie a "atacar" y que ataque solo una vez cada 2 segundos. ¿Cómo controlarías el tiempo entre ataques?</p>
+      </div>
+
+      <div class="box mentalidad">
+        <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+        <p style="margin:0">Los enemigos con estados son la base de la inteligencia artificial en videojuegos. Un enemigo que solo persigue es aburrido; uno que patrulla, detecta, persigue, ataca y huye es interesante. Los estados son lo que da "personalidad" a tus enemigos.</p>
+      </div>
+    </div>
+  </details>
+
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2><span class="num">06</span>Laboratorio práctico de experimentación</h2>
+  <p class="lead">Modifica los parámetros y observa el comportamiento de los estados en tiempo real. No hay respuestas incorrectas: experimenta, compara y reflexiona.</p>
+
+  <!-- Simulador de máquina de estados -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">SIMULADOR</span>
+      <h3 style="margin:0">Máquina de estados del personaje</h3>
+    </div>
+    <p>Este simulador muestra una máquina de estados simple: un personaje que puede estar en reposo, caminar, atacar o recibir daño. Observa cómo el estado determina el color y el comportamiento.</p>
+
+    <div class="stage" id="fsmStage">
+      <div class="fsm-node" id="fsmNode" style="left:50%;top:20%;transform:translate(-50%,-50%);border-color:#22d3a6;color:#22d3a6">REPOSO</div>
+      <div class="player-box" id="fsmPlayer" style="background:#3264dc"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="fsmWalk">🚶 Caminar</button>
+      <button class="btn ghost" id="fsmAttack">⚔️ Atacar</button>
+      <button class="btn ghost" id="fsmDamage">💥 Recibir daño</button>
+      <button class="btn ghost" id="fsmReset">↺ Reiniciar</button>
+    </div>
+
+    <div class="sim-readout">
+      <span id="fsmReadState">Estado: reposo</span>
+      <span id="fsmReadTime">Tiempo: 0 ms</span>
+      <span id="fsmReadPos">x: 50%</span>
+    </div>
+    <div class="out" id="fsmOut">Listo. Usa los botones para cambiar el estado del personaje.</div>
+
+    <details style="margin-top:1rem">
+      <summary>Instrucciones y preguntas de análisis</summary>
+      <div class="content">
+        <p><strong>Propósito:</strong> comprender cómo el estado actual determina el comportamiento y la apariencia de un personaje.</p>
+        <ol>
+          <li>Presiona «Caminar». Observa cómo el personaje cambia de color y se mueve.</li>
+          <li>Presiona «Atacar». Observa cómo el personaje se detiene y cambia de color. ¿Puede caminar mientras ataca?</li>
+          <li>Presiona «Recibir daño». Observa cómo el personaje se bloquea temporalmente.</li>
+          <li>Intenta presionar «Caminar» mientras el personaje ataca. ¿Qué ocurre? ¿Por qué?</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- Laboratorio de código -->
+  <div class="lab">
+    <div class="lab-head">
+      <span class="badge">CÓDIGO</span>
+      <h3 style="margin:0">Laboratorio de experimentación con código</h3>
+    </div>
+    <p>Edita el código y presiona «Ejecutar». Se mostrará el resultado de operaciones numéricas sencillas sobre los valores que definas. (Este laboratorio es seguro: no ejecuta código arbitrario; solo evalúa variables numéricas que declares).</p>
+
+    <div class="code-label">PYTHON (simulado)</div>
+    <textarea id="codeInput" spellcheck="false">estado = "atacar"
+tiempo_estado = 0
+duracion_ataque = 500
+dt = 16.67
+tiempo_estado += dt
+if tiempo_estado >= duracion_ataque:
+    estado = "reposo"
+print("Estado después de un fotograma:", estado)
+print("Tiempo acumulado:", tiempo_estado, "ms")
+print("Fotogramas necesarios:", duracion_ataque / dt)</textarea>
+
+    <div class="controls">
+      <button class="btn" id="runCode">▶ Ejecutar</button>
+      <button class="btn ghost" id="resetCode">↺ Restablecer</button>
+    </div>
+    <div class="out" id="codeOut">Salida del programa…</div>
+
+    <details style="margin-top:1rem">
+      <summary>¿Qué puedo probar aquí?</summary>
+      <div class="content">
+        <p>Este laboratorio reconoce líneas con la forma <code>variable = número</code> o <code>variable = expresión simple</code> (suma, resta, multiplicación, división de variables numéricas) y líneas <code>print(...)</code>. Por ejemplo:</p>
+        <pre><code>estado = "atacar"
+tiempo_estado = 0
+duracion_ataque = 500
+dt = 16.67
+tiempo_estado += dt
+if tiempo_estado >= duracion_ataque:
+    estado = "reposo"
+print("Estado después de un fotograma:", estado)
+print("Tiempo acumulado:", tiempo_estado, "ms")
+print("Fotogramas necesarios:", duracion_ataque / dt)</code></pre>
+        <p>Prueba cambiando <code>duracion_ataque</code> a 1000 y a 250, y observa cómo cambian los fotogramas necesarios. Luego agrega <code>distancia = 150</code> y <code>distancia_vision = 220</code> para simular la detección del enemigo.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- DESAFÍO INTEGRADOR -->
+<section id="desafio">
+  <h2><span class="num">07</span>Desafío integrador</h2>
+  <p class="lead">Un proyecto que integra todo lo aprendido. Construye, experimenta, depura y demuestra.</p>
+
+  <div class="card">
+    <h4>Nombre: «Personaje con máquina de estados y enemigo inteligente»</h4>
+    <p><strong>Problema:</strong> Un estudiante de bachillerato quiere crear un videojuego en el que un personaje principal pueda estar en reposo, caminar, saltar, atacar y recibir daño, con reglas que impidan acciones incoherentes. Además, quiere un enemigo que patrulle, detecte al jugador, lo persiga y lo ataque cuando esté cerca. Todo debe funcionar con una máquina de estados clara y con tiempos controlados.</p>
+    <p><strong>Objetivo:</strong> Implementar en Pygame un sistema de estados para el jugador y un comportamiento de enemigo con patrulla, persecución y ataque, usando variables de estado, transiciones condicionadas, temporizadores y reglas de comportamiento.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>proyecto_estados.py</code> ejecutable, con el personaje y el enemigo funcionando según sus estados.</p>
+  </div>
+
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Crea un archivo llamado <code>proyecto_estados.py</code> en Thonny o en tu editor preferido.</li>
+    <li>Copia el código completo que se presenta abajo.</li>
+    <li>Ejecútalo y verifica que el personaje se mueva con las flechas, salte con la barra espaciadora, ataque con la tecla A y reciba daño con la tecla D.</li>
+    <li>Verifica que el enemigo patrulla entre dos límites, persigue al jugador cuando se acerca y lo ataca cuando está cerca.</li>
+    <li>Modifica al menos <strong>tres parámetros</strong> (velocidad, duración del ataque, distancia de visión) y documenta en tu diario qué cambió y por qué.</li>
+    <li>Añade <strong>una mejora creativa</strong>: por ejemplo, un estado "muerto" para el jugador, un estado "huir" para el enemigo, o un contador de vidas.</li>
+    <li>Entrega el código final y una breve reflexión (150-200 palabras) explicando cómo resolviste los problemas que aparecieron.</li>
+  </ol>
+
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Variable de estado para el jugador con al menos: reposo, caminar, saltar, atacar, daño.</li>
+    <li>Transiciones condicionadas (no se puede atacar mientras se recibe daño, etc.).</li>
+    <li>Estados temporales con duración controlada (ataque, daño).</li>
+    <li>Enemigo con estados: patrullar, perseguir, atacar.</li>
+    <li>Distancia de visión para la detección del jugador.</li>
+    <li>Tiempo de espera entre ataques del enemigo.</li>
+    <li>Código comentado y legible.</li>
+  </ul>
+
+  <h3>Evidencias de aprendizaje</h3>
+  <ul>
+    <li>Archivo <code>.py</code> ejecutable.</li>
+    <li>Captura de pantalla o video corto del funcionamiento.</li>
+    <li>Diario de aprendizaje con los cambios realizados y la reflexión final.</li>
+  </ul>
+
+  <div class="code-label">CÓDIGO COMPLETO DEL PROYECTO</div>
+  <pre><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Estados y comportamiento")
+
+fuente = pygame.font.Font(None, 30)
+
+# Jugador
+jugador_x = 150
+jugador_y = 400
+jugador_velocidad = 200
+jugador_estado = "reposo"
+jugador_tiempo = 0
+jugador_duracion_ataque = 500
+jugador_duracion_danio = 700
+jugador_vidas = 3
+
+# Enemigo
+enemigo_x = 550
+enemigo_y = 400
+enemigo_velocidad = 120
+enemigo_estado = "patrullar"
+enemigo_direccion = 1
+enemigo_limite_izq = 450
+enemigo_limite_der = 720
+enemigo_distancia_vision = 220
+enemigo_distancia_ataque = 60
+enemigo_tiempo_ataque = 0
+enemigo_duracion_ataque = 1000
+
+reloj = pygame.time.Clock()
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and jugador_estado == "reposo":
+                jugador_estado = "saltar"
+            if evento.key == pygame.K_a and jugador_estado == "reposo":
+                jugador_estado = "atacar"
+                jugador_tiempo = 0
+            if evento.key == pygame.K_d and jugador_estado != "danio":
+                jugador_estado = "danio"
+                jugador_tiempo = 0
+                jugador_vidas -= 1
+
+    teclas = pygame.key.get_pressed()
+
+    # Movimiento del jugador según estado
+    if jugador_estado == "reposo":
+        if teclas[pygame.K_LEFT]:
+            jugador_x -= jugador_velocidad * dt
+            jugador_estado = "caminar"
+        elif teclas[pygame.K_RIGHT]:
+            jugador_x += jugador_velocidad * dt
+            jugador_estado = "caminar"
+    elif jugador_estado == "caminar":
+        if teclas[pygame.K_LEFT]:
+            jugador_x -= jugador_velocidad * dt
+        elif teclas[pygame.K_RIGHT]:
+            jugador_x += jugador_velocidad * dt
+        else:
+            jugador_estado = "reposo"
+
+    jugador_x = max(0, min(jugador_x, ANCHO - 40))
+
+    # Estados temporales del jugador
+    if jugador_estado == "atacar":
+        jugador_tiempo += dt * 1000
+        if jugador_tiempo >= jugador_duracion_ataque:
+            jugador_estado = "reposo"
+            jugador_tiempo = 0
+    elif jugador_estado == "danio":
+        jugador_tiempo += dt * 1000
+        if jugador_tiempo >= jugador_duracion_danio:
+            jugador_estado = "reposo"
+            jugador_tiempo = 0
+    elif jugador_estado == "saltar":
+        jugador_tiempo += dt * 1000
+        if jugador_tiempo >= 400:
+            jugador_estado = "reposo"
+            jugador_tiempo = 0
+
+    # Comportamiento del enemigo
+    distancia = abs(jugador_x - enemigo_x)
+
+    if distancia <= enemigo_distancia_ataque:
+        enemigo_estado = "atacar"
+    elif distancia <= enemigo_distancia_vision:
+        enemigo_estado = "perseguir"
+    else:
+        enemigo_estado = "patrullar"
+
+    if enemigo_estado == "patrullar":
+        enemigo_x += enemigo_velocidad * enemigo_direccion * dt
+        if enemigo_x >= enemigo_limite_der:
+            enemigo_x = enemigo_limite_der
+            enemigo_direccion = -1
+        elif enemigo_x <= enemigo_limite_izq:
+            enemigo_x = enemigo_limite_izq
+            enemigo_direccion = 1
+    elif enemigo_estado == "perseguir":
+        if jugador_x < enemigo_x:
+            enemigo_x -= enemigo_velocidad * dt
+        elif jugador_x > enemigo_x:
+            enemigo_x += enemigo_velocidad * dt
+    elif enemigo_estado == "atacar":
+        enemigo_tiempo_ataque += dt * 1000
+        if enemigo_tiempo_ataque >= enemigo_duracion_ataque:
+            enemigo_tiempo_ataque = 0
+
+    # Dibujar
+    ventana.fill((190, 220, 245))
+    pygame.draw.rect(ventana, (70, 160, 70), (0, 470, ANCHO, 130))
+
+    colores_jugador = {
+        "reposo": (50, 100, 220),
+        "caminar": (40, 180, 90),
+        "saltar": (220, 150, 30),
+        "atacar": (220, 60, 50),
+        "danio": (240, 190, 40)
+    }
+    pygame.draw.rect(
+        ventana,
+        colores_jugador[jugador_estado],
+        (round(jugador_x), jugador_y, 40, 60)
+    )
+
+    if enemigo_estado == "patrullar":
+        color_enemigo = (180, 80, 40)
+    elif enemigo_estado == "perseguir":
+        color_enemigo = (220, 50, 50)
+    else:
+        color_enemigo = (255, 0, 0)
+
+    pygame.draw.rect(
+        ventana,
+        color_enemigo,
+        (round(enemigo_x), enemigo_y, 40, 60)
+    )
+
+    texto1 = fuente.render(
+        "Jugador: " + jugador_estado + " | Vidas: " + str(jugador_vidas),
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto1, (20, 20))
+
+    texto2 = fuente.render(
+        "Enemigo: " + enemigo_estado,
+        True,
+        (0, 0, 0)
+    )
+    ventana.blit(texto2, (20, 55))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+
+  <div class="box idea">
+    <span class="tag">IDEA CLAVE</span>
+    <p style="margin:0">Observa cómo el código integra todos los conceptos: variable de estado, transiciones condicionadas, estados temporales con duración, reglas de comportamiento, enemigo con patrulla, persecución y ataque, y distancia de visión.</p>
+  </div>
+
+  <h3>Criterios de evaluación</h3>
+  <table class="rubric">
+    <thead><tr><th>Criterio</th><th class="nivel nivel-exc">Excelente</th><th class="nivel nivel-sat">Satisfactorio</th><th class="nivel nivel-pro">En proceso</th><th class="nivel nivel-ini">Inicial</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Comprensión conceptual (20%)</td>
+        <td class="nivel nivel-exc">Explica con claridad estado, acción, comportamiento, FSM y transiciones; los aplica correctamente.</td>
+        <td class="nivel nivel-sat">Explica los conceptos principales y los aplica con mínimos errores.</td>
+        <td class="nivel nivel-pro">Reconoce los conceptos pero confunde algunos; aplicación parcial.</td>
+        <td class="nivel nivel-ini">No distingue los conceptos o los aplica incorrectamente.</td>
+      </tr>
+      <tr>
+        <td>Aplicación técnica (30%)</td>
+        <td class="nivel nivel-exc">El código funciona sin errores, implementa estados y transiciones, estados temporales y enemigo con IA básica; cumple todos los requisitos.</td>
+        <td class="nivel nivel-sat">El código funciona y cumple la mayoría de requisitos; implementa la mayoría de estados y transiciones.</td>
+        <td class="nivel nivel-pro">El código funciona parcialmente; algunos estados o transiciones no están bien implementados.</td>
+        <td class="nivel nivel-ini">El código no funciona o no cumple los requisitos mínimos.</td>
+      </tr>
+      <tr>
+        <td>Resolución de problemas (20%)</td>
+        <td class="nivel nivel-exc">Identifica y corrige errores de forma autónoma; documenta el proceso.</td>
+        <td class="nivel nivel-sat">Corrige errores con orientación mínima; documenta parcialmente.</td>
+        <td class="nivel nivel-pro">Requiere ayuda constante para corregir errores.</td>
+        <td class="nivel nivel-ini">No identifica ni corrige los errores.</td>
+      </tr>
+      <tr>
+        <td>Creatividad e innovación (15%)</td>
+        <td class="nivel nivel-exc">Añade mejoras originales bien integradas que enriquecen la experiencia.</td>
+        <td class="nivel nivel-sat">Añade al menos una mejora funcional.</td>
+        <td class="nivel nivel-pro">Intenta añadir mejoras pero no las completa.</td>
+        <td class="nivel nivel-ini">No añade mejoras.</td>
+      </tr>
+      <tr>
+        <td>Responsabilidad y presentación (15%)</td>
+        <td class="nivel nivel-exc">Código limpio, comentado, entrega puntual, reflexión profunda.</td>
+        <td class="nivel nivel-sat">Código legible, entrega puntual, reflexión adecuada.</td>
+        <td class="nivel nivel-pro">Código poco legible o reflexión superficial.</td>
+        <td class="nivel nivel-ini">Entrega incompleta o fuera de plazo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas de reflexión</h3>
+  <ol>
+    <li>¿Qué habría pasado si no hubieras usado estados? ¿Cómo afectaría la coherencia del juego?</li>
+    <li>¿Qué dificultad fue la más grande al implementar las transiciones entre estados, y cómo la resolviste?</li>
+    <li>¿Qué mejora creativa añadiste y por qué crees que mejora el juego?</li>
+    <li>¿Cómo podrías aplicar los conceptos de este capítulo a un problema de tu comunidad (por ejemplo, una simulación de tráfico, un juego educativo sobre tu ciudad, etc.)?</li>
+  </ol>
+</section>
+
+<!-- EVALUACIÓN LÚDICA -->
+<section id="evaluacion">
+  <h2><span class="num">08</span>Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para demostrar lo que aprendiste. Retroalimentación inmediata, sin penalización: cada error es una oportunidad de aprendizaje.</p>
+
+  <div class="game">
+    <div class="game-head">
+      <h3>Desafío final</h3>
+      <div class="score">Puntaje: <span id="gameScore">0</span> / 5</div>
+    </div>
+    <div class="progress-mini"><div id="gameProgress"></div></div>
+
+    <div id="gameContainer"></div>
+    <div class="final" id="gameFinal"></div>
+  </div>
+
+  <div class="box mentalidad">
+    <span class="tag">MENTALIDAD DE PROGRAMADOR</span>
+    <p style="margin:0">No importa el puntaje: importa lo que descubriste al responder. Si te equivocaste en alguna, vuelve al contenido y experimenta con el laboratorio.</p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2><span class="num">09</span>Cierre pedagógico</h2>
+
+  <h3>Síntesis conceptual</h3>
+  <p>En este capítulo descubriste que los personajes de un videojuego son <strong>actores con reglas</strong>: no hacen lo que quieren, sino lo que su estado les permite. Aprendiste que:</p>
+  <ul>
+    <li>Un <strong>estado</strong> es una condición que determina qué hace y qué puede hacer un personaje.</li>
+    <li><strong>Estado, acción y comportamiento</strong> son conceptos distintos pero relacionados.</li>
+    <li>Las <strong>transiciones</strong> son cambios de estado condicionados por reglas.</li>
+    <li>Una <strong>máquina de estados finitos (FSM)</strong> organiza estados, transiciones y comportamientos.</li>
+    <li>Los <strong>estados temporales</strong> (ataque, daño) tienen duración limitada y se controlan con temporizadores.</li>
+    <li>Las <strong>restricciones de comportamiento</strong> impiden acciones incoherentes.</li>
+    <li>Los <strong>enemigos</strong> también tienen estados (patrullar, perseguir, atacar) y responden a reglas programadas.</li>
+    <li>La <strong>distancia de visión</strong> determina cuándo un enemigo detecta al jugador.</li>
+  </ul>
+
+  <h3>Principales aprendizajes</h3>
+  <p>Ya no mirarás un personaje de videojuego de la misma manera: cada vez que camine, salte, ataque o reciba daño, sabrás que detrás hay una variable de estado, una transición condicionada y una regla de comportamiento. Los estados ya no son un misterio: son una herramienta que controlas.</p>
+
+  <h3>Habilidades desarrolladas</h3>
+  <div class="grid grid-3">
+    <div class="card"><h4>Pensamiento computacional</h4><p style="margin:0;color:var(--text-soft)">Descomposición, abstracción, diseño algorítmico y evaluación de soluciones con estados.</p></div>
+    <div class="card"><h4>Resolución de problemas</h4><p style="margin:0;color:var(--text-soft)">Detectar errores de transición, estado y comportamiento; formular hipótesis y corregir.</p></div>
+    <div class="card"><h4>Autonomía</h4><p style="margin:0;color:var(--text-soft)">Documentar, depurar y crear soluciones propias con criterio de comportamiento.</p></div>
+  </div>
+
+  <h3>Actividad de transferencia</h3>
+  <p>Piensa en un juego que te guste. Identifica al menos <strong>tres</strong> personajes u objetos que tengan estados (por ejemplo: el personaje principal, un enemigo, una puerta que se abre). Describe qué estados tienen, qué transiciones siguen y qué reglas de comportamiento aplican.</p>
+
+  <h3>Reflexión final</h3>
+  <div class="box piensa">
+    <span class="tag">PIENSA UN MOMENTO</span>
+    <p style="margin:0">¿Qué fue lo que más te sorprendió de los estados y el comportamiento de los personajes? ¿Qué concepto te resultó más difícil? ¿Cómo lo superaste? Escribe tus respuestas en tu diario de aprendizaje.</p>
+  </div>
+
+  <h3>Mensaje inspirador</h3>
+  <p class="lead">Cada personaje de videojuego es una pequeña obra de arte y de ingeniería: una entidad que decide, reacciona y cambia según lo que ocurre. Ahora tienes las herramientas para crear personajes coherentes, con reglas claras y personalidad propia. <strong>Sigue experimentando, sigue creando.</strong></p>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2><span class="num">10</span>Diario de aprendizaje (opcional)</h2>
+  <p class="lead">Un espacio voluntario para reflexionar sobre tu proceso. No se almacena en ningún servidor: solo vive en tu navegador mientras trabajas.</p>
+
+  <div class="diary">
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí tus aprendizajes clave…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="¿Qué concepto o práctica te costó más?"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Describe un error y tu proceso para corregirlo…"></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="¿Qué harías distinto la próxima vez?"></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="¿Qué proyecto o problema de tu entorno podrías abordar con esto?"></textarea>
+  </div>
+</section>
+
+<!-- PANEL DOCENTE -->
+<section id="docente">
+  <h2><span class="num">11</span>Panel docente</h2>
+  <p class="lead">Orientaciones complementarias para acompañar la experiencia. No interfieren con el recorrido del estudiante.</p>
+
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="content">
+      <p><strong>Propósito:</strong> desarrollar competencias de programación y pensamiento computacional mediante la creación de sistemas de estados y comportamientos de personajes en Pygame, promoviendo la experimentación y la reflexión sobre el propio aprendizaje.</p>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>Comienza con la activación y el diagnóstico para identificar conocimientos previos.</li>
+        <li>Dedica tiempo al laboratorio interactivo antes de pasar al código: la visualización ayuda a comprender los conceptos abstractos.</li>
+        <li>Fomenta el trabajo colaborativo: los estudiantes pueden comparar soluciones y explicarse mutuamente sus descubrimientos.</li>
+        <li>Valora la perseverancia y la documentación más que la perfección del código.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Planificación sugerida</summary>
+    <div class="content">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>2</td><td>Contenido 14.1 – 14.3 (conceptos, diseño, variables)</td><td>45 min</td></tr>
+          <tr><td>3</td><td>Contenido 14.4 – 14.6 (transiciones, FSM, jugador)</td><td>45 min</td></tr>
+          <tr><td>4</td><td>Contenido 14.7 – 14.9 (temporales, reglas, enemigos)</td><td>45 min</td></tr>
+          <tr><td>5</td><td>Desafío integrador (trabajo práctico)</td><td>60–90 min</td></tr>
+          <tr><td>6</td><td>Evaluación lúdica y cierre</td><td>25 min</td></tr>
+        </tbody>
+      </table>
+      <p>La experiencia está diseñada para 3–4 sesiones de clase de bachillerato, con trabajo autónomo intercalado.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Evaluación: rúbrica, evidencias e indicadores</summary>
+    <div class="content">
+      <p>La rúbrica detallada se encuentra en la sección del desafío integrador. Las evidencias esperadas son:</p>
+      <ul>
+        <li>Archivo de código funcional y comentado.</li>
+        <li>Diario de aprendizaje con reflexiones.</li>
+        <li>Participación en el laboratorio interactivo y en el cuestionario final.</li>
+      </ul>
+      <p>Indicadores observables: usa variables de estado, implementa transiciones condicionadas, estados temporales, reglas de comportamiento y enemigo con IA básica; documenta cambios y errores.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="content">
+      <p><strong>Para estudiantes que requieren mayor acompañamiento:</strong></p>
+      <ul>
+        <li>Proporcionar el código del ejemplo base y pedir que solo modifiquen parámetros (velocidad, duración, distancia de visión).</li>
+        <li>Usar el simulador interactivo como puente antes de escribir código.</li>
+        <li>Ofrecer una versión simplificada del desafío con menos estados (solo reposo, caminar y atacar).</li>
+      </ul>
+      <p><strong>Para contextos con conectividad limitada:</strong></p>
+      <ul>
+        <li>La página funciona sin conexión una vez cargada, porque todo está integrado.</li>
+        <li>Imprimir las secciones clave o proyectarlas en el aula.</li>
+        <li>Usar los ejemplos de código en papel antes de pasarlos a la computadora.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="content">
+      <ul>
+        <li>Conectar con el capítulo siguiente: colisiones avanzadas, sonido y escenarios.</li>
+        <li>Proponer un proyecto comunitario: crear un juego educativo sobre la ciudad con personajes que tengan estados.</li>
+        <li>Invitar a los estudiantes a compartir sus máquinas de estados en un «festival de personajes» en el aula.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Bucle creativo · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: <strong>Edwin Méndez J.</strong></p>
+  <p style="margin-top:.6rem;font-size:.78rem;opacity:.7">Capítulo 14 · Estados y comportamiento de los personajes · Experiencia educativa digital para bachillerato ecuatoriano</p>
+</footer>
+
+<script>
+/* ================== MENÚ MÓVIL ================== */
+const menuBtn = document.getElementById('menuBtn');
+const mainNav = document.getElementById('mainNav');
+menuBtn.addEventListener('click', () => {
+  const open = mainNav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+});
+
+/* ================== PROGRESO ================== */
+const progressFill = document.getElementById('progressFill');
+const progressPct = document.getElementById('progressPct');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+window.addEventListener('scroll', updateProgress);
+updateProgress();
+
+/* ================== NAV ACTIVO ================== */
+const sections = document.querySelectorAll('main section');
+const navLinks = document.querySelectorAll('nav.main a');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, {rootMargin:'-40% 0px -55% 0px'});
+sections.forEach(s => observer.observe(s));
+
+/* ================== BOTÓN COMENZAR ================== */
+document.getElementById('startBtn').addEventListener('click', () => {
+  document.getElementById('objetivo').scrollIntoView({behavior:'smooth'});
+});
+
+/* ================== DIAGNÓSTICO ================== */
+const diagQuestions = [
+  {
+    q: "¿Qué es un estado de un personaje?",
+    opts: [
+      "Una imagen decorativa del personaje.",
+      "Una condición que determina qué está haciendo y cómo debe comportarse.",
+      "Un tipo de sonido del juego.",
+      "Una variable que controla la velocidad."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Un estado es una condición que determina qué hace y qué puede hacer el personaje.",
+    fbNo: "Un estado es una condición que determina el comportamiento del personaje en un momento dado."
+  },
+  {
+    q: "¿Cuál es la diferencia entre estado y acción?",
+    opts: [
+      "Son exactamente lo mismo.",
+      "El estado es la situación actual; la acción es la operación que se realiza.",
+      "La acción es más importante que el estado.",
+      "El estado solo existe en los enemigos."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! El estado es la situación; la acción es lo que se hace en esa situación.",
+    fbNo: "El estado es la situación actual del personaje; la acción es la operación que realiza."
+  },
+  {
+    q: "¿Qué es una máquina de estados finitos (FSM)?",
+    opts: [
+      "Un tipo de gráfico decorativo.",
+      "Un sistema que mantiene un estado actual, recibe información, comprueba condiciones y cambia de estado.",
+      "Una librería especial de Pygame.",
+      "Un archivo de configuración del juego."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Una FSM organiza estados, transiciones y comportamientos.",
+    fbNo: "Una FSM es un sistema que mantiene un estado, recibe información, comprueba condiciones y cambia de estado cuando corresponde."
+  },
+  {
+    q: "¿Qué es un estado temporal?",
+    opts: [
+      "Un estado que dura para siempre.",
+      "Un estado que tiene una duración limitada y luego cambia a otro.",
+      "Un estado que solo existe en el menú.",
+      "Un estado que no tiene reglas."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Los estados temporales (ataque, daño) tienen duración limitada y se controlan con temporizadores.",
+    fbNo: "Un estado temporal tiene una duración limitada y luego cambia a otro estado."
+  },
+  {
+    q: "¿Qué determina que un enemigo cambie de patrullar a perseguir?",
+    opts: [
+      "El color del enemigo.",
+      "La distancia entre el enemigo y el jugador comparada con la distancia de visión.",
+      "El número de vidas del jugador.",
+      "El tiempo total de la partida."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Si la distancia al jugador es menor que la distancia de visión, el enemigo cambia a perseguir.",
+    fbNo: "El enemigo cambia a perseguir cuando la distancia al jugador es menor que la distancia de visión."
+  }
+];
+
+const diagContainer = document.getElementById('diagContainer');
+const diagResult = document.getElementById('diagResult');
+let diagAnswered = 0;
+let diagCorrect = 0;
+
+diagQuestions.forEach((item, idx) => {
+  const qDiv = document.createElement('div');
+  qDiv.className = 'quiz-q';
+  qDiv.innerHTML = `<div class="qtext">${idx+1}. ${item.q}</div>`;
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'opts';
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="diag${idx}" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(qDiv.dataset.answered) return;
+      qDiv.dataset.answered = '1';
+      const fb = qDiv.querySelector('.fb');
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fb.className = 'fb show ok';
+        fb.textContent = item.fbOk;
+        diagCorrect++;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fb.className = 'fb show no';
+        fb.textContent = item.fbNo;
+      }
+      diagAnswered++;
+      if(diagAnswered === diagQuestions.length){
+        showDiagResult();
+      }
+    });
+    optsDiv.appendChild(label);
+  });
+  qDiv.appendChild(optsDiv);
+  const fb = document.createElement('div');
+  fb.className = 'fb';
+  qDiv.appendChild(fb);
+  diagContainer.appendChild(qDiv);
+});
+
+function showDiagResult(){
+  diagResult.classList.add('show');
+  let msg = '';
+  if(diagCorrect === 5) msg = '¡Excelente! Ya dominas los conceptos clave. Aprovecha el contenido para profundizar.';
+  else if(diagCorrect >= 3) msg = '¡Buen punto de partida! Tienes ideas claras; refuerza los conceptos donde fallaste.';
+  else msg = '¡Perfecto! Este capítulo te ayudará a construir una base sólida. No hay prisa: avanza a tu ritmo.';
+  diagResult.innerHTML = `<strong>Resultado del diagnóstico:</strong> ${diagCorrect} de ${diagQuestions.length} respuestas correctas.<br><span style="color:var(--text-soft)">${msg}</span>`;
+}
+
+/* ================== LABORATORIO: SIMULADOR DE MÁQUINA DE ESTADOS ================== */
+const fsmStage = document.getElementById('fsmStage');
+const fsmNode = document.getElementById('fsmNode');
+const fsmPlayer = document.getElementById('fsmPlayer');
+const fsmWalk = document.getElementById('fsmWalk');
+const fsmAttack = document.getElementById('fsmAttack');
+const fsmDamage = document.getElementById('fsmDamage');
+const fsmReset = document.getElementById('fsmReset');
+const fsmOut = document.getElementById('fsmOut');
+const fsmReadState = document.getElementById('fsmReadState');
+const fsmReadTime = document.getElementById('fsmReadTime');
+const fsmReadPos = document.getElementById('fsmReadPos');
+
+let fsmState = {
+  estado: 'reposo',
+  tiempo: 0,
+  posX: 50,
+  walking: false,
+  lastTime: 0,
+  rafId: null,
+  duracionAtaque: 800,
+  duracionDanio: 1000
+};
+
+const COLORES = {
+  reposo: '#3264dc',
+  caminar: '#28b45a',
+  atacar: '#dc3c32',
+  danio: '#f0be28'
+};
+
+const NODE_COLORES = {
+  reposo: '#22d3a6',
+  caminar: '#28b45a',
+  atacar: '#dc3c32',
+  danio: '#f0be28'
+};
+
+function fsmUpdateUI(){
+  fsmNode.textContent = fsmState.estado.toUpperCase();
+  fsmNode.style.borderColor = NODE_COLORES[fsmState.estado];
+  fsmNode.style.color = NODE_COLORES[fsmState.estado];
+  fsmNode.classList.add('active');
+  setTimeout(() => fsmNode.classList.remove('active'), 300);
+  fsmPlayer.style.background = COLORES[fsmState.estado];
+  fsmPlayer.style.left = fsmState.posX + '%';
+  fsmReadState.textContent = `Estado: ${fsmState.estado}`;
+  fsmReadTime.textContent = `Tiempo: ${Math.round(fsmState.tiempo)} ms`;
+  fsmReadPos.textContent = `x: ${fsmState.posX.toFixed(0)}%`;
+}
+
+function fsmStep(now){
+  if(!fsmState.walking && fsmState.estado !== 'atacar' && fsmState.estado !== 'danio'){
+    cancelAnimationFrame(fsmState.rafId);
+    return;
+  }
+  if(!fsmState.lastTime) fsmState.lastTime = now;
+  let dt = (now - fsmState.lastTime) / 1000;
+  fsmState.lastTime = now;
+  dt = Math.min(dt, 0.1);
+  const dtMs = dt * 1000;
+
+  if(fsmState.estado === 'caminar' && fsmState.walking){
+    fsmState.posX += 30 * dt;
+    if(fsmState.posX > 90) fsmState.posX = 10;
+  }
+
+  if(fsmState.estado === 'atacar' || fsmState.estado === 'danio'){
+    fsmState.tiempo += dtMs;
+    const duracion = fsmState.estado === 'atacar' ? fsmState.duracionAtaque : fsmState.duracionDanio;
+    if(fsmState.tiempo >= duracion){
+      fsmState.estado = 'reposo';
+      fsmState.tiempo = 0;
+      fsmState.walking = false;
+      fsmUpdateUI();
+      fsmOut.textContent = 'Estado temporal terminado. El personaje vuelve a reposo.';
+      cancelAnimationFrame(fsmState.rafId);
+      return;
+    }
+  }
+
+  fsmUpdateUI();
+  fsmState.rafId = requestAnimationFrame(fsmStep);
+}
+
+fsmWalk.addEventListener('click', () => {
+  if(fsmState.estado === 'atacar' || fsmState.estado === 'danio'){
+    fsmOut.textContent = '⚠️ No se puede caminar mientras se ataca o recibe daño. Regla de comportamiento.';
+    return;
+  }
+  fsmState.estado = 'caminar';
+  fsmState.walking = true;
+  fsmState.lastTime = 0;
+  fsmUpdateUI();
+  fsmOut.textContent = 'El personaje está caminando.';
+  cancelAnimationFrame(fsmState.rafId);
+  fsmState.rafId = requestAnimationFrame(fsmStep);
+});
+
+fsmAttack.addEventListener('click', () => {
+  if(fsmState.estado === 'danio'){
+    fsmOut.textContent = '⚠️ No se puede atacar mientras se recibe daño.';
+    return;
+  }
+  if(fsmState.estado === 'atacar'){
+    fsmOut.textContent = '⚠️ El personaje ya está atacando. No se puede iniciar otro ataque.';
+    return;
+  }
+  fsmState.estado = 'atacar';
+  fsmState.tiempo = 0;
+  fsmState.walking = false;
+  fsmState.lastTime = 0;
+  fsmUpdateUI();
+  fsmOut.textContent = 'El personaje está atacando. No puede caminar hasta terminar.';
+  cancelAnimationFrame(fsmState.rafId);
+  fsmState.rafId = requestAnimationFrame(fsmStep);
+});
+
+fsmDamage.addEventListener('click', () => {
+  if(fsmState.estado === 'danio'){
+    fsmOut.textContent = '⚠️ El personaje ya está recibiendo daño.';
+    return;
+  }
+  fsmState.estado = 'danio';
+  fsmState.tiempo = 0;
+  fsmState.walking = false;
+  fsmState.lastTime = 0;
+  fsmUpdateUI();
+  fsmOut.textContent = 'El personaje está recibiendo daño. No puede hacer nada más hasta recuperarse.';
+  cancelAnimationFrame(fsmState.rafId);
+  fsmState.rafId = requestAnimationFrame(fsmStep);
+});
+
+fsmReset.addEventListener('click', () => {
+  cancelAnimationFrame(fsmState.rafId);
+  fsmState.estado = 'reposo';
+  fsmState.tiempo = 0;
+  fsmState.posX = 50;
+  fsmState.walking = false;
+  fsmState.lastTime = 0;
+  fsmUpdateUI();
+  fsmOut.textContent = 'Listo. Usa los botones para cambiar el estado del personaje.';
+});
+
+fsmUpdateUI();
+
+/* ================== LABORATORIO DE CÓDIGO (seguro) ================== */
+const codeInput = document.getElementById('codeInput');
+const runCode = document.getElementById('runCode');
+const resetCode = document.getElementById('resetCode');
+const codeOut = document.getElementById('codeOut');
+const initialCode = codeInput.value;
+
+runCode.addEventListener('click', () => {
+  codeOut.textContent = '';
+  const lines = codeInput.value.split('\n');
+  const vars = {};
+  let output = [];
+  let error = null;
+
+  for(const raw of lines){
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) continue;
+
+    // Ignorar if/elif/else (no evaluamos lógica condicional compleja)
+    if(/^(if|elif|else|while|for|def|class)\b/.test(line)){
+      continue;
+    }
+
+    const assign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(.+)$/);
+    if(assign){
+      const name = assign[1];
+      const expr = assign[2];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            vars[name] = val;
+          } else {
+            error = `Valor no numérico en: ${line}`;
+            break;
+          }
+        } catch(e){
+          error = `Expresión inválida en: ${line}`;
+          break;
+        }
+      } else {
+        // Permitir cadenas
+        if(/^".*"$/.test(expr) || /^'.*'$/.test(expr)){
+          vars[name] = expr.slice(1, -1);
+        } else {
+          error = `Expresión no permitida en: ${line}`;
+          break;
+        }
+      }
+      continue;
+    }
+
+    const opAssign = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+    if(opAssign){
+      const name = opAssign[1];
+      const op = opAssign[2];
+      const expr = opAssign[3];
+      const safe = expr.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g, (m) => {
+        if(vars.hasOwnProperty(m)) return '(' + vars[m] + ')';
+        return '0';
+      });
+      if(/^[0-9+\-*/().\s]+$/.test(safe) && vars.hasOwnProperty(name)){
+        try {
+          const val = Function('"use strict"; return (' + safe + ')')();
+          if(typeof val === 'number' && isFinite(val)){
+            if(op === '+=') vars[name] += val;
+            else if(op === '-=') vars[name] -= val;
+            else if(op === '*=') vars[name] *= val;
+            else if(op === '/=') vars[name] /= val;
+          }
+        } catch(e){}
+      }
+      continue;
+    }
+
+    const printMatch = line.match(/^print\((.*)\)$/);
+    if(printMatch){
+      const args = printMatch[1].split(',').map(a => a.trim());
+      const parts = args.map(a => {
+        if(/^".*"$/.test(a) || /^'.*'$/.test(a)){
+          return a.slice(1, -1);
+        }
+        if(/^-?\d+(\.\d+)?$/.test(a)) return a;
+        if(vars.hasOwnProperty(a)) return String(vars[a]);
+        return '?';
+      });
+      output.push(parts.join(' '));
+      continue;
+    }
+  }
+
+  if(error){
+    codeOut.textContent = '⚠️ ' + error;
+  } else if(output.length === 0){
+    codeOut.textContent = 'Programa ejecutado. No se produjo salida (agrega líneas print para ver resultados).';
+  } else {
+    codeOut.textContent = output.join('\n');
+  }
+});
+
+resetCode.addEventListener('click', () => {
+  codeInput.value = initialCode;
+  codeOut.textContent = 'Salida del programa…';
+});
+
+/* ================== EVALUACIÓN LÚDICA FINAL ================== */
+const gameQuestions = [
+  {
+    q: "¿Qué es un estado de un personaje?",
+    opts: [
+      "Una imagen decorativa.",
+      "Una condición que determina qué hace y qué puede hacer el personaje.",
+      "Un tipo de sonido.",
+      "Una variable que controla la velocidad."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Un estado es una condición que determina el comportamiento del personaje.",
+    fbNo: "Un estado es una condición que determina qué hace y qué puede hacer el personaje."
+  },
+  {
+    q: "¿Qué es una transición?",
+    opts: [
+      "Un tipo de animación.",
+      "El cambio de un estado a otro.",
+      "Una variable de velocidad.",
+      "Un archivo de imagen."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Una transición es el cambio de un estado a otro.",
+    fbNo: "Una transición es el cambio de un estado a otro, condicionado por reglas."
+  },
+  {
+    q: "¿Qué diferencia hay entre una máquina de estados y una variable de estado?",
+    opts: [
+      "Son exactamente lo mismo.",
+      "La máquina de estados incorpora reglas organizadas para decidir transiciones y acciones.",
+      "La variable de estado es más moderna.",
+      "La máquina de estados solo funciona en Pygame."
+    ],
+    correct: 1,
+    fbOk: "¡Correcto! Una FSM organiza reglas, transiciones y comportamientos; una variable de estado es solo el punto de partida.",
+    fbNo: "Una máquina de estados incorpora reglas organizadas; una variable de estado es más simple."
+  },
+  {
+    q: "¿Qué es un estado temporal?",
+    opts: [
+      "Un estado que dura para siempre.",
+      "Un estado que tiene duración limitada y luego cambia a otro.",
+      "Un estado que no tiene reglas.",
+      "Un estado que solo existe en el menú."
+    ],
+    correct: 1,
+    fbOk: "¡Muy bien! Los estados temporales (ataque, daño) tienen duración limitada y se controlan con temporizadores.",
+    fbNo: "Un estado temporal tiene duración limitada y luego cambia a otro estado."
+  },
+  {
+    q: "¿Qué determina que un enemigo cambie de patrullar a perseguir?",
+    opts: [
+      "El color del enemigo.",
+      "La distancia al jugador comparada con la distancia de visión.",
+      "El número de vidas del jugador.",
+      "El tiempo total de la partida."
+    ],
+    correct: 1,
+    fbOk: "¡Exacto! Si la distancia al jugador es menor que la distancia de visión, el enemigo cambia a perseguir.",
+    fbNo: "El enemigo cambia a perseguir cuando la distancia al jugador es menor que la distancia de visión."
+  }
+];
+
+const gameContainer = document.getElementById('gameContainer');
+const gameScoreEl = document.getElementById('gameScore');
+const gameProgress = document.getElementById('gameProgress');
+const gameFinal = document.getElementById('gameFinal');
+
+let gameIndex = 0;
+let gameScore = 0;
+let gameLocked = false;
+
+function renderGameQuestion(){
+  if(gameIndex >= gameQuestions.length){
+    showGameFinal();
+    return;
+  }
+  const item = gameQuestions[gameIndex];
+  gameContainer.innerHTML = `
+    <div class="q">${gameIndex+1}. ${item.q}</div>
+    <div class="opts" id="gameOpts"></div>
+    <div class="fb" id="gameFb"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn" id="gameNext" disabled>Siguiente →</button>
+      <button class="btn ghost" id="gameRestart">↺ Reiniciar</button>
+    </div>
+  `;
+  const optsDiv = document.getElementById('gameOpts');
+  const fbDiv = document.getElementById('gameFb');
+  const nextBtn = document.getElementById('gameNext');
+  const restartBtn = document.getElementById('gameRestart');
+  gameLocked = false;
+
+  item.opts.forEach((opt, oIdx) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    label.innerHTML = `<input type="radio" name="gameQ" value="${oIdx}"> <span>${opt}</span>`;
+    label.addEventListener('change', () => {
+      if(gameLocked) return;
+      gameLocked = true;
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach(o => o.classList.add('locked'));
+      if(oIdx === item.correct){
+        label.classList.add('correct');
+        fbDiv.className = 'fb show ok';
+        fbDiv.textContent = item.fbOk;
+        gameScore++;
+        gameScoreEl.textContent = gameScore;
+      } else {
+        label.classList.add('incorrect');
+        allOpts[item.correct].classList.add('correct');
+        fbDiv.className = 'fb show no';
+        fbDiv.textContent = item.fbNo;
+      }
+      nextBtn.disabled = false;
+      gameProgress.style.width = ((gameIndex + 1) / gameQuestions.length * 100) + '%';
+    });
+    optsDiv.appendChild(label);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    gameIndex++;
+    renderGameQuestion();
+  });
+
+  restartBtn.addEventListener('click', restartGame);
+}
+
+function showGameFinal(){
+  gameContainer.innerHTML = '';
+  gameFinal.classList.add('show');
+  let msg = '';
+  if(gameScore === 5) msg = '¡Perfecto! Dominas los estados y el comportamiento de los personajes en Pygame. Estás listo para crear personajes con personalidad propia.';
+  else if(gameScore >= 3) msg = '¡Muy bien! Tienes una base sólida. Repasa los conceptos donde fallaste y sigue experimentando.';
+  else msg = '¡Buen intento! La práctica hace al maestro. Vuelve al contenido y al laboratorio; cada error te acerca a la comprensión.';
+  gameFinal.innerHTML = `
+    <h3>Resultado final</h3>
+    <div class="big">${gameScore} / ${gameQuestions.length}</div>
+    <p style="color:var(--text-soft);max-width:520px;margin:.8rem auto">${msg}</p>
+    <button class="btn" id="gameRestartFinal">↺ Volver a intentar</button>
+  `;
+  document.getElementById('gameRestartFinal').addEventListener('click', restartGame);
+}
+
+function restartGame(){
+  gameIndex = 0;
+  gameScore = 0;
+  gameScoreEl.textContent = '0';
+  gameProgress.style.width = '0%';
+  gameFinal.classList.remove('show');
+  gameFinal.innerHTML = '';
+  renderGameQuestion();
+}
+
+renderGameQuestion();
+</script>
+</body>
+</html>

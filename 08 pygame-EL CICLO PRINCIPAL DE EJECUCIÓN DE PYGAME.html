@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · El ciclo principal de ejecución de Pygame</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a35; --surface:#1a2342; --surface2:#222d55;
+  --accent:#4cc9f0; --accent2:#f72585; --accent3:#7b61ff; --ok:#2ecc71; --warn:#f7b731; --err:#e74c3c;
+  --text:#e8ecf8; --muted:#9aa7cc; --border:#2a3768;
+  --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font); background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%); color:var(--text); line-height:1.65; overflow-x:hidden}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+
+header.top{position:sticky; top:0; z-index:100; background:rgba(11,16,32,.88); backdrop-filter:blur(12px); border-bottom:1px solid var(--border)}
+.top-inner{max-width:1200px; margin:0 auto; padding:.7rem 1.2rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap}
+.brand{display:flex; flex-direction:column; line-height:1.15}
+.brand strong{font-size:1.15rem; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px}
+.brand span{font-size:.72rem; color:var(--muted); font-style:italic}
+nav.main{margin-left:auto; display:flex; gap:.2rem; flex-wrap:wrap}
+nav.main a{padding:.45rem .7rem; border-radius:10px; font-size:.85rem; color:var(--text); transition:.2s}
+nav.main a:hover{background:var(--surface); text-decoration:none; color:var(--accent)}
+.hamburger{display:none; background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:.5rem .8rem; font-size:1.2rem; cursor:pointer}
+.progress-wrap{position:fixed; top:0; left:0; height:4px; width:100%; background:transparent; z-index:200}
+#progressBar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); transition:width .15s}
+
+main{max-width:1200px; margin:0 auto; padding:0 1.2rem 4rem}
+section{padding:3.2rem 0; scroll-margin-top:90px}
+h1,h2,h3,h4{line-height:1.25}
+h2.section-title{font-size:2rem; margin-bottom:1.5rem; display:flex; align-items:center; gap:.7rem}
+h2.section-title::before{content:''; width:6px; height:1.8rem; border-radius:4px; background:linear-gradient(180deg,var(--accent),var(--accent3))}
+h3{font-size:1.35rem; margin:2rem 0 .8rem; color:var(--accent)}
+h4{font-size:1.05rem; margin:1.4rem 0 .5rem; color:var(--accent3)}
+p{margin-bottom:.9rem; color:var(--text)}
+.muted{color:var(--muted)}
+code.inline{font-family:var(--mono); background:var(--surface2); padding:.1rem .4rem; border-radius:6px; font-size:.9em; color:var(--accent)}
+
+.hero{min-height:88vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; padding:2rem 1rem;
+  background:radial-gradient(circle at 30% 20%, rgba(123,97,255,.25), transparent 55%),
+             radial-gradient(circle at 75% 70%, rgba(76,201,240,.18), transparent 50%)}
+.hero h1{font-size:clamp(2.2rem,6vw,4.2rem); background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:.5rem}
+.hero .subtitle{font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--text); max-width:800px; margin-bottom:1rem}
+.hero .tagline{color:var(--muted); font-style:italic; max-width:700px; margin-bottom:2rem}
+.btn{display:inline-block; padding:.85rem 1.8rem; border-radius:12px; font-weight:600; cursor:pointer; border:none; font-size:1rem; transition:.2s; font-family:var(--font)}
+.btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent3)); color:#06101f}
+.btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(76,201,240,.35)}
+.btn-ghost{background:transparent; border:1px solid var(--border); color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.hero-visual{width:min(520px,90vw); height:auto; margin-top:2rem; filter:drop-shadow(0 10px 30px rgba(76,201,240,.25))}
+
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-bottom:1.2rem}
+.grid{display:grid; gap:1.2rem}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+.chip{border-left:4px solid var(--accent); background:var(--surface2); padding:.8rem 1rem; border-radius:0 10px 10px 0; margin:1rem 0; font-size:.95rem}
+.chip strong{display:block; font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--accent); margin-bottom:.3rem}
+.chip.idea{border-color:var(--accent3)} .chip.idea strong{color:var(--accent3)}
+.chip.vida{border-color:var(--ok)} .chip.vida strong{color:var(--ok)}
+.chip.ojo{border-color:var(--warn)} .chip.ojo strong{color:var(--warn)}
+.chip.piensa{border-color:var(--accent2)} .chip.piensa strong{color:var(--accent2)}
+.chip.conexion{border-color:#00c2a8} .chip.conexion strong{color:#00c2a8}
+.chip.mentalidad{border-color:#ff9f1c} .chip.mentalidad strong{color:#ff9f1c}
+.chip.reto{border-color:var(--err)} .chip.reto strong{color:var(--err)}
+
+.code-block{position:relative; background:#0a0f1e; border:1px solid var(--border); border-radius:12px; margin:1rem 0; overflow:hidden}
+.code-block pre{margin:0; padding:1rem; overflow-x:auto; font-family:var(--mono); font-size:.85rem; line-height:1.55; color:#d7e0ff}
+.code-block .copy-btn{position:absolute; top:.5rem; right:.5rem; background:var(--surface2); border:1px solid var(--border); color:var(--muted); border-radius:8px; padding:.25rem .6rem; font-size:.75rem; cursor:pointer}
+.code-block .copy-btn:hover{color:var(--accent)}
+
+table{width:100%; border-collapse:collapse; margin:1rem 0; font-size:.92rem; background:var(--surface); border-radius:12px; overflow:hidden}
+th,td{padding:.7rem .9rem; text-align:left; border-bottom:1px solid var(--border)}
+th{background:var(--surface2); color:var(--accent); font-weight:600}
+tr:last-child td{border-bottom:none}
+
+details.acc{background:var(--surface); border:1px solid var(--border); border-radius:12px; margin:.7rem 0; overflow:hidden}
+details.acc summary{padding:.9rem 1.1rem; cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; align-items:center}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+'; font-size:1.3rem; color:var(--accent)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 1.1rem 1.1rem}
+
+.sim{background:#0a0f1e; border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0}
+.sim canvas{width:100%; height:auto; display:block; border-radius:8px; background:#111a33}
+.sim-controls{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.8rem; align-items:center}
+.sim-controls label{font-size:.85rem; color:var(--muted); display:flex; align-items:center; gap:.3rem}
+.sim-controls input[type=number],.sim-controls input[type=text]{width:110px; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--mono)}
+.sim-controls input[type=color]{width:44px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--surface2); padding:2px; cursor:pointer}
+.sim-controls input[type=range]{accent-color:var(--accent)}
+.sim-controls select{background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.3rem .5rem; font-family:var(--font)}
+.sim-controls input[type=checkbox]{accent-color:var(--accent)}
+.sim-info{margin-top:.7rem; font-family:var(--mono); font-size:.85rem; color:var(--accent)}
+
+.lab-editor{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0}
+@media(max-width:860px){.lab-editor{grid-template-columns:1fr}}
+.lab-editor textarea{width:100%; min-height:260px; background:#0a0f1e; color:#d7e0ff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-family:var(--mono); font-size:.85rem; line-height:1.55; resize:vertical}
+.lab-editor iframe{width:100%; min-height:260px; background:#111a33; border:1px solid var(--border); border-radius:12px}
+.lab-actions{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem}
+
+.quiz-card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; margin-bottom:1.2rem}
+.quiz-q{font-weight:600; margin-bottom:.8rem; font-size:1.05rem}
+.quiz-options{display:flex; flex-direction:column; gap:.5rem}
+.quiz-option{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem .9rem; cursor:pointer; text-align:left; color:var(--text); font-size:.95rem; transition:.15s; font-family:var(--font)}
+.quiz-option:hover:not(:disabled){border-color:var(--accent); transform:translateX(3px)}
+.quiz-option:disabled{cursor:not-allowed; opacity:.75}
+.quiz-option.correct{background:rgba(46,204,113,.18); border-color:var(--ok)}
+.quiz-option.incorrect{background:rgba(231,76,60,.18); border-color:var(--err)}
+.quiz-feedback{margin-top:.7rem; padding:.7rem .9rem; border-radius:10px; font-size:.9rem; display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(46,204,113,.15); border-left:4px solid var(--ok)}
+.quiz-feedback.no{background:rgba(231,76,60,.15); border-left:4px solid var(--err)}
+.quiz-progress{font-size:.85rem; color:var(--muted); margin-bottom:.6rem}
+.quiz-result{text-align:center; padding:1.5rem; background:linear-gradient(135deg,var(--surface2),var(--surface)); border-radius:var(--radius); border:1px solid var(--border)}
+.quiz-result .score{font-size:3rem; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+.rubric td:first-child{font-weight:600; color:var(--accent)}
+.rubric td{font-size:.85rem; vertical-align:top}
+
+.badge{display:inline-block; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.5px; text-transform:uppercase}
+.badge.explora{background:rgba(76,201,240,.2); color:var(--accent)}
+.badge.experimenta{background:rgba(123,97,255,.2); color:var(--accent3)}
+.badge.crea{background:rgba(247,37,133,.2); color:var(--accent2)}
+
+.diary textarea{width:100%; min-height:80px; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem; color:var(--text); font-family:var(--font); font-size:.9rem; resize:vertical; margin-top:.4rem}
+.diary label{display:block; margin:1rem 0 .2rem; font-weight:600; font-size:.9rem}
+.diary .save-note{font-size:.78rem; color:var(--muted); margin-top:.3rem}
+
+.teacher-panel{background:linear-gradient(135deg,rgba(123,97,255,.15),rgba(76,201,240,.1)); border:1px solid var(--accent3); border-radius:var(--radius); padding:1.5rem; margin:1.5rem 0}
+.teacher-panel h3{color:var(--accent3); margin-top:0}
+
+footer{background:#060a16; border-top:1px solid var(--border); padding:2rem 1.2rem; text-align:center; color:var(--muted); font-size:.9rem}
+footer .fbrand{color:var(--accent); font-weight:700; font-size:1.05rem; margin-bottom:.3rem}
+
+.hidden{display:none !important}
+.flow{display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin:1rem 0}
+.flow .step{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.5rem .8rem; font-size:.85rem}
+.flow .arrow{color:var(--accent); font-weight:800}
+
+.checklist{list-style:none; margin:1rem 0; padding:0}
+.checklist li{background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:.7rem 1rem; margin-bottom:.5rem; display:flex; align-items:flex-start; gap:.6rem}
+.checklist li::before{content:'✔'; color:var(--ok); font-weight:800; flex-shrink:0}
+
+.timeline{display:flex; flex-direction:column; gap:.6rem; margin:1rem 0}
+.timeline .step{background:var(--surface2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:.7rem 1rem; font-size:.9rem}
+.timeline .step strong{color:var(--accent); display:block; font-size:.78rem; letter-spacing:1px; text-transform:uppercase; margin-bottom:.2rem}
+
+@media(max-width:760px){
+  nav.main{display:none; width:100%; order:3; flex-direction:column}
+  nav.main.open{display:flex}
+  .hamburger{display:block; margin-left:auto}
+  h2.section-title{font-size:1.6rem}
+  section{padding:2.2rem 0}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div id="progressBar"></div></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="hamburger" aria-label="Abrir menú" onclick="document.getElementById('navMain').classList.toggle('open')">☰</button>
+    <nav class="main" id="navMain" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ PORTADA ============ -->
+<section id="portada" class="hero">
+  <h1>Bucle creativo</h1>
+  <p class="subtitle">El ciclo principal de ejecución de Pygame</p>
+  <p class="tagline">Mientras el ciclo respire, el juego sigue vivo.</p>
+  <a href="#objetivo" class="btn btn-primary">Comenzar la aventura →</a>
+
+  <svg class="hero-visual" viewBox="0 0 560 360" role="img" aria-label="Ilustración de un ciclo principal de Pygame: un bucle circular con cuatro etapas: eventos, actualización, dibujo y FPS">
+    <defs>
+      <linearGradient id="bg8" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1a2a5e"/>
+        <stop offset="100%" stop-color="#0a0f1e"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="560" height="360" rx="18" fill="url(#bg8)"/>
+    <!-- círculo central -->
+    <circle cx="280" cy="180" r="90" fill="none" stroke="#2a3768" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="280" y="175" fill="#e8ecf8" font-size="18" font-family="monospace" font-weight="700" text-anchor="middle">while</text>
+    <text x="280" y="200" fill="#4cc9f0" font-size="16" font-family="monospace" text-anchor="middle">ejecutando:</text>
+    <!-- etapas alrededor -->
+    <g>
+      <rect x="215" y="20" width="130" height="46" rx="10" fill="#1a2342" stroke="#4cc9f0" stroke-width="2"/>
+      <text x="280" y="40" fill="#4cc9f0" font-size="12" font-family="monospace" text-anchor="middle" font-weight="700">1. EVENTOS</text>
+      <text x="280" y="56" fill="#e8ecf8" font-size="11" font-family="monospace" text-anchor="middle">event.get()</text>
+    </g>
+    <g>
+      <rect x="420" y="157" width="120" height="46" rx="10" fill="#1a2342" stroke="#7b61ff" stroke-width="2"/>
+      <text x="480" y="177" fill="#7b61ff" font-size="12" font-family="monospace" text-anchor="middle" font-weight="700">2. ACTUALIZAR</text>
+      <text x="480" y="193" fill="#e8ecf8" font-size="11" font-family="monospace" text-anchor="middle">x += v * dt</text>
+    </g>
+    <g>
+      <rect x="215" y="294" width="130" height="46" rx="10" fill="#1a2342" stroke="#f72585" stroke-width="2"/>
+      <text x="280" y="314" fill="#f72585" font-size="12" font-family="monospace" text-anchor="middle" font-weight="700">3. DIBUJAR</text>
+      <text x="280" y="330" fill="#e8ecf8" font-size="11" font-family="monospace" text-anchor="middle">fill · blit · flip</text>
+    </g>
+    <g>
+      <rect x="20" y="157" width="120" height="46" rx="10" fill="#1a2342" stroke="#f7b731" stroke-width="2"/>
+      <text x="80" y="177" fill="#f7b731" font-size="12" font-family="monospace" text-anchor="middle" font-weight="700">4. FPS</text>
+      <text x="80" y="193" fill="#e8ecf8" font-size="11" font-family="monospace" text-anchor="middle">clock.tick(60)</text>
+    </g>
+    <!-- flechas curvas -->
+    <path d="M 345 43 Q 420 60 450 130" fill="none" stroke="#4cc9f0" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M 460 220 Q 420 300 345 310" fill="none" stroke="#7b61ff" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M 215 310 Q 130 300 100 220" fill="none" stroke="#f72585" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M 100 130 Q 130 60 215 43" fill="none" stroke="#f7b731" stroke-width="2" marker-end="url(#arrow)"/>
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 Z" fill="#e8ecf8"/>
+      </marker>
+    </defs>
+  </svg>
+</section>
+
+<!-- ============ OBJETIVO ============ -->
+<section id="objetivo">
+  <h2 class="section-title">Objetivo de aprendizaje</h2>
+  <div class="card">
+    <p><strong>Comprender, organizar y construir</strong> el ciclo principal de ejecución de un videojuego en Pygame mediante la estructura <code class="inline">while ejecutando</code>, integrando el procesamiento de eventos con <code class="inline">pygame.event.get()</code>, la detección de teclas con <code class="inline">KEYDOWN</code> y <code class="inline">get_pressed()</code>, la actualización de datos del juego, el dibujo de la escena con <code class="inline">fill()</code>, <code class="inline">draw</code>, <code class="inline">blit()</code> y <code class="inline">render()</code>, la actualización de pantalla con <code class="inline">flip()</code> y el control de velocidad con <code class="inline">Clock.tick()</code>, aplicando el cálculo de tiempo transcurrido (<code class="inline">dt</code>) para movimientos consistentes entre equipos, y reflexionando críticamente sobre cómo la organización del ciclo determina la fluidez, la capacidad de respuesta y la calidad de la experiencia del jugador, desarrollando autonomía, creatividad y perseverancia ante los errores de programación.</p>
+  </div>
+
+  <h3>Competencia a desarrollar</h3>
+  <div class="card">
+    <p>El estudiante <strong>diseña e implementa</strong> el ciclo principal de un videojuego en Pygame, organizando correctamente las etapas de eventos, actualización, dibujo y control de FPS, utilizando <code class="inline">pygame.event.get()</code>, <code class="inline">pygame.key.get_pressed()</code>, <code class="inline">pygame.time.Clock()</code>, <code class="inline">pygame.display.flip()</code> y el cálculo de <code class="inline">dt</code> para construir un videojuego con personaje controlable, marcador de puntuación y objeto coleccionable, demostrando comprensión conceptual del bucle de juego, aplicación técnica correcta, capacidad de depuración y una actitud reflexiva y responsable ante el proceso de creación digital.</p>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card"><span class="badge explora">Explora</span><p style="margin-top:.6rem">Descubre qué es el ciclo principal y por qué es el corazón de todo videojuego.</p></div>
+    <div class="card"><span class="badge experimenta">Experimenta</span><p style="margin-top:.6rem">Manipula eventos, actualización, dibujo, FPS y dt en los laboratorios interactivos.</p></div>
+    <div class="card"><span class="badge crea">Crea</span><p style="margin-top:.6rem">Construye tu primer videojuego completo con ciclo principal bien organizado.</p></div>
+  </div>
+</section>
+
+<!-- ============ ACTIVACIÓN ============ -->
+<section id="activacion">
+  <h2 class="section-title">Activación de conocimientos previos</h2>
+  <div class="card">
+    <h3>El latido del videojuego</h3>
+    <p>Piensa en un reloj. No marca la hora una sola vez: su aguja avanza, se actualiza y vuelve a mostrar la nueva hora, una y otra vez, muchas veces por segundo. Si el reloj se detuviera, dejaría de servir.</p>
+    <p>Un videojuego funciona igual: necesita un <strong>ciclo que se repita continuamente</strong> mientras el jugador esté jugando. En cada vuelta del ciclo, el juego:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Escucha lo que hace el jugador (teclas, ratón, cierre de ventana).</li>
+      <li>Actualiza los datos (posiciones, puntuación, energía).</li>
+      <li>Dibuja la escena nueva.</li>
+      <li>Espera un poco para no correr demasiado.</li>
+    </ul>
+    <p>Ese ciclo se llama <strong>ciclo principal de ejecución</strong> o <em>game loop</em>. Es el mecanismo que mantiene vivo al videojuego.</p>
+    <div class="flow">
+      <span class="step">🎧 Escuchar</span><span class="arrow">→</span>
+      <span class="step">🔧 Actualizar</span><span class="arrow">→</span>
+      <span class="step">🎨 Dibujar</span><span class="arrow">→</span>
+      <span class="step">⏱ Esperar</span><span class="arrow">→</span>
+      <span class="step">🔁 Repetir</span>
+    </div>
+    <div class="chip piensa"><strong>Pregunta detonante</strong>Si tu videojuego pudiera ejecutar solo <em>una</em> de las cuatro etapas del ciclo, ¿cuál elegirías y por qué? ¿Qué pasaría si faltara cada una? Anota tu respuesta: la compararemos con lo que aprenderemos.</div>
+  </div>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section id="diagnostico">
+  <h2 class="section-title">Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. Este diagnóstico no tiene calificación: solo nos ayuda a saber desde dónde partimos.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section id="contenido">
+  <h2 class="section-title">Contenido y construcción del conocimiento</h2>
+
+  <!-- 8.1 -->
+  <h3>8.1. ¿Qué es el ciclo principal de ejecución?</h3>
+  <div class="card">
+    <p>El ciclo principal de ejecución es un conjunto de instrucciones que se repite mientras el videojuego permanece activo. Su función es mantener la ventana funcionando y permitir que el juego responda continuamente a las acciones del jugador.</p>
+    <p>Cuando una persona juega un videojuego de plataformas espera que sucedan diferentes acciones: el personaje se desplaza, los enemigos se mueven, los objetos aparecen, el marcador cambia cuando se consiguen puntos, el juego responde cuando se presionan las teclas y la pantalla se actualiza para mostrar los cambios. Todas estas operaciones se coordinan mediante el ciclo principal.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ejecutando = True
+while ejecutando:
+    # Procesar eventos
+    # Actualizar elementos del juego
+    # Dibujar elementos
+    # Actualizar pantalla</pre></div>
+    <p>La variable <code class="inline">ejecutando</code> permite controlar si el ciclo debe continuar. Mientras su valor sea <code class="inline">True</code>, el videojuego seguirá funcionando. Cuando cambia a <code class="inline">False</code>, el ciclo termina.</p>
+    <div class="chip idea"><strong>Idea clave</strong>El ciclo principal se repite hasta que el jugador decide cerrar el videojuego o se cumple alguna condición que finaliza la partida. Es el "latido" del programa.</div>
+    <div class="chip conexion"><strong>Conexión digital</strong>Los motores de videojuegos profesionales (Unity, Unreal, Godot) también tienen un ciclo principal. En Unity se llama <em>Update()</em>; en Godot, <em>_process()</em>. La idea es la misma: eventos → actualización → dibujo → repetición.</div>
+  </div>
+
+  <!-- 8.2 -->
+  <h3>8.2. Las etapas del ciclo principal</h3>
+  <div class="card">
+    <p>Una estructura habitual del ciclo principal está compuesta por cuatro etapas:</p>
+    <div class="timeline">
+      <div class="step"><strong>1. Procesamiento de eventos</strong>Teclado, ratón y cierre de ventana.</div>
+      <div class="step"><strong>2. Actualización de los elementos</strong>Posiciones, puntuación y estados.</div>
+      <div class="step"><strong>3. Representación gráfica</strong>Fondos, personajes, objetos y textos.</div>
+      <div class="step"><strong>4. Control de la velocidad de ejecución</strong>Limitar la velocidad del ciclo.</div>
+    </div>
+    <p>Cada etapa cumple una función específica y todas trabajan en conjunto para mantener el videojuego en funcionamiento.</p>
+    <div class="chip idea"><strong>Idea clave</strong>El orden importa: primero se escuchan los eventos, luego se actualizan los datos, después se dibuja lo actualizado y finalmente se controla la velocidad. Si cambias el orden, el juego puede comportarse de forma extraña.</div>
+
+    <h4>Simulador: las cuatro etapas en acción</h4>
+    <div class="sim">
+      <canvas id="stagesSim" width="800" height="400" aria-label="Simulador de las etapas del ciclo principal"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-primary" id="btnPlayStages" onclick="toggleStages()">▶ Reproducir ciclo</button>
+        <button class="btn btn-ghost" onclick="resetStages()">↺ Reiniciar</button>
+        <label>Velocidad: <input type="range" id="stagesSpeed" min="1" max="10" value="4" oninput="ajustarVelocidadStages()"></label>
+      </div>
+      <div class="sim-info" id="stagesInfo">Pulsa "Reproducir ciclo" para ver las etapas en acción</div>
+    </div>
+  </div>
+
+  <!-- 8.3 -->
+  <h3>8.3. Procesamiento de eventos</h3>
+  <div class="card">
+    <p>Los eventos son acciones que ocurren mientras el videojuego está funcionando. Pueden ser provocados por el jugador o por el sistema operativo: presionar una tecla, soltarla, hacer clic con el ratón, mover el ratón, cerrar la ventana, cambiar su tamaño.</p>
+    <p>Pygame utiliza una <strong>cola de eventos</strong> que permite recoger estas acciones y procesarlas mediante:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.event.get()</pre></div>
+
+    <h4>8.3.1. Detectar el cierre de la ventana</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>for evento in pygame.event.get():
+    if evento.type == pygame.QUIT:
+        ejecutando = False</pre></div>
+    <p>Cuando se detecta este evento, la variable <code class="inline">ejecutando</code> cambia a <code class="inline">False</code> y el ciclo principal termina.</p>
+
+    <h4>Ejemplo 1. Crear un ciclo principal básico</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+
+# Crear ventana
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Mi primer ciclo principal")
+
+# Control del ciclo
+ejecutando = True
+
+# Reloj
+reloj = pygame.time.Clock()
+
+while ejecutando:
+
+    # Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Dibujar fondo
+    ventana.fill((30, 50, 90))
+
+    # Actualizar pantalla
+    pygame.display.flip()
+
+    # Controlar velocidad
+    reloj.tick(60)
+
+pygame.quit()</pre></div>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Se inicializa Pygame.</li>
+      <li>Se crea una ventana.</li>
+      <li>Se establece la variable que controla el ciclo.</li>
+      <li>Se crea un reloj para controlar la ejecución.</li>
+      <li>Se procesan los eventos.</li>
+      <li>Se dibuja el fondo.</li>
+      <li>Se actualiza la pantalla.</li>
+      <li>Se limita la ejecución a 60 fotogramas por segundo.</li>
+    </ol>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Este programa constituye la estructura básica sobre la que se construye cualquier videojuego. Si no procesas eventos, la ventana puede dejar de responder. Si no actualizas la pantalla, los cambios no se ven.</div>
+
+    <h4>Simulador: cola de eventos</h4>
+    <div class="sim">
+      <canvas id="eventSim" width="800" height="300" aria-label="Simulador de cola de eventos"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-ghost" onclick="evento('KEYDOWN')">⌨ Presionar tecla</button>
+        <button class="btn btn-ghost" onclick="evento('KEYUP')">⌨ Soltar tecla</button>
+        <button class="btn btn-ghost" onclick="evento('MOUSEBUTTONDOWN')">🖱 Clic</button>
+        <button class="btn btn-ghost" onclick="evento('QUIT')">🚪 Cerrar ventana</button>
+        <button class="btn btn-primary" onclick="procesarEventos()">⚙ Procesar cola</button>
+      </div>
+      <div class="sim-info" id="eventSimInfo">Cola vacía</div>
+    </div>
+  </div>
+
+  <!-- 8.4 -->
+  <h3>8.4. Detectar eventos del teclado</h3>
+  <div class="card">
+    <p>El teclado permite controlar muchas acciones dentro de un videojuego. Pygame proporciona diferentes eventos relacionados:</p>
+    <table>
+      <thead><tr><th>Evento</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>pygame.KEYDOWN</td><td>Se produce cuando se presiona una tecla.</td></tr>
+        <tr><td>pygame.KEYUP</td><td>Se produce cuando se suelta una tecla.</td></tr>
+      </tbody>
+    </table>
+    <p>Para identificar una tecla concreta se utiliza <code class="inline">evento.key</code>. Algunas constantes habituales:</p>
+    <table>
+      <thead><tr><th>Constante</th><th>Tecla</th></tr></thead>
+      <tbody>
+        <tr><td>pygame.K_UP</td><td>Flecha arriba.</td></tr>
+        <tr><td>pygame.K_DOWN</td><td>Flecha abajo.</td></tr>
+        <tr><td>pygame.K_LEFT</td><td>Flecha izquierda.</td></tr>
+        <tr><td>pygame.K_RIGHT</td><td>Flecha derecha.</td></tr>
+        <tr><td>pygame.K_SPACE</td><td>Barra espaciadora.</td></tr>
+        <tr><td>pygame.K_RETURN</td><td>Enter.</td></tr>
+        <tr><td>pygame.K_ESCAPE</td><td>Escape.</td></tr>
+        <tr><td>pygame.K_a</td><td>Letra A.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Ejemplo 2. Responder a las teclas</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Eventos del teclado")
+
+fuente = pygame.font.Font(None, 36)
+mensaje = "Presiona una tecla"
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                mensaje = "Presionaste ESPACIO"
+            elif evento.key == pygame.K_RETURN:
+                mensaje = "Presionaste ENTER"
+            elif evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+
+    ventana.fill((30, 40, 80))
+    texto = fuente.render(mensaje, True, (255, 255, 255))
+    rectangulo = texto.get_rect(center=(400, 300))
+    ventana.blit(texto, rectangulo)
+    pygame.display.flip()
+    reloj.tick(60)</pre></div>
+    <p>El programa detecta diferentes teclas y modifica el mensaje que aparece en pantalla. Cuando se presiona Escape, el ciclo termina.</p>
+
+    <h4>8.4.1. Mantener una tecla presionada</h4>
+    <p>El evento <code class="inline">KEYDOWN</code> permite detectar el momento en que se presiona una tecla. Sin embargo, para mover un personaje de manera continua mientras una tecla permanece presionada, se utiliza:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>teclas = pygame.key.get_pressed()
+
+if teclas[pygame.K_RIGHT]:
+    x += 5</pre></div>
+    <p>Este método devuelve el estado actual de las teclas. La condición incrementa la posición horizontal mientras la flecha derecha permanece presionada. Es especialmente útil para movimientos continuos.</p>
+    <div class="chip idea"><strong>Idea clave</strong><code class="inline">KEYDOWN</code> sirve para acciones puntuales (iniciar partida, saltar). <code class="inline">get_pressed()</code> sirve para acciones continuas (moverse, correr).</div>
+
+    <h4>Simulador: teclado en acción</h4>
+    <div class="sim">
+      <canvas id="keySim" width="800" height="300" tabindex="0" aria-label="Simulador de eventos de teclado"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y presiona una tecla (ESPACIO, ENTER, flechas, ESC)</span>
+      </div>
+      <div class="sim-info" id="keySimInfo">Mensaje: "Presiona una tecla"</div>
+    </div>
+  </div>
+
+  <!-- 8.5 -->
+  <h3>8.5. Actualización de los elementos del juego</h3>
+  <div class="card">
+    <p>La segunda etapa del ciclo principal consiste en actualizar el estado de los elementos. Actualizar significa modificar los datos que determinan cómo se encuentra el videojuego en cada momento: cambiar la posición de un personaje, mover un enemigo, incrementar la puntuación, reducir la energía, actualizar el tiempo restante o modificar el estado de una animación.</p>
+
+    <h4>Ejemplo 3. Actualizar la posición de un personaje</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+# Posición inicial
+x = 100
+y = 250
+
+# Velocidad
+velocidad = 5
+
+ejecutando = True
+reloj = pygame.time.Clock()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Detectar teclas
+    teclas = pygame.key.get_pressed()
+
+    # Actualizar posición
+    if teclas[pygame.K_RIGHT]:
+        x += velocidad
+    if teclas[pygame.K_LEFT]:
+        x -= velocidad
+    if teclas[pygame.K_UP]:
+        y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        y += velocidad
+
+    # Evitar que el personaje salga de la ventana
+    x = max(0, min(x, 750))
+    y = max(0, min(y, 550))
+
+    # Dibujar escena
+    ventana.fill((40, 70, 110))
+    pygame.draw.rect(ventana, (50, 230, 100), (x, y, 50, 50))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</pre></div>
+    <p>En este ejemplo, el personaje está representado mediante un rectángulo verde. Cada vez que se detecta una tecla, se modifica su posición. Como el proceso se repite continuamente, el rectángulo parece desplazarse por la ventana.</p>
+    <div class="chip ojo"><strong>Ojo con esto</strong>El movimiento se realiza mediante pequeños cambios en las coordenadas. En este ejemplo, la velocidad está expresada en píxeles por fotograma y el ciclo está limitado a 60 FPS. Más adelante se mejora este sistema para que la velocidad sea independiente de la frecuencia de actualización.</div>
+
+    <h4>Simulador: mover un personaje con las flechas</h4>
+    <div class="sim">
+      <canvas id="moveSim" width="800" height="400" tabindex="0" aria-label="Simulador de movimiento con flechas"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y usa las flechas ← ↑ → ↓</span>
+        <button class="btn btn-ghost" onclick="resetMoveSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="moveSimInfo">x = 100 · y = 250</div>
+    </div>
+  </div>
+
+  <!-- 8.6 -->
+  <h3>8.6. Representación gráfica de los elementos</h3>
+  <div class="card">
+    <p>Después de procesar los eventos y actualizar los datos, el programa debe dibujar la escena. Esta etapa se conoce como <strong>representación gráfica</strong> o <strong>renderizado</strong>. En Pygame podemos usar:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">ventana.fill()</code> para establecer el fondo.</li>
+      <li><code class="inline">pygame.draw.rect()</code> para dibujar rectángulos.</li>
+      <li><code class="inline">pygame.draw.circle()</code> para dibujar círculos.</li>
+      <li><code class="inline">ventana.blit()</code> para mostrar imágenes.</li>
+      <li><code class="inline">fuente.render()</code> para generar textos.</li>
+    </ul>
+    <div class="chip idea"><strong>Idea clave</strong>Normalmente debemos volver a dibujar los elementos en cada fotograma. Esto permite que la pantalla refleje los cambios realizados durante la actualización.</div>
+
+    <h4>8.6.1. Dibujar primero el fondo</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>ventana.fill((30, 40, 80))</pre></div>
+    <p>Elimina visualmente los elementos del fotograma anterior y prepara la pantalla para la nueva escena. Si no se vuelve a dibujar el fondo, pueden quedar rastros de las posiciones anteriores de los personajes.</p>
+
+    <h4>8.6.2. Dibujar los personajes y objetos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.draw.rect(ventana, (0, 255, 0), (100, 200, 50, 50))
+
+# O mostrar una imagen
+ventana.blit(jugador, (100, 200))</pre></div>
+
+    <h4>8.6.3. Mostrar textos</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>texto = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+ventana.blit(texto, (20, 20))</pre></div>
+
+    <h4>8.6.4. Actualizar la pantalla</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>pygame.display.flip()
+# o
+pygame.display.update()</pre></div>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li><code class="inline">pygame.display.flip()</code> actualiza toda la ventana.</li>
+      <li><code class="inline">pygame.display.update()</code> actualiza toda la ventana si se llama sin argumentos, o zonas específicas cuando se le proporciona una lista de rectángulos.</li>
+    </ul>
+    <p>Para los ejemplos de este libro se utiliza principalmente <code class="inline">pygame.display.flip()</code>.</p>
+
+    <h4>Simulador: orden de dibujado y rastros</h4>
+    <div class="sim">
+      <canvas id="renderSim" width="800" height="400" aria-label="Simulador de dibujado y rastros"></canvas>
+      <div class="sim-controls">
+        <label><input type="checkbox" id="rdFondo" checked onchange="dibujarRenderSim()"> Dibujar fondo cada fotograma</label>
+        <label><input type="checkbox" id="rdFlip" checked onchange="dibujarRenderSim()"> Llamar display.flip()</label>
+        <button class="btn btn-ghost" onclick="simularMovimientoRender()">▶ Mover personaje</button>
+        <button class="btn btn-ghost" onclick="resetRenderSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="renderSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 8.7 -->
+  <h3>8.7. Controlar la velocidad de ejecución</h3>
+  <div class="card">
+    <p>El ciclo principal puede ejecutarse muy rápidamente si no se establece un límite, ocasionando movimientos demasiado rápidos y consumo innecesario de recursos. Para controlar la frecuencia se utilizan:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>reloj = pygame.time.Clock()
+
+# Dentro del ciclo principal
+reloj.tick(60)</pre></div>
+    <p>El valor 60 establece un límite aproximado de 60 fotogramas por segundo.</p>
+
+    <h4>8.7.1. ¿Qué son los FPS?</h4>
+    <p>FPS significa <em>Frames Per Second</em>, fotogramas por segundo. Un fotograma es una imagen individual que forma parte de la secuencia visual de un videojuego. Cuando estas imágenes se muestran rápidamente, el jugador percibe movimiento continuo.</p>
+    <table>
+      <thead><tr><th>FPS</th><th>Característica</th></tr></thead>
+      <tbody>
+        <tr><td>15</td><td>Movimiento poco fluido en muchos juegos.</td></tr>
+        <tr><td>30</td><td>Fluidez aceptable para numerosos proyectos.</td></tr>
+        <tr><td>60</td><td>Frecuencia habitual en videojuegos.</td></tr>
+        <tr><td>120</td><td>Mayor frecuencia de actualización, si el equipo y la pantalla lo permiten.</td></tr>
+      </tbody>
+    </table>
+    <p>No todos los videojuegos necesitan 60 FPS. La frecuencia adecuada depende del proyecto y del equipo donde se ejecuta.</p>
+
+    <h4>8.7.2. ¿Qué sucede si no limitamos los FPS?</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Movimientos excesivamente rápidos.</li>
+      <li>Diferencias de velocidad entre ordenadores.</li>
+      <li>Mayor consumo de recursos.</li>
+      <li>Dificultad para mantener un comportamiento uniforme.</li>
+    </ul>
+    <p>Por esta razón es recomendable utilizar un objeto <code class="inline">Clock</code> en los proyectos.</p>
+
+    <h4>Simulador: FPS y fluidez</h4>
+    <div class="sim">
+      <canvas id="fpsSim" width="800" height="300" aria-label="Simulador de FPS"></canvas>
+      <div class="sim-controls">
+        <label>FPS objetivo: <input type="range" id="fpsTarget" min="5" max="120" value="60" oninput="dibujarFpsSim()"></label>
+        <button class="btn btn-ghost" onclick="toggleFpsSim()">▶ Animar</button>
+      </div>
+      <div class="sim-info" id="fpsSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 8.8 -->
+  <h3>8.8. Diferencia entre velocidad y FPS</h3>
+  <div class="card">
+    <p>Los FPS indican cuántas veces se ejecuta el ciclo por segundo, mientras que la velocidad determina cuánto cambia la posición de un elemento.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>velocidad = 5
+reloj.tick(60)</pre></div>
+    <p>La primera instrucción establece un desplazamiento de cinco píxeles por fotograma; la segunda limita el ciclo a aproximadamente 60 FPS. Si se mantiene una velocidad de cinco píxeles por fotograma, el personaje recorrerá aproximadamente 300 píxeles por segundo cuando el juego funcione a 60 FPS.</p>
+
+    <h4>8.8.1. Utilizar el tiempo transcurrido</h4>
+    <p>Para conseguir movimientos más consistentes entre equipos con diferentes frecuencias de actualización, calculamos cuánto tiempo ha pasado entre un fotograma y el siguiente:</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>dt = reloj.tick(60) / 1000
+
+# Si queremos que un personaje se mueva a 200 píxeles por segundo:
+velocidad = 200
+x += velocidad * dt</pre></div>
+    <p>La variable <code class="inline">dt</code> representa el tiempo transcurrido en segundos desde la llamada anterior a <code class="inline">tick()</code>. El desplazamiento depende del tiempo transcurrido y no solamente del número de fotogramas.</p>
+
+    <h4>Ejemplo 4. Movimiento utilizando el tiempo</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento con tiempo")
+reloj = pygame.time.Clock()
+
+x = 100
+y = 250
+velocidad = 200
+
+ejecutando = True
+
+while ejecutando:
+    # Obtener tiempo transcurrido
+    dt = reloj.tick(60) / 1000
+
+    # Procesar eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Leer teclas
+    teclas = pygame.key.get_pressed()
+
+    # Actualizar movimiento
+    if teclas[pygame.K_RIGHT]:
+        x += velocidad * dt
+    if teclas[pygame.K_LEFT]:
+        x -= velocidad * dt
+    if teclas[pygame.K_DOWN]:
+        y += velocidad * dt
+    if teclas[pygame.K_UP]:
+        y -= velocidad * dt
+
+    # Limitar posición
+    x = max(0, min(x, 750))
+    y = max(0, min(y, 550))
+
+    # Dibujar
+    ventana.fill((30, 50, 90))
+    pygame.draw.rect(ventana, (50, 230, 100), (round(x), round(y), 50, 50))
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+    <div class="chip idea"><strong>Idea clave</strong>La instrucción <code class="inline">reloj.tick(60)</code> también limita los FPS. Por tanto, podemos controlar la frecuencia del ciclo y utilizar el tiempo real transcurrido para calcular los desplazamientos.</div>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>El movimiento será más uniforme cuando el número de FPS cambie, siempre que el programa pueda procesar las actualizaciones necesarias. Separar velocidad de FPS es una de las bases de la programación de videojuegos profesionales.</div>
+
+    <h4>Simulador: velocidad vs. dt</h4>
+    <div class="sim">
+      <canvas id="dtSim" width="800" height="350" aria-label="Simulador de velocidad vs dt"></canvas>
+      <div class="sim-controls">
+        <label>FPS simulados: <input type="range" id="dtFps" min="10" max="120" value="60" oninput="dibujarDtSim()"></label>
+        <label><input type="checkbox" id="dtUse" checked onchange="dibujarDtSim()"> Usar dt (velocidad independiente de FPS)</label>
+        <button class="btn btn-ghost" onclick="moverDtSim()">▶ Mover 1 segundo</button>
+        <button class="btn btn-ghost" onclick="resetDtSim()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="dtSimInfo"></div>
+    </div>
+  </div>
+
+  <!-- 8.9 -->
+  <h3>8.9. Organizar correctamente el ciclo principal</h3>
+  <div class="card">
+    <p>Un videojuego puede contener muchos elementos: personajes, enemigos, fondos, objetos, puntuaciones y temporizadores. Si todas las instrucciones se mezclan sin una organización adecuada, el programa puede resultar difícil de comprender y modificar.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>while ejecutando:
+    # 1. Control del tiempo
+    # 2. Procesamiento de eventos
+    # 3. Lectura de controles
+    # 4. Actualización de elementos
+    # 5. Dibujo del fondo
+    # 6. Dibujo de personajes y objetos
+    # 7. Dibujo de textos e interfaz
+    # 8. Actualización de pantalla</pre></div>
+    <p>Esta separación permite identificar rápidamente qué parte del código debe modificarse cuando se incorpora una nueva característica.</p>
+
+    <h4>8.9.1. Separar el procesamiento de eventos y la actualización</h4>
+    <p>Es importante distinguir entre una acción puntual y una acción continua:</p>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Presionar la tecla ESPACIO para iniciar una partida es una <strong>acción puntual</strong>.</li>
+      <li>Mantener presionada una flecha para mover un personaje es una <strong>acción continua</strong>.</li>
+    </ul>
+    <p>Las acciones puntuales suelen detectarse con <code class="inline">KEYDOWN</code>, mientras que las continuas pueden comprobarse mediante <code class="inline">pygame.key.get_pressed()</code>. Esta distinción ayuda a organizar correctamente los controles.</p>
+    <div class="chip idea"><strong>Idea clave</strong>Un ciclo bien organizado tiene secciones claramente separadas. Si al leer tu código no sabes en qué parte estás, probablemente necesitas ordenarlo mejor.</div>
+  </div>
+
+  <!-- 8.10 -->
+  <h3>8.10. Evitar errores en el ciclo principal</h3>
+  <div class="card">
+    <table>
+      <thead><tr><th>Problema</th><th>Posible causa</th><th>Solución</th></tr></thead>
+      <tbody>
+        <tr><td>La ventana no responde</td><td>No se procesan los eventos.</td><td>Utilizar <code class="inline">pygame.event.get()</code> en cada iteración.</td></tr>
+        <tr><td>El personaje se mueve demasiado rápido</td><td>No se controla la frecuencia del ciclo.</td><td>Utilizar <code class="inline">Clock.tick()</code>.</td></tr>
+        <tr><td>El personaje deja rastros</td><td>No se limpia o redibuja el fondo.</td><td>Dibujar el fondo antes de los elementos.</td></tr>
+        <tr><td>Los cambios no aparecen</td><td>No se actualiza la pantalla.</td><td>Utilizar <code class="inline">pygame.display.flip()</code> o <code class="inline">update()</code>.</td></tr>
+        <tr><td>El personaje se mueve de forma irregular</td><td>La velocidad depende de los FPS.</td><td>Utilizar <code class="inline">dt</code> para calcular el movimiento.</td></tr>
+        <tr><td>El programa no termina correctamente</td><td>No se cambia la condición del ciclo.</td><td>Controlar la variable <code class="inline">ejecutando</code>.</td></tr>
+        <tr><td>El juego consume demasiados recursos</td><td>Se ejecuta el ciclo sin límite.</td><td>Establecer un límite de FPS.</td></tr>
+      </tbody>
+    </table>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Una ventana de Pygame necesita que el programa atienda periódicamente su cola de eventos. Si el ciclo no procesa los eventos, el sistema operativo puede considerar que la ventana no responde.</div>
+    <div class="chip mentalidad"><strong>Mentalidad de programador</strong>Si tu ventana "se congela", revisa primero si estás llamando a <code class="inline">pygame.event.get()</code>. Es el error más común en los primeros videojuegos.</div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO ============ -->
+<section id="laboratorio">
+  <h2 class="section-title">Laboratorio práctico</h2>
+  <p class="muted">Los laboratorios que siguen reproducen visualmente el comportamiento del ciclo principal de Pygame en un navegador. No ejecutan Python: son simulaciones didácticas para que observes y experimentes con los conceptos antes de llevarlos a Thonny.</p>
+
+  <h3>Lab 1 · El ciclo principal mínimo</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> observar las cuatro etapas del ciclo principal ejecutándose una tras otra.</p>
+    <div class="sim">
+      <canvas id="lab1Sim" width="800" height="300" aria-label="Ciclo principal mínimo"></canvas>
+      <div class="sim-controls">
+        <button class="btn btn-primary" onclick="toggleLab1()">▶ Iniciar ciclo</button>
+        <button class="btn btn-ghost" onclick="resetLab1()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="lab1Info"></div>
+    </div>
+  </div>
+
+  <h3>Lab 2 · Eventos, actualización y dibujo integrados</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> integrar las etapas del ciclo en un mini-juego con personaje controlable, objeto coleccionable y marcador de puntuación.</p>
+    <div class="sim">
+      <canvas id="lab2Sim" width="800" height="450" tabindex="0" aria-label="Mini-juego con ciclo principal"></canvas>
+      <div class="sim-controls">
+        <span class="muted">Haz clic sobre el canvas y usa las flechas ← ↑ → ↓ para recoger la moneda</span>
+        <button class="btn btn-ghost" onclick="resetLab2()">↺ Reiniciar</button>
+      </div>
+      <div class="sim-info" id="lab2Info"></div>
+    </div>
+    <div class="chip reto"><strong>Reto rápido</strong>Modifica el código del juego (en tu mente o en Thonny) para que aparezcan tres monedas en lugar de una. ¿Qué variable tendrías que cambiar?</div>
+  </div>
+
+  <h3>Lab 3 · Editor visual del ciclo (HTML/CSS aislado)</h3>
+  <div class="card">
+    <p><strong>Objetivo:</strong> trasladar la idea de ciclo a un entorno web, observando cómo se estructura un bucle visual con animación.</p>
+    <div class="lab-editor">
+      <textarea id="codeEditor" spellcheck="false" aria-label="Editor de código HTML/CSS">
+&lt;style&gt;
+  .caja{width:60px;height:60px;background:#4cc9f0;border-radius:10px;animation:vaiven 2s infinite alternate ease-in-out;margin:20px auto}
+  @keyframes vaiven{from{transform:translateX(0) rotate(0deg)}to{transform:translateX(200px) rotate(180deg)}}
+&lt;/style&gt;
+&lt;div style="background:#1a2342;padding:20px;border-radius:12px"&gt;
+  &lt;div class="caja"&gt;&lt;/div&gt;
+  &lt;p style="color:#e8ecf8;text-align:center;font-family:monospace"&gt;Animación = ciclo principal simplificado&lt;/p&gt;
+&lt;/div&gt;</textarea>
+      <iframe id="codeFrame" title="Vista previa del código" sandbox="allow-scripts"></iframe>
+    </div>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="ejecutarCodigo()">▶ Ejecutar vista previa</button>
+      <button class="btn btn-ghost" onclick="restaurarCodigo()">↺ Restaurar ejemplo</button>
+    </div>
+    <div class="chip ojo"><strong>Ojo con esto</strong>Las animaciones CSS también se ejecutan fotograma a fotograma, como el ciclo principal de Pygame. Cambia la duración de la animación y observa qué pasa.</div>
+  </div>
+</section>
+
+<!-- ============ DESAFÍO ============ -->
+<section id="desafio">
+  <h2 class="section-title">Desafío integrador</h2>
+  <div class="card">
+    <h3>«Mi primer videojuego con ciclo principal»</h3>
+    <p><strong>Problema:</strong> tu colegio te pide crear un videojuego educativo para la feria de ciencias. Debe tener un personaje controlable, un objeto que aparezca en posiciones aleatorias, un marcador de puntuación y un ciclo principal bien organizado. Sin un ciclo bien hecho, el juego no responderá o se comportará de forma extraña.</p>
+    <p><strong>Objetivo:</strong> diseñar e implementar un videojuego en Pygame que integre las cuatro etapas del ciclo principal (eventos, actualización, dibujo, control de FPS), aplicando <code class="inline">pygame.event.get()</code>, <code class="inline">pygame.key.get_pressed()</code>, <code class="inline">pygame.time.Clock()</code>, <code class="inline">pygame.display.flip()</code> y el cálculo de <code class="inline">dt</code>.</p>
+    <p><strong>Producto esperado:</strong> un programa <code class="inline">main.py</code> ejecutable en Thonny que cumpla los requisitos técnicos y una breve presentación oral explicando las decisiones de diseño del ciclo.</p>
+
+    <h4>Requisitos técnicos</h4>
+    <table>
+      <thead><tr><th>Elemento</th><th>Características</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles o dimensiones personalizadas</td></tr>
+        <tr><td>Personaje</td><td>Rectángulo controlable con las flechas</td></tr>
+        <tr><td>Objeto</td><td>Círculo que aparece en posiciones aleatorias</td></tr>
+        <tr><td>Marcador</td><td>Texto dinámico con puntuación</td></tr>
+        <tr><td>Límites</td><td>El personaje permanece dentro de la ventana</td></tr>
+        <tr><td>Ciclo</td><td>Estructura de 8 pasos claramente comentada</td></tr>
+        <tr><td>FPS</td><td>Control de 60 FPS con <code class="inline">Clock.tick(60)</code></td></tr>
+        <tr><td>Movimiento</td><td>Calculado con <code class="inline">dt</code> (independiente de FPS)</td></tr>
+        <tr><td>Eventos</td><td>Procesamiento de <code class="inline">QUIT</code> y <code class="inline">KEYDOWN</code></td></tr>
+        <tr><td>Organización</td><td>Código comentado y separado por etapas</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Instrucciones paso a paso</h4>
+    <ol style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Abre Thonny y crea una carpeta llamada <code class="inline">Mi_Primer_Videojuego</code>.</li>
+      <li>Dentro crea <code class="inline">main.py</code>.</li>
+      <li>Escribe el código base combinando los ejemplos de los apartados 8.3, 8.5, 8.6, 8.7 y 8.8.</li>
+      <li>Personaliza colores, tamaños y velocidades.</li>
+      <li>Añade al menos un objeto coleccionable adicional.</li>
+      <li>Prueba el programa con F5 y corrige errores.</li>
+      <li>Prepara una explicación de 2 minutos sobre tus decisiones de diseño del ciclo.</li>
+    </ol>
+
+    <div class="chip ojo"><strong>Nota importante sobre la fuente</strong>El documento fuente se corta en la página 15 dentro del apartado 8.11: el código completo del proyecto integrador no aparece en el archivo adjunto. El código que sigue es un <strong>complemento de elaboración propia</strong>, claramente etiquetado, construido a partir de los ejemplos visibles del capítulo, para que puedas ejecutarlo en Thonny. No lo atribuyas al documento original.</div>
+
+    <h4>Código complementario (elaboración propia a partir del capítulo)</h4>
+    <div class="code-block"><button class="copy-btn" onclick="copiarCodigo(this)">Copiar</button><pre>import pygame
+import random
+
+pygame.init()
+
+# Configuración de la ventana
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Mi primer videojuego")
+
+# Configuración del reloj
+reloj = pygame.time.Clock()
+
+# Fuentes
+fuente = pygame.font.Font(None, 36)
+
+# Colores
+AZUL = (30, 60, 100)
+VERDE = (50, 230, 100)
+AMARILLO = (255, 220, 50)
+BLANCO = (255, 255, 255)
+
+# Personaje
+x, y = 100, 250
+velocidad = 200
+
+# Objeto coleccionable
+obj_x, obj_y = random.randint(50, 700), random.randint(50, 500)
+puntos = 0
+
+ejecutando = True
+while ejecutando:
+    # 1. Control del tiempo
+    dt = reloj.tick(60) / 1000
+
+    # 2. Procesamiento de eventos
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # 3. Lectura de controles
+    teclas = pygame.key.get_pressed()
+
+    # 4. Actualización de elementos
+    if teclas[pygame.K_RIGHT]: x += velocidad * dt
+    if teclas[pygame.K_LEFT]:  x -= velocidad * dt
+    if teclas[pygame.K_DOWN]:  y += velocidad * dt
+    if teclas[pygame.K_UP]:    y -= velocidad * dt
+
+    x = max(0, min(x, ANCHO - 50))
+    y = max(0, min(y, ALTO - 50))
+
+    # Colisión simple personaje-objeto
+    if (x < obj_x + 30 and x + 50 > obj_x and
+        y < obj_y + 30 and y + 50 > obj_y):
+        puntos += 10
+        obj_x = random.randint(50, 700)
+        obj_y = random.randint(50, 500)
+
+    # 5. Dibujo del fondo
+    ventana.fill(AZUL)
+
+    # 6. Dibujo de personajes y objetos
+    pygame.draw.rect(ventana, VERDE, (round(x), round(y), 50, 50))
+    pygame.draw.circle(ventana, AMARILLO, (obj_x, obj_y), 15)
+
+    # 7. Dibujo de textos e interfaz
+    texto = fuente.render(f"Puntos: {puntos}", True, BLANCO)
+    ventana.blit(texto, (20, 20))
+
+    # 8. Actualización de pantalla
+    pygame.display.flip()
+
+pygame.quit()</pre></div>
+
+    <h4>Evidencias</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>Archivo <code class="inline">main.py</code> funcional.</li>
+      <li>Captura de pantalla del videojuego en ejecución.</li>
+      <li>Breve informe escrito (puede ser en el diario de aprendizaje) con: qué hiciste, qué error encontraste, cómo lo resolviste.</li>
+      <li>Presentación oral de 2 minutos.</li>
+    </ul>
+
+    <h4>Criterios de evaluación</h4>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Peso</th></tr></thead>
+      <tbody>
+        <tr><td>Estructura del ciclo principal (8 pasos)</td><td>20 %</td></tr>
+        <tr><td>Procesamiento de eventos y controles</td><td>20 %</td></tr>
+        <tr><td>Actualización y movimiento con dt</td><td>20 %</td></tr>
+        <tr><td>Dibujo y actualización de pantalla</td><td>20 %</td></tr>
+        <tr><td>Creatividad y presentación</td><td>20 %</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>¿Por qué es importante procesar los eventos antes de actualizar y dibujar?</li>
+      <li>¿Qué error te costó más resolver? ¿Cómo lo encontraste?</li>
+      <li>¿Cómo aplicarías este conocimiento a un problema real de tu comunidad?</li>
+    </ul>
+
+    <h3>Rúbrica de evaluación por competencias</h3>
+    <table class="rubric">
+      <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En proceso</th><th>Inicial</th></tr></thead>
+      <tbody>
+        <tr><td>Comprensión conceptual (20%)</td><td>Explica con precisión el ciclo principal y justifica sus decisiones.</td><td>Explica los conceptos correctamente con ejemplos.</td><td>Identifica conceptos con ayuda del docente.</td><td>Confunde las etapas del ciclo.</td></tr>
+        <tr><td>Aplicación técnica (30%)</td><td>El código funciona sin errores y cumple todos los requisitos.</td><td>Funciona con requisitos principales; pequeños detalles pendientes.</td><td>Funciona parcialmente; requiere apoyo.</td><td>No funciona o faltan requisitos esenciales.</td></tr>
+        <tr><td>Resolución de problemas (20%)</td><td>Identifica y corrige errores de forma autónoma, explicando la causa.</td><td>Corrige errores con pistas mínimas.</td><td>Corrige errores con acompañamiento constante.</td><td>No logra identificar la causa de los errores.</td></tr>
+        <tr><td>Creatividad e innovación (15%)</td><td>Videojuego original, bien diseñado, con elementos propios.</td><td>Videojuego personalizado con algunos elementos creativos.</td><td>Videojuego básico con poca personalización.</td><td>Copia el ejemplo sin modificaciones significativas.</td></tr>
+        <tr><td>Responsabilidad y presentación (15%)</td><td>Entrega completa, puntual, con presentación clara y reflexión honesta.</td><td>Entrega completa y presentación adecuada.</td><td>Entrega incompleta o presentación poco clara.</td><td>No entrega o presentación ausente.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </div>
+</section>
+
+<!-- ============ EVALUACIÓN ============ -->
+<section id="evaluacion">
+  <h2 class="section-title">Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas para demostrar lo aprendido. Cada respuesta correcta suma un punto. No puedes avanzar sin responder y no puedes cambiar tu respuesta después de recibir retroalimentación.</p>
+  <div id="quizContainer"></div>
+  <div id="quizResult" class="quiz-result hidden"></div>
+</section>
+
+<!-- ============ CIERRE ============ -->
+<section id="cierre">
+  <h2 class="section-title">Cierre pedagógico</h2>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>En este capítulo descubriste que todo videojuego en Pygame necesita un <strong>ciclo principal de ejecución</strong> que se repite mientras el juego está activo. Aprendiste que ese ciclo tiene cuatro etapas: procesar eventos, actualizar los datos del juego, dibujar la escena y controlar la velocidad. Practicaste con <code class="inline">pygame.event.get()</code>, <code class="inline">KEYDOWN</code>, <code class="inline">get_pressed()</code>, <code class="inline">pygame.time.Clock()</code>, <code class="inline">tick(60)</code>, <code class="inline">pygame.display.flip()</code> y el cálculo de <code class="inline">dt</code> para movimientos independientes de los FPS. También comprendiste la diferencia entre velocidad y FPS, y la importancia de organizar el código en secciones claras.</p>
+
+    <h3>Principales aprendizajes</h3>
+    <ul style="margin:.5rem 0 .9rem 1.4rem">
+      <li>El ciclo principal es un <code class="inline">while ejecutando</code> que se repite mientras el juego esté activo.</li>
+      <li>Las cuatro etapas son: eventos → actualización → dibujo → control de FPS.</li>
+      <li><code class="inline">pygame.event.get()</code> debe llamarse en cada iteración; sin él, la ventana puede dejar de responder.</li>
+      <li><code class="inline">KEYDOWN</code> sirve para acciones puntuales; <code class="inline">get_pressed()</code> para acciones continuas.</li>
+      <li>Actualizar significa modificar los datos del juego; dibujar significa mostrarlos en pantalla.</li>
+      <li>Dibujar el fondo en cada fotograma evita rastros del personaje.</li>
+      <li><code class="inline">Clock.tick(60)</code> limita el ciclo a 60 FPS; sin límite, el juego corre demasiado rápido.</li>
+      <li><code class="inline">dt = reloj.tick(60) / 1000</code> permite movimientos consistentes entre equipos con distintos FPS.</li>
+      <li>Un ciclo bien organizado tiene secciones claramente separadas y comentadas.</li>
+    </ul>
+
+    <h3>Habilidades desarrolladas</h3>
+    <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), resolución de problemas, depuración de código, comunicación de decisiones técnicas y perseverancia ante el error.</p>
+
+    <h3>Actividad de transferencia</h3>
+    <p>Piensa en un emprendimiento familiar o en un problema de tu comunidad (por ejemplo, la gestión de turnos en una tienda, la organización de un evento escolar o un servicio digital local). ¿Cómo podrías usar el concepto de ciclo principal para modelar ese sistema? Escribe tu idea en el diario.</p>
+
+    <h3>Reflexión final</h3>
+    <div class="chip mentalidad"><strong>Mensaje inspirador</strong>Mientras el ciclo respire, el juego sigue vivo. Cada vuelta del ciclo es una oportunidad para escuchar al jugador, actualizar el mundo y mostrarlo con claridad. Cuando tu ciclo esté bien organizado, tu videojuego se sentirá fluido, responsable y agradable. Sigue creando. El siguiente capítulo te espera.</div>
+  </div>
+
+  <h3>Diario de aprendizaje</h3>
+  <div class="card diary">
+    <p class="muted">Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" placeholder="Escribe aquí..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" placeholder="Escribe aquí..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Escribe aquí..."></textarea>
+    <label for="d4">¿Qué puedo mejorar?</label>
+    <textarea id="d4" placeholder="Escribe aquí..."></textarea>
+    <label for="d5">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d5" placeholder="Escribe aquí..."></textarea>
+    <div class="lab-actions">
+      <button class="btn btn-primary" onclick="guardarDiario()">Guardar reflexiones</button>
+      <button class="btn btn-ghost" onclick="cargarDiario()">Recuperar</button>
+    </div>
+    <div class="save-note" id="diaryNote"></div>
+  </div>
+
+  <div class="teacher-panel">
+    <details class="acc">
+      <summary>Panel docente (complementario)</summary>
+      <div class="acc-body">
+        <h3>Orientaciones metodológicas</h3>
+        <p>Propósito: desarrollar comprensión del ciclo principal de Pygame mediante experimentación guiada. Recomendación: dedicar una sesión a los laboratorios visuales antes de pasar a Thonny; los simuladores ayudan a construir el modelo mental sin la barrera de la sintaxis y de la gestión de eventos.</p>
+        <h3>Planificación estimada</h3>
+        <ul style="margin:.5rem 0 .9rem 1.4rem">
+          <li>Sesión 1: activación, diagnóstico y apartados 8.1–8.3 (ciclo, etapas, eventos).</li>
+          <li>Sesión 2: apartados 8.4–8.5 (teclado, actualización).</li>
+          <li>Sesión 3: apartados 8.6–8.7 (dibujo, FPS).</li>
+          <li>Sesión 4: apartados 8.8–8.9 (velocidad vs. FPS, organización).</li>
+          <li>Sesión 5: apartado 8.10, proyecto integrador, evaluación final y cierre.</li>
+        </ul>
+        <h3>Evaluación</h3>
+        <p>Diagnóstico inicial (formativo), laboratorios (evidencia de proceso), desafío integrador (sumativo con rúbrica), cuestionario final (comprobación de comprensión).</p>
+        <h3>Adaptaciones</h3>
+        <p>Para estudiantes que requieren mayor acompañamiento: ofrecer el código base del proyecto y pedir modificaciones puntuales. Para contextos con conectividad limitada: los simuladores funcionan offline; los labs pueden reemplazarse por trazado manual en papel del ciclo.</p>
+        <h3>Extensiones</h3>
+        <p>Integrar múltiples objetos coleccionables, enemigos con movimiento, temporizador con <code class="inline">get_ticks()</code>, pantallas de inicio y game over con máquina de estados.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="fbrand">Bucle creativo</div>
+  <p>Diseñado por: Edwin Méndez J.</p>
+  <p style="margin-top:.5rem; font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</p>
+</footer>
+
+<script>
+/* ================= PROGRESO ================= */
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+function copiarCodigo(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent = '¡Copiado!';
+    setTimeout(()=>btn.textContent='Copiar', 1500);
+  }).catch(()=>{ btn.textContent='No se pudo copiar'; });
+}
+
+/* ================= DIAGNÓSTICO ================= */
+const diagPreguntas = [
+  { q:'¿Qué es el ciclo principal de ejecución de un videojuego?', ops:['Una función que se ejecuta una sola vez','Un conjunto de instrucciones que se repite mientras el juego está activo','Un archivo de configuración','Un tipo de imagen'], ok:1 },
+  { q:'¿Qué método de Pygame obtiene los eventos pendientes?', ops:['pygame.event.get()','pygame.display.flip()','pygame.time.Clock()','pygame.draw.rect()'], ok:0 },
+  { q:'¿Qué evento se produce cuando el usuario cierra la ventana?', ops:['pygame.KEYDOWN','pygame.KEYUP','pygame.QUIT','pygame.MOUSEBUTTONDOWN'], ok:2 },
+  { q:'¿Qué método permite detectar si una tecla permanece presionada para movimientos continuos?', ops:['pygame.event.get()','pygame.key.get_pressed()','pygame.display.flip()','pygame.time.get_ticks()'], ok:1 },
+  { q:'¿Qué instrucción limita el ciclo a aproximadamente 60 fotogramas por segundo?', ops:['reloj.tick(60)','pygame.display.flip()','ventana.fill((0,0,0))','pygame.quit()'], ok:0 }
+];
+const diagState = { respuestas: new Array(diagPreguntas.length).fill(null) };
+
+function renderDiagnostico(){
+  const cont = document.getElementById('diagnosticoQuiz');
+  cont.innerHTML = '';
+  diagPreguntas.forEach((p, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `<div class="quiz-q">${i+1}. ${p.q}</div><div class="quiz-options"></div>`;
+    const ops = card.querySelector('.quiz-options');
+    p.ops.forEach((op, j)=>{
+      const b = document.createElement('button');
+      b.className = 'quiz-option';
+      b.textContent = op;
+      b.onclick = ()=>{
+        if(diagState.respuestas[i] !== null) return;
+        diagState.respuestas[i] = j;
+        const correcta = j === p.ok;
+        b.classList.add(correcta ? 'correct' : 'incorrect');
+        if(!correcta) ops.children[p.ok].classList.add('correct');
+        [...ops.children].forEach(x=>x.disabled = true);
+        checkDiagComplete();
+      };
+      ops.appendChild(b);
+    });
+    cont.appendChild(card);
+  });
+}
+function checkDiagComplete(){
+  if(diagState.respuestas.every(r=>r !== null)){
+    const aciertos = diagState.respuestas.filter((r,i)=>r === diagPreguntas[i].ok).length;
+    const res = document.getElementById('diagnosticoResult');
+    res.classList.remove('hidden');
+    let msg = '';
+    if(aciertos >= 4) msg = '¡Excelente punto de partida! Ya manejas varias ideas del tema.';
+    else if(aciertos >= 2) msg = 'Buen comienzo. Tienes algunas ideas claras y otras por descubrir.';
+    else msg = 'Estás en el lugar correcto para aprender. Empecemos juntos.';
+    res.innerHTML = `<div class="score">${aciertos}/5</div><p>${msg}</p><p class="muted">Este resultado no tiene calificación. Solo nos ayuda a saber desde dónde partimos.</p>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+renderDiagnostico();
+
+/* ================= HELPERS ================= */
+function fondoBase(ctx, w, h){
+  ctx.fillStyle = '#111a33';
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = 'rgba(76,201,240,.12)';
+  for(let i=0;i<=w;i+=50){ ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,h); ctx.stroke(); }
+  for(let j=0;j<=h;j+=50){ ctx.beginPath(); ctx.moveTo(0,j); ctx.lineTo(w,j); ctx.stroke(); }
+}
+
+/* ================= SIM ETAPAS ================= */
+const stagesSim = document.getElementById('stagesSim');
+const stagesCtx = stagesSim.getContext('2d');
+let stagesActivo = false, stagesPaso = 0, stagesAnim = null, stagesInterval = 400;
+function dibujarStages(){
+  fondoBase(stagesCtx, 800, 400);
+  const etapas = [
+    {n:'1. EVENTOS', d:'pygame.event.get()', x:400, y:70, c:'#4cc9f0'},
+    {n:'2. ACTUALIZAR', d:'x += v * dt', x:620, y:200, c:'#7b61ff'},
+    {n:'3. DIBUJAR', d:'fill · blit · flip', x:400, y:330, c:'#f72585'},
+    {n:'4. FPS', d:'clock.tick(60)', x:180, y:200, c:'#f7b731'}
+  ];
+  etapas.forEach((e, i)=>{
+    stagesCtx.fillStyle = i === stagesPaso ? e.c : '#1a2342';
+    stagesCtx.strokeStyle = e.c;
+    stagesCtx.lineWidth = i === stagesPaso ? 4 : 2;
+    roundedRect(stagesCtx, e.x - 90, e.y - 32, 180, 64, 12);
+    stagesCtx.fill(); stagesCtx.stroke();
+    stagesCtx.fillStyle = i === stagesPaso ? '#0a0f1e' : e.c;
+    stagesCtx.font = 'bold 14px monospace';
+    stagesCtx.textAlign = 'center';
+    stagesCtx.fillText(e.n, e.x, e.y - 8);
+    stagesCtx.font = '12px monospace';
+    stagesCtx.fillStyle = i === stagesPaso ? '#0a0f1e' : '#9aa7cc';
+    stagesCtx.fillText(e.d, e.x, e.y + 14);
+  });
+  // centro
+  stagesCtx.fillStyle = '#e8ecf8';
+  stagesCtx.font = 'bold 16px monospace';
+  stagesCtx.textAlign = 'center';
+  stagesCtx.fillText('while ejecutando:', 400, 200);
+  document.getElementById('stagesInfo').textContent =
+    `Etapa activa: ${['Eventos','Actualización','Dibujo','FPS'][stagesPaso]}`;
+}
+function roundedRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+function toggleStages(){
+  stagesActivo = !stagesActivo;
+  const btn = document.getElementById('btnPlayStages');
+  btn.textContent = stagesActivo ? '⏸ Pausar' : '▶ Reproducir ciclo';
+  if(stagesActivo) bucleStages();
+  else if(stagesAnim) cancelAnimationFrame(stagesAnim);
+}
+function bucleStages(){
+  if(!stagesActivo) return;
+  stagesPaso = (stagesPaso + 1) % 4;
+  dibujarStages();
+  stagesAnim = setTimeout(bucleStages, stagesInterval);
+}
+function resetStages(){
+  stagesActivo = false;
+  stagesPaso = 0;
+  if(stagesAnim) clearTimeout(stagesAnim);
+  document.getElementById('btnPlayStages').textContent = '▶ Reproducir ciclo';
+  dibujarStages();
+}
+function ajustarVelocidadStages(){
+  const v = +document.getElementById('stagesSpeed').value;
+  stagesInterval = Math.round(1000 / v);
+}
+dibujarStages();
+
+/* ================= SIM EVENTOS ================= */
+const eventSim = document.getElementById('eventSim');
+const eventCtx = eventSim.getContext('2d');
+let colaEventos = [];
+let mensajeEvento = 'Cola vacía';
+function dibujarEventSim(){
+  fondoBase(eventCtx, 800, 300);
+  eventCtx.fillStyle = '#e8ecf8'; eventCtx.font = 'bold 18px monospace';
+  eventCtx.textAlign = 'left';
+  eventCtx.fillText('Cola de eventos:', 30, 40);
+  // cajas
+  colaEventos.forEach((e, i)=>{
+    const x = 30 + i * 180;
+    const y = 70;
+    eventCtx.fillStyle = '#1a2342';
+    eventCtx.strokeStyle = e === 'QUIT' ? '#f72585' : '#4cc9f0';
+    eventCtx.lineWidth = 2;
+    roundedRect(eventCtx, x, y, 160, 50, 10);
+    eventCtx.fill(); eventCtx.stroke();
+    eventCtx.fillStyle = e === 'QUIT' ? '#f72585' : '#4cc9f0';
+    eventCtx.font = 'bold 14px monospace';
+    eventCtx.textAlign = 'center';
+    eventCtx.fillText(e, x + 80, y + 30);
+  });
+  // mensaje procesado
+  eventCtx.fillStyle = '#2ecc71'; eventCtx.font = 'bold 16px monospace';
+  eventCtx.textAlign = 'left';
+  eventCtx.fillText('Resultado: ' + mensajeEvento, 30, 200);
+  eventCtx.fillStyle = '#9aa7cc'; eventCtx.font = '13px monospace';
+  eventCtx.fillText('Cada evento se procesa en orden con pygame.event.get()', 30, 230);
+  document.getElementById('eventSimInfo').textContent = `Cola: ${colaEventos.length} evento(s)`;
+}
+function evento(tipo){
+  colaEventos.push(tipo);
+  dibujarEventSim();
+}
+function procesarEventos(){
+  if(colaEventos.length === 0){
+    mensajeEvento = 'No hay eventos pendientes';
+  } else {
+    const e = colaEventos.shift();
+    if(e === 'QUIT') mensajeEvento = 'Se detectó QUIT → ejecutando = False';
+    else if(e === 'KEYDOWN') mensajeEvento = 'Se detectó KEYDOWN → se procesó tecla';
+    else if(e === 'KEYUP') mensajeEvento = 'Se detectó KEYUP → se soltó tecla';
+    else if(e === 'MOUSEBUTTONDOWN') mensajeEvento = 'Se detectó clic del ratón';
+  }
+  dibujarEventSim();
+}
+dibujarEventSim();
+
+/* ================= SIM TECLADO ================= */
+const keySim = document.getElementById('keySim');
+const keyCtx = keySim.getContext('2d');
+let mensajeKey = 'Presiona una tecla';
+function dibujarKeySim(){
+  fondoBase(keyCtx, 800, 300);
+  keyCtx.fillStyle = '#e8ecf8';
+  keyCtx.font = 'bold 32px monospace';
+  keyCtx.textAlign = 'center';
+  keyCtx.fillText(mensajeKey, 400, 150);
+  keyCtx.font = '14px monospace';
+  keyCtx.fillStyle = '#9aa7cc';
+  keyCtx.fillText('ESPACIO → "Presionaste ESPACIO" · ENTER → "Presionaste ENTER" · ESC → salir', 400, 220);
+  document.getElementById('keySimInfo').textContent = 'Mensaje: "' + mensajeKey + '"';
+}
+keySim.addEventListener('keydown', e=>{
+  if(e.key === ' '){ e.preventDefault(); mensajeKey = 'Presionaste ESPACIO'; }
+  else if(e.key === 'Enter'){ mensajeKey = 'Presionaste ENTER'; }
+  else if(e.key === 'Escape'){ mensajeKey = 'Presionaste ESC (se cerraría)'; }
+  else { mensajeKey = 'Presionaste ' + e.key.toUpperCase(); }
+  dibujarKeySim();
+});
+keySim.addEventListener('click', ()=>keySim.focus());
+dibujarKeySim();
+
+/* ================= SIM MOVIMIENTO ================= */
+const moveSim = document.getElementById('moveSim');
+const moveCtx = moveSim.getContext('2d');
+let movePos = {x:100, y:250, w:50, h:50};
+const moveVel = 10;
+function dibujarMoveSim(){
+  fondoBase(moveCtx, 800, 400);
+  moveCtx.fillStyle = '#32e664';
+  moveCtx.fillRect(movePos.x, movePos.y, movePos.w, movePos.h);
+  moveCtx.strokeStyle = '#fff'; moveCtx.lineWidth = 2;
+  moveCtx.strokeRect(movePos.x, movePos.y, movePos.w, movePos.h);
+  document.getElementById('moveSimInfo').textContent = `x = ${movePos.x} · y = ${movePos.y}`;
+}
+function moverDir(dir){
+  if(dir === 'left') movePos.x -= moveVel;
+  if(dir === 'right') movePos.x += moveVel;
+  if(dir === 'up') movePos.y -= moveVel;
+  if(dir === 'down') movePos.y += moveVel;
+  // límites como en el ejemplo 3
+  movePos.x = Math.max(0, Math.min(movePos.x, 750));
+  movePos.y = Math.max(0, Math.min(movePos.y, 350));
+  dibujarMoveSim();
+}
+moveSim.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); moverDir('left'); }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); moverDir('right'); }
+  if(e.key === 'ArrowUp'){ e.preventDefault(); moverDir('up'); }
+  if(e.key === 'ArrowDown'){ e.preventDefault(); moverDir('down'); }
+});
+moveSim.addEventListener('click', ()=>moveSim.focus());
+function resetMoveSim(){ movePos = {x:100,y:250,w:50,h:50}; dibujarMoveSim(); }
+dibujarMoveSim();
+
+/* ================= SIM RENDER ================= */
+const renderSim = document.getElementById('renderSim');
+const renderCtx = renderSim.getContext('2d');
+let renderPos = 100, renderAnim = null;
+function dibujarRenderSim(){
+  const usarFondo = document.getElementById('rdFondo').checked;
+  const usarFlip = document.getElementById('rdFlip').checked;
+  if(usarFondo){
+    fondoBase(renderCtx, 800, 400);
+  }
+  if(usarFlip){
+    // personaje
+    renderCtx.fillStyle = '#32e664';
+    renderCtx.fillRect(renderPos, 200, 50, 50);
+    renderCtx.strokeStyle = '#fff'; renderCtx.lineWidth = 2;
+    renderCtx.strokeRect(renderPos, 200, 50, 50);
+  }
+  document.getElementById('renderSimInfo').textContent =
+    `fondo=${usarFondo?'sí':'no'} · flip=${usarFlip?'sí':'no'} · posición=${renderPos}`;
+}
+function simularMovimientoRender(){
+  if(renderAnim) cancelAnimationFrame(renderAnim);
+  const usarFlip = document.getElementById('rdFlip').checked;
+  let paso = 0;
+  function frame(){
+    if(renderPos < 600) renderPos += 10;
+    if(paso === 0) dibujarRenderSim();
+    else if(usarFlip) dibujarRenderSim();
+    paso++;
+    if(renderPos < 600) renderAnim = requestAnimationFrame(frame);
+  }
+  frame();
+}
+function resetRenderSim(){ renderPos = 100; dibujarRenderSim(); }
+dibujarRenderSim();
+
+/* ================= SIM FPS ================= */
+const fpsSim = document.getElementById('fpsSim');
+const fpsCtx = fpsSim.getContext('2d');
+let fpsAnimando = false, fpsAnim = null, fpsPos = 0, fpsLastTime = 0;
+function dibujarFpsSim(){
+  const target = +document.getElementById('fpsTarget').value;
+  fondoBase(fpsCtx, 800, 300);
+  // barra
+  fpsCtx.fillStyle = '#1a2342';
+  fpsCtx.fillRect(40, 120, 720, 60);
+  fpsCtx.strokeStyle = '#4cc9f0'; fpsCtx.lineWidth = 2;
+  fpsCtx.strokeRect(40, 120, 720, 60);
+  // círculo en movimiento
+  fpsCtx.fillStyle = '#ffdc00';
+  fpsCtx.beginPath(); fpsCtx.arc(40 + (fpsPos % 720), 150, 20, 0, Math.PI*2); fpsCtx.fill();
+  // etiqueta
+  fpsCtx.fillStyle = '#e8ecf8'; fpsCtx.font = 'bold 24px monospace'; fpsCtx.textAlign = 'center';
+  fpsCtx.fillText(`FPS objetivo: ${target}`, 400, 50);
+  fpsCtx.font = '14px monospace'; fpsCtx.fillStyle = '#9aa7cc';
+  fpsCtx.fillText('A mayor FPS, mayor fluidez visual y menor consumo de recursos por fotograma', 400, 240);
+  document.getElementById('fpsSimInfo').textContent =
+    `target=${target} FPS · ${target >= 60 ? 'fluidez alta' : target >= 30 ? 'fluidez aceptable' : 'fluidez baja'}`;
+}
+function toggleFpsSim(){
+  fpsAnimando = !fpsAnimando;
+  if(fpsAnimando){
+    fpsLastTime = performance.now();
+    animarFps();
+  } else if(fpsAnim) cancelAnimationFrame(fpsAnim);
+}
+function animarFps(){
+  if(!fpsAnimando) return;
+  const target = +document.getElementById('fpsTarget').value;
+  const now = performance.now();
+  const delta = now - fpsLastTime;
+  if(delta >= 1000/target){
+    fpsPos += 8;
+    fpsLastTime = now;
+    dibujarFpsSim();
+  }
+  fpsAnim = requestAnimationFrame(animarFps);
+}
+dibujarFpsSim();
+
+/* ================= SIM DT ================= */
+const dtSim = document.getElementById('dtSim');
+const dtCtx = dtSim.getContext('2d');
+let dtPos = 100, dtLast = 0, dtAnim = null, dtAnimando = false;
+const dtVel = 200; // px por segundo
+function dibujarDtSim(){
+  const fps = +document.getElementById('dtFps').value;
+  const usarDt = document.getElementById('dtUse').checked;
+  fondoBase(dtCtx, 800, 350);
+  // personaje
+  dtCtx.fillStyle = '#32e664';
+  dtCtx.fillRect(dtPos, 150, 50, 50);
+  dtCtx.strokeStyle = '#fff'; dtCtx.lineWidth = 2;
+  dtCtx.strokeRect(dtPos, 150, 50, 50);
+  // marcas
+  dtCtx.fillStyle = '#e8ecf8'; dtCtx.font = 'bold 16px monospace'; dtCtx.textAlign = 'left';
+  dtCtx.fillText(`FPS simulados: ${fps}`, 30, 40);
+  dtCtx.font = '14px monospace'; dtCtx.fillStyle = '#9aa7cc';
+  dtCtx.fillText(usarDt ? 'Con dt: se mueve a 200 px/s independientemente de los FPS' : 'Sin dt: se mueve a 10 px por fotograma (depende de los FPS)', 30, 70);
+  document.getElementById('dtSimInfo').textContent =
+    `fps=${fps} · modo=${usarDt?'dt':'fotograma'} · posición=${Math.round(dtPos)}`;
+}
+function moverDtSim(){
+  const fps = +document.getElementById('dtFps').value;
+  const usarDt = document.getElementById('dtUse').checked;
+  if(dtAnimando) return;
+  dtAnimando = true;
+  dtLast = performance.now();
+  let elapsed = 0;
+  function frame(now){
+    const delta = (now - dtLast) / 1000;
+    dtLast = now;
+    elapsed += delta;
+    if(usarDt){
+      dtPos += dtVel * delta;
+    } else {
+      // 10 px por fotograma, con fps simulados
+      dtPos += 10 * (delta * fps);
+    }
+    if(dtPos > 740) dtPos = 100;
+    dibujarDtSim();
+    if(elapsed < 1){
+      dtAnim = requestAnimationFrame(frame);
+    } else {
+      dtAnimando = false;
+    }
+  }
+  dtAnim = requestAnimationFrame(frame);
+}
+function resetDtSim(){ dtPos = 100; dtAnimando = false; if(dtAnim) cancelAnimationFrame(dtAnim); dibujarDtSim(); }
+dibujarDtSim();
+
+/* ================= LAB 1 ================= */
+const lab1Sim = document.getElementById('lab1Sim');
+const lab1Ctx = lab1Sim.getContext('2d');
+let lab1Activo = false, lab1Paso = 0, lab1Timer = null;
+function dibujarLab1(){
+  fondoBase(lab1Ctx, 800, 300);
+  const pasos = ['Eventos', 'Actualizar', 'Dibujar', 'FPS'];
+  const colores = ['#4cc9f0', '#7b61ff', '#f72585', '#f7b731'];
+  pasos.forEach((p, i)=>{
+    const x = 100 + i * 170;
+    lab1Ctx.fillStyle = i === lab1Paso ? colores[i] : '#1a2342';
+    lab1Ctx.strokeStyle = colores[i];
+    lab1Ctx.lineWidth = 2;
+    roundedRect(lab1Ctx, x - 60, 120, 120, 60, 10);
+    lab1Ctx.fill(); lab1Ctx.stroke();
+    lab1Ctx.fillStyle = i === lab1Paso ? '#0a0f1e' : colores[i];
+    lab1Ctx.font = 'bold 14px monospace';
+    lab1Ctx.textAlign = 'center';
+    lab1Ctx.fillText(p, x, 155);
+  });
+  document.getElementById('lab1Info').textContent =
+    lab1Activo ? `Ejecutando etapa: ${pasos[lab1Paso]}` : 'Detenido';
+}
+function toggleLab1(){
+  lab1Activo = !lab1Activo;
+  if(lab1Activo){
+    lab1Paso = 0;
+    lab1Timer = setInterval(()=>{
+      lab1Paso = (lab1Paso + 1) % 4;
+      dibujarLab1();
+    }, 500);
+  } else {
+    if(lab1Timer) clearInterval(lab1Timer);
+    dibujarLab1();
+  }
+}
+function resetLab1(){
+  lab1Activo = false;
+  if(lab1Timer) clearInterval(lab1Timer);
+  lab1Paso = 0;
+  dibujarLab1();
+}
+dibujarLab1();
+
+/* ================= LAB 2 ================= */
+const lab2Sim = document.getElementById('lab2Sim');
+const lab2Ctx = lab2Sim.getContext('2d');
+let lab2Pos = {x:100, y:200, w:50, h:50};
+let lab2Moneda = {x:400, y:200, r:20};
+let lab2Puntos = 0;
+function dibujarLab2(){
+  fondoBase(lab2Ctx, 800, 450);
+  // personaje
+  lab2Ctx.fillStyle = '#32e664';
+  lab2Ctx.fillRect(lab2Pos.x, lab2Pos.y, lab2Pos.w, lab2Pos.h);
+  lab2Ctx.strokeStyle = '#fff'; lab2Ctx.lineWidth = 2;
+  lab2Ctx.strokeRect(lab2Pos.x, lab2Pos.y, lab2Pos.w, lab2Pos.h);
+  // moneda
+  lab2Ctx.fillStyle = '#ffdc00';
+  lab2Ctx.beginPath(); lab2Ctx.arc(lab2Moneda.x, lab2Moneda.y, lab2Moneda.r, 0, Math.PI*2); lab2Ctx.fill();
+  lab2Ctx.strokeStyle = '#fff'; lab2Ctx.stroke();
+  // marcador
+  lab2Ctx.fillStyle = '#e8ecf8'; lab2Ctx.font = 'bold 22px monospace'; lab2Ctx.textAlign = 'left';
+  lab2Ctx.fillText(`Puntos: ${lab2Puntos}`, 20, 35);
+  document.getElementById('lab2Info').textContent =
+    `x=${lab2Pos.x} · y=${lab2Pos.y} · puntos=${lab2Puntos}`;
+}
+function moverLab2(dir){
+  const v = 10;
+  if(dir === 'left') lab2Pos.x -= v;
+  if(dir === 'right') lab2Pos.x += v;
+  if(dir === 'up') lab2Pos.y -= v;
+  if(dir === 'down') lab2Pos.y += v;
+  // límites
+  lab2Pos.x = Math.max(0, Math.min(lab2Pos.x, 800 - lab2Pos.w));
+  lab2Pos.y = Math.max(0, Math.min(lab2Pos.y, 450 - lab2Pos.h));
+  // colisión simple
+  const dx = lab2Pos.x + lab2Pos.w/2 - lab2Moneda.x;
+  const dy = lab2Pos.y + lab2Pos.h/2 - lab2Moneda.y;
+  if(Math.sqrt(dx*dx + dy*dy) < lab2Moneda.r + 25){
+    lab2Puntos += 10;
+    lab2Moneda.x = 100 + Math.random() * 600;
+    lab2Moneda.y = 100 + Math.random() * 300;
+  }
+  dibujarLab2();
+}
+lab2Sim.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); moverLab2('left'); }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); moverLab2('right'); }
+  if(e.key === 'ArrowUp'){ e.preventDefault(); moverLab2('up'); }
+  if(e.key === 'ArrowDown'){ e.preventDefault(); moverLab2('down'); }
+});
+lab2Sim.addEventListener('click', ()=>lab2Sim.focus());
+function resetLab2(){
+  lab2Pos = {x:100, y:200, w:50, h:50};
+  lab2Moneda = {x:400, y:200, r:20};
+  lab2Puntos = 0;
+  dibujarLab2();
+}
+dibujarLab2();
+
+/* ================= EDITOR ================= */
+const codeEditor = document.getElementById('codeEditor');
+const codeFrame = document.getElementById('codeFrame');
+const codigoEjemplo = codeEditor.value;
+function ejecutarCodigo(){
+  const html = `<!DOCTYPE html><html><head><style>body{margin:0;padding:10px;background:#0a0f1e;display:flex;justify-content:center;align-items:center;min-height:260px}</style></head><body>${codeEditor.value}</body></html>`;
+  codeFrame.srcdoc = html;
+}
+function restaurarCodigo(){ codeEditor.value = codigoEjemplo; ejecutarCodigo(); }
+ejecutarCodigo();
+
+/* ================= QUIZ FINAL ================= */
+const quizPreguntas = [
+  {
+    q:'¿Cuál es la estructura básica del ciclo principal en Pygame?',
+    ops:['if ejecutando: ...','while ejecutando: ...','def ejecutando(): ...','for ejecutando in range(): ...'],
+    ok:1,
+    expl:'El ciclo principal se implementa con un while que se repite mientras la variable ejecutando sea True.'
+  },
+  {
+    q:'¿Qué instrucción se utiliza para procesar los eventos pendientes en cada iteración del ciclo?',
+    ops:['pygame.display.flip()','pygame.event.get()','pygame.time.Clock()','pygame.draw.rect()'],
+    ok:1,
+    expl:'pygame.event.get() obtiene la cola de eventos pendientes (QUIT, KEYDOWN, KEYUP, clic, etc.) para que el programa pueda responder.'
+  },
+  {
+    q:'Quieres mover un personaje de forma continua mientras el jugador mantiene presionada la flecha derecha. ¿Qué usas?',
+    ops:['evento.type == pygame.KEYDOWN y evento.key == pygame.K_RIGHT','pygame.key.get_pressed() y teclas[pygame.K_RIGHT]','pygame.mouse.get_pos()','pygame.event.get()'],
+    ok:1,
+    expl:'get_pressed() devuelve el estado actual de todas las teclas. Se usa para acciones continuas (mantener presionada), mientras KEYDOWN se usa para acciones puntuales.'
+  },
+  {
+    q:'Tu personaje se mueve demasiado rápido y de forma irregular entre diferentes equipos. ¿Qué solución aplicas?',
+    ops:['Usar reloj.tick(60) y calcular el movimiento con dt = reloj.tick(60)/1000','Dibujar el fondo con ventana.fill()','Llamar a pygame.quit() antes del ciclo','Cambiar el tamaño de la ventana'],
+    ok:0,
+    expl:'dt convierte el tiempo real transcurrido en segundos. Multiplicar la velocidad por dt produce un movimiento consistente independientemente de los FPS.'
+  },
+  {
+    q:'El personaje deja rastros de su posición anterior en pantalla. ¿Cuál es la causa más probable?',
+    ops:['No se procesa pygame.event.get()','No se vuelve a dibujar el fondo en cada fotograma','No se usa pygame.time.Clock()','No se llama a pygame.quit()'],
+    ok:1,
+    expl:'Si no se dibuja el fondo en cada fotograma, los elementos del fotograma anterior permanecen visibles. La solución es ventana.fill() o blit(fondo, (0,0)) al inicio de cada iteración.'
+  }
+];
+let quizIndex = 0, quizScore = 0, quizRespondida = false;
+
+function renderQuiz(){
+  const cont = document.getElementById('quizContainer');
+  const res = document.getElementById('quizResult');
+  if(quizIndex >= quizPreguntas.length){
+    cont.innerHTML = '';
+    res.classList.remove('hidden');
+    const pct = Math.round((quizScore/quizPreguntas.length)*100);
+    let msg = '';
+    if(pct === 100) msg = '¡Dominio total! Estás listo para construir tu propio videojuego con ciclo principal.';
+    else if(pct >= 80) msg = '¡Muy bien! Solo te falta pulir algún detalle.';
+    else if(pct >= 60) msg = 'Buen trabajo. Revisa los conceptos que fallaron y vuelve a intentarlo.';
+    else msg = 'Cada intento te acerca al dominio. Repasa los laboratorios y vuelve a jugar.';
+    res.innerHTML = `<div class="score">${quizScore}/${quizPreguntas.length}</div><p>${msg}</p><p class="muted">Puntaje: ${pct}%</p><button class="btn btn-primary" onclick="reiniciarQuiz()">↺ Reiniciar cuestionario</button>`;
+    res.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  res.classList.add('hidden');
+  const p = quizPreguntas[quizIndex];
+  quizRespondida = false;
+  cont.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-progress">Pregunta ${quizIndex+1} de ${quizPreguntas.length} · Puntaje: ${quizScore}</div>
+      <div class="quiz-q">${p.q}</div>
+      <div class="quiz-options" id="qOps"></div>
+      <div class="quiz-feedback" id="qFeedback"></div>
+      <div style="margin-top:1rem"><button class="btn btn-primary hidden" id="qNext">Siguiente →</button></div>
+    </div>`;
+  const ops = document.getElementById('qOps');
+  p.ops.forEach((op, j)=>{
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = op;
+    b.onclick = ()=>{
+      if(quizRespondida) return;
+      quizRespondida = true;
+      const correcta = j === p.ok;
+      b.classList.add(correcta ? 'correct' : 'incorrect');
+      if(!correcta) ops.children[p.ok].classList.add('correct');
+      [...ops.children].forEach(x=>x.disabled = true);
+      if(correcta) quizScore++;
+      const fb = document.getElementById('qFeedback');
+      fb.className = 'quiz-feedback show ' + (correcta ? 'ok' : 'no');
+      fb.innerHTML = `<strong>${correcta ? '¡Correcto!' : 'Respuesta incorrecta.'}</strong> ${p.expl}`;
+      const next = document.getElementById('qNext');
+      next.classList.remove('hidden');
+      next.textContent = quizIndex === quizPreguntas.length - 1 ? 'Ver resultado →' : 'Siguiente →';
+      next.onclick = ()=>{ quizIndex++; renderQuiz(); };
+    };
+    ops.appendChild(b);
+  });
+}
+function reiniciarQuiz(){ quizIndex = 0; quizScore = 0; renderQuiz(); }
+renderQuiz();
+
+/* ================= DIARIO ================= */
+function guardarDiario(){
+  const data = {};
+  ['d1','d2','d3','d4','d5'].forEach(id=>{ data[id] = document.getElementById(id).value; });
+  try{
+    localStorage.setItem('bucleDiario8', JSON.stringify(data));
+    document.getElementById('diaryNote').textContent = 'Reflexiones guardadas en este navegador.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+}
+function cargarDiario(){
+  try{
+    const raw = localStorage.getItem('bucleDiario8');
+    if(!raw){ document.getElementById('diaryNote').textContent = 'No hay reflexiones guardadas.'; return; }
+    const data = JSON.parse(raw);
+    ['d1','d2','d3','d4','d5'].forEach(id=>{ if(data[id]) document.getElementById(id).value = data[id]; });
+    document.getElementById('diaryNote').textContent = 'Reflexiones recuperadas.';
+  }catch(e){
+    document.getElementById('diaryNote').textContent = 'No se pudo recuperar.';
+  }
+}
+cargarDiario();
+
+/* ================= NAV MÓVIL ================= */
+document.querySelectorAll('nav.main a').forEach(a=>{
+  a.addEventListener('click', ()=>{ document.getElementById('navMain').classList.remove('open'); });
+});
+</script>
+</body>
+</html>
