@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — Preparación y publicación de videojuegos (Pygame)</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --surface:#121f38; --surface2:#172a4a;
+    --ink:#e8f0ff; --muted:#a9b8d6; --accent:#38d9c9; --accent2:#7c6cff;
+    --accent3:#ffb454; --ok:#35d07f; --bad:#ff6b6b; --line:rgba(255,255,255,.10);
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(11,18,32,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid transparent}
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow)}
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff}
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .lab-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  .tree{font-family:var(--mono);font-size:.84rem;line-height:1.6;color:#d7e6ff;background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;white-space:pre}
+  .tree .f{color:#9be28f}.tree .d{color:#ffd479}.tree .c{color:#7fa7ff;font-style:italic}
+  .checklist{list-style:none;padding:0;margin:.4em 0}
+  .checklist li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .checklist input{margin-top:5px}
+  .checklist label{flex:1;font-size:.92rem}
+  .status{padding:12px 14px;border-radius:12px;margin-top:10px;font-size:.92rem}
+  .status.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .status.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .node{background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.4);border-radius:10px;padding:6px 12px;font-size:.85rem}
+  .flow .arrow{color:var(--muted)}
+  .kbd{font-family:var(--mono);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.8rem}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#diario">Diario</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 40 · Pygame · Bachillerato</div>
+      <h1>Preparación y publicación de videojuegos</h1>
+      <p class="lead">
+        Tu juego ya funciona en Thonny. Ahora falta lo más importante: que <strong>otra persona</strong> pueda
+        ejecutarlo sin tener Python instalado. Hoy aprenderás a organizar archivos, resolver rutas, crear un
+        ejecutable con PyInstaller, probar fuera del entorno y distribuir tu juego con instrucciones y licencias.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración de un paquete de distribución con ejecutable, recursos y documentos">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- package box -->
+        <rect x="40" y="70" width="200" height="150" rx="14" fill="#0b1220" stroke="#38d9c9" stroke-width="2"/>
+        <text x="60" y="100" fill="#9be28f" font-family="monospace" font-size="13">RecolectorEspacial.exe</text>
+        <text x="60" y="124" fill="#ffd479" font-family="monospace" font-size="12">recursos/</text>
+        <text x="60" y="146" fill="#a9b8d6" font-family="monospace" font-size="12">LEEME.txt</text>
+        <text x="60" y="168" fill="#a9b8d6" font-family="monospace" font-size="12">LICENSE.txt</text>
+        <text x="60" y="196" fill="#7fa7ff" font-family="monospace" font-size="11">v1.0</text>
+        <!-- arrow to zip -->
+        <path d="M250 145 L285 145" stroke="#7c6cff" stroke-width="3" marker-end="url(#arr)"/>
+        <defs>
+          <marker id="arr" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#7c6cff"/>
+          </marker>
+        </defs>
+        <!-- zip -->
+        <rect x="295" y="105" width="90" height="80" rx="10" fill="#7c6cff"/>
+        <text x="305" y="130" fill="#fff" font-family="monospace" font-size="12">.zip</text>
+        <text x="305" y="150" fill="#e8f0ff" font-family="monospace" font-size="10">distribuible</text>
+        <text x="305" y="170" fill="#e8f0ff" font-family="monospace" font-size="10">listo para</text>
+        <text x="305" y="184" fill="#e8f0ff" font-family="monospace" font-size="10">compartir</text>
+        <!-- player -->
+        <circle cx="90" cy="250" r="10" fill="#f0be8c"/>
+        <rect x="80" y="260" width="20" height="24" rx="4" fill="#2864dc"/>
+        <text x="110" y="272" fill="#a9b8d6" font-family="monospace" font-size="11">jugador sin Python</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Preparar y publicar un videojuego desarrollado con Pygame, organizando archivos y recursos, construyendo rutas portables con <code>os.path</code> y <code>sys._MEIPASS</code>, creando un ejecutable con PyInstaller (incluyendo recursos externos), probando el resultado fuera de Thonny y en otra ubicación, elaborando instrucciones y créditos claros, y reconociendo las licencias y derechos de autor, con el fin de transformar un proyecto de programación en un producto distribuible y estable, aplicando pensamiento computacional, responsabilidad y ética digital.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Publica un videojuego en Pygame</strong> demostrando comprensión de las etapas de preparación y distribución; aplicando habilidades técnicas para organizar carpetas, resolver rutas de recursos, crear un ejecutable con PyInstaller y probarlo; resolviendo problemas de rutas, recursos faltantes y compatibilidad; y actuando con responsabilidad y ética digital al documentar instrucciones, respetar licencias y reconocer créditos.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">Desarrollo vs publicación, rutas relativas, PyInstaller, licencias, distribución.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted"><code>os.path</code>, <code>sys._MEIPASS</code>, <code>--onefile</code>, <code>--add-data</code>, <code>--icon</code>, pruebas.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Responsabilidad, documentación, respeto a licencias, cuidado en la distribución.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Camila</h3>
+        <p>
+          Camila vive en Ibarra y terminó su videojuego “Recolector espacial” en Pygame. Está orgullosa: funciona
+          perfectamente en su computadora. Un día se lo envía por mensaje a su prima de Quito. Su prima lo abre y
+          solo ve un archivo <code>main.py</code> que no sabe ejecutar. Le responde: “No me abre, me pide algo
+          llamado Python”.
+        </p>
+        <p>
+          Camila se da cuenta de que su juego funciona, pero no está <em>preparado para publicarse</em>. Su profesor
+          le dice: “Un juego terminado no es solo el que funciona en tu computadora: es el que otra persona puede
+          ejecutar sin ser programador”. Camila empieza a investigar sobre carpetas, rutas y ejecutables.
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          ¿Qué necesita una persona que no sabe programar para ejecutar tu videojuego? Escribe tres cosas concretas.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Qué diferencia hay entre “mi videojuego funciona en mi computadora” y “mi videojuego está listo para que otra persona lo use”?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 40.1 -->
+    <details open>
+      <summary>40.1 · ¿Qué significa preparar un videojuego para su publicación?</summary>
+      <p>
+        Durante el desarrollo, el videojuego se ejecuta desde Thonny. Pero quien lo recibe puede no tener instalado
+        Python, Pygame ni Thonny. Por eso es necesario preparar una versión que pueda ejecutarse de manera sencilla.
+      </p>
+      <h4>Tareas principales</h4>
+      <ol>
+        <li>Revisar el código y corregir errores.</li>
+        <li>Organizar las carpetas y los archivos.</li>
+        <li>Comprobar las imágenes, sonidos y fuentes utilizadas.</li>
+        <li>Verificar que las rutas de los recursos sean correctas.</li>
+        <li>Probar el videojuego desde una ubicación diferente.</li>
+        <li>Crear una versión distribuible.</li>
+        <li>Elaborar instrucciones para su instalación y uso.</li>
+        <li>Compartir el proyecto mediante un medio de distribución.</li>
+      </ol>
+      <h4>Desarrollo vs publicación</h4>
+      <table>
+        <tr><th>Durante el desarrollo</th><th>Durante la publicación</th></tr>
+        <tr><td>Se trabaja desde Thonny</td><td>Se prepara una versión para los jugadores</td></tr>
+        <tr><td>Se modifica el código frecuentemente</td><td>Se distribuye una versión revisada</td></tr>
+        <tr><td>Se prueban partes del videojuego</td><td>Se comprueba el funcionamiento completo</td></tr>
+        <tr><td>Los archivos pueden estar desordenados temporalmente</td><td>Los recursos deben estar organizados</td></tr>
+        <tr><td>El programador conoce cómo ejecutarlo</td><td>El jugador necesita instrucciones claras</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Publicar no es copiar el archivo <code>.py</code>. Hay que incluir los recursos externos y las dependencias, o empaquetarlos adecuadamente.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como vender un pastel: no basta con que sepa bien en tu cocina; hay que empacarlo, etiquetarlo con ingredientes y fecha, y entregarlo en condiciones para que otro lo disfrute.
+      </div>
+    </details>
+
+    <!-- 40.2 -->
+    <details>
+      <summary>40.2 · Organización de los archivos del proyecto</summary>
+      <p>Una estructura recomendada para <code>recolector_espacial</code>:</p>
+      <div class="tree"><span class="d">recolector_espacial/</span>
+├── <span class="f">main.py</span>
+├── <span class="d">recursos/</span>
+│   ├── <span class="d">imagenes/</span>
+│   │   ├── jugador.png
+│   │   ├── enemigo.png
+│   │   └── fondo.png
+│   ├── <span class="d">sonidos/</span>
+│   │   ├── disparo.wav
+│   │   └── victoria.wav
+│   └── <span class="d">fuentes/</span>
+│       └── titulo.ttf
+├── <span class="d">datos/</span>
+│   └── record.json
+├── <span class="f">LEEME.txt</span>
+└── <span class="f">LICENSE.txt</span></div>
+      <table>
+        <tr><th>Elemento</th><th>Función</th></tr>
+        <tr><td><code>main.py</code></td><td>Punto de entrada del videojuego</td></tr>
+        <tr><td><code>recursos/imagenes/</code></td><td>Gráficos</td></tr>
+        <tr><td><code>recursos/sonidos/</code></td><td>Efectos de audio</td></tr>
+        <tr><td><code>recursos/fuentes/</code></td><td>Tipografías externas</td></tr>
+        <tr><td><code>datos/</code></td><td>Récords y configuraciones</td></tr>
+        <tr><td><code>LEEME.txt</code></td><td>Cómo ejecutar el videojuego</td></tr>
+        <tr><td><code>LICENSE.txt</code></td><td>Condiciones de uso y distribución</td></tr>
+      </table>
+      <p>No todos los proyectos necesitan estas carpetas. Un juego que dibuja con figuras geométricas puede funcionar sin imágenes ni sonidos externos.</p>
+
+      <h4>40.2.1 · Utilización de rutas relativas</h4>
+      <p>Una ruta como <code>"C:/Usuarios/Estudiante/Escritorio/juego/fondo.png"</code> solo funciona en tu equipo. Mejor construir la ruta desde la ubicación del proyecto:</p>
+<pre><code><span class="tok-k">import</span> os
+<span class="tok-k">import</span> pygame
+
+CARPETA_PROYECTO = os.path.dirname(os.path.abspath(__file__))
+CARPETA_IMAGENES = os.path.join(CARPETA_PROYECTO, <span class="tok-s">"recursos"</span>, <span class="tok-s">"imagenes"</span>)
+ruta_fondo = os.path.join(CARPETA_IMAGENES, <span class="tok-s">"fondo.png"</span>)
+
+pygame.init()
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+fondo = pygame.image.load(ruta_fondo).convert()
+pantalla.blit(fondo, (<span class="tok-n">0</span>, <span class="tok-n">0</span>))
+pygame.display.flip()</code></pre>
+      <p><code>os.path.abspath(__file__)</code> obtiene la ubicación del archivo que se ejecuta; <code>os.path.join()</code> construye rutas apropiadas para el sistema operativo.</p>
+
+      <h4>40.2.2 · Comprobar la existencia de los recursos</h4>
+<pre><code><span class="tok-k">import</span> os
+
+ruta = os.path.join(CARPETA_PROYECTO, <span class="tok-s">"recursos"</span>, <span class="tok-s">"imagenes"</span>, <span class="tok-s">"jugador.png"</span>)
+
+<span class="tok-k">if</span> os.path.exists(ruta):
+    jugador = pygame.image.load(ruta).convert_alpha()
+<span class="tok-k">else</span>:
+    <span class="tok-k">print</span>(<span class="tok-s">"No se encontró la imagen del jugador."</span>)</code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Los nombres deben coincidir exactamente. <code>Jugador.png</code> y <code>jugador.png</code> pueden ser archivos diferentes en algunos sistemas operativos.
+      </div>
+    </details>
+
+    <!-- 40.3 -->
+    <details>
+      <summary>40.3 · Revisión del videojuego antes de distribuirlo</summary>
+      <h4>40.3.1 · Revisión del funcionamiento</h4>
+      <ul class="tick">
+        <li>La ventana se abre correctamente.</li>
+        <li>El título aparece en la barra superior.</li>
+        <li>Los controles responden como se espera.</li>
+        <li>Los personajes y objetos se muestran correctamente.</li>
+        <li>Las colisiones funcionan.</li>
+        <li>La puntuación se actualiza.</li>
+        <li>Los sonidos se reproducen.</li>
+        <li>Los menús permiten navegar entre pantallas.</li>
+        <li>La pausa detiene las actualizaciones correspondientes.</li>
+        <li>Las condiciones de victoria y derrota funcionan.</li>
+        <li>El videojuego se puede cerrar correctamente.</li>
+      </ul>
+      <h4>40.3.2 · Revisión de los recursos</h4>
+      <ul class="tick">
+        <li>Todas las imágenes están disponibles.</li>
+        <li>Los sonidos están en las carpetas correspondientes.</li>
+        <li>Las fuentes externas pueden cargarse.</li>
+        <li>No existen archivos duplicados innecesarios.</li>
+        <li>Los archivos tienen nombres claros.</li>
+        <li>Las rutas son independientes del equipo del programador.</li>
+      </ul>
+      <h4>40.3.3 · Revisión de los datos guardados</h4>
+      <p>Si el juego guarda récords o configuraciones (por ejemplo <code>record.json</code>), debe manejar: archivo inexistente, archivo vacío, contenido con formato inesperado, falta de permisos y creación de carpeta de datos.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        No guardes información modificable dentro de la carpeta de instalación: el sistema operativo puede restringir la escritura. Usa una ubicación adecuada para cada plataforma.
+      </div>
+    </details>
+
+    <!-- 40.4 -->
+    <details>
+      <summary>40.4 · Preparación del entorno de distribución</summary>
+      <h4>40.4.1 · Distribuir el código fuente</h4>
+      <p>Compartir el <code>.py</code> junto con los recursos. El jugador necesitará Python, Pygame y un intérprete compatible. Es apropiado para proyectos educativos porque permite estudiar y modificar el código. Ejemplo: <code>recolector_espacial_fuente.zip</code>.</p>
+      <h4>40.4.2 · Distribuir una aplicación ejecutable</h4>
+      <p>Crear un <code>.exe</code> con PyInstaller permite iniciar el juego sin abrir Thonny ni ejecutar código manualmente. Útil para personas sin conocimientos de programación. Un ejecutable de Windows no funciona automáticamente en Linux o macOS.</p>
+      <h4>40.4.3 · Distribuir mediante una carpeta comprimida</h4>
+      <p>Un <code>.zip</code> con el ejecutable, los recursos, las instrucciones y la licencia. Permite compartir sin instalador tradicional.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        La distribución de software es un proceso profesional: incluye empaquetado, pruebas, documentación y licencias. Hoy lo aplicarás a pequeña escala.
+      </div>
+    </details>
+
+    <!-- 40.5 -->
+    <details>
+      <summary>40.5 · Creación de un ejecutable con PyInstaller</summary>
+      <p>PyInstaller empaqueta aplicaciones Python para distribuirlas como ejecutables. Incluye el intérprete y las bibliotecas necesarias. Los ejemplos usan Windows; los comandos pueden variar en otros sistemas.</p>
+
+      <h4>40.5.1 · Instalación</h4>
+      <p>En Thonny: Herramientas → Gestionar paquetes → buscar <code>pyinstaller</code> → instalar. O en consola:</p>
+<pre><code>python -m pip install pyinstaller
+python -m PyInstaller --version</code></pre>
+      <p>El comando <code>python</code> debe corresponder al intérprete donde está instalado Pygame.</p>
+
+      <h4>40.5.2 · Preparación del archivo principal</h4>
+      <p><code>main.py</code> debe ser el punto de entrada. Antes de empaquetarlo, ejecútalo desde Thonny y comprueba que funciona.</p>
+
+      <h4>40.5.3 · Generación del ejecutable</h4>
+<pre><code>python -m PyInstaller --onefile main.py</code></pre>
+      <p>Aparecen <code>build/</code> (temporales), <code>dist/</code> (resultado distribuible) y <code>main.spec</code>. En Windows, <code>dist/main.exe</code>. Puedes cambiar el nombre:</p>
+<pre><code>python -m PyInstaller --onefile --name RecolectorEspacial main.py</code></pre>
+
+      <h4>40.5.4 · Incluir imágenes y sonidos externos</h4>
+<pre><code>python -m PyInstaller --onefile --name RecolectorEspacial --add-data "recursos;recursos" main.py</code></pre>
+      <p><code>--add-data</code> incluye información adicional. El primer <code>recursos</code> es la carpeta original; el segundo, dónde se colocará dentro del entorno empaquetado. En Linux y macOS el separador es <code>:</code> en lugar de <code>;</code>.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Incluir archivos con PyInstaller no garantiza que el código pueda encontrarlos si las rutas no están preparadas para el entorno empaquetado.
+      </div>
+
+      <h4>40.5.5 · Una función para localizar recursos empaquetados</h4>
+<pre><code><span class="tok-k">import</span> os
+<span class="tok-k">import</span> sys
+
+<span class="tok-k">def</span> ruta_recurso(ruta_relative):
+    <span class="tok-k">if</span> <span class="tok-k">hasattr</span>(sys, <span class="tok-s">"_MEIPASS"</span>):
+        carpeta_base = sys._MEIPASS
+    <span class="tok-k">else</span>:
+        carpeta_base = os.path.dirname(os.path.abspath(__file__))
+    <span class="tok-k">return</span> os.path.join(carpeta_base, ruta_relative)
+
+<span class="tok-c"># Uso</span>
+ruta_fondo = ruta_recurso(os.path.join(<span class="tok-s">"recursos"</span>, <span class="tok-s">"imagenes"</span>, <span class="tok-s">"fondo.png"</span>))
+fondo = pygame.image.load(ruta_fondo).convert()</code></pre>
+      <p><code>sys._MEIPASS</code> identifica la carpeta temporal donde se encuentran los recursos incluidos durante la ejecución empaquetada.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Esta función sirve para recursos de <em>lectura</em> (imágenes, sonidos, fuentes). No debe usarse para guardar récords o partidas: esos datos deben escribirse en una ubicación persistente y apropiada para el usuario.
+      </div>
+
+      <h4>40.5.6 · Diferencia entre --onefile y --onedir</h4>
+      <table>
+        <tr><th>Modalidad</th><th>Resultado</th><th>Característica</th></tr>
+        <tr><td><code>--onefile</code></td><td>Un ejecutable principal</td><td>Más sencillo de compartir como archivo</td></tr>
+        <tr><td><code>--onedir</code></td><td>Una carpeta con varios archivos</td><td>Los componentes quedan organizados en una carpeta</td></tr>
+      </table>
+      <p>El ejecutable con <code>--onefile</code> puede tardar más en iniciar porque debe preparar sus archivos internos antes de ejecutar la aplicación.</p>
+
+      <h4>40.5.7 · Agregar un icono al ejecutable</h4>
+<pre><code>python -m PyInstaller --onefile --name RecolectorEspacial --icon=icono.ico main.py</code></pre>
+      <p>El archivo <code>icono.ico</code> debe encontrarse en la ubicación indicada. El icono ayuda a identificar el juego, aunque no modifica su funcionamiento.</p>
+    </details>
+
+    <!-- 40.6 -->
+    <details>
+      <summary>40.6 · Pruebas del ejecutable</summary>
+      <h4>40.6.1 · Ejecutar fuera de Thonny</h4>
+      <p>Localiza el archivo en <code>dist/</code> y ejecútalo directamente. Comprueba: ventana, gráficos, sonidos, controles, cambio de pantallas y cierre sin errores.</p>
+      <h4>40.6.2 · Probar desde otra ubicación</h4>
+      <p>Copia la carpeta distribuible a otra ubicación y ejecútala desde allí. Esto detecta rutas que dependen de la ubicación original. También es recomendable probar desde otra cuenta de usuario o en otro equipo compatible.</p>
+      <h4>40.6.3 · Probar la ausencia de recursos</h4>
+      <p>Comprueba qué sucede cuando falta un recurso necesario. Debe mostrar un error comprensible o impedir el inicio de forma controlada, en lugar de cerrarse sin explicación.</p>
+      <h4>40.6.4 · Lista de comprobación</h4>
+      <ul class="tick">
+        <li>El ejecutable se inicia correctamente.</li>
+        <li>La ventana tiene el tamaño esperado.</li>
+        <li>Las imágenes aparecen correctamente.</li>
+        <li>Los sonidos se reproducen.</li>
+        <li>Los controles funcionan.</li>
+        <li>La puntuación se actualiza.</li>
+        <li>Los récords se guardan correctamente.</li>
+        <li>Los menús funcionan.</li>
+        <li>La pausa y el reinicio funcionan.</li>
+        <li>No aparecen mensajes de error inesperados.</li>
+        <li>El programa se cierra correctamente.</li>
+        <li>El videojuego funciona desde otra ubicación.</li>
+      </ul>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        Diseña tres pruebas específicas para tu videojuego que no estén en esta lista. ¿Qué harías, qué esperarías y qué observarías?
+      </div>
+    </details>
+
+    <!-- 40.7 -->
+    <details>
+      <summary>40.7 · Preparación de los documentos de distribución</summary>
+      <h4>40.7.1 · Archivo de instrucciones</h4>
+<pre><code>RECOLECTOR ESPACIAL
+
+Descripción:
+Videojuego arcade en el que el jugador debe recoger
+objetos y evitar a los enemigos.
+
+Cómo iniciar:
+Ejecutar el archivo RecolectorEspacial.exe.
+
+Controles:
+Flechas: mover al personaje.
+P: pausar el videojuego.
+R: reiniciar la partida.
+ESC: cerrar el videojuego.
+
+Objetivo:
+Recoger la mayor cantidad de objetos sin perder
+todas las vidas.
+
+Requisitos:
+Sistema operativo compatible con la versión distribuida.
+
+Créditos:
+Proyecto educativo desarrollado con Pygame.</code></pre>
+      <p>El documento debe coincidir con las características reales. No indiques controles o funciones que no estén implementados.</p>
+      <h4>40.7.2 · Créditos y licencias</h4>
+      <p>Los videojuegos pueden incorporar imágenes, sonidos, tipografías y otros recursos de diferentes autores. Antes de distribuirlos, comprueba las condiciones de uso de cada recurso:</p>
+      <ul class="tick">
+        <li>Uso gratuito con atribución.</li>
+        <li>Modificaciones permitidas, pero conservando la misma licencia.</li>
+        <li>Uso personal, pero no comercial.</li>
+        <li>Redistribución prohibida.</li>
+      </ul>
+      <p>También comprueba las licencias de las bibliotecas utilizadas, incluyendo Pygame y las dependencias que se empaquetan. Los créditos deben reconocer las contribuciones de los autores cuando corresponda.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Respetar licencias es ética digital aplicada. Usa recursos propios o con licencias compatibles con la forma en que deseas distribuir tu videojuego.
+      </div>
+    </details>
+
+    <!-- 40.8 -->
+    <details>
+      <summary>40.8 · Distribución del videojuego</summary>
+      <h4>40.8.1 · Distribución mediante archivos comprimidos</h4>
+      <div class="tree"><span class="d">RecolectorEspacial_v1.0/</span>
+├── <span class="f">RecolectorEspacial.exe</span>
+├── <span class="d">recursos/</span>
+├── <span class="f">LEEME.txt</span>
+└── <span class="f">LICENSE.txt</span></div>
+      <p>Comprime la carpeta para facilitar su envío. El jugador descarga, descomprime y sigue las instrucciones.</p>
+      <h4>40.8.2 · Distribución mediante una página web</h4>
+      <p>Un videojuego puede compartirse mediante una página web o una plataforma de distribución. La publicación puede incluir: nombre del videojuego, descripción, capturas, instrucciones, requisitos, créditos y licencia.</p>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Distribuir es poner el juego al alcance de otros con todo lo necesario: ejecutable, recursos, instrucciones y licencia.
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Este laboratorio simula el proceso de publicación: organiza la carpeta de distribución, prueba la función
+      <code>ruta_recurso</code> en modo desarrollo y empaquetado, y usa una lista de comprobación antes de publicar.
+      No ejecuta código Python; reproduce la lógica del proceso.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <h3>1. Estructura de distribución</h3>
+        <div class="tree" id="labTree"></div>
+        <h3 style="margin-top:14px">2. Simulador de ruta_recurso</h3>
+        <p class="tag">Elige el modo de ejecución y observa qué ruta se construye.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn ghost" id="labModoDev">Modo desarrollo</button>
+          <button class="btn ghost" id="labModoExe">Modo empaquetado</button>
+        </div>
+        <div class="status" id="labRutaStatus">Selecciona un modo.</div>
+        <div class="tree" id="labRutaTree" style="margin-top:10px;display:none"></div>
+      </div>
+      <div class="card">
+        <h3>3. Lista de comprobación antes de publicar</h3>
+        <ul class="checklist" id="labChecklist"></ul>
+        <div class="status" id="labCheckStatus">Marca los elementos que ya cumples.</div>
+        <h3 style="margin-top:14px">Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Qué cambia entre el modo desarrollo y el modo empaquetado en la ruta de recursos?</li>
+          <li>¿Por qué no se debe usar <code>ruta_recurso</code> para guardar récords?</li>
+          <li>¿Qué elementos de la lista de comprobación son más fáciles de olvidar?</li>
+          <li>¿Qué pasaría si distribuyes solo el <code>.py</code> sin los recursos?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta lista con lo que hiciste en tu videojuego. ¿Qué te falta para publicarlo?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “Publica tu videojuego”</h3>
+      <p><strong>Problema:</strong> Tu videojuego funciona en Thonny, pero otras personas no pueden ejecutarlo. Debes prepararlo, empaquetarlo, probarlo y distribuirlo con instrucciones y licencia.</p>
+      <p><strong>Objetivo:</strong> Convertir tu proyecto en una versión distribuible: organizar carpetas, resolver rutas, crear un ejecutable con PyInstaller (incluyendo recursos), probarlo fuera de Thonny y en otra ubicación, y elaborar los documentos de distribución.</p>
+      <p><strong>Producto esperado:</strong> Una carpeta comprimida <code>NombreJuego_v1.0.zip</code> con el ejecutable, los recursos, <code>LEEME.txt</code> y <code>LICENSE.txt</code>. Un informe breve del proceso con capturas de las pruebas.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Organiza tu proyecto en <code>main.py</code>, <code>recursos/</code>, <code>datos/</code>, <code>LEEME.txt</code> y <code>LICENSE.txt</code>.</li>
+        <li>Reemplaza rutas absolutas por rutas construidas con <code>os.path</code> o <code>pathlib</code>.</li>
+        <li>Implementa <code>ruta_recurso</code> para recursos empaquetados.</li>
+        <li>Instala PyInstaller y genera el ejecutable con <code>--add-data</code>.</li>
+        <li>Prueba el ejecutable fuera de Thonny y desde otra ubicación.</li>
+        <li>Elabora <code>LEEME.txt</code> con descripción, inicio, controles, objetivo, requisitos y créditos.</li>
+        <li>Elabora <code>LICENSE.txt</code> indicando condiciones de uso y créditos de recursos de terceros.</li>
+        <li>Comprime la carpeta y documenta el proceso.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Ejecutable generado con PyInstaller.</li>
+        <li>Recursos incluidos con <code>--add-data</code>.</li>
+        <li>Rutas portables (sin rutas absolutas del equipo del programador).</li>
+        <li><code>LEEME.txt</code> y <code>LICENSE.txt</code> completos y coherentes con el juego.</li>
+        <li>Pruebas documentadas fuera de Thonny y en otra ubicación.</li>
+        <li>Lista de comprobación completada.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Archivo <code>.zip</code> distribuible.</li>
+        <li>Informe del proceso con capturas de las pruebas.</li>
+        <li>Código con rutas portables y <code>ruta_recurso</code>.</li>
+        <li>Documentos <code>LEEME.txt</code> y <code>LICENSE.txt</code>.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Qué fue lo más difícil: empaquetar, resolver rutas o documentar? ¿Por qué?</li>
+        <li>¿Qué error descubriste al probar el ejecutable fuera de Thonny?</li>
+        <li>¿Cómo comprobaste que las licencias de los recursos eran compatibles?</li>
+        <li>¿Qué mejorarías de tu distribución si el juego creciera?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Explica con precisión las etapas de publicación, rutas portables, PyInstaller, licencias y distribución.</td>
+          <td>Explica los conceptos principales con detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>El ejecutable funciona fuera de Thonny y en otra ubicación; recursos incluidos; rutas portables; documentos completos.</td>
+          <td>El ejecutable funciona con detalles menores; la mayoría de recursos incluidos.</td>
+          <td>El ejecutable funciona parcialmente; faltan recursos o documentos.</td>
+          <td>No logra generar un ejecutable funcional.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Identifica y resuelve problemas de rutas, recursos faltantes y pruebas con método.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone icono, nombre atractivo, instrucciones claras y licencia adecuada con elementos propios.</td>
+          <td>Propone una distribución correcta con algunos elementos propios.</td>
+          <td>Propone una distribución muy cercana al ejemplo.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Entrega completa, puntual, documentada, con licencias respetadas y créditos claros.</td>
+          <td>Entrega completa y puntual con documentación básica.</td>
+          <td>Entrega incompleta o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          Publicar es transformar un proyecto en producto. Se organizan archivos (<code>main.py</code>,
+          <code>recursos/</code>, <code>datos/</code>, <code>LEEME.txt</code>, <code>LICENSE.txt</code>), se construyen
+          rutas portables con <code>os.path</code>, se empaqueta con PyInstaller (<code>--onefile</code>,
+          <code>--add-data</code>, <code>--icon</code>), se usa <code>ruta_recurso</code> con <code>sys._MEIPASS</code>
+          para recursos empaquetados, se prueba fuera de Thonny y en otra ubicación, y se documentan instrucciones,
+          créditos y licencias antes de distribuir en <code>.zip</code> o página web.
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Organización de proyectos para distribución.</li>
+          <li>Resolución de rutas portables.</li>
+          <li>Empaquetado con PyInstaller.</li>
+          <li>Pruebas fuera del entorno de desarrollo.</li>
+          <li>Documentación y ética digital (licencias y créditos).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en un producto que hayas preparado para otras personas (una comida para llevar, una manualidad
+          para regalar, un documento para imprimir). ¿Qué hiciste para que otro lo pudiera usar sin tu ayuda?
+          ¿Qué instrucciones incluiste? ¿Qué “licencia” o acuerdo implícito había? Compara ese proceso con la
+          publicación de un videojuego.
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">Un videojuego no está terminado hasta que otra persona puede jugarlo.</p>
+        <p class="muted">Sigue investigando: prueba en otros equipos, mejora tus instrucciones, añade un icono, comparte con tu comunidad. El juego ya es tuyo; ahora es de quien lo juega.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante viva la publicación como un proceso completo, no como un trámite final.
+        Recomendación: partir de un videojuego funcional en Thonny y pedir su distribución a un “usuario externo”
+        (otro estudiante, un familiar). Estrategia: modelar en clase la creación de un ejecutable y las pruebas.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación y diagnóstico</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>Organización de archivos y rutas portables</td><td>1,5 horas</td></tr>
+        <tr><td>3</td><td>Revisión y pruebas previas</td><td>1,5 horas</td></tr>
+        <tr><td>4</td><td>PyInstaller y recursos empaquetados</td><td>2 horas</td></tr>
+        <tr><td>5</td><td>Documentos, licencias y distribución</td><td>1,5 horas</td></tr>
+        <tr><td>6</td><td>Desafío integrador y evaluación</td><td>2 horas</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: archivo <code>.zip</code> distribuible, informe de pruebas, documentos <code>LEEME.txt</code> y <code>LICENSE.txt</code>, y código con rutas portables.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar la estructura de carpetas y una plantilla de <code>LEEME.txt</code> y <code>LICENSE.txt</code>.</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para PyInstaller, instalar previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y diseñar en papel la estructura de distribución, el <code>LEEME.txt</code> y la licencia.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Incorporar control de versiones (Git), publicación en itch.io o GitHub Releases, y firma digital del ejecutable.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc40_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc40_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Por qué no basta con copiar el archivo main.py para distribuir un videojuego?",
+    opts: ["Porque main.py es muy pesado", "Porque el juego necesita sus recursos (imágenes, sonidos, fuentes) y dependencias para funcionar", "Porque Python no permite copiar archivos", "Porque Pygame lo prohíbe"],
+    ok: 1,
+    exp: "El .py solo es el código. Sin los recursos y dependencias, el juego no funciona en otro equipo."
+  },
+  {
+    q: "¿Qué hace os.path.abspath(__file__)?",
+    opts: ["Abre el archivo", "Obtiene la ubicación del archivo que se está ejecutando", "Crea una carpeta", "Elimina el archivo"],
+    ok: 1,
+    exp: "os.path.abspath(__file__) obtiene la ruta absoluta del archivo en ejecución; se usa para construir rutas portables."
+  },
+  {
+    q: "¿Qué parámetro de PyInstaller indica que se incluya una carpeta de recursos?",
+    opts: ["--icon", "--name", "--add-data", "--onefile"],
+    ok: 2,
+    exp: "--add-data incluye información adicional. El primer argumento es la carpeta original y el segundo, dónde se coloca en el paquete."
+  },
+  {
+    q: "¿Para qué sirve sys._MEIPASS en la función ruta_recurso?",
+    opts: ["Para abrir la ventana", "Para identificar la carpeta temporal donde están los recursos incluidos durante la ejecución empaquetada", "Para reproducir sonidos", "Para guardar récords"],
+    ok: 1,
+    exp: "sys._MEIPASS identifica la carpeta temporal de recursos en una aplicación empaquetada con PyInstaller."
+  },
+  {
+    q: "¿Por qué no se debe usar ruta_recurso para guardar récords?",
+    opts: ["Porque es más lento", "Porque esa carpeta es temporal y de lectura; los datos que cambian deben guardarse en una ubicación persistente y apropiada para el usuario", "Porque Pygame lo prohíbe", "Porque ocupa mucha memoria"],
+    ok: 1,
+    exp: "ruta_recurso localiza recursos de lectura. Los datos modificables deben escribirse en una ubicación persistente del usuario."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases de la publicación. Iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención rutas portables, PyInstaller y recursos empaquetados.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: rutas y licencias son claves en la distribución.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante distribuye solo el archivo main.py a un amigo. ¿Qué problema es más probable que ocurra?",
+    opts: [
+      "Nada, el juego funciona igual.",
+      "El juego no encontrará las imágenes, sonidos o fuentes, y probablemente no se ejecutará si no tiene Python y Pygame.",
+      "El juego se ejecutará más rápido.",
+      "El archivo se comprimirá automáticamente."
+    ],
+    ok: 1,
+    exp: "El .py solo es el código. Sin recursos y dependencias, el juego no funciona en otro equipo."
+  },
+  {
+    q: "¿Cuál de estas rutas es portable y adecuada para cargar una imagen en un proyecto distribuible?",
+    opts: [
+      "imagen = pygame.image.load('C:/Usuarios/Estudiante/Escritorio/juego/fondo.png')",
+      "ruta = os.path.join(CARPETA_PROYECTO, 'recursos', 'imagenes', 'fondo.png'); imagen = pygame.image.load(ruta)",
+      "imagen = pygame.image.load('/home/usuario/juego/fondo.png')",
+      "imagen = pygame.image.load('fondo.png') sin más"
+    ],
+    ok: 1,
+    exp: "Construir la ruta desde la carpeta del proyecto con os.path.join la hace portable entre equipos y sistemas operativos."
+  },
+  {
+    q: "Quieres crear un ejecutable que incluya la carpeta recursos. ¿Qué comando es correcto en Windows?",
+    opts: [
+      "python -m PyInstaller --onefile main.py",
+      "python -m PyInstaller --onefile --add-data \"recursos;recursos\" main.py",
+      "python -m PyInstaller --onedir --icon=recursos main.py",
+      "python -m PyInstaller --name recursos main.py"
+    ],
+    ok: 1,
+    exp: "--add-data incluye la carpeta recursos. En Windows se usa ; como separador; en Linux y macOS se usa :."
+  },
+  {
+    q: "¿Qué hace sys._MEIPASS en la función ruta_recurso?",
+    opts: [
+      "Abre la ventana del juego.",
+      "Identifica la carpeta temporal donde se encuentran los recursos incluidos durante la ejecución empaquetada.",
+      "Reproduce los sonidos.",
+      "Guarda los récords del jugador."
+    ],
+    ok: 1,
+    exp: "sys._MEIPASS es la carpeta temporal de recursos en una aplicación empaquetada con PyInstaller."
+  },
+  {
+    q: "Antes de publicar, ¿qué debes comprobar respecto a las licencias?",
+    opts: [
+      "Que todas las imágenes sean gratis.",
+      "Que las condiciones de uso de cada recurso y de las bibliotecas sean compatibles con la forma en que deseas distribuir el videojuego, y reconocer créditos cuando corresponda.",
+      "Que el juego tenga icono.",
+      "Que el ejecutable pese poco."
+    ],
+    ok: 1,
+    exp: "Cada recurso y biblioteca tiene condiciones de uso. Debes comprobar que sean compatibles con tu distribución y reconocer créditos."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas la publicación y estás listo para distribuir tu videojuego.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa rutas portables, PyInstaller y licencias.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc40_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc40_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio ============ */
+(function(){
+  const treeEl = document.getElementById('labTree');
+  const rutaStatus = document.getElementById('labRutaStatus');
+  const rutaTree = document.getElementById('labRutaTree');
+  const checklistEl = document.getElementById('labChecklist');
+  const checkStatus = document.getElementById('labCheckStatus');
+
+  // Árbol de distribución
+  const distTree = `<span class="d">RecolectorEspacial_v1.0/</span>
+├── <span class="f">RecolectorEspacial.exe</span>
+├── <span class="d">recursos/</span>
+│   ├── <span class="d">imagenes/</span>
+│   │   ├── jugador.png
+│   │   ├── enemigo.png
+│   │   └── fondo.png
+│   ├── <span class="d">sonidos/</span>
+│   │   ├── disparo.wav
+│   │   └── victoria.wav
+│   └── <span class="d">fuentes/</span>
+│       └── titulo.ttf
+├── <span class="f">LEEME.txt</span>
+└── <span class="f">LICENSE.txt</span>`;
+  treeEl.innerHTML = distTree;
+
+  // Simulador de ruta_recurso
+  const rutaDev = `Modo desarrollo:
+carpeta_base = os.path.dirname(os.path.abspath(__file__))
+= C:/Users/Camila/recolector_espacial
+
+Ruta construida:
+C:/Users/Camila/recolector_espacial/recursos/imagenes/fondo.png
+
+Resultado: ✅ La imagen se encuentra.`;
+
+  const rutaExe = `Modo empaquetado:
+carpeta_base = sys._MEIPASS
+= C:/Users/Camila/AppData/Local/Temp/_MEI123456
+
+Ruta construida:
+C:/Users/Camila/AppData/Local/Temp/_MEI123456/recursos/imagenes/fondo.png
+
+Resultado: ✅ PyInstaller colocó los recursos en esa carpeta temporal.
+⚠️ No uses esta ruta para guardar récords: la carpeta es temporal.`;
+
+  document.getElementById('labModoDev').addEventListener('click', () => {
+    rutaStatus.className = 'status ok';
+    rutaStatus.textContent = 'Modo desarrollo seleccionado.';
+    rutaTree.style.display = 'block';
+    rutaTree.textContent = rutaDev;
+  });
+  document.getElementById('labModoExe').addEventListener('click', () => {
+    rutaStatus.className = 'status ok';
+    rutaStatus.textContent = 'Modo empaquetado seleccionado.';
+    rutaTree.style.display = 'block';
+    rutaTree.textContent = rutaExe;
+  });
+
+  // Lista de comprobación
+  const items = [
+    'El ejecutable se inicia correctamente.',
+    'La ventana tiene el tamaño esperado.',
+    'Las imágenes aparecen correctamente.',
+    'Los sonidos se reproducen.',
+    'Los controles funcionan.',
+    'La puntuación se actualiza.',
+    'Los récords se guardan correctamente.',
+    'Los menús funcionan.',
+    'La pausa y el reinicio funcionan.',
+    'No aparecen mensajes de error inesperados.',
+    'El programa se cierra correctamente.',
+    'El videojuego funciona desde otra ubicación.',
+    'Incluí LEEME.txt con instrucciones claras.',
+    'Incluí LICENSE.txt con créditos y condiciones de uso.'
+  ];
+  const checked = new Set();
+  items.forEach((text, i) => {
+    const li = document.createElement('li');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = 'chk' + i;
+    const label = document.createElement('label');
+    label.htmlFor = 'chk' + i;
+    label.textContent = text;
+    cb.addEventListener('change', () => {
+      if (cb.checked) checked.add(i); else checked.delete(i);
+      updateCheckStatus();
+    });
+    li.appendChild(cb);
+    li.appendChild(label);
+    checklistEl.appendChild(li);
+  });
+
+  function updateCheckStatus(){
+    const total = items.length;
+    const done = checked.size;
+    if (done === total){
+      checkStatus.className = 'status ok';
+      checkStatus.innerHTML = '<strong>¡Listo para publicar!</strong> Completaste los ' + total + ' elementos de la lista.';
+    } else if (done >= total * 0.7){
+      checkStatus.className = 'status ok';
+      checkStatus.textContent = 'Vas muy bien: ' + done + ' de ' + total + '. Revisa los pendientes antes de publicar.';
+    } else {
+      checkStatus.className = 'status no';
+      checkStatus.textContent = 'Llevas ' + done + ' de ' + total + '. Aún faltan elementos importantes antes de publicar.';
+    }
+  }
+  updateCheckStatus();
+})();
+</script>
+</body>
+</html>

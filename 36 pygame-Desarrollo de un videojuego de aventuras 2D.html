@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — La aventura del bosque perdido (Pygame)</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --bg2:#0f1a2e;
+    --surface:#121f38;
+    --surface2:#172a4a;
+    --ink:#e8f0ff;
+    --muted:#a9b8d6;
+    --accent:#38d9c9;
+    --accent2:#7c6cff;
+    --accent3:#ffb454;
+    --ok:#35d07f;
+    --bad:#ff6b6b;
+    --line:rgba(255,255,255,.10);
+    --radius:18px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  /* Header */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(12px);
+    background:rgba(11,18,32,.78);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{
+    color:var(--muted);text-decoration:none;font-size:.85rem;
+    padding:7px 10px;border-radius:10px;border:1px solid transparent;
+  }
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  /* Progress */
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  /* Hero */
+  .hero{
+    padding:64px 0 40px;
+    display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;
+  }
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;margin-top:18px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#06121f;font-weight:800;text-decoration:none;
+    padding:13px 22px;border-radius:14px;box-shadow:var(--shadow);
+  }
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{
+    background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));
+    border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);
+  }
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  /* Sections */
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{
+    background:linear-gradient(180deg,var(--surface),var(--surface2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  }
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{
+    background:#07101f;border:1px solid var(--line);border-radius:14px;
+    padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff;
+  }
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .pill.idea{color:#8ff0e4;border-color:rgba(56,217,201,.4)}
+  .pill.vida{color:#ffd479;border-color:rgba(255,180,84,.4)}
+  .pill.ojo{color:#ff9b9b;border-color:rgba(255,107,107,.4)}
+  .pill.piensa{color:#c3b7ff;border-color:rgba(124,108,255,.45)}
+  .pill.digital{color:#9be28f;border-color:rgba(53,208,127,.4)}
+  .pill.mente{color:#8fc6ff;border-color:rgba(90,160,255,.45)}
+  .pill.reto{color:#ffc2e0;border-color:rgba(255,120,190,.45)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  /* Buttons */
+  button{font-family:inherit}
+  .btn{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;
+    padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer;
+  }
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  /* Quiz */
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{
+    display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  /* Lab */
+  .lab-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  canvas{width:100%;height:auto;background:#07101f;border:1px solid var(--line);border-radius:14px;display:block}
+  .hud{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:8px}
+  .hud b{color:var(--ink)}
+  input[type=range]{width:100%}
+  .kbd{font-family:var(--mono);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.8rem}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 36 · Pygame · Bachillerato</div>
+      <h1>La aventura del bosque perdido</h1>
+      <p class="lead">
+        Un explorador, un bosque más grande que la pantalla, cinco cristales mágicos y una puerta antigua.
+        Hoy no vas a leer sobre videojuegos: vas a <strong>aprender, experimentar, reflexionar y crear</strong>
+        el tuyo propio con Python y Pygame.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración de un bosque pixelado con un explorador y cristales">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- ground -->
+        <rect y="210" width="420" height="90" fill="#0d2a1f"/>
+        <rect y="210" width="420" height="8" fill="#123a2a"/>
+        <!-- trees -->
+        <g>
+          <rect x="40" y="150" width="16" height="70" fill="#4a2f1b"/>
+          <circle cx="48" cy="140" r="34" fill="#1f6b46"/>
+          <circle cx="30" cy="158" r="24" fill="#18563a"/>
+          <circle cx="66" cy="158" r="24" fill="#18563a"/>
+          <rect x="330" y="160" width="14" height="60" fill="#4a2f1b"/>
+          <circle cx="337" cy="150" r="30" fill="#1f6b46"/>
+          <circle cx="320" cy="166" r="20" fill="#18563a"/>
+          <circle cx="354" cy="166" r="20" fill="#18563a"/>
+        </g>
+        <!-- crystals -->
+        <g fill="#38d9c9">
+          <polygon points="150,190 160,180 170,190 160,200"/>
+          <polygon points="250,170 260,158 270,170 260,182" fill="#7c6cff"/>
+          <polygon points="300,205 308,196 316,205 308,214"/>
+        </g>
+        <!-- player -->
+        <g>
+          <ellipse cx="210" cy="232" rx="18" ry="22" fill="#2a64dc"/>
+          <circle cx="210" cy="214" r="9" fill="#f0be8c"/>
+          <rect x="200" y="246" width="6" height="12" fill="#1b3f8c"/>
+          <rect x="214" y="246" width="6" height="12" fill="#1b3f8c"/>
+        </g>
+        <!-- door -->
+        <rect x="360" y="200" width="26" height="38" fill="#6e4123"/>
+        <rect x="364" y="204" width="18" height="34" fill="#8a532e"/>
+        <!-- hud -->
+        <text x="14" y="24" fill="#a9b8d6" font-family="monospace" font-size="12">Energía: ♥♥♥</text>
+        <text x="14" y="42" fill="#a9b8d6" font-family="monospace" font-size="12">Cristales: 2/5</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Diseñar, programar y depurar un videojuego de aventuras 2D en Python con Pygame que integre un personaje explorador controlado por teclado, un mundo más extenso que la ventana con cámara que sigue al protagonista, obstáculos con colisión resuelta eje por eje, objetos coleccionables vinculados a una misión, enemigos que patrullan, un sistema de energía con protección temporal, diálogos con un personaje secundario, una puerta que se desbloquea al completar el objetivo y una máquina de estados (inicio, juego, pausa, victoria y derrota), aplicando pensamiento computacional, creatividad y autonomía para transformar un problema de diseño en una solución funcional, documentada y éticamente responsable.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Construye un videojuego de aventuras 2D funcional en Pygame</strong> demostrando comprensión de los conceptos de movimiento, colisión, cámara, estados e inventario; aplicando habilidades técnicas de programación y depuración; resolviendo problemas de diseño mediante la descomposición y el razonamiento algorítmico; y actuando con responsabilidad y ética digital al crear contenido propio, respetar recursos de terceros y documentar sus decisiones.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">Estados, vectores, colisiones, cámara, misión, inventario, energía.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted">Pygame, Rect, Vector2, eventos, bucle principal, dt, dibujo.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Perseverancia, depuración serena, colaboración, ética digital.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Mateo</h3>
+        <p>
+          Mateo vive en Baños de Agua Santa y pasa frente a la entrada del bosque cada mañana.
+          Un día su primo le presta una consola vieja con un juego de exploración: hay que recoger
+          cinco llaves, esquivar murciélagos y abrir una puerta. Mateo juega, pierde, vuelve a intentarlo
+          y se da cuenta de algo: <em>el juego no es magia, es una serie de reglas</em>.
+        </p>
+        <p>
+          Esa tarde se pregunta: ¿cómo se programa que el personaje no atraviese un árbol?
+          ¿Cómo sabe el juego que ya recogió cinco cristales? ¿Cómo se hace para que la cámara lo siga
+          cuando el bosque es más grande que la pantalla?
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          ¿Qué reglas invisibles crees que existen detrás de tu videojuego favorito?
+          Anota tres en tu cuaderno antes de continuar.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Cómo enseñarías a una computadora a “sentir” que un personaje choca con un árbol y a “saber” que ya reuniste cinco cristales?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 36.1 -->
+    <details open>
+      <summary>36.1 · ¿Qué es un videojuego de aventuras 2D?</summary>
+      <p>
+        Un videojuego de aventuras se construye alrededor de la <strong>exploración</strong> y el <strong>cumplimiento de objetivos</strong>.
+        A diferencia de un juego de carreras (una sola mecánica) o un puzzle (una sola regla), la aventura combina varias mecánicas:
+        caminar, recoger, evitar, hablar, abrir puertas.
+      </p>
+      <h4>Elementos principales</h4>
+      <table>
+        <tr><th>Elemento</th><th>Función</th><th>En nuestro proyecto</th></tr>
+        <tr><td>Personaje principal</td><td>Protagonista controlado por el jugador</td><td>Explorador (movimiento en 4 direcciones)</td></tr>
+        <tr><td>Escenario</td><td>Mundo donde ocurre la aventura</td><td>Bosque de 1000 × 800 px</td></tr>
+        <tr><td>Personajes secundarios (NPC)</td><td>Dan información, pistas o recompensas</td><td>Habitante que explica la misión</td></tr>
+        <tr><td>Objetos coleccionables</td><td>Se recogen para cumplir objetivos</td><td>5 cristales mágicos</td></tr>
+        <tr><td>Enemigos y obstáculos</td><td>Desafíos a superar</td><td>Criaturas que patrullan + árboles</td></tr>
+        <tr><td>Misiones</td><td>Tareas para avanzar</td><td>Reunir 5 cristales y llegar a la puerta</td></tr>
+        <tr><td>Inventario</td><td>Almacena objetos obtenidos</td><td>Diccionario con cristales</td></tr>
+        <tr><td>Progresión</td><td>Desbloquea zonas o puertas</td><td>La puerta se abre con 5 cristales</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Un juego de aventuras no es una sola mecánica: es un <em>sistema de sistemas</em> que colaboran.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Cuando organizas una excursión al Cotopaxi: eliges ruta (escenario), llevas agua (inventario), evitas zonas peligrosas (enemigos) y llegas al refugio (puerta). Tu vida también tiene misiones.
+      </div>
+    </details>
+
+    <!-- 36.2 -->
+    <details>
+      <summary>36.2 · Diseño del proyecto antes de programar</summary>
+      <p>Antes de escribir una sola línea de código, definimos el diseño. Programar sin diseño es como construir una casa sin planos.</p>
+      <table>
+        <tr><th>Elemento</th><th>Configuración</th></tr>
+        <tr><td>Nombre</td><td>La aventura del bosque perdido</td></tr>
+        <tr><td>Resolución</td><td>800 × 600 píxeles</td></tr>
+        <tr><td>Perspectiva</td><td>Vista superior</td></tr>
+        <tr><td>Personaje</td><td>Explorador</td></tr>
+        <tr><td>Escenario</td><td>Bosque con caminos y obstáculos</td></tr>
+        <tr><td>Controles</td><td>Flechas o WASD</td></tr>
+        <tr><td>Objetos</td><td>Cristales mágicos</td></tr>
+        <tr><td>Enemigos</td><td>Criaturas del bosque</td></tr>
+        <tr><td>Energía</td><td>3 unidades</td></tr>
+        <tr><td>Objetivo</td><td>Recoger 5 cristales y llegar a la salida</td></tr>
+        <tr><td>Victoria</td><td>Desbloquear y alcanzar la puerta final</td></tr>
+      </table>
+      <h4>Estados del videojuego</h4>
+      <ul class="tick">
+        <li><strong>Inicio:</strong> muestra el nombre y las instrucciones.</li>
+        <li><strong>Exploración:</strong> permite recorrer el escenario.</li>
+        <li><strong>Diálogo:</strong> muestra información de un personaje.</li>
+        <li><strong>Victoria:</strong> aparece al completar la misión.</li>
+        <li><strong>Derrota:</strong> se produce al perder toda la energía.</li>
+        <li><strong>Pausa:</strong> detiene temporalmente la aventura.</li>
+      </ul>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Mezclar lógica de exploración con pantallas informativas produce código imposible de mantener. Los estados separan responsabilidades.
+      </div>
+    </details>
+
+    <!-- 36.3 -->
+    <details>
+      <summary>36.3 · Diseño del mundo: la cuadrícula</summary>
+      <p>El mundo se representa con una cuadrícula. Cada símbolo indica un tipo de terreno u objeto.</p>
+<pre><code><span class="tok-c"># Mapa simbólico del bosque</span>
+mapa = [
+    <span class="tok-s">"####################"</span>,
+    <span class="tok-s">"#............#.....#"</span>,
+    <span class="tok-s">"#..##........#..C..#"</span>,
+    <span class="tok-s">"#............#.....#"</span>,
+    <span class="tok-s">"#......##....#..E..#"</span>,
+    <span class="tok-s">"#............#.....#"</span>,
+    <span class="tok-s">"#..##........#..S..#"</span>,
+    <span class="tok-s">"#............#.....#"</span>,
+    <span class="tok-s">"####################"</span>
+]</code></pre>
+      <table>
+        <tr><th>Símbolo</th><th>Elemento</th></tr>
+        <tr><td>#</td><td>Árbol u obstáculo</td></tr>
+        <tr><td>.</td><td>Suelo transitable</td></tr>
+        <tr><td>C</td><td>Cristal</td></tr>
+        <tr><td>E</td><td>Enemigo</td></tr>
+        <tr><td>S</td><td>Salida</td></tr>
+        <tr><td>P</td><td>Posición inicial del jugador</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        La cuadrícula es una <em>abstracción</em>: convertimos un mundo complejo en datos simples que la computadora puede procesar.
+      </div>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Esta misma idea de mapa simbólico se usa en videojuegos reales, en robótica (mapas de ocupación) y en videojuegos de estrategia.
+      </div>
+    </details>
+
+    <!-- 36.4 -->
+    <details>
+      <summary>36.4 · Creación del personaje explorador</summary>
+      <p>El protagonista tiene posición, velocidad, energía, cristales recogidos, dirección y estado.</p>
+<pre><code><span class="tok-c"># Posición y velocidad</span>
+jugador = pygame.Vector2(<span class="tok-n">400</span>, <span class="tok-n">300</span>)
+velocidad_jugador = <span class="tok-n">220</span>
+
+<span class="tok-c"># Rectángulo de colisión</span>
+rect_jugador = pygame.Rect(
+    <span class="tok-k">int</span>(jugador.x),
+    <span class="tok-k">int</span>(jugador.y),
+    <span class="tok-n">36</span>,
+    <span class="tok-n">36</span>
+)
+
+<span class="tok-k">def</span> dibujar_jugador(pantalla, rect):
+    pygame.draw.ellipse(pantalla, (<span class="tok-n">40</span>, <span class="tok-n">100</span>, <span class="tok-n">220</span>), rect)
+    pygame.draw.circle(
+        pantalla,
+        (<span class="tok-n">240</span>, <span class="tok-n">190</span>, <span class="tok-n">140</span>),
+        (rect.centerx, rect.y + <span class="tok-n">10</span>),
+        <span class="tok-n">9</span>
+    )</code></pre>
+      <p>
+        Mantenemos la posición en <strong>decimales</strong> para movimientos precisos y actualizamos el rectángulo
+        para detectar colisiones. La representación visual es geométrica; más adelante se puede sustituir por imágenes.
+      </p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Si mueves el rectángulo directamente con decimales, Pygame redondea y puede producir “saltos”. Redondea con <code>round()</code> al actualizar <code>topleft</code>.
+      </div>
+    </details>
+
+    <!-- 36.5 -->
+    <details>
+      <summary>36.5 · Movimiento y exploración (WASD / flechas)</summary>
+<pre><code>teclas = pygame.key.get_pressed()
+direccion = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+
+<span class="tok-k">if</span> teclas[pygame.K_LEFT] <span class="tok-k">or</span> teclas[pygame.K_a]:
+    direccion.x = -<span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_RIGHT] <span class="tok-k">or</span> teclas[pygame.K_d]:
+    direccion.x = <span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_UP] <span class="tok-k">or</span> teclas[pygame.K_w]:
+    direccion.y = -<span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_DOWN] <span class="tok-k">or</span> teclas[pygame.K_s]:
+    direccion.y = <span class="tok-n">1</span>
+
+<span class="tok-c"># Normalizar evita que la diagonal sea más rápida</span>
+<span class="tok-k">if</span> direccion.length() &gt; <span class="tok-n">0</span>:
+    direccion = direccion.normalize()
+
+jugador += direccion * velocidad_jugador * dt</code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        <code>dt</code> (delta time) hace que el movimiento sea independiente de los FPS. Sin <code>dt</code>, el juego iría más rápido en computadoras potentes.
+      </div>
+      <div class="micro piensa">
+        <strong>Piensa un momento</strong>
+        ¿Qué pasaría si no normalizas la dirección? ¿Por qué la diagonal sería más rápida? (Pista: el vector (1,1) mide √2).
+      </div>
+    </details>
+
+    <!-- 36.6 -->
+    <details>
+      <summary>36.6 · Obstáculos y límites del escenario</summary>
+      <p>Cada obstáculo tiene un rectángulo de colisión. Detectamos la colisión y <strong>resolvemos</strong> el movimiento eje por eje.</p>
+<pre><code>obstaculos = [
+    pygame.Rect(<span class="tok-n">200</span>, <span class="tok-n">150</span>, <span class="tok-n">80</span>, <span class="tok-n">100</span>),
+    pygame.Rect(<span class="tok-n">400</span>, <span class="tok-n">250</span>, <span class="tok-n">100</span>, <span class="tok-n">80</span>),
+    pygame.Rect(<span class="tok-n">600</span>, <span class="tok-n">400</span>, <span class="tok-n">90</span>, <span class="tok-n">100</span>)
+]
+
+<span class="tok-c"># Movimiento horizontal</span>
+jugador.x += direccion.x * velocidad_jugador * dt
+rect_jugador.topleft = (round(jugador.x), round(jugador.y))
+
+<span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+    <span class="tok-k">if</span> rect_jugador.colliderect(obstaculo):
+        <span class="tok-k">if</span> direccion.x &gt; <span class="tok-n">0</span>:
+            rect_jugador.right = obstaculo.left
+        <span class="tok-k">elif</span> direccion.x &lt; <span class="tok-n">0</span>:
+            rect_jugador.left = obstaculo.right
+        jugador.x = rect_jugador.x
+
+<span class="tok-c"># Movimiento vertical</span>
+jugador.y += direccion.y * velocidad_jugador * dt
+rect_jugador.topleft = (round(jugador.x), round(jugador.y))
+
+<span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+    <span class="tok-k">if</span> rect_jugador.colliderect(obstaculo):
+        <span class="tok-k">if</span> direccion.y &gt; <span class="tok-n">0</span>:
+            rect_jugador.bottom = obstaculo.top
+        <span class="tok-k">elif</span> direccion.y &lt; <span class="tok-n">0</span>:
+            rect_jugador.top = obstaculo.bottom
+        jugador.y = rect_jugador.y</code></pre>
+      <p>Este procedimiento permite <strong>deslizarse</strong> junto a los obstáculos sin atravesarlos.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Detectar la colisión no es suficiente: si solo imprimes “colisión”, el personaje seguirá atravesando el árbol. Debes <em>corregir</em> la posición.
+      </div>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        Resolver eje por eje es una técnica de <em>descomposición</em>: un problema complejo (colisión 2D) se divide en dos problemas simples (colisión horizontal y vertical).
+      </div>
+    </details>
+
+    <!-- 36.7 -->
+    <details>
+      <summary>36.7 · Cámara y exploración del mundo</summary>
+      <p>El mundo es más grande que la ventana. La cámara sigue al protagonista y transforma coordenadas:</p>
+      <p class="center big">x<sub>pantalla</sub> = x<sub>mundo</sub> − cámara<sub>x</sub> &nbsp;&nbsp;|&nbsp;&nbsp; y<sub>pantalla</sub> = y<sub>mundo</sub> − cámara<sub>y</sub></p>
+<pre><code>camara_x = jugador.x - ANCHO // <span class="tok-n">2</span>
+camara_y = jugador.y - ALTO // <span class="tok-n">2</span>
+
+<span class="tok-c"># Limitar la cámara al mundo</span>
+camara_x = max(<span class="tok-n">0</span>, min(camara_x, ANCHO_MUNDO - ANCHO))
+camara_y = max(<span class="tok-n">0</span>, min(camara_y, ALTO_MUNDO - ALTO))</code></pre>
+      <p>Ejemplo: si un árbol está en (500, 300) y la cámara en (200, 100), se dibuja en (300, 200).</p>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como mirar por una ventana de bus: el paisaje es el mundo, la ventana es la cámara, y aunque el bus avance, siempre ves una porción.
+      </div>
+    </details>
+
+    <!-- 36.8 -->
+    <details>
+      <summary>36.8 · Objetos coleccionables, misión e inventario</summary>
+<pre><code>cristales = [
+    pygame.Rect(<span class="tok-n">350</span>, <span class="tok-n">150</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">700</span>, <span class="tok-n">150</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">850</span>, <span class="tok-n">350</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">350</span>, <span class="tok-n">600</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">700</span>, <span class="tok-n">650</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>)
+]
+
+inventario = {<span class="tok-s">"cristales"</span>: <span class="tok-n">0</span>}
+OBJETIVO_CRISTALES = <span class="tok-n">5</span>
+
+<span class="tok-c"># Recoger cristales (copia de la lista para eliminar mientras recorremos)</span>
+<span class="tok-k">for</span> cristal <span class="tok-k">in</span> cristales[:]:
+    <span class="tok-k">if</span> rect_jugador.colliderect(cristal):
+        cristales.remove(cristal)
+        inventario[<span class="tok-s">"cristales"</span>] += <span class="tok-n">1</span>
+
+<span class="tok-c"># Estado de la puerta</span>
+puerta_abierta = inventario[<span class="tok-s">"cristales"</span>] &gt;= OBJETIVO_CRISTALES</code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Si recorres la lista y eliminas elementos al mismo tiempo, puedes saltarte cristales. Usa <code>cristales[:]</code> (una copia) o construye una nueva lista.
+      </div>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Un inventario es, en el fondo, una estructura de datos (diccionario o lista). Lo mismo usan las tiendas en línea para el carrito de compras.
+      </div>
+    </details>
+
+    <!-- 36.9 -->
+    <details>
+      <summary>36.9 · Enemigos, energía y protección temporal</summary>
+<pre><code>enemigo = {
+    <span class="tok-s">"rect"</span>: pygame.Rect(<span class="tok-n">500</span>, <span class="tok-n">350</span>, <span class="tok-n">38</span>, <span class="tok-n">38</span>),
+    <span class="tok-s">"velocidad"</span>: <span class="tok-n">100</span>,
+    <span class="tok-s">"direccion"</span>: <span class="tok-n">1</span>,
+    <span class="tok-s">"limite_izquierdo"</span>: <span class="tok-n">480</span>,
+    <span class="tok-s">"limite_derecho"</span>: <span class="tok-n">620</span>
+}
+
+<span class="tok-c"># Patrullaje horizontal</span>
+enemigo[<span class="tok-s">"rect"</span>].x += enemigo[<span class="tok-s">"velocidad"</span>] * enemigo[<span class="tok-s">"direccion"</span>] * dt
+<span class="tok-k">if</span> enemigo[<span class="tok-s">"rect"</span>].left &lt;= enemigo[<span class="tok-s">"limite_izquierdo"</span>]:
+    enemigo[<span class="tok-s">"direccion"</span>] = <span class="tok-n">1</span>
+<span class="tok-k">if</span> enemigo[<span class="tok-s">"rect"</span>].right &gt;= enemigo[<span class="tok-s">"limite_derecho"</span>]:
+    enemigo[<span class="tok-s">"direccion"</span>] = -<span class="tok-n">1</span>
+
+<span class="tok-c"># Energía y protección</span>
+energia = <span class="tok-n">3</span>
+proteccion = <span class="tok-n">0</span>
+DURACION_PROTECCION = <span class="tok-n">1.5</span>
+
+<span class="tok-k">if</span> rect_jugador.colliderect(enemigo[<span class="tok-s">"rect"</span>]):
+    <span class="tok-k">if</span> proteccion &lt;= <span class="tok-n">0</span>:
+        energia -= <span class="tok-n">1</span>
+        proteccion = DURACION_PROTECCION
+
+<span class="tok-k">if</span> proteccion &gt; <span class="tok-n">0</span>:
+    proteccion = max(<span class="tok-n">0</span>, proteccion - dt)</code></pre>
+      <p>Cuando la energía llega a cero, el jugador pierde la partida.</p>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        La <em>protección temporal</em> es un temporizador que evita perder toda la energía en un solo contacto. Es una regla de diseño, no solo de código.
+      </div>
+    </details>
+
+    <!-- 36.10 -->
+    <details>
+      <summary>36.10 · Personajes secundarios y diálogos</summary>
+<pre><code>npc = pygame.Rect(<span class="tok-n">150</span>, <span class="tok-n">500</span>, <span class="tok-n">36</span>, <span class="tok-n">36</span>)
+zona_dialogo = npc.inflate(<span class="tok-n">80</span>, <span class="tok-n">80</span>)
+puede_hablar = rect_jugador.colliderect(zona_dialogo)
+
+<span class="tok-k">if</span> puede_hablar <span class="tok-k">and</span> evento.key == pygame.K_e:
+    mensaje = <span class="tok-s">"Busca los cinco cristales. La puerta antigua se abrirá."</span>
+    mostrar_dialogo = <span class="tok-k">True</span></code></pre>
+      <p>No necesitas un sistema complejo de conversaciones para que un NPC aporte valor: un mensaje breve orienta al jugador.</p>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        ¿Qué pasaría si <code>zona_dialogo</code> fuera del mismo tamaño que el NPC? El jugador tendría que superponerse exactamente para hablar. <code>inflate(80,80)</code> amplía la zona de interacción.
+      </div>
+    </details>
+
+    <!-- 36.11 -->
+    <details>
+      <summary>36.11 · Inventario y objetos obtenidos</summary>
+<pre><code>inventario = {<span class="tok-s">"cristales"</span>: <span class="tok-n">0</span>}
+
+<span class="tok-c"># Al recoger un cristal</span>
+inventario[<span class="tok-s">"cristales"</span>] += <span class="tok-n">1</span>
+
+<span class="tok-c"># Mostrar en la interfaz</span>
+texto = fuente.render(
+    <span class="tok-s">f"Cristales: {inventario['cristales']}/5"</span>,
+    <span class="tok-k">True</span>,
+    (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>)
+)</code></pre>
+      <p>En proyectos más avanzados el inventario puede guardar llaves, pociones, monedas, herramientas, mapas u objetos especiales.</p>
+      <div class="micro piensa">
+        <strong>Piensa un momento</strong>
+        ¿Cuál es la diferencia entre un objeto coleccionable y un objeto de inventario? (Pista: su función en el juego).
+      </div>
+    </details>
+
+    <!-- 36.12 -->
+    <details>
+      <summary>36.12 · Puertas y progreso de la aventura</summary>
+<pre><code>puerta = pygame.Rect(<span class="tok-n">900</span>, <span class="tok-n">700</span>, <span class="tok-n">55</span>, <span class="tok-n">70</span>)
+
+pygame.draw.rect(pantalla, (<span class="tok-n">110</span>, <span class="tok-n">65</span>, <span class="tok-n">35</span>), puerta)
+
+<span class="tok-k">if</span> rect_jugador.colliderect(puerta):
+    <span class="tok-k">if</span> inventario[<span class="tok-s">"cristales"</span>] &gt;= <span class="tok-n">5</span>:
+        estado = VICTORIA
+    <span class="tok-k">else</span>:
+        mensaje = <span class="tok-s">"La puerta necesita cinco cristales."</span></code></pre>
+      <p>Esta mecánica conecta los objetos coleccionables con el progreso del videojuego.</p>
+    </details>
+
+    <!-- 36.13 -->
+    <details>
+      <summary>36.13 · Interfaz y seguimiento de la misión</summary>
+<pre><code><span class="tok-k">def</span> dibujar_interfaz(pantalla, fuente, energia, cristales):
+    texto = fuente.render(<span class="tok-s">f"Energía: {energia}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+    pantalla.blit(texto, (<span class="tok-n">20</span>, <span class="tok-n">20</span>))
+
+    texto = fuente.render(<span class="tok-s">f"Cristales: {cristales}/5"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+    pantalla.blit(texto, (<span class="tok-n">20</span>, <span class="tok-n">55</span>))
+
+    <span class="tok-k">if</span> cristales &lt; <span class="tok-n">5</span>:
+        objetivo = <span class="tok-s">"Misión: encuentra los cinco cristales"</span>
+    <span class="tok-k">else</span>:
+        objetivo = <span class="tok-s">"Misión: alcanza la puerta antigua"</span>
+
+    texto = fuente.render(objetivo, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+    pantalla.blit(texto, (<span class="tok-n">20</span>, <span class="tok-n">90</span>))</code></pre>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        La interfaz es como el tablero de un bus: te dice dónde estás, cuánto falta y qué viene después. Sin tablero, viajas a ciegas.
+      </div>
+    </details>
+
+    <!-- 36.14 -->
+    <details>
+      <summary>36.14 · Organización de los estados del videojuego</summary>
+<pre><code>INICIO = <span class="tok-s">"INICIO"</span>
+JUGANDO = <span class="tok-s">"JUGANDO"</span>
+PAUSA = <span class="tok-s">"PAUSA"</span>
+VICTORIA = <span class="tok-s">"VICTORIA"</span>
+DERROTA = <span class="tok-s">"DERROTA"</span>
+
+<span class="tok-c"># Tecla P alterna entre juego y pausa</span>
+<span class="tok-k">if</span> evento.key == pygame.K_p:
+    <span class="tok-k">if</span> estado == JUGANDO:
+        estado = PAUSA
+    <span class="tok-k">elif</span> estado == PAUSA:
+        estado = JUGANDO</code></pre>
+      <table>
+        <tr><th>Estado</th><th>Función</th></tr>
+        <tr><td>INICIO</td><td>Presentar la aventura</td></tr>
+        <tr><td>JUGANDO</td><td>Permitir explorar e interactuar</td></tr>
+        <tr><td>PAUSA</td><td>Detener temporalmente la partida</td></tr>
+        <tr><td>VICTORIA</td><td>Mostrar la misión completada</td></tr>
+        <tr><td>DERROTA</td><td>Mostrar el final de la partida</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        En <strong>PAUSA</strong> no deben avanzar enemigos, jugador ni temporizadores. Si algo se mueve en pausa, la pausa está mal implementada.
+      </div>
+    </details>
+
+    <!-- 36.15 -->
+    <details>
+      <summary>36.15 · Proyecto integrador: La aventura del bosque perdido</summary>
+      <p>Integramos todos los sistemas en un videojuego completo:</p>
+      <ul class="tick">
+        <li>Un explorador controlado mediante teclado.</li>
+        <li>Un bosque más grande que la ventana (1000 × 800).</li>
+        <li>Una cámara que sigue al protagonista.</li>
+        <li>Árboles y rocas que impiden el paso.</li>
+        <li>Cinco cristales coleccionables.</li>
+        <li>Criaturas que patrullan diferentes zonas.</li>
+        <li>Un personaje secundario que da instrucciones.</li>
+        <li>Un sistema de energía y protección temporal.</li>
+        <li>Una puerta que se desbloquea al reunir los cristales.</li>
+        <li>Pantallas de inicio, pausa, victoria y derrota.</li>
+      </ul>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        Un proyecto grande se construye por capas: primero mueve al personaje, luego colisiones, luego cámara, luego cristales, luego enemigos, luego estados. No intentes todo de una sola vez.
+      </div>
+    </details>
+
+    <!-- Código completo -->
+    <details>
+      <summary>📄 Código completo de referencia del proyecto (Pygame)</summary>
+      <p class="muted">Este es el código íntegro del juego según el documento. Está comentado para que puedas estudiarlo y ejecutarlo en tu computadora.</p>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> sys
+
+pygame.init()
+
+ANCHO, ALTO = <span class="tok-n">800</span>, <span class="tok-n">600</span>
+ANCHO_MUNDO, ALTO_MUNDO = <span class="tok-n">1000</span>, <span class="tok-n">800</span>
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption(<span class="tok-s">"La aventura del bosque perdido"</span>)
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont(<span class="tok-s">"consolas"</span>, <span class="tok-n">22</span>)
+
+<span class="tok-c"># Estados</span>
+INICIO = <span class="tok-s">"INICIO"</span>
+JUGANDO = <span class="tok-s">"JUGANDO"</span>
+PAUSA = <span class="tok-s">"PAUSA"</span>
+VICTORIA = <span class="tok-s">"VICTORIA"</span>
+DERROTA = <span class="tok-s">"DERROTA"</span>
+estado = INICIO
+
+<span class="tok-c"># Jugador</span>
+jugador = pygame.Vector2(<span class="tok-n">400</span>, <span class="tok-n">300</span>)
+velocidad_jugador = <span class="tok-n">220</span>
+rect_jugador = pygame.Rect(<span class="tok-k">int</span>(jugador.x), <span class="tok-k">int</span>(jugador.y), <span class="tok-n">36</span>, <span class="tok-n">36</span>)
+
+energia = <span class="tok-n">3</span>
+proteccion = <span class="tok-n">0</span>
+DURACION_PROTECCION = <span class="tok-n">1.5</span>
+
+inventario = {<span class="tok-s">"cristales"</span>: <span class="tok-n">0</span>}
+OBJETIVO_CRISTALES = <span class="tok-n">5</span>
+
+<span class="tok-c"># Obstáculos</span>
+obstaculos = [
+    pygame.Rect(<span class="tok-n">200</span>, <span class="tok-n">150</span>, <span class="tok-n">80</span>, <span class="tok-n">100</span>),
+    pygame.Rect(<span class="tok-n">400</span>, <span class="tok-n">250</span>, <span class="tok-n">100</span>, <span class="tok-n">80</span>),
+    pygame.Rect(<span class="tok-n">600</span>, <span class="tok-n">400</span>, <span class="tok-n">90</span>, <span class="tok-n">100</span>)
+]
+
+<span class="tok-c"># Cristales</span>
+cristales = [
+    pygame.Rect(<span class="tok-n">350</span>, <span class="tok-n">150</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">700</span>, <span class="tok-n">150</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">850</span>, <span class="tok-n">350</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">350</span>, <span class="tok-n">600</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>),
+    pygame.Rect(<span class="tok-n">700</span>, <span class="tok-n">650</span>, <span class="tok-n">25</span>, <span class="tok-n">25</span>)
+]
+
+<span class="tok-c"># Enemigo</span>
+enemigo = {
+    <span class="tok-s">"rect"</span>: pygame.Rect(<span class="tok-n">500</span>, <span class="tok-n">350</span>, <span class="tok-n">38</span>, <span class="tok-n">38</span>),
+    <span class="tok-s">"velocidad"</span>: <span class="tok-n">100</span>,
+    <span class="tok-s">"direccion"</span>: <span class="tok-n">1</span>,
+    <span class="tok-s">"limite_izquierdo"</span>: <span class="tok-n">480</span>,
+    <span class="tok-s">"limite_derecho"</span>: <span class="tok-n">620</span>
+}
+
+<span class="tok-c"># NPC y puerta</span>
+npc = pygame.Rect(<span class="tok-n">150</span>, <span class="tok-n">500</span>, <span class="tok-n">36</span>, <span class="tok-n">36</span>)
+puerta = pygame.Rect(<span class="tok-n">900</span>, <span class="tok-n">700</span>, <span class="tok-n">55</span>, <span class="tok-n">70</span>)
+
+camara_x, camara_y = <span class="tok-n">0</span>, <span class="tok-n">0</span>
+mensaje = <span class="tok-s">""</span>
+mostrar_dialogo = <span class="tok-k">False</span>
+
+<span class="tok-k">while</span> <span class="tok-k">True</span>:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            pygame.quit(); sys.exit()
+
+        <span class="tok-k">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-k">if</span> estado == INICIO:
+                estado = JUGANDO
+
+            <span class="tok-k">if</span> evento.key == pygame.K_p:
+                <span class="tok-k">if</span> estado == JUGANDO:
+                    estado = PAUSA
+                <span class="tok-k">elif</span> estado == PAUSA:
+                    estado = JUGANDO
+
+            <span class="tok-k">if</span> estado == JUGANDO <span class="tok-k">and</span> evento.key == pygame.K_e:
+                zona_dialogo = npc.inflate(<span class="tok-n">80</span>, <span class="tok-n">80</span>)
+                <span class="tok-k">if</span> rect_jugador.colliderect(zona_dialogo):
+                    mensaje = <span class="tok-s">"Busca los cinco cristales. La puerta antigua se abrirá."</span>
+                    mostrar_dialogo = <span class="tok-k">True</span>
+
+    <span class="tok-k">if</span> estado == JUGANDO:
+        teclas = pygame.key.get_pressed()
+        direccion = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+        <span class="tok-k">if</span> teclas[pygame.K_LEFT] <span class="tok-k">or</span> teclas[pygame.K_a]: direccion.x = -<span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_RIGHT] <span class="tok-k">or</span> teclas[pygame.K_d]: direccion.x = <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_UP] <span class="tok-k">or</span> teclas[pygame.K_w]: direccion.y = -<span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_DOWN] <span class="tok-k">or</span> teclas[pygame.K_s]: direccion.y = <span class="tok-n">1</span>
+
+        <span class="tok-k">if</span> direccion.length() &gt; <span class="tok-n">0</span>:
+            direccion = direccion.normalize()
+
+        <span class="tok-c"># Movimiento horizontal con colisión</span>
+        jugador.x += direccion.x * velocidad_jugador * dt
+        rect_jugador.topleft = (round(jugador.x), round(jugador.y))
+        <span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+            <span class="tok-k">if</span> rect_jugador.colliderect(obstaculo):
+                <span class="tok-k">if</span> direccion.x &gt; <span class="tok-n">0</span>: rect_jugador.right = obstaculo.left
+                <span class="tok-k">elif</span> direccion.x &lt; <span class="tok-n">0</span>: rect_jugador.left = obstaculo.right
+                jugador.x = rect_jugador.x
+
+        <span class="tok-c"># Movimiento vertical con colisión</span>
+        jugador.y += direccion.y * velocidad_jugador * dt
+        rect_jugador.topleft = (round(jugador.x), round(jugador.y))
+        <span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+            <span class="tok-k">if</span> rect_jugador.colliderect(obstaculo):
+                <span class="tok-k">if</span> direccion.y &gt; <span class="tok-n">0</span>: rect_jugador.bottom = obstaculo.top
+                <span class="tok-k">elif</span> direccion.y &lt; <span class="tok-n">0</span>: rect_jugador.top = obstaculo.bottom
+                jugador.y = rect_jugador.y
+
+        <span class="tok-c"># Límites del mundo</span>
+        jugador.x = max(<span class="tok-n">0</span>, min(jugador.x, ANCHO_MUNDO - <span class="tok-n">36</span>))
+        jugador.y = max(<span class="tok-n">0</span>, min(jugador.y, ALTO_MUNDO - <span class="tok-n">36</span>))
+        rect_jugador.topleft = (round(jugador.x), round(jugador.y))
+
+        <span class="tok-c"># Cristales</span>
+        <span class="tok-k">for</span> cristal <span class="tok-k">in</span> cristales[:]:
+            <span class="tok-k">if</span> rect_jugador.colliderect(cristal):
+                cristales.remove(cristal)
+                inventario[<span class="tok-s">"cristales"</span>] += <span class="tok-n">1</span>
+
+        <span class="tok-c"># Enemigo</span>
+        enemigo[<span class="tok-s">"rect"</span>].x += enemigo[<span class="tok-s">"velocidad"</span>] * enemigo[<span class="tok-s">"direccion"</span>] * dt
+        <span class="tok-k">if</span> enemigo[<span class="tok-s">"rect"</span>].left &lt;= enemigo[<span class="tok-s">"limite_izquierdo"</span>]:
+            enemigo[<span class="tok-s">"direccion"</span>] = <span class="tok-n">1</span>
+        <span class="tok-k">if</span> enemigo[<span class="tok-s">"rect"</span>].right &gt;= enemigo[<span class="tok-s">"limite_derecho"</span>]:
+            enemigo[<span class="tok-s">"direccion"</span>] = -<span class="tok-n">1</span>
+
+        <span class="tok-k">if</span> rect_jugador.colliderect(enemigo[<span class="tok-s">"rect"</span>]):
+            <span class="tok-k">if</span> proteccion &lt;= <span class="tok-n">0</span>:
+                energia -= <span class="tok-n">1</span>
+                proteccion = DURACION_PROTECCION
+                <span class="tok-k">if</span> energia &lt;= <span class="tok-n">0</span>:
+                    estado = DERROTA
+
+        <span class="tok-k">if</span> proteccion &gt; <span class="tok-n">0</span>:
+            proteccion = max(<span class="tok-n">0</span>, proteccion - dt)
+
+        <span class="tok-c"># Puerta</span>
+        <span class="tok-k">if</span> rect_jugador.colliderect(puerta):
+            <span class="tok-k">if</span> inventario[<span class="tok-s">"cristales"</span>] &gt;= OBJETIVO_CRISTALES:
+                estado = VICTORIA
+            <span class="tok-k">else</span>:
+                mensaje = <span class="tok-s">"La puerta necesita cinco cristales."</span>
+                mostrar_dialogo = <span class="tok-k">True</span>
+
+    <span class="tok-c"># Cámara</span>
+    camara_x = jugador.x - ANCHO // <span class="tok-n">2</span>
+    camara_y = jugador.y - ALTO // <span class="tok-n">2</span>
+    camara_x = max(<span class="tok-n">0</span>, min(camara_x, ANCHO_MUNDO - ANCHO))
+    camara_y = max(<span class="tok-n">0</span>, min(camara_y, ALTO_MUNDO - ALTO))
+
+    pantalla.fill((<span class="tok-n">18</span>, <span class="tok-n">40</span>, <span class="tok-n">28</span>))
+
+    <span class="tok-k">if</span> estado == INICIO:
+        titulo = fuente.render(<span class="tok-s">"LA AVENTURA DEL BOSQUE PERDIDO"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+        pantalla.blit(titulo, (ANCHO//<span class="tok-n">2</span> - titulo.get_width()//<span class="tok-n">2</span>, <span class="tok-n">200</span>))
+        sub = fuente.render(<span class="tok-s">"Pulsa cualquier tecla para comenzar"</span>, <span class="tok-k">True</span>, (<span class="tok-n">200</span>, <span class="tok-n">220</span>, <span class="tok-n">255</span>))
+        pantalla.blit(sub, (ANCHO//<span class="tok-n">2</span> - sub.get_width()//<span class="tok-n">2</span>, <span class="tok-n">280</span>))
+        instrucciones = [
+            <span class="tok-s">"Flechas o WASD: mover"</span>,
+            <span class="tok-s">"E: hablar con el habitante del bosque"</span>,
+            <span class="tok-s">"P: pausa"</span>,
+            <span class="tok-s">"Objetivo: 5 cristales y llegar a la puerta"</span>
+        ]
+        <span class="tok-k">for</span> i, linea <span class="tok-k">in</span> enumerate(instrucciones):
+            t = fuente.render(linea, <span class="tok-k">True</span>, (<span class="tok-n">180</span>, <span class="tok-n">200</span>, <span class="tok-n">230</span>))
+            pantalla.blit(t, (<span class="tok-n">260</span>, <span class="tok-n">360</span> + i * <span class="tok-n">30</span>))
+
+    <span class="tok-k">elif</span> estado == JUGANDO <span class="tok-k">or</span> estado == PAUSA:
+        <span class="tok-c"># Dibujar obstáculos</span>
+        <span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+            r = obstaculo.move(-camara_x, -camara_y)
+            pygame.draw.rect(pantalla, (<span class="tok-n">70</span>, <span class="tok-n">50</span>, <span class="tok-n">30</span>), r)
+
+        <span class="tok-c"># Dibujar cristales</span>
+        <span class="tok-k">for</span> cristal <span class="tok-k">in</span> cristales:
+            cx = cristal.centerx - camara_x
+            cy = cristal.centery - camara_y
+            puntos = [
+                (cx, cy - <span class="tok-n">14</span>),
+                (cx + <span class="tok-n">10</span>, cy),
+                (cx, cy + <span class="tok-n">14</span>),
+                (cx - <span class="tok-n">10</span>, cy)
+            ]
+            pygame.draw.polygon(pantalla, (<span class="tok-n">50</span>, <span class="tok-n">220</span>, <span class="tok-n">255</span>), puntos)
+            pygame.draw.polygon(pantalla, (<span class="tok-n">220</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>), puntos, <span class="tok-n">2</span>)
+
+        <span class="tok-c"># Dibujar enemigo</span>
+        pygame.draw.rect(pantalla, (<span class="tok-n">200</span>, <span class="tok-n">60</span>, <span class="tok-n">60</span>), enemigo[<span class="tok-s">"rect"</span>].move(-camara_x, -camara_y))
+
+        <span class="tok-c"># Dibujar NPC</span>
+        pygame.draw.rect(pantalla, (<span class="tok-n">255</span>, <span class="tok-n">200</span>, <span class="tok-n">80</span>), npc.move(-camara_x, -camara_y))
+
+        <span class="tok-c"># Dibujar puerta</span>
+        pygame.draw.rect(pantalla, (<span class="tok-n">110</span>, <span class="tok-n">65</span>, <span class="tok-n">35</span>), puerta.move(-camara_x, -camara_y))
+
+        <span class="tok-c"># Dibujar jugador</span>
+        rj = rect_jugador.move(-camara_x, -camara_y)
+        pygame.draw.ellipse(pantalla, (<span class="tok-n">40</span>, <span class="tok-n">100</span>, <span class="tok-n">220</span>), rj)
+        pygame.draw.circle(pantalla, (<span class="tok-n">240</span>, <span class="tok-n">190</span>, <span class="tok-n">140</span>), (rj.centerx, rj.y + <span class="tok-n">10</span>), <span class="tok-n">9</span>)
+
+        <span class="tok-c"># Interfaz</span>
+        t = fuente.render(<span class="tok-s">f"Energía: {energia}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+        pantalla.blit(t, (<span class="tok-n">20</span>, <span class="tok-n">20</span>))
+        t = fuente.render(<span class="tok-s">f"Cristales: {inventario['cristales']}/5"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+        pantalla.blit(t, (<span class="tok-n">20</span>, <span class="tok-n">50</span>))
+
+        <span class="tok-k">if</span> estado == PAUSA:
+            p = fuente.render(<span class="tok-s">"PAUSA — pulsa P para continuar"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+            pantalla.blit(p, (ANCHO//<span class="tok-n">2</span> - p.get_width()//<span class="tok-n">2</span>, ALTO//<span class="tok-n">2</span>))
+
+        <span class="tok-k">if</span> mostrar_dialogo:
+            pygame.draw.rect(pantalla, (<span class="tok-n">20</span>, <span class="tok-n">20</span>, <span class="tok-n">40</span>), (<span class="tok-n">40</span>, ALTO - <span class="tok-n">110</span>, ANCHO - <span class="tok-n">80</span>, <span class="tok-n">80</span>))
+            d = fuente.render(mensaje, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+            pantalla.blit(d, (<span class="tok-n">60</span>, ALTO - <span class="tok-n">90</span>))
+
+    <span class="tok-k">elif</span> estado == VICTORIA:
+        v = fuente.render(<span class="tok-s">"¡MISIÓN COMPLETADA!"</span>, <span class="tok-k">True</span>, (<span class="tok-n">120</span>, <span class="tok-n">255</span>, <span class="tok-n">180</span>))
+        pantalla.blit(v, (ANCHO//<span class="tok-n">2</span> - v.get_width()//<span class="tok-n">2</span>, <span class="tok-n">250</span>))
+        v2 = fuente.render(<span class="tok-s">"Has encontrado los cristales y la puerta antigua."</span>, <span class="tok-k">True</span>, (<span class="tok-n">220</span>, <span class="tok-n">240</span>, <span class="tok-n">255</span>))
+        pantalla.blit(v2, (ANCHO//<span class="tok-n">2</span> - v2.get_width()//<span class="tok-n">2</span>, <span class="tok-n">310</span>))
+
+    <span class="tok-k">elif</span> estado == DERROTA:
+        d = fuente.render(<span class="tok-s">"DERROTA — El bosque ha vencido esta vez."</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">120</span>, <span class="tok-n">120</span>))
+        pantalla.blit(d, (ANCHO//<span class="tok-n">2</span> - d.get_width()//<span class="tok-n">2</span>, <span class="tok-n">250</span>))
+        d2 = fuente.render(<span class="tok-s">"Cierra y vuelve a intentarlo."</span>, <span class="tok-k">True</span>, (<span class="tok-n">220</span>, <span class="tok-n">240</span>, <span class="tok-n">255</span>))
+        pantalla.blit(d2, (ANCHO//<span class="tok-n">2</span> - d2.get_width()//<span class="tok-n">2</span>, <span class="tok-n">310</span>))
+
+    pygame.display.flip()</code></pre>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Esta simulación reproduce la lógica del juego en tu navegador: movimiento, cámara, cristales, enemigo y puerta.
+      No ejecuta código Python; te permite <strong>experimentar</strong> con las reglas antes de programarlas.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <canvas id="labCanvas" width="800" height="600" aria-label="Simulación del bosque perdido"></canvas>
+        <div class="hud">
+          <span>Energía: <b id="labEnergia">3</b></span>
+          <span>Cristales: <b id="labCristales">0</b>/5</span>
+          <span>Estado: <b id="labEstado">JUGANDO</b></span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="labReset">Reiniciar simulación</button>
+          <button class="btn ghost" id="labPausa">Pausar / Reanudar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Instrucciones</h3>
+        <p>
+          Usa <span class="kbd">W A S D</span> o las <span class="kbd">flechas</span> para mover al explorador.
+          Recoge los cristales azules, evita la criatura roja y llega a la puerta marrón cuando tengas los 5 cristales.
+        </p>
+        <h3>Variables modificables</h3>
+        <label for="labVel">Velocidad del jugador: <b id="labVelVal">220</b> px/s</label>
+        <input type="range" id="labVel" min="80" max="400" value="220" step="10">
+        <label for="labEnemVel">Velocidad del enemigo: <b id="labEnemVelVal">100</b> px/s</label>
+        <input type="range" id="labEnemVel" min="40" max="260" value="100" step="10">
+        <h3>Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Qué ocurre si aumentas mucho la velocidad del jugador? ¿Atraviesa obstáculos?</li>
+          <li>¿Por qué la cámara no muestra zonas fuera del mundo?</li>
+          <li>¿Qué pasa si tocas al enemigo dos veces seguidas? (Pista: protección temporal).</li>
+          <li>¿Cómo comprobarías que el jugador no puede salir del mapa?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta simulación con el código Pygame. ¿Qué partes son iguales en lógica y cuáles cambian solo por el lenguaje?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “El bosque perdido de mi comunidad”</h3>
+      <p><strong>Problema:</strong> Diseñar un videojuego de aventuras 2D que represente un lugar real o imaginario de tu comunidad (un bosque, un mercado, un barrio, un páramo) y que enseñe algo a quien lo juega.</p>
+      <p><strong>Objetivo:</strong> Integrar todos los sistemas del capítulo (movimiento, colisión, cámara, coleccionables, enemigos, NPC, energía, puerta y estados) en una aventura funcional con identidad propia.</p>
+      <p><strong>Producto esperado:</strong> Un archivo <code>.py</code> ejecutable con Pygame, un breve documento de diseño (una página) y una captura o video de 30 segundos mostrando la victoria.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Elige un lugar y una misión con sentido para tu comunidad.</li>
+        <li>Diseña el mapa en una cuadrícula simbólica.</li>
+        <li>Programa por capas: movimiento → colisiones → cámara → cristales → enemigos → NPC → puerta → estados.</li>
+        <li>Prueba cada capa antes de avanzar a la siguiente.</li>
+        <li>Documenta los errores que encontraste y cómo los resolviste.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Ventana de 800 × 600 y mundo más grande que la ventana.</li>
+        <li>Movimiento en 4 direcciones con normalización y <code>dt</code>.</li>
+        <li>Colisión resuelta eje por eje.</li>
+        <li>Al menos 5 coleccionables y una condición de victoria.</li>
+        <li>Al menos 1 enemigo con patrullaje y sistema de energía con protección.</li>
+        <li>Al menos 1 NPC con diálogo.</li>
+        <li>Estados: inicio, juego, pausa, victoria, derrota.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Código fuente comentado.</li>
+        <li>Documento de diseño.</li>
+        <li>Video o captura de la victoria.</li>
+        <li>Bitácora de depuración (errores y soluciones).</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Por qué tu solución funciona? Explícalo con tus palabras.</li>
+        <li>¿Qué parte fue la más difícil y cómo la resolviste?</li>
+        <li>¿Qué mejorarías si tuvieras una semana más?</li>
+        <li>¿Cómo usaste la descomposición y el reconocimiento de patrones?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Explica con precisión estados, colisiones, cámara, misión e inventario y los relaciona entre sí.</td>
+          <td>Explica los conceptos principales con algunos detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>El código funciona sin errores, está organizado y comentado; todos los sistemas operan.</td>
+          <td>El código funciona con errores menores; la mayoría de sistemas operan.</td>
+          <td>El código funciona parcialmente; varios sistemas fallan o faltan.</td>
+          <td>El código no ejecuta o no implementa los sistemas requeridos.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Identifica, descompone y resuelve problemas de forma autónoma; documenta el proceso.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone una aventura con identidad propia, contexto local y soluciones originales.</td>
+          <td>Propone una aventura correcta con algunos elementos propios.</td>
+          <td>Propone una aventura muy cercana al ejemplo, con pocos elementos propios.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Entrega completa, puntual, documentada y con ética digital (recursos propios o citados).</td>
+          <td>Entrega completa y puntual con documentación básica.</td>
+          <td>Entrega incompleta o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          Un videojuego de aventuras 2D es un sistema de sistemas: un bucle principal que lee eventos, actualiza el mundo
+          con <code>dt</code> y dibuja; un personaje con posición, velocidad y colisión; un mundo más grande que la ventana
+          con cámara; objetos coleccionables que alimentan una misión; enemigos que patrullan; energía con protección;
+          NPC que orientan; una puerta que se abre con los cristales; y estados que separan inicio, juego, pausa, victoria y derrota.
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Descomposición de problemas.</li>
+          <li>Diseño algorítmico y depuración.</li>
+          <li>Abstracción (mapa simbólico, estados, inventario).</li>
+          <li>Evaluación de soluciones.</li>
+          <li>Colaboración y perseverancia.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en un problema real de tu comunidad (el tráfico, la basura, el acceso al agua, la seguridad).
+          Diseña en papel una aventura 2D donde el jugador deba <em>recoger 5 elementos</em> para <em>abrir una puerta</em>
+          que simbolice una solución. ¿Qué representan los cristales? ¿Qué representa el enemigo? ¿Qué representa la puerta?
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.</p>
+        <p class="muted">Sigue investigando: cambia los colores, añade sonidos, crea nuevos enemigos, inventa una segunda zona. El bosque es tuyo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante construya una aventura funcional por capas, no que copie código.
+        Recomendación: acompañar con preguntas (“¿qué pasa si…?”) en lugar de dar soluciones. Estrategia: depuración entre pares.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación y diagnóstico</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>Movimiento, colisiones y cámara</td><td>2 horas</td></tr>
+        <tr><td>3</td><td>Cristales, misión e inventario</td><td>1,5 horas</td></tr>
+        <tr><td>4</td><td>Enemigos, energía y protección</td><td>1,5 horas</td></tr>
+        <tr><td>5</td><td>NPC, puerta y estados</td><td>2 horas</td></tr>
+        <tr><td>6</td><td>Desafío integrador y evaluación</td><td>2 horas</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: código, documento de diseño, video y bitácora.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar el código base con huecos comentados (<code># completa aquí</code>) y trabajar una capa por sesión.</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para Pygame, instalar Python y pygame previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y diseñar el mapa en papel con la cuadrícula simbólica.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Agregar sonidos, animaciones por sprites, segundo nivel, guardado de progreso en archivo y conexión con bases de datos para ranking.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Qué hace la instrucción pygame.Vector2(400, 300)?",
+    opts: ["Dibuja un rectángulo en (400,300)", "Crea un vector de posición con coordenadas x=400, y=300", "Mueve la ventana a (400,300)", "Crea un color"],
+    ok: 1,
+    exp: "Vector2 representa un par (x, y). Se usa para posiciones y direcciones."
+  },
+  {
+    q: "¿Para qué sirve multiplicar por dt en el movimiento?",
+    opts: ["Para dibujar más rápido", "Para que el movimiento dependa de los FPS", "Para que el movimiento sea independiente de los FPS", "Para normalizar la dirección"],
+    ok: 2,
+    exp: "dt es el tiempo transcurrido entre fotogramas. Multiplicar por dt hace que la velocidad sea constante aunque cambien los FPS."
+  },
+  {
+    q: "Si el jugador se mueve en diagonal con dirección (1,1) sin normalizar, ¿qué ocurre?",
+    opts: ["Se mueve más lento", "Se mueve igual", "Se mueve más rápido que en horizontal o vertical", "No se mueve"],
+    ok: 2,
+    exp: "El vector (1,1) mide √2 ≈ 1.41, así que la diagonal sería más rápida. Normalizar lo corrige."
+  },
+  {
+    q: "¿Qué significa que la cámara transforme x_pantalla = x_mundo − cámara_x?",
+    opts: ["Que el mundo se mueve", "Que se dibuja una porción del mundo según la posición de la cámara", "Que el jugador desaparece", "Que se cambia la resolución"],
+    ok: 1,
+    exp: "La cámara indica qué parte del mundo se muestra en la ventana. Restar la cámara convierte coordenadas del mundo a coordenadas de pantalla."
+  },
+  {
+    q: "¿Por qué se usa cristales[:] al recorrer los cristales?",
+    opts: ["Para ordenarlos", "Para recorrer una copia y poder eliminar elementos sin saltarlos", "Para duplicar los cristales", "Para cambiar su color"],
+    ok: 1,
+    exp: "Si modificas una lista mientras la recorres, puedes saltarte elementos. Una copia evita ese problema."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        // permitir cambiar antes de mostrar resultado? Simplemente marcar
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases. No te preocupes, iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención las secciones de colisiones, cámara y vectores.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: dt, normalización y copia de listas son trampas frecuentes.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante programa el movimiento así: jugador += direccion * velocidad * dt, pero no normaliza la dirección. ¿Qué problema tendrá?",
+    opts: [
+      "El personaje se moverá más rápido en diagonal que en horizontal o vertical.",
+      "El personaje no se moverá.",
+      "El personaje atravesará los obstáculos.",
+      "La cámara dejará de funcionar."
+    ],
+    ok: 0,
+    exp: "Sin normalizar, el vector (1,1) mide √2, así que la diagonal es más rápida. Normalizar hace que la velocidad sea uniforme."
+  },
+  {
+    q: "El código de colisión detecta rect_jugador.colliderect(obstaculo) pero solo imprime un mensaje. ¿Qué le falta?",
+    opts: [
+      "Nada, con detectar es suficiente.",
+      "Resolver la colisión corrigiendo la posición del jugador para que no atraviese el obstáculo.",
+      "Cambiar el color del obstáculo.",
+      "Aumentar la velocidad del jugador."
+    ],
+    ok: 1,
+    exp: "Detectar no es suficiente: hay que corregir la posición. En el capítulo se resuelve eje por eje (horizontal y vertical)."
+  },
+  {
+    q: "La cámara se calcula como camara_x = jugador.x - ANCHO // 2, pero no se limita al mundo. ¿Qué ocurre cuando el jugador está cerca del borde izquierdo?",
+    opts: [
+      "La cámara muestra zonas fuera del mundo (fondo vacío).",
+      "El jugador desaparece.",
+      "El juego se cierra.",
+      "Los cristales se duplican."
+    ],
+    ok: 0,
+    exp: "Sin limitar con max(0, min(...)), la cámara puede salir del mundo y mostrar áreas vacías. El capítulo limita la cámara."
+  },
+  {
+    q: "El jugador toca al enemigo y pierde energía. Al siguiente fotograma sigue tocándolo. ¿Qué sistema evita que pierda toda la energía de golpe?",
+    opts: [
+      "La normalización de la dirección.",
+      "El uso de cristales[:].",
+      "La protección temporal (temporizador) después de recibir daño.",
+      "El estado de pausa."
+    ],
+    ok: 2,
+    exp: "La protección temporal (DURACION_PROTECCION) impide perder energía repetidamente mientras se está en contacto."
+  },
+  {
+    q: "El juego tiene estados INICIO, JUGANDO, PAUSA, VICTORIA y DERROTA. En estado PAUSA, ¿qué debe ocurrir?",
+    opts: [
+      "Los enemigos siguen moviéndose pero el jugador no.",
+      "El jugador se mueve pero los enemigos no.",
+      "Nada debe avanzar: ni jugador, ni enemigos, ni temporizadores.",
+      "La partida se reinicia automáticamente."
+    ],
+    ok: 2,
+    exp: "La pausa debe detener temporalmente la aventura: no deben avanzar enemigos, jugador ni otros elementos del juego."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas los conceptos y estás listo para construir tu propia aventura.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa colisiones, cámara y estados antes de programar.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio interactivo (simulación) ============ */
+(function(){
+  const canvas = document.getElementById('labCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const MUNDO_W = 1000, MUNDO_H = 800;
+
+  let velJugador = 220;
+  let velEnemigo = 100;
+
+  const labVel = document.getElementById('labVel');
+  const labVelVal = document.getElementById('labVelVal');
+  const labEnemVel = document.getElementById('labEnemVel');
+  const labEnemVelVal = document.getElementById('labEnemVelVal');
+  labVel.addEventListener('input', () => { velJugador = +labVel.value; labVelVal.textContent = labVel.value; });
+  labEnemVel.addEventListener('input', () => { velEnemigo = +labEnemVel.value; labEnemVelVal.textContent = labEnemVel.value; });
+
+  let jugador, rectJugador, energia, proteccion, inventarioCristales, estado;
+  let obstaculos, cristales, enemigo, puerta, npc;
+  let keys = {};
+  let lastTime = performance.now();
+  let paused = false;
+
+  function init(){
+    jugador = {x: 400, y: 300};
+    rectJugador = {x: jugador.x, y: jugador.y, w: 36, h: 36};
+    energia = 3;
+    proteccion = 0;
+    inventarioCristales = 0;
+    estado = 'JUGANDO';
+    paused = false;
+    obstaculos = [
+      {x: 200, y: 150, w: 80, h: 100},
+      {x: 400, y: 250, w: 100, h: 80},
+      {x: 600, y: 400, w: 90, h: 100},
+      {x: 150, y: 650, w: 120, h: 60},
+      {x: 780, y: 200, w: 70, h: 120}
+    ];
+    cristales = [
+      {x: 350, y: 150, w: 25, h: 25},
+      {x: 700, y: 150, w: 25, h: 25},
+      {x: 850, y: 350, w: 25, h: 25},
+      {x: 350, y: 600, w: 25, h: 25},
+      {x: 700, y: 650, w: 25, h: 25}
+    ];
+    enemigo = {x: 500, y: 350, w: 38, h: 38, dir: 1, limIzq: 480, limDer: 620};
+    puerta = {x: 900, y: 700, w: 55, h: 70};
+    npc = {x: 150, y: 500, w: 36, h: 36};
+    updateHUD();
+  }
+
+  function updateHUD(){
+    document.getElementById('labEnergia').textContent = energia;
+    document.getElementById('labCristales').textContent = inventarioCristales;
+    document.getElementById('labEstado').textContent = estado + (paused ? ' (PAUSA)' : '');
+  }
+
+  function rectsIntersect(a, b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function update(dt){
+    if (estado !== 'JUGANDO' || paused) return;
+
+    // Movimiento
+    let dx = 0, dy = 0;
+    if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
+    if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+
+    const len = Math.hypot(dx, dy);
+    if (len > 0) { dx /= len; dy /= len; }
+
+    // Horizontal
+    jugador.x += dx * velJugador * dt;
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+    for (const o of obstaculos){
+      if (rectsIntersect(rectJugador, o)){
+        if (dx > 0) rectJugador.x = o.x - rectJugador.w;
+        else if (dx < 0) rectJugador.x = o.x + o.w;
+        jugador.x = rectJugador.x;
+      }
+    }
+
+    // Vertical
+    jugador.y += dy * velJugador * dt;
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+    for (const o of obstaculos){
+      if (rectsIntersect(rectJugador, o)){
+        if (dy > 0) rectJugador.y = o.y - rectJugador.h;
+        else if (dy < 0) rectJugador.y = o.y + o.h;
+        jugador.y = rectJugador.y;
+      }
+    }
+
+    // Límites del mundo
+    jugador.x = Math.max(0, Math.min(jugador.x, MUNDO_W - 36));
+    jugador.y = Math.max(0, Math.min(jugador.y, MUNDO_H - 36));
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+
+    // Cristales
+    for (let i = cristales.length - 1; i >= 0; i--){
+      if (rectsIntersect(rectJugador, cristales[i])){
+        cristales.splice(i, 1);
+        inventarioCristales++;
+      }
+    }
+
+    // Enemigo
+    enemigo.x += velEnemigo * enemigo.dir * dt;
+    if (enemigo.x <= enemigo.limIzq) enemigo.dir = 1;
+    if (enemigo.x + enemigo.w >= enemigo.limDer) enemigo.dir = -1;
+
+    // Colisión con enemigo
+    if (rectsIntersect(rectJugador, enemigo)){
+      if (proteccion <= 0){
+        energia--;
+        proteccion = 1.5;
+        if (energia <= 0) estado = 'DERROTA';
+      }
+    }
+    if (proteccion > 0) proteccion = Math.max(0, proteccion - dt);
+
+    // Puerta
+    if (rectsIntersect(rectJugador, puerta)){
+      if (inventarioCristales >= 5) estado = 'VICTORIA';
+    }
+    updateHUD();
+  }
+
+  function draw(){
+    // Cámara
+    let camX = jugador.x - W / 2;
+    let camY = jugador.y - H / 2;
+    camX = Math.max(0, Math.min(camX, MUNDO_W - W));
+    camY = Math.max(0, Math.min(camY, MUNDO_H - H));
+
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(0, 0, W, H);
+
+    // Suelo del mundo
+    ctx.fillStyle = '#123a2a';
+    ctx.fillRect(-camX, -camY, MUNDO_W, MUNDO_H);
+    // Cuadrícula
+    ctx.strokeStyle = 'rgba(255,255,255,.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= MUNDO_W; x += 50){
+      ctx.beginPath(); ctx.moveTo(x - camX, -camY); ctx.lineTo(x - camX, MUNDO_H - camY); ctx.stroke();
+    }
+    for (let y = 0; y <= MUNDO_H; y += 50){
+      ctx.beginPath(); ctx.moveTo(-camX, y - camY); ctx.lineTo(MUNDO_W - camX, y - camY); ctx.stroke();
+    }
+
+    // Obstáculos
+    for (const o of obstaculos){
+      ctx.fillStyle = '#4a2f1b';
+      ctx.fillRect(o.x - camX, o.y - camY, o.w, o.h);
+      ctx.fillStyle = '#1f6b46';
+      ctx.beginPath();
+      ctx.arc(o.x - camX + o.w/2, o.y - camY + o.h/2, Math.min(o.w, o.h)/2, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    // Cristales
+    for (const c of cristales){
+      const cx = c.x - camX + c.w/2;
+      const cy = c.y - camY + c.h/2;
+      ctx.fillStyle = '#38d9c9';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 14);
+      ctx.lineTo(cx + 10, cy);
+      ctx.lineTo(cx, cy + 14);
+      ctx.lineTo(cx - 10, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#dcffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Enemigo
+    ctx.fillStyle = '#c83c3c';
+    ctx.fillRect(enemigo.x - camX, enemigo.y - camY, enemigo.w, enemigo.h);
+
+    // NPC
+    ctx.fillStyle = '#ffc850';
+    ctx.fillRect(npc.x - camX, npc.y - camY, npc.w, npc.h);
+
+    // Puerta
+    ctx.fillStyle = (inventarioCristales >= 5) ? '#8a532e' : '#5a3320';
+    ctx.fillRect(puerta.x - camX, puerta.y - camY, puerta.w, puerta.h);
+
+    // Jugador
+    const px = rectJugador.x - camX;
+    const py = rectJugador.y - camY;
+    ctx.fillStyle = (proteccion > 0 && Math.floor(proteccion * 10) % 2 === 0) ? 'rgba(40,100,220,.4)' : '#2864dc';
+    ctx.beginPath();
+    ctx.ellipse(px + 18, py + 20, 18, 22, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#f0be8c';
+    ctx.beginPath();
+    ctx.arc(px + 18, py + 10, 9, 0, Math.PI*2);
+    ctx.fill();
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(10, 10, 230, 80);
+    ctx.fillStyle = '#e8f0ff';
+    ctx.font = '16px monospace';
+    ctx.fillText('Energía: ' + energia, 20, 34);
+    ctx.fillText('Cristales: ' + inventarioCristales + '/5', 20, 56);
+    if (estado === 'VICTORIA') ctx.fillText('¡VICTORIA!', 20, 78);
+    if (estado === 'DERROTA') ctx.fillText('DERROTA', 20, 78);
+    if (paused) {
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('PAUSA', W/2 - 50, H/2);
+    }
+  }
+
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    keys[e.key] = true;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+  document.getElementById('labReset').addEventListener('click', init);
+  document.getElementById('labPausa').addEventListener('click', () => { paused = !paused; updateHUD(); });
+
+  init();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

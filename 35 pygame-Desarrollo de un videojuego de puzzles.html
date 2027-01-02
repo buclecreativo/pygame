@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · El desafío de los números — Videojuego de puzzles en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.65;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+/* ===== LABORATORIO: JUEGO WEB ===== */
+.game-shell{display:grid;grid-template-columns:1.2fr .8fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.game-shell{grid-template-columns:1fr;}}
+.game-stage{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#0a1022;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6);
+  padding:1rem;
+  display:flex;flex-direction:column;align-items:center;
+}
+#game-canvas{display:block;width:100%;max-width:440px;height:auto;background:#1e2332;
+  border-radius:12px;}
+.game-overlay{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;background:rgba(8,13,28,.9);text-align:center;padding:1rem;
+  backdrop-filter:blur(4px);border-radius:16px;
+}
+.game-overlay.show{display:flex;}
+.game-overlay h3{font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:.4rem;}
+.game-overlay p{color:var(--muted);margin-bottom:1rem;}
+.game-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+.lab-hud{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;}
+.hud-item{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
+  border-radius:10px;padding:.5rem;text-align:center;font-size:.78rem;}
+.hud-item .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.hud-item .val{font-size:1.15rem;font-weight:900;color:var(--accent);}
+.hud-item.warn .val{color:var(--err);}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+.file-tree{
+  background:#0a1022;border:1px solid rgba(56,189,248,.18);border-radius:12px;
+  padding:1rem;font-family:'Consolas',monospace;font-size:.82rem;color:#c9d8f5;
+  white-space:pre;overflow-x:auto;
+}
+.flow{display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap;margin:1rem 0;}
+.flow .step{
+  flex:1;min-width:130px;background:var(--surface2);border:1px solid rgba(56,189,248,.2);
+  border-radius:12px;padding:.7rem;text-align:center;font-size:.83rem;
+}
+.flow .step .n{font-size:.7rem;color:var(--accent2);font-weight:700;letter-spacing:1px;}
+.flow .step strong{display:block;color:var(--accent);margin:.2rem 0;}
+.flow .arrow{align-self:center;color:var(--accent);font-size:1.3rem;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 35 · Pygame</div>
+      <h1>El desafío de los <span>números</span></h1>
+      <p class="sub">Construye un videojuego de puzzles completo: tablero 4×4, quince fichas numeradas, movimiento por clic, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación y tres niveles de dificultad.</p>
+      <div class="frase">🧩 «Un buen puzzle no se resuelve corriendo: se resuelve pensando cada movimiento.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🎮 Jugar el laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">15-puzzle</span>
+        <span class="tag">Cuadrícula</span><span class="tag">Lógica</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar, implementar y probar un videojuego de puzzles en Pygame, representando un tablero 4×4 como lista, dibujando fichas numeradas con figuras geométricas, gestionando selección por ratón y movimientos válidos contiguos al espacio vacío, generando tableros aleatorios resolubles mediante mezclas válidas, detectando automáticamente la solución, incorporando contador de movimientos, cronómetro y puntuación proporcional, y ofreciendo tres niveles de dificultad con estados de inicio, juego, victoria, derrota y ayuda, para desarrollar pensamiento computacional, capacidad de modelar problemas con estructuras de datos, creatividad en el diseño de mecánicas de puzzle y responsabilidad técnica al construir software funcional y equilibrado.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir un rompecabezas deslizante 15-puzzle con tablero, fichas, movimientos, mezcla, detección y estados.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Representando el tablero como lista, gestionando contigüidad de casillas y validando movimientos con lógica de filas y columnas.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Comprender cómo se modelan problemas con datos y cómo una buena estructura facilita la lógica del juego.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un videojuego de puzzles funcional en Pygame, <strong>integrando</strong> tablero, fichas, selección por ratón, movimientos válidos, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación y estados de juego, <strong>resolviendo</strong> problemas derivados de la detección de contigüidad entre casillas, la generación de tableros imposibles y el control del tiempo, y <strong>actuando</strong> con responsabilidad al organizar el código en funciones, calibrar la dificultad por niveles y ofrecer una interfaz clara.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende los elementos de un juego de puzzles y cómo se modela un tablero como lista.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa detección de movimientos válidos, mezcla resoluble, detección de solución y cronómetro.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Escribe código legible, garantiza que el puzzle sea resoluble y diseña una interfaz accesible.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>El puzzle que nunca se podía resolver</h2>
+    <p>
+      Imagina que estás en el club de programación de tu colegio en <strong>Ibarra</strong>. Has creado un rompecabezas deslizante con quince fichas numeradas y un espacio vacío. Al presionar Enter, las fichas se mezclan al azar y el juego comienza.
+    </p>
+    <p>
+      Pero después de intentarlo durante veinte minutos, te das cuenta: <strong>ese tablero es imposible de resolver</strong>. Por más que muevas las fichas, nunca llegarás a la solución. Un compañero te dice: <em>«Es un clásico: no todas las permutaciones del 15-puzzle tienen solución. Si mezclas al azar, la mitad de las veces el puzzle es irresoluble.»</em>
+    </p>
+    <p>
+      Tu profesor añade: <em>«La solución es elegante: comienza siempre del tablero ordenado y haz movimientos válidos aleatorios. Así garantizas que el puzzle siempre tenga solución. Es una lección sobre cómo modelar problemas con datos y respetar sus reglas.»</em>
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué diferencia hay entre «mezclar al azar» y «mezclar respetando las reglas del juego»? ¿Por qué importa?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tuvieras que decidir si un tablero del 15-puzzle es resoluble, ¿por qué crees que la mitad de las permutaciones no lo son?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tu respuesta. Al final del taller habrás construido tu propio «El desafío de los números».</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Desarrollo de un videojuego de puzzles</h2>
+
+    <h3>35.1 Características de los videojuegos de puzzles</h3>
+    <p>Los videojuegos de puzzles presentan una serie de características que los diferencian de otros géneros. Entre sus elementos principales encontramos:</p>
+
+    <div class="grid3">
+      <div class="card"><h4>Tablero</h4><p>Espacio donde se desarrolla el rompecabezas. Puede estar formado por una cuadrícula, una colección de cartas, piezas o elementos organizados.</p></div>
+      <div class="card"><h4>Piezas o elementos</h4><p>Objetos que el jugador debe ordenar, combinar, relacionar o utilizar para resolver el desafío.</p></div>
+      <div class="card"><h4>Reglas</h4><p>Determinan qué acciones están permitidas y cómo se puede avanzar.</p></div>
+      <div class="card"><h4>Objetivo</h4><p>Condición que debe cumplirse para completar el rompecabezas.</p></div>
+      <div class="card"><h4>Dificultad</h4><p>Establece el nivel de complejidad del desafío.</p></div>
+      <div class="card"><h4>Retroalimentación</h4><p>Informa al jugador si una acción fue correcta, incorrecta o si consiguió resolver el problema.</p></div>
+      <div class="card"><h4>Sistema de progreso</h4><p>Permite registrar los movimientos, el tiempo empleado y los niveles completados.</p></div>
+    </div>
+
+    <p>En nuestro proyecto utilizaremos un tablero de cuatro filas y cuatro columnas con quince fichas numeradas y una casilla vacía. El jugador podrá desplazar una ficha hacia el espacio vacío cuando ambas posiciones sean contiguas horizontal o verticalmente. El objetivo será conseguir esta disposición:</p>
+
+    <table>
+      <thead><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th><th>Col 4</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+        <tr><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+        <tr><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+        <tr><td>13</td><td>14</td><td>15</td><td>-</td></tr>
+      </tbody>
+    </table>
+    <p>El símbolo <code>-</code> representa la casilla vacía.</p>
+
+    <h3>35.2 Diseño del proyecto</h3>
+    <table>
+      <thead><tr><th>Elemento</th><th>Configuración</th></tr></thead>
+      <tbody>
+        <tr><td>Nombre</td><td>El desafío de los números</td></tr>
+        <tr><td>Resolución</td><td>800 × 600 píxeles</td></tr>
+        <tr><td>Tablero</td><td>4 × 4 casillas</td></tr>
+        <tr><td>Fichas</td><td>15 números</td></tr>
+        <tr><td>Espacio vacío</td><td>1 casilla</td></tr>
+        <tr><td>Controles</td><td>Ratón y teclado</td></tr>
+        <tr><td>Objetivo</td><td>Ordenar las fichas</td></tr>
+        <tr><td>Dificultad</td><td>Tres niveles</td></tr>
+        <tr><td>Puntuación</td><td>Según movimientos y tiempo</td></tr>
+        <tr><td>Condición de victoria</td><td>Completar el tablero</td></tr>
+      </tbody>
+    </table>
+
+    <p>El videojuego tendrá cuatro estados:</p>
+    <ul>
+      <li><strong>Inicio</strong>: muestra el título y las instrucciones.</li>
+      <li><strong>Jugando</strong>: permite mover las fichas.</li>
+      <li><strong>Victoria</strong>: aparece cuando el tablero está ordenado.</li>
+      <li><strong>Ayuda</strong>: muestra las reglas del rompecabezas.</li>
+    </ul>
+    <p>Además, incluiremos un botón para mezclar nuevamente las fichas y comenzar otra partida.</p>
+
+    <h3>35.3 Representación del tablero</h3>
+    <p>El tablero estará formado por una cuadrícula de cuatro filas y cuatro columnas. Para representar las fichas utilizaremos una lista de dieciséis posiciones. Cada posición almacenará un número:</p>
+    <ul>
+      <li>Los valores del <strong>1 al 15</strong> representan fichas.</li>
+      <li>El valor <strong>0</strong> representa el espacio vacío.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Tablero como lista</span><button class="copy" data-code="tablero">Copiar</button></div>
+      <pre id="tablero"><code>tablero = [
+    1, 2, 3, 4,
+    5, 6, 7, 8,
+    9, 10, 11, 12,
+    13, 14, 0, 15
+]</code></pre>
+    </div>
+    <p>Esta estructura representa un tablero en el que la ficha 15 todavía necesita desplazarse para alcanzar su posición final. Aunque utilizamos una lista, podemos interpretar sus posiciones como una cuadrícula.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Coordenadas de una casilla</span><button class="copy" data-code="coordenadas">Copiar</button></div>
+      <pre id="coordenadas"><code>fila = posicion // 4
+columna = posicion % 4
+
+TAM_CASILLA = 100
+
+x = inicio_x + columna * TAM_CASILLA
+y = inicio_y + fila * TAM_CASILLA</code></pre>
+    </div>
+    <p>La posición 6 corresponde a la segunda fila y tercera columna si comenzamos a contar desde cero.</p>
+
+    <h3>35.4 Diseño visual de las fichas</h3>
+    <p>Cada ficha tendrá una superficie rectangular con un número en el centro. Utilizaremos diferentes colores para distinguir las fichas del fondo:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Colores y función para dibujar ficha</span><button class="copy" data-code="ficha">Copiar</button></div>
+      <pre id="ficha"><code>COLOR_FONDO = (30, 35, 50)
+COLOR_FICHA = (55, 125, 190)
+COLOR_BORDE = (220, 230, 245)
+COLOR_TEXTO = (255, 255, 255)
+
+def dibujar_ficha(pantalla, numero, x, y, tamano, fuente):
+    rect = pygame.Rect(x, y, tamano, tamano)
+    pygame.draw.rect(pantalla, COLOR_FICHA, rect, border_radius=10)
+    pygame.draw.rect(pantalla, COLOR_BORDE, rect, width=3, border_radius=10)
+
+    texto = fuente.render(str(numero), True, COLOR_TEXTO)
+    pantalla.blit(texto, texto.get_rect(center=rect.center))</code></pre>
+    </div>
+    <p>La función recibe el número de la ficha, su posición y su tamaño. De esta forma, podremos dibujar todas las piezas utilizando la misma función.</p>
+
+    <h3>35.5 Dibujo completo del tablero</h3>
+    <p>Para dibujar el tablero recorreremos todas las posiciones de la lista. Primero necesitamos conocer la posición inicial:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Dibujar tablero completo</span><button class="copy" data-code="dib-tablero">Copiar</button></div>
+      <pre id="dib-tablero"><code>inicio_x = 200
+inicio_y = 120
+TAM_CASILLA = 100
+
+def dibujar_tablero(pantalla, tablero, fuente):
+    inicio_x = 200
+    inicio_y = 120
+    tamano = 100
+
+    for posicion, numero in enumerate(tablero):
+        fila = posicion // 4
+        columna = posicion % 4
+        x = inicio_x + columna * tamano
+        y = inicio_y + fila * tamano
+
+        if numero != 0:
+            dibujar_ficha(pantalla, numero, x, y, tamano, fuente)
+        else:
+            pygame.draw.rect(
+                pantalla,
+                (20, 25, 35),
+                (x, y, tamano, tamano),
+                border_radius=10
+            )</code></pre>
+    </div>
+    <p>Esta función permite representar cualquier distribución del tablero sin modificar el código de dibujo.</p>
+
+    <h3>35.6 Selección de fichas mediante el ratón</h3>
+    <p>El jugador utilizará el ratón para seleccionar una ficha. Cuando haga clic sobre una casilla, tendremos que determinar qué posición del tablero corresponde a las coordenadas del ratón:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Selección por ratón</span><button class="copy" data-code="raton">Copiar</button></div>
+      <pre id="raton"><code>if 200 <= mouse_x < 600 and 120 <= mouse_y < 520:
+    columna = (mouse_x - 200) // 100
+    fila = (mouse_y - 120) // 100
+    posicion = fila * 4 + columna</code></pre>
+    </div>
+    <p>Por ejemplo, si el jugador hace clic en la tercera fila y segunda columna, la posición será <code>posicion = 2 * 4 + 1 = 9</code>. Este procedimiento permite identificar qué ficha intenta mover el jugador.</p>
+
+    <h3>35.7 Reglas de movimiento</h3>
+    <p>No todas las fichas pueden desplazarse libremente. En nuestro rompecabezas, una ficha solo puede moverse si se encuentra junto al espacio vacío. Las posiciones válidas son:</p>
+    <ul>
+      <li>Una casilla arriba.</li>
+      <li>Una casilla abajo.</li>
+      <li>Una casilla a la izquierda.</li>
+      <li>Una casilla a la derecha.</li>
+    </ul>
+    <p>No se permiten movimientos diagonales.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>movimiento_valido</span><button class="copy" data-code="mov-valido">Copiar</button></div>
+      <pre id="mov-valido"><code>def movimiento_valido(posicion, posicion_vacia):
+    fila_a = posicion // 4
+    columna_a = posicion % 4
+    fila_b = posicion_vacia // 4
+    columna_b = posicion_vacia % 4
+
+    misma_fila = (
+        fila_a == fila_b and
+        abs(columna_a - columna_b) == 1
+    )
+
+    misma_columna = (
+        columna_a == columna_b and
+        abs(fila_a - fila_b) == 1
+    )
+
+    return misma_fila or misma_columna</code></pre>
+    </div>
+    <p>La función devuelve <code>True</code> cuando el movimiento está permitido.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Dos posiciones están en la misma fila si al dividirlas entre cuatro obtenemos el mismo resultado entero. Dos posiciones están en la misma columna si tienen el mismo resto al dividirlas entre cuatro. Esta relación es la base de toda la lógica del puzzle.
+    </div>
+
+    <h3>35.8 Intercambio de fichas</h3>
+    <p>Cuando el jugador selecciona una ficha válida, intercambiaremos su posición con el espacio vacío. Para intercambiar los valores podemos utilizar:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>mover_ficha</span><button class="copy" data-code="mover">Copiar</button></div>
+      <pre id="mover"><code>def mover_ficha(tablero, posicion):
+    posicion_vacia = tablero.index(0)
+
+    if movimiento_valido(posicion, posicion_vacia):
+        tablero[posicion_vacia], tablero[posicion] = (
+            tablero[posicion],
+            tablero[posicion_vacia]
+        )
+        return True
+
+    return False</code></pre>
+    </div>
+    <p>La función devuelve <code>True</code> si se realizó el movimiento y <code>False</code> si la ficha seleccionada no podía desplazarse.</p>
+
+    <h3>35.9 Generación de tableros aleatorios</h3>
+    <p>Para que el videojuego sea interesante, cada partida debe comenzar con una distribución diferente de las fichas. Una primera idea sería mezclar los números aleatoriamente. Sin embargo, esto puede producir tableros imposibles de resolver. Para evitarlo, utilizaremos un procedimiento seguro: comenzar desde el tablero ordenado y realizar una serie de movimientos válidos aleatorios.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>mezclar_tablero</span><button class="copy" data-code="mezclar">Copiar</button></div>
+      <pre id="mezclar"><code>def mezclar_tablero(tablero, cantidad=150):
+    tablero = list(tablero)
+
+    for _ in range(cantidad):
+        posicion_vacia = tablero.index(0)
+        movimientos = []
+
+        for posicion in range(16):
+            if movimiento_valido(posicion, posicion_vacia):
+                movimientos.append(posicion)
+
+        posicion = random.choice(movimientos)
+        mover_ficha(tablero, posicion)
+
+    return tablero
+
+# Comenzar una partida:
+tablero = list(range(1, 16)) + [0]
+tablero = mezclar_tablero(tablero)</code></pre>
+    </div>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Mezclar las fichas mediante intercambios válidos desde una configuración resuelta es una estrategia sencilla para garantizar que el rompecabezas tenga solución. Un tablero generado con <code>random.shuffle()</code> tiene aproximadamente 50% de probabilidad de ser irresoluble.
+    </div>
+
+    <h3>35.10 Detección de la solución</h3>
+    <p>El objetivo del jugador es conseguir que todas las fichas estén en orden. Necesitamos comparar el tablero actual con la configuración final:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Detectar solución</span><button class="copy" data-code="solucion">Copiar</button></div>
+      <pre id="solucion"><code>solucion = [
+    1, 2, 3, 4,
+    5, 6, 7, 8,
+    9, 10, 11, 12,
+    13, 14, 15, 0
+]
+
+if tablero == solucion:
+    estado = "VICTORIA"</code></pre>
+    </div>
+    <p>Esta comparación es suficiente porque las posiciones y los valores deben coincidir exactamente.</p>
+
+    <h3>35.11 Sistema de movimientos y puntuación</h3>
+    <p>Para evaluar el desempeño del jugador, registraremos la cantidad de movimientos realizados:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Movimientos y puntuación</span><button class="copy" data-code="punt">Copiar</button></div>
+      <pre id="punt"><code>movimientos = 0
+puntuacion = 1000
+
+# Cada vez que una ficha se desplace correctamente:
+if mover_ficha(tablero, posicion):
+    movimientos += 1
+
+# Reducir la puntuación según movimientos:
+puntuacion = max(0, 1000 - movimientos * 5)</code></pre>
+    </div>
+    <p>Los intentos inválidos no deben aumentar el contador porque no modifican el tablero. De esta forma, el jugador conseguirá una mejor puntuación si resuelve el rompecabezas utilizando menos movimientos. También podemos incorporar bonificaciones por completar el desafío rápidamente.</p>
+
+    <h3>35.12 Control del tiempo</h3>
+    <p>El tiempo será otro factor importante para evaluar el rendimiento del jugador. Definiremos un cronómetro que comience cuando se inicia la partida:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Cronómetro</span><button class="copy" data-code="crono">Copiar</button></div>
+      <pre id="crono"><code>tiempo_inicio = pygame.time.get_ticks()
+
+# Conocer el tiempo transcurrido:
+tiempo_transcurrido = (
+    pygame.time.get_ticks() - tiempo_inicio
+) / 1000
+
+# Si el límite es de 180 segundos:
+tiempo_restante = max(0, 180 - tiempo_transcurrido)
+
+# Si llega a cero, el jugador pierde:
+if tiempo_restante <= 0:
+    estado = "DERROTA"</code></pre>
+    </div>
+    <p>El cronómetro debe dejar de avanzar cuando se complete el rompecabezas o cuando termine la partida.</p>
+
+    <h3>35.13 Incorporación de niveles de dificultad</h3>
+    <p>Un videojuego de puzzles puede ofrecer distintos niveles para mantener el interés. En nuestro proyecto utilizaremos tres niveles:</p>
+
+    <table>
+      <thead><tr><th>Nivel</th><th>Mezclas iniciales</th><th>Tiempo disponible</th></tr></thead>
+      <tbody>
+        <tr><td>Fácil</td><td>30 movimientos</td><td>180 segundos</td></tr>
+        <tr><td>Medio</td><td>100 movimientos</td><td>150 segundos</td></tr>
+        <tr><td>Difícil</td><td>250 movimientos</td><td>120 segundos</td></tr>
+      </tbody>
+    </table>
+
+    <p>La cantidad de movimientos de mezcla no representa necesariamente la cantidad mínima de movimientos para resolver el tablero. Sirve como una aproximación a la complejidad de la distribución inicial.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Configuración de niveles</span><button class="copy" data-code="niveles">Copiar</button></div>
+      <pre id="niveles"><code>niveles = {
+    "FACIL": {"mezclas": 30, "tiempo": 180},
+    "MEDIO": {"mezclas": 100, "tiempo": 150},
+    "DIFICIL": {"mezclas": 250, "tiempo": 120}
+}
+
+# Cuando el jugador seleccione una dificultad:
+configuracion = niveles["FACIL"]
+cantidad_mezclas = configuracion["mezclas"]
+tiempo_limite = configuracion["tiempo"]</code></pre>
+    </div>
+    <p>También podemos desbloquear niveles nuevos cuando el jugador complete los anteriores.</p>
+
+    <h3>35.14 Interfaz del videojuego</h3>
+    <p>La interfaz permitirá mostrar la información necesaria para resolver el rompecabezas:</p>
+    <ul>
+      <li>Nombre del videojuego.</li>
+      <li>Nivel seleccionado.</li>
+      <li>Tiempo restante.</li>
+      <li>Movimientos realizados.</li>
+      <li>Puntuación.</li>
+      <li>Mensajes de ayuda.</li>
+      <li>Indicaciones de victoria o derrota.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>dibujar_informacion</span><button class="copy" data-code="info">Copiar</button></div>
+      <pre id="info"><code>def dibujar_informacion(pantalla, fuente, movimientos, puntuacion, tiempo):
+    datos = [
+        f"Movimientos: {movimientos}",
+        f"Puntuación: {puntuacion}",
+        f"Tiempo: {int(tiempo)} s"
+    ]
+    posiciones = [
+        (200, 65),
+        (420, 65),
+        (610, 65)
+    ]
+
+    for dato, posicion in zip(datos, posiciones):
+        texto = fuente.render(dato, True, (255, 255, 255))
+        pantalla.blit(texto, posicion)</code></pre>
+    </div>
+
+    <h3>35.15 Proyecto integrador: El desafío de los números</h3>
+    <p>Ahora desarrollaremos el videojuego completo. El proyecto integrará: tablero de cuatro filas y cuatro columnas, quince fichas numeradas, espacio vacío, movimientos mediante ratón, comprobación de movimientos válidos, mezcla aleatoria resoluble, contador de movimientos, cronómetro, sistema de puntuación, pantallas de inicio, ayuda, victoria y derrota, tres niveles de dificultad y opción para reiniciar la partida.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Proyecto integrador completo · main.py (parte legible del documento + cierre reconstruido)</span><button class="copy" data-code="proyecto">Copiar</button></div>
+      <pre id="proyecto"><code>import pygame
+import random
+
+# Inicialización
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("El desafío de los números")
+
+reloj = pygame.time.Clock()
+
+# Fuentes
+fuente = pygame.font.SysFont("Arial", 25)
+fuente_grande = pygame.font.SysFont("Arial", 44)
+fuente_ficha = pygame.font.SysFont("Arial", 36)
+
+# Colores
+FONDO = (30, 35, 50)
+COLOR_FICHA = (55, 125, 190)
+COLOR_BORDE = (220, 230, 245)
+COLOR_TEXTO = (255, 255, 255)
+COLOR_VACIO = (20, 25, 35)
+COLOR_VERDE = (50, 190, 100)
+COLOR_ROJO = (210, 65, 65)
+
+# Dimensiones del tablero
+FILAS = 4
+COLUMNAS = 4
+TAM_CASILLA = 100
+INICIO_X = 200
+INICIO_Y = 120
+
+# Solución del rompecabezas
+SOLUCION = [
+    1, 2, 3, 4,
+    5, 6, 7, 8,
+    9, 10, 11, 12,
+    13, 14, 15, 0
+]
+
+# Niveles de dificultad
+NIVELES = {
+    "FACIL": {"mezclas": 30, "tiempo": 180},
+    "MEDIO": {"mezclas": 100, "tiempo": 150},
+    "DIFICIL": {"mezclas": 250, "tiempo": 120}
+}
+
+# Estados del juego
+INICIO = "INICIO"
+JUGANDO = "JUGANDO"
+VICTORIA = "VICTORIA"
+DERROTA = "DERROTA"
+AYUDA = "AYUDA"
+
+# ----------------------------------
+# FUNCIONES DEL TABLERO
+# ----------------------------------
+def dibujar_ficha(numero, x, y, tamano):
+    rect = pygame.Rect(x, y, tamano, tamano)
+    pygame.draw.rect(pantalla, COLOR_FICHA, rect, border_radius=10)
+    pygame.draw.rect(pantalla, COLOR_BORDE, rect, width=3, border_radius=10)
+
+    texto = fuente_ficha.render(str(numero), True, COLOR_TEXTO)
+    pantalla.blit(texto, texto.get_rect(center=rect.center))
+
+def dibujar_tablero(tablero):
+    for posicion, numero in enumerate(tablero):
+        fila = posicion // 4
+        columna = posicion % 4
+        x = INICIO_X + columna * TAM_CASILLA
+        y = INICIO_Y + fila * TAM_CASILLA
+
+        if numero != 0:
+            dibujar_ficha(numero, x, y, TAM_CASILLA)
+        else:
+            pygame.draw.rect(
+                pantalla,
+                COLOR_VACIO,
+                (x, y, TAM_CASILLA, TAM_CASILLA),
+                border_radius=10
+            )
+
+def movimiento_valido(posicion, posicion_vacia):
+    fila_a = posicion // 4
+    columna_a = posicion % 4
+    fila_b = posicion_vacia // 4
+    columna_b = posicion_vacia % 4
+
+    misma_fila = (
+        fila_a == fila_b and
+        abs(columna_a - columna_b) == 1
+    )
+
+    misma_columna = (
+        columna_a == columna_b and
+        abs(fila_a - fila_b) == 1
+    )
+
+    return misma_fila or misma_columna
+
+def mover_ficha(tablero, posicion):
+    posicion_vacia = tablero.index(0)
+
+    if movimiento_valido(posicion, posicion_vacia):
+        tablero[posicion_vacia], tablero[posicion] = (
+            tablero[posicion],
+            tablero[posicion_vacia]
+        )
+        return True
+
+    return False
+
+def mezclar_tablero(tablero, cantidad=150):
+    tablero = list(tablero)
+
+    for _ in range(cantidad):
+        posicion_vacia = tablero.index(0)
+        movimientos = []
+
+        for posicion in range(16):
+            if movimiento_valido(posicion, posicion_vacia):
+                movimientos.append(posicion)
+
+        posicion = random.choice(movimientos)
+        mover_ficha(tablero, posicion)
+
+    return tablero
+
+# ----------------------------------
+# ESTADO DE LA PARTIDA
+# ----------------------------------
+def crear_partida(nivel="FACIL"):
+    configuracion = NIVELES[nivel]
+    tablero = list(range(1, 16)) + [0]
+    tablero = mezclar_tablero(tablero, configuracion["mezclas"])
+
+    return {
+        "tablero": tablero,
+        "nivel": nivel,
+        "movimientos": 0,
+        "tiempo_limite": configuracion["tiempo"],
+        "tiempo_inicio": pygame.time.get_ticks(),
+        "estado": JUGANDO
+    }
+
+# ----------------------------------
+# DIBUJO DE PANTALLAS
+# ----------------------------------
+def dibujar_texto(texto, x, y, fuente_usada=None, color=COLOR_TEXTO):
+    if fuente_usada is None:
+        fuente_usada = fuente
+    imagen = fuente_usada.render(texto, True, color)
+    pantalla.blit(imagen, (x, y))
+
+def dibujar_centrado(texto, y, fuente_usada=None, color=COLOR_TEXTO):
+    if fuente_usada is None:
+        fuente_usada = fuente
+    imagen = fuente_usada.render(texto, True, color)
+    pantalla.blit(imagen, imagen.get_rect(center=(ANCHO // 2, y)))
+
+def dibujar_informacion(partida):
+    tiempo_transcurrido = (
+        pygame.time.get_ticks() - partida["tiempo_inicio"]
+    ) / 1000
+    tiempo_restante = max(0, partida["tiempo_limite"] - tiempo_transcurrido)
+    puntuacion = max(0, 1000 - partida["movimientos"] * 5)
+
+    datos = [
+        f"Movimientos: {partida['movimientos']}",
+        f"Puntuación: {puntuacion}",
+        f"Tiempo: {int(tiempo_restante)} s"
+    ]
+    posiciones = [
+        (200, 65),
+        (420, 65),
+        (610, 65)
+    ]
+
+    for dato, posicion in zip(datos, posiciones):
+        texto = fuente.render(dato, True, COLOR_TEXTO)
+        pantalla.blit(texto, posicion)
+
+def dibujar_pantalla_inicio():
+    dibujar_centrado("EL DESAFÍO DE LOS NÚMEROS", 180, fuente_grande)
+    dibujar_centrado("Ordena las fichas del 1 al 15", 250)
+    dibujar_centrado("Haz clic en una ficha junto al espacio vacío", 290)
+    dibujar_centrado("ENTER: comenzar  ·  A: ayuda  ·  ESC: salir", 330)
+    dibujar_centrado("Niveles: F = Fácil  ·  M = Medio  ·  D = Difícil", 380)
+
+def dibujar_pantalla_ayuda():
+    dibujar_centrado("CÓMO JUGAR", 100, fuente_grande)
+    lineas = [
+        "El objetivo es ordenar las fichas del 1 al 15.",
+        "Solo puedes mover una ficha que esté junto al espacio vacío.",
+        "Haz clic sobre la ficha para moverla.",
+        "Cada movimiento válido aumenta el contador.",
+        "La puntuación disminuye con cada movimiento.",
+        "Si el tiempo termina antes de resolver el puzzle, pierdes."
+    ]
+    for i, linea in enumerate(lineas):
+        dibujar_centrado(linea, 200 + i * 40)
+    dibujar_centrado("Pulsa A o ESC para volver", 500)
+
+def dibujar_pantalla_victoria(partida):
+    puntuacion = max(0, 1000 - partida["movimientos"] * 5)
+    dibujar_centrado("¡VICTORIA!", 180, fuente_grande, COLOR_VERDE)
+    dibujar_centrado(f"Resuelto en {partida['movimientos']} movimientos", 250)
+    dibujar_centrado(f"Puntuación final: {puntuacion}", 290)
+    dibujar_centrado("Pulsa R para jugar de nuevo", 350)
+
+def dibujar_pantalla_derrota():
+    dibujar_centrado("DERROTA", 180, fuente_grande, COLOR_ROJO)
+    dibujar_centrado("El tiempo se agotó", 250)
+    dibujar_centrado("Pulsa R para intentarlo de nuevo", 310)
+
+# ----------------------------------
+# BUCLE PRINCIPAL
+# ----------------------------------
+partida = None
+estado = INICIO
+nivel_seleccionado = "FACIL"
+
+ejecutando = True
+
+while ejecutando:
+    reloj.tick(60)
+
+    # EVENTOS
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+
+            if estado == INICIO:
+                if evento.key == pygame.K_RETURN:
+                    partida = crear_partida(nivel_seleccionado)
+                    estado = JUGANDO
+                elif evento.key == pygame.K_a:
+                    estado = AYUDA
+                elif evento.key == pygame.K_f:
+                    nivel_seleccionado = "FACIL"
+                elif evento.key == pygame.K_m:
+                    nivel_seleccionado = "MEDIO"
+                elif evento.key == pygame.K_d:
+                    nivel_seleccionado = "DIFICIL"
+
+            elif estado == AYUDA:
+                if evento.key == pygame.K_a:
+                    estado = INICIO
+
+            elif estado in (VICTORIA, DERROTA):
+                if evento.key == pygame.K_r:
+                    partida = crear_partida(nivel_seleccionado)
+                    estado = JUGANDO
+
+            elif estado == JUGANDO:
+                if evento.key == pygame.K_r:
+                    partida = crear_partida(nivel_seleccionado)
+
+        if evento.type == pygame.MOUSEBUTTONDOWN and estado == JUGANDO:
+            mouse_x, mouse_y = evento.pos
+
+            if 200 <= mouse_x < 600 and 120 <= mouse_y < 520:
+                columna = (mouse_x - 200) // 100
+                fila = (mouse_y - 120) // 100
+                posicion = fila * 4 + columna
+
+                if mover_ficha(partida["tablero"], posicion):
+                    partida["movimientos"] += 1
+
+    # ACTUALIZACIÓN
+    if estado == JUGANDO:
+        if partida["tablero"] == SOLUCION:
+            estado = VICTORIA
+        else:
+            tiempo_transcurrido = (
+                pygame.time.get_ticks() - partida["tiempo_inicio"]
+            ) / 1000
+            if tiempo_transcurrido >= partida["tiempo_limite"]:
+                estado = DERROTA
+
+    # DIBUJO
+    pantalla.fill(FONDO)
+
+    if estado == INICIO:
+        dibujar_pantalla_inicio()
+
+    elif estado == AYUDA:
+        dibujar_pantalla_ayuda()
+
+    elif estado == JUGANDO:
+        dibujar_tablero(partida["tablero"])
+        dibujar_informacion(partida)
+
+    elif estado == VICTORIA:
+        dibujar_pantalla_victoria(partida)
+
+    elif estado == DERROTA:
+        dibujar_pantalla_derrota()
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <div class="micro ojo">
+      <strong>Nota de integridad documental</strong>
+      El documento fuente se interrumpe en la página 10, dentro de la sección 35.15.1 «Código completo», después de declarar las constantes <code>INICIO_X = 200</code>. El resto del código (funciones del tablero, gestión de estados, pantallas de inicio, ayuda, victoria y derrota, bucle principal y <code>pygame.quit()</code>) fue reconstruido a partir de las secciones 35.3 a 35.14 del mismo capítulo, donde todas esas piezas ya estaban explicadas. También se corrigieron pequeños errores del documento original: la indentación defectuosa en varias funciones y un <code>posicion = random.choice(movimientos)</code> mal ubicado en <code>mezclar_tablero</code> (dentro del <code>for</code> en lugar de después). El código se conserva fiel a los nombres, funciones y estructura del documento.
+    </div>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      La función <code>mezclar_tablero</code> realiza 150 movimientos válidos aleatorios. ¿Por qué no basta con hacer <code>random.shuffle(tablero)</code>? ¿Qué tipo de problema matemático hay detrás?
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>🎮 El desafío de los números — versión web jugable</h2>
+    <p>
+      Esta es una <strong>versión jugable</strong> del proyecto integrador del capítulo, implementada con Canvas 2D. Incluye todos los sistemas: tablero 4×4, quince fichas numeradas, espacio vacío, movimiento por clic, comprobación de movimientos válidos, mezcla resoluble, contador de movimientos, cronómetro, puntuación y tres niveles de dificultad.
+    </p>
+
+    <div class="game-shell">
+      <div class="game-stage">
+        <canvas id="game-canvas" width="440" height="440" aria-label="Juego El desafío de los números"></canvas>
+        <div class="game-overlay" id="game-overlay">
+          <h3 id="overlay-title">EL DESAFÍO DE LOS NÚMEROS</h3>
+          <p id="overlay-sub">Elige un nivel y pulsa Comenzar</p>
+          <button class="btn" id="overlay-btn">🧩 Comenzar puzzle</button>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <div class="lab-hud">
+          <div class="hud-item"><div class="lbl">Movimientos</div><div class="val" id="hud-mov">0</div></div>
+          <div class="hud-item" id="hud-tiempo-box"><div class="lbl">Tiempo</div><div class="val" id="hud-tiempo">180</div></div>
+          <div class="hud-item"><div class="lbl">Puntuación</div><div class="val" id="hud-punt">1000</div></div>
+          <div class="hud-item"><div class="lbl">Estado</div><div class="val" id="hud-estado" style="font-size:.85rem;">INICIO</div></div>
+        </div>
+
+        <div class="lab-info">
+          <strong>Cómo jugar:</strong> haz clic sobre una ficha que esté junto al espacio vacío para moverla. El objetivo es ordenar las fichas del 1 al 15 dejando el espacio vacío al final.
+        </div>
+
+        <div class="row" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn small ok" id="btn-facil">🟢 Fácil (180 s)</button>
+          <button class="btn small" id="btn-medio">🟡 Medio (150 s)</button>
+          <button class="btn small danger" id="btn-dificil">🔴 Difícil (120 s)</button>
+        </div>
+
+        <div class="row" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn small secondary" id="btn-reiniciar">🔄 Reiniciar puzzle</button>
+          <button class="btn small secondary" id="btn-ayuda">❓ Ayuda</button>
+        </div>
+
+        <div class="lab-info" id="lab-ayuda-info">
+          <strong>Puntuación:</strong> comienza en 1000 y disminuye 5 puntos por cada movimiento. Cuantos menos movimientos uses, mejor será tu puntuación final.
+        </div>
+
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> intenta resolver el nivel Fácil en menos de 60 segundos. ¿Puedes superar los 700 puntos? Observa cómo la mezcla siempre se hace desde el tablero ordenado para garantizar que el puzzle tenga solución.
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Por qué el puzzle siempre tiene solución al reiniciarlo? ¿Qué pasaría si las fichas se mezclaran con <code>random.shuffle()</code>?</li>
+          <li>¿Qué ocurre si haces clic sobre una ficha que no está junto al espacio vacío?</li>
+          <li>¿Por qué la puntuación disminuye con cada movimiento? ¿Qué relación tiene con el rendimiento del jugador?</li>
+          <li>¿Qué cambia entre el nivel Fácil y el Difícil?</li>
+          <li>Si el tablero ya está ordenado y pulsas Reiniciar, ¿qué debería ocurrir? ¿Por qué el código debe evitar que la mezcla devuelva el mismo tablero?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «Mi propio desafío de los números»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>Tu colegio organiza una feria de videojuegos de puzzles creados con Pygame. Los estudiantes deben demostrar que pueden construir un rompecabezas deslizante completo con tablero, fichas, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación y niveles de dificultad, y presentarlo funcional ante el público.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Diseñar e implementar un <strong>videojuego de puzzles original</strong> que integre tablero, fichas, movimiento por ratón, comprobación de movimientos válidos, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación y niveles de dificultad con estados de juego.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un proyecto en carpeta con <code>main.py</code> funcional y, si se desea, un módulo adicional para funciones reutilizables. El juego debe poder ejecutarse sin recursos externos.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Tablero como lista de 16 posiciones.</li>
+          <li>Función <code>movimiento_valido()</code> con comprobación de filas y columnas.</li>
+          <li>Función <code>mover_ficha()</code> con intercambio seguro.</li>
+          <li>Mezcla resoluble desde el tablero ordenado.</li>
+          <li>Detección de solución por comparación exacta.</li>
+          <li>Contador de movimientos y cronómetro.</li>
+          <li>Al menos tres niveles de dificultad.</li>
+          <li>Estados INICIO, JUGANDO, VICTORIA, DERROTA y AYUDA.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Define las reglas de tu juego: nombre, tablero, objetivo, dificultad y condiciones de fin.</li>
+      <li>Organiza tu proyecto en la estructura indicada.</li>
+      <li>Programa los sistemas por partes: tablero → dibujo → selección → movimiento → mezcla → detección → tiempo → niveles → estados.</li>
+      <li>Prueba cada sistema por separado y luego todos juntos.</li>
+      <li>Documenta con comentarios qué hace cada función y por qué elegiste esos valores.</li>
+      <li>Verifica que siempre puedas resolver el puzzle desde la mezcla inicial (no debe ser irresoluble).</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego ejecuta sin errores y es jugable.</li>
+      <li>El tablero se dibuja correctamente con 15 fichas y un espacio vacío.</li>
+      <li>Solo se pueden mover fichas junto al espacio vacío.</li>
+      <li>La mezcla siempre produce tableros resolubles.</li>
+      <li>La solución se detecta al alcanzar la configuración objetivo.</li>
+      <li>El cronómetro cuenta hacia atrás y finaliza la partida.</li>
+      <li>La puntuación disminuye con los movimientos.</li>
+      <li>Los tres niveles de dificultad funcionan correctamente.</li>
+      <li>Los estados INICIO, JUGANDO, VICTORIA, DERROTA y AYUDA funcionan.</li>
+      <li>El código está organizado en funciones y comentado.</li>
+      <li>El juego incluye al menos una mejora original (pistas, resaltado de movimientos posibles, bonificación por rapidez, sonidos).</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué mejora original añadiste y cómo se relaciona con los sistemas del capítulo?</li>
+          <li>¿Cómo comprobaste que la mezcla siempre produce tableros resolubles?</li>
+          <li>¿Qué fue lo más difícil de coordinar entre tablero, movimiento y cronómetro?</li>
+          <li>¿Qué cambiarías si quisieras añadir un modo contrarreloj o más de tres niveles?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión cómo se modela el tablero, cómo se calculan filas y columnas, y por qué la mezcla válida garantiza solución.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Integra todos los sistemas: tablero, dibujo, selección por clic, movimiento válido, mezcla resoluble, detección de solución, movimientos, cronómetro, puntuación y niveles.</td>
+            <td>Integra la mayoría de los sistemas con pequeños errores corregibles.</td>
+            <td>Integra algunos sistemas, pero el juego no es completamente jugable.</td>
+            <td>No logra integrar los sistemas básicos.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Resuelve por sí mismo la detección de contigüidad, la mezcla resoluble y la gestión del cronómetro.</td>
+            <td>Resuelve los problemas comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver los problemas.</td>
+            <td>No identifica ni resuelve los problemas.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone una versión original con mecánicas propias (pistas visuales, resaltado de movimientos posibles, bonificaciones, sonidos).</td>
+            <td>Adapta el proyecto del capítulo con ligeras mejoras.</td>
+            <td>Reproduce el proyecto sin adaptación significativa.</td>
+            <td>No logra construir un proyecto propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, con funciones bien separadas y una interfaz clara y accesible.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante construya un rompecabezas deslizante completo, comprendiendo cómo se modela un tablero con una lista y cómo la lógica de contigüidad sostiene todo el sistema.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar el manejo previo de listas, índices y condicionales; usar el laboratorio web para que el estudiante juegue y luego analice qué sistemas están detrás; construir el proyecto por partes (tablero → dibujo → selección → movimiento → mezcla → detección → tiempo → niveles → estados); insistir en por qué <code>movimiento_valido()</code> usa divisiones enteras y restos, por qué la mezcla desde el tablero ordenado es la única forma segura y por qué la puntuación depende de los movimientos.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 35.1–35.2 (planificación y diseño)</td><td>20 min</td></tr>
+            <tr><td>3</td><td>Contenido 35.3–35.5 (tablero, fichas, dibujo)</td><td>30 min</td></tr>
+            <tr><td>4</td><td>Contenido 35.6–35.8 (ratón, movimientos, intercambio)</td><td>30 min</td></tr>
+            <tr><td>5</td><td>Contenido 35.9–35.14 (mezcla, solución, puntuación, tiempo, niveles, interfaz)</td><td>30 min</td></tr>
+            <tr><td>6</td><td>Proyecto integrador guiado y pruebas</td><td>45 min</td></tr>
+            <tr><td>7</td><td>Laboratorio interactivo y análisis</td><td>15 min</td></tr>
+            <tr><td>8</td><td>Desafío integrador (versión propia)</td><td>60 min</td></tr>
+            <tr><td>9</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: tablero dibujado correctamente, movimiento por clic, detección de movimientos válidos, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación proporcional, tres niveles de dificultad y estados funcionando.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> construir el juego en etapas: primero tablero y dibujo; después selección por clic; luego movimiento y mezcla; finalmente cronómetro, puntuación y niveles.</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos pueden copiarse y ejecutarse localmente en Thonny.</li>
+          <li><strong>Ampliación:</strong> añadir resaltado de movimientos posibles, pistas con la siguiente ficha correcta, bonificación por rapidez, sonidos, o un modo contrarreloj.</li>
+          <li><strong>Accesibilidad:</strong> permitir ajustar la velocidad del cronómetro y mostrar los movimientos posibles cuando el ratón pasa sobre una ficha.</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 10, dentro de la sección 35.15.1 «Código completo», después de declarar <code>INICIO_X = 200</code>. El resto del código fue reconstruido a partir de las secciones 35.3 a 35.14 del mismo capítulo. Se corrigieron errores de indentación en varias funciones y un <code>random.choice(movimientos)</code> mal ubicado dentro de <code>mezclar_tablero</code>. La página integra todo lo legible y señala explícitamente qué partes son reconstruidas.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino del juego de puzzles: desde la planificación del tablero hasta la construcción de un rompecabezas deslizante completo con fichas, movimiento por clic, mezcla resoluble, detección de solución, contador de movimientos, cronómetro, puntuación y tres niveles de dificultad. Has comprendido que <strong>un puzzle es un problema modelado con datos</strong>: si la estructura está bien pensada, la lógica fluye con naturalidad.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>Modelado con listas, contigüidad de casillas, mezcla resoluble, detección de solución, cronómetro, puntuación, niveles.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con divisiones enteras y restos, funciones reutilizables, gestión de estados, cálculo de coordenadas.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Videojuegos de puzzles, rompecabezas deslizantes, Sudoku, juegos de memoria, sistemas de permutación.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada movimiento que haces en un puzzle es una lección de planificación y pensamiento computacional.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.7 + 0.2,
+      color: Math.random() < 0.3 ? '255,220,40' : '120,180,240'
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Por qué es importante mezclar el tablero realizando movimientos válidos desde la configuración resuelta?',
+    opts: [
+      'Porque así el juego se siente más rápido.',
+      'Porque garantiza que el tablero generado tenga solución (no es un puzzle imposible).',
+      'Porque el código es más corto.',
+      'Porque los números se ven mejor.'
+    ],
+    correct: 1
+  },
+  {
+    q: 'Si el tablero está representado como una lista de 16 posiciones, ¿qué representan las posiciones?',
+    opts: [
+      'Los píxeles del tablero.',
+      'Las casillas del tablero 4×4 (fila = posicion // 4, columna = posicion % 4).',
+      'Los movimientos realizados.',
+      'Las vidas del jugador.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Cuándo es válido mover una ficha?',
+    opts: [
+      'Cuando el jugador lo desea, sin importar dónde esté el espacio vacío.',
+      'Cuando la ficha está contigua (horizontal o verticalmente) al espacio vacío.',
+      'Cuando la ficha está en la misma fila del espacio vacío.',
+      'Cuando el número de la ficha es mayor que el del espacio vacío.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Cómo se detecta que el jugador ha completado el puzzle?',
+    opts: [
+      'Cuando mueve las 15 fichas.',
+      'Cuando el tablero coincide exactamente con la lista de solución [1..15, 0].',
+      'Cuando los números están ordenados de mayor a menor.',
+      'Cuando el cronómetro llega a cero.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Cómo se calcula la puntuación final del jugador?',
+    opts: [
+      'Se suma 100 por cada movimiento.',
+      'Comienza en 1000 y se reduce según la cantidad de movimientos realizados.',
+      'Depende solo del tiempo.',
+      'Es siempre 1000.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'Mezclar con movimientos válidos desde el tablero resuelto garantiza que el puzzle tenga solución.',
+      'La lista de 16 posiciones se interpreta como cuadrícula: fila = pos // 4, columna = pos % 4.',
+      'Una ficha solo puede moverse si está contigua (arriba, abajo, izquierda o derecha) al espacio vacío.',
+      'La solución se detecta comparando el tablero actual con la lista [1..15, 0].',
+      'La puntuación comienza en 1000 y se reduce 5 puntos por cada movimiento.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: EL DESAFÍO DE LOS NÚMEROS ================= */
+(function() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('game-overlay');
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlaySub = document.getElementById('overlay-sub');
+  const overlayBtn = document.getElementById('overlay-btn');
+
+  const hudMov = document.getElementById('hud-mov');
+  const hudTiempo = document.getElementById('hud-tiempo');
+  const hudPunt = document.getElementById('hud-punt');
+  const hudEstado = document.getElementById('hud-estado');
+  const hudTiempoBox = document.getElementById('hud-tiempo-box');
+  const labAyuda = document.getElementById('lab-ayuda-info');
+
+  const ANCHO = canvas.width;    // 440
+  const ALTO = canvas.height;    // 440
+  const TAM_CASILLA = ANCHO / 4; // 110
+  const INICIO_X = 0;
+  const INICIO_Y = 0;
+
+  const FONDO = '#1e2332';
+  const COLOR_FICHA = '#377dbe';
+  const COLOR_BORDE = '#dce6f5';
+  const COLOR_TEXTO = '#ffffff';
+  const COLOR_VACIO = '#141923';
+  const COLOR_VERDE = '#32be64';
+  const COLOR_ROJO = '#d24141';
+
+  const SOLUCION = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+
+  const NIVELES = {
+    FACIL: { mezclas: 30, tiempo: 180 },
+    MEDIO: { mezclas: 100, tiempo: 150 },
+    DIFICIL: { mezclas: 250, tiempo: 120 }
+  };
+
+  const estado = {
+    tablero: SOLUCION.slice(),
+    nivel: 'FACIL',
+    movimientos: 0,
+    tiempoLimite: 180,
+    tiempoInicio: 0,
+    tiempoRestante: 180,
+    estadoJuego: 'INICIO'
+  };
+
+  function movimientoValido(posicion, posicionVacia) {
+    const fa = Math.floor(posicion / 4), ca = posicion % 4;
+    const fb = Math.floor(posicionVacia / 4), cb = posicionVacia % 4;
+    const mismaFila = fa === fb && Math.abs(ca - cb) === 1;
+    const mismaColumna = ca === cb && Math.abs(fa - fb) === 1;
+    return mismaFila || mismaColumna;
+  }
+
+  function moverFicha(tablero, posicion) {
+    const posVacia = tablero.indexOf(0);
+    if (movimientoValido(posicion, posVacia)) {
+      [tablero[posVacia], tablero[posicion]] = [tablero[posicion], tablero[posVacia]];
+      return true;
+    }
+    return false;
+  }
+
+  function mezclarTablero(tablero, cantidad) {
+    const t = tablero.slice();
+    for (let i = 0; i < cantidad; i++) {
+      const posVacia = t.indexOf(0);
+      const movs = [];
+      for (let p = 0; p < 16; p++) {
+        if (movimientoValido(p, posVacia)) movs.push(p);
+      }
+      const p = movs[Math.floor(Math.random() * movs.length)];
+      moverFicha(t, p);
+    }
+    return t;
+  }
+
+  function crearPartida(nivel) {
+    const conf = NIVELES[nivel];
+    let tablero = SOLUCION.slice();
+    tablero = mezclarTablero(tablero, conf.mezclas);
+    // Asegurar que no quede igual a la solución (poco probable, pero por seguridad)
+    let intentos = 0;
+    while (tableroEqual(tablero, SOLUCION) && intentos < 5) {
+      tablero = mezclarTablero(SOLUCION.slice(), conf.mezclas);
+      intentos++;
+    }
+    estado.tablero = tablero;
+    estado.nivel = nivel;
+    estado.movimientos = 0;
+    estado.tiempoLimite = conf.tiempo;
+    estado.tiempoInicio = performance.now();
+    estado.tiempoRestante = conf.tiempo;
+    estado.estadoJuego = 'JUGANDO';
+    overlay.classList.remove('show');
+    actualizarHUD();
+  }
+
+  function tableroEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function actualizarHUD() {
+    hudMov.textContent = estado.movimientos;
+    hudTiempo.textContent = Math.max(0, Math.floor(estado.tiempoRestante));
+    const punt = Math.max(0, 1000 - estado.movimientos * 5);
+    hudPunt.textContent = punt;
+    hudEstado.textContent = estado.estadoJuego;
+    hudTiempoBox.classList.toggle('warn', estado.tiempoRestante <= 20);
+  }
+
+  function mostrarOverlay(titulo, sub, color) {
+    overlayTitle.textContent = titulo;
+    overlayTitle.style.color = color || '#e6eefc';
+    overlaySub.textContent = sub;
+    overlay.classList.add('show');
+    overlayBtn.textContent = '🧩 Comenzar puzzle';
+  }
+
+  // Clics en el canvas
+  canvas.addEventListener('click', (e) => {
+    if (estado.estadoJuego !== 'JUGANDO') return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top) * scaleY;
+
+    if (mx >= 0 && mx < ANCHO && my >= 0 && my < ALTO) {
+      const columna = Math.floor(mx / TAM_CASILLA);
+      const fila = Math.floor(my / TAM_CASILLA);
+      const posicion = fila * 4 + columna;
+      if (moverFicha(estado.tablero, posicion)) {
+        estado.movimientos++;
+        actualizarHUD();
+      }
+    }
+  });
+
+  document.getElementById('btn-facil').addEventListener('click', () => {
+    estado.nivel = 'FACIL';
+    crearPartida('FACIL');
+  });
+  document.getElementById('btn-medio').addEventListener('click', () => {
+    estado.nivel = 'MEDIO';
+    crearPartida('MEDIO');
+  });
+  document.getElementById('btn-dificil').addEventListener('click', () => {
+    estado.nivel = 'DIFICIL';
+    crearPartida('DIFICIL');
+  });
+  document.getElementById('btn-reiniciar').addEventListener('click', () => {
+    if (estado.estadoJuego === 'JUGANDO' || estado.estadoJuego === 'VICTORIA' || estado.estadoJuego === 'DERROTA') {
+      crearPartida(estado.nivel);
+    }
+  });
+  document.getElementById('btn-ayuda').addEventListener('click', () => {
+    labAyuda.innerHTML = '<strong>Reglas:</strong> haz clic en una ficha junto al espacio vacío para moverla. El objetivo es ordenar del 1 al 15 dejando el espacio vacío al final. La puntuación comienza en 1000 y baja 5 puntos por cada movimiento.';
+  });
+  overlayBtn.addEventListener('click', () => {
+    if (estado.estadoJuego === 'INICIO') {
+      crearPartida(estado.nivel);
+    } else {
+      crearPartida(estado.nivel);
+    }
+  });
+
+  // Nivel predeterminado en INICIO
+  mostrarOverlay('EL DESAFÍO DE LOS NÚMEROS', 'Elige un nivel y pulsa Comenzar. Nivel por defecto: Fácil (180 s)', '#38bdf8');
+
+  function dibujar() {
+    ctx.fillStyle = FONDO;
+    ctx.fillRect(0, 0, ANCHO, ALTO);
+
+    for (let posicion = 0; posicion < 16; posicion++) {
+      const numero = estado.tablero[posicion];
+      const fila = Math.floor(posicion / 4);
+      const columna = posicion % 4;
+      const x = INICIO_X + columna * TAM_CASILLA;
+      const y = INICIO_Y + fila * TAM_CASILLA;
+
+      if (numero !== 0) {
+        // Ficha
+        roundRect(x + 4, y + 4, TAM_CASILLA - 8, TAM_CASILLA - 8, 10);
+        ctx.fillStyle = COLOR_FICHA;
+        ctx.fill();
+        ctx.strokeStyle = COLOR_BORDE;
+        ctx.lineWidth = 3;
+        roundRect(x + 4, y + 4, TAM_CASILLA - 8, TAM_CASILLA - 8, 10);
+        ctx.stroke();
+
+        ctx.fillStyle = COLOR_TEXTO;
+        ctx.font = 'bold 40px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(numero), x + TAM_CASILLA / 2, y + TAM_CASILLA / 2);
+      } else {
+        // Vacío
+        roundRect(x + 4, y + 4, TAM_CASILLA - 8, TAM_CASILLA - 8, 10);
+        ctx.fillStyle = COLOR_VACIO;
+        ctx.fill();
+      }
+    }
+
+    // Mensaje de fin
+    if (estado.estadoJuego === 'VICTORIA') {
+      ctx.fillStyle = 'rgba(8,13,28,0.85)';
+      ctx.fillRect(0, 0, ANCHO, ALTO);
+      ctx.fillStyle = COLOR_VERDE;
+      ctx.font = 'bold 44px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('¡VICTORIA!', ANCHO / 2, ALTO / 2 - 50);
+      ctx.fillStyle = COLOR_TEXTO;
+      ctx.font = 'bold 22px "Segoe UI", sans-serif';
+      ctx.fillText(`Resuelto en ${estado.movimientos} movimientos`, ANCHO / 2, ALTO / 2 + 10);
+      ctx.fillText(`Puntuación: ${Math.max(0, 1000 - estado.movimientos * 5)}`, ANCHO / 2, ALTO / 2 + 45);
+      ctx.font = '18px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#9fb0d0';
+      ctx.fillText('Elige un nivel para jugar de nuevo', ANCHO / 2, ALTO / 2 + 90);
+    }
+    if (estado.estadoJuego === 'DERROTA') {
+      ctx.fillStyle = 'rgba(8,13,28,0.85)';
+      ctx.fillRect(0, 0, ANCHO, ALTO);
+      ctx.fillStyle = COLOR_ROJO;
+      ctx.font = 'bold 44px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DERROTA', ANCHO / 2, ALTO / 2 - 50);
+      ctx.fillStyle = COLOR_TEXTO;
+      ctx.font = 'bold 22px "Segoe UI", sans-serif';
+      ctx.fillText('El tiempo se agotó', ANCHO / 2, ALTO / 2 + 10);
+      ctx.font = '18px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#9fb0d0';
+      ctx.fillText('Elige un nivel para intentarlo de nuevo', ANCHO / 2, ALTO / 2 + 90);
+    }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    if (ctx.roundRect) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+  }
+
+  function actualizar(dt) {
+    if (estado.estadoJuego !== 'JUGANDO') return;
+
+    // Cronómetro
+    const ahora = performance.now();
+    const transcurrido = (ahora - estado.tiempoInicio) / 1000;
+    estado.tiempoRestante = Math.max(0, estado.tiempoLimite - transcurrido);
+
+    // Detección de solución
+    if (tableroEqual(estado.tablero, SOLUCION)) {
+      estado.estadoJuego = 'VICTORIA';
+      actualizarHUD();
+      return;
+    }
+
+    // Derrota por tiempo
+    if (estado.tiempoRestante <= 0) {
+      estado.estadoJuego = 'DERROTA';
+      actualizarHUD();
+      return;
+    }
+
+    actualizarHUD();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    actualizar(dt);
+    dibujar();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  actualizarHUD();
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Por qué se mezcla el tablero realizando movimientos válidos desde la configuración resuelta?',
+      opts: [
+        'Porque el código es más corto.',
+        'Porque garantiza que el tablero generado sea resoluble.',
+        'Porque así los números se ven mejor.',
+        'Porque es la única forma de mezclar.'
+      ],
+      correct: 1,
+      explanation: 'Mezclar con movimientos válidos desde el tablero resuelto garantiza que el puzzle tenga solución. Mezclar al azar con random.shuffle produce tableros irresolubles en la mitad de los casos.'
+    },
+    {
+      q: 'Si el tablero es una lista de 16 posiciones, ¿cómo se calcula la fila y la columna de una posición?',
+      opts: [
+        'fila = posicion * 4, columna = posicion / 4',
+        'fila = posicion // 4, columna = posicion % 4',
+        'fila = posicion + 4, columna = posicion - 4',
+        'fila = posicion % 4, columna = posicion // 4'
+      ],
+      correct: 1,
+      explanation: 'La división entera (// 4) da la fila y el residuo (% 4) da la columna. Esta relación es la base de toda la lógica del tablero.'
+    },
+    {
+      q: '¿Cuándo es válido mover una ficha?',
+      opts: [
+        'Cuando el jugador lo desea, sin importar el estado del tablero.',
+        'Cuando la ficha está contigua (horizontal o verticalmente) al espacio vacío.',
+        'Cuando la ficha está en la misma fila del espacio vacío, sin importar la distancia.',
+        'Cuando la ficha tiene un número mayor que el espacio vacío.'
+      ],
+      correct: 1,
+      explanation: 'Una ficha solo puede moverse si es contigua al espacio vacío. No se permiten movimientos diagonales.'
+    },
+    {
+      q: '¿Cómo se detecta que el jugador ha completado el puzzle?',
+      opts: [
+        'Cuando mueve las 15 fichas.',
+        'Cuando el tablero coincide exactamente con [1, 2, ..., 15, 0].',
+        'Cuando los números están ordenados de mayor a menor.',
+        'Cuando el cronómetro llega a cero.'
+      ],
+      correct: 1,
+      explanation: 'La solución se detecta comparando el tablero actual con la lista de solución [1..15, 0]. Las posiciones y los valores deben coincidir exactamente.'
+    },
+    {
+      q: '¿Cómo se calcula la puntuación final?',
+      opts: [
+        'Se suma 100 por cada movimiento.',
+        'Comienza en 1000 y se reduce 5 puntos por cada movimiento.',
+        'Depende solo del tiempo.',
+        'Es siempre 1000.'
+      ],
+      correct: 1,
+      explanation: 'La puntuación comienza en 1000 y disminuye 5 puntos por cada movimiento. Cuantos menos movimientos uses para resolver el puzzle, mejor será tu puntuación final.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para diseñar tu propio juego de puzzles.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

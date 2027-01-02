@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — Optimización del rendimiento de videojuegos</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --surface:#121f38; --surface2:#172a4a;
+    --ink:#e8f0ff; --muted:#a9b8d6; --accent:#38d9c9; --accent2:#7c6cff;
+    --accent3:#ffb454; --ok:#35d07f; --bad:#ff6b6b; --line:rgba(255,255,255,.10);
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(11,18,32,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid transparent}
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow)}
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff}
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .lab-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  canvas{width:100%;height:auto;background:#07101f;border:1px solid var(--line);border-radius:14px;display:block}
+  .hud{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:8px}
+  .hud b{color:var(--ink)}
+  input[type=range]{width:100%}
+  .kbd{font-family:var(--mono);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.8rem}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(56,217,201,.15);border:1px solid rgba(56,217,201,.4);color:#8ff0e4;margin:2px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .node{background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.4);border-radius:10px;padding:6px 12px;font-size:.85rem}
+  .flow .arrow{color:var(--muted)}
+  .bar-compare{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .bar-row{display:flex;align-items:center;gap:10px;font-size:.85rem}
+  .bar-row .label{width:110px;color:var(--muted)}
+  .bar-row .track{flex:1;height:14px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+  .bar-row .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .bar-row .fill.bad{background:linear-gradient(90deg,#ff6b6b,#ffb454)}
+  .bar-row .val{width:70px;text-align:right;color:var(--ink);font-family:var(--mono);font-size:.8rem}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#diario">Diario</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 39 · Pygame · Bachillerato</div>
+      <h1>Optimización del rendimiento de videojuegos</h1>
+      <p class="lead">
+        Un juego puede tener reglas perfectas y, aun así, sentirse lento. Hoy aprenderás a <strong>medir</strong> los FPS y
+        el tiempo de cada operación, a <strong>identificar</strong> cuellos de botella y a <strong>optimizar</strong>
+        el ciclo principal, las imágenes, los escenarios, las colisiones y las partículas sin perder las mecánicas
+        que hacen divertido tu juego.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración de un panel de rendimiento con medidor de FPS y gráfico de tiempo por fotograma">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- FPS panel -->
+        <rect x="24" y="24" width="180" height="110" rx="12" fill="#0b1220" stroke="#1e2c4a"/>
+        <text x="40" y="50" fill="#a9b8d6" font-family="monospace" font-size="12">FPS actuales</text>
+        <text x="40" y="92" fill="#38d9c9" font-family="monospace" font-size="40" font-weight="bold">60</text>
+        <text x="130" y="92" fill="#5d6f8f" font-family="monospace" font-size="12">objetivo</text>
+        <!-- frame time panel -->
+        <rect x="216" y="24" width="180" height="110" rx="12" fill="#0b1220" stroke="#1e2c4a"/>
+        <text x="232" y="50" fill="#a9b8d6" font-family="monospace" font-size="12">Tiempo por fotograma</text>
+        <text x="232" y="92" fill="#ffb454" font-family="monospace" font-size="26" font-weight="bold">12.4 ms</text>
+        <text x="232" y="112" fill="#5d6f8f" font-family="monospace" font-size="10">límite: 16.67 ms</text>
+        <!-- graph -->
+        <rect x="24" y="150" width="372" height="126" rx="12" fill="#0b1220" stroke="#1e2c4a"/>
+        <text x="40" y="172" fill="#a9b8d6" font-family="monospace" font-size="12">Tiempo por fotograma (ms)</text>
+        <!-- grid -->
+        <g stroke="rgba(255,255,255,.06)">
+          <line x1="40" y1="200" x2="380" y2="200"/>
+          <line x1="40" y1="230" x2="380" y2="230"/>
+          <line x1="40" y1="260" x2="380" y2="260"/>
+        </g>
+        <!-- bars -->
+        <g fill="#38d9c9">
+          <rect x="52" y="228" width="14" height="32"/>
+          <rect x="78" y="220" width="14" height="40"/>
+          <rect x="104" y="236" width="14" height="24"/>
+          <rect x="130" y="212" width="14" height="48"/>
+          <rect x="156" y="232" width="14" height="28"/>
+        </g>
+        <g fill="#ff6b6b">
+          <rect x="220" y="190" width="14" height="70"/>
+          <rect x="246" y="196" width="14" height="64"/>
+          <rect x="272" y="188" width="14" height="72"/>
+          <rect x="298" y="200" width="14" height="60"/>
+        </g>
+        <text x="70" y="272" fill="#9be28f" font-family="monospace" font-size="10">antes</text>
+        <text x="240" y="272" fill="#ff9b9b" font-family="monospace" font-size="10">después</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Medir, analizar y optimizar el rendimiento de un videojuego desarrollado con Pygame, utilizando <code>pygame.time.Clock</code>, <code>get_fps()</code> y <code>time.perf_counter()</code> para diagnosticar cuellos de botella; aplicando técnicas de optimización en el ciclo principal, imágenes y superficies, textos y fuentes, escenarios y fondos, personajes, enemigos y partículas, colisiones y animaciones; administrando eficientemente la memoria y ajustando opciones según el equipo, con el fin de lograr una ejecución fluida y estable sin sacrificar las mecánicas del juego, aplicando pensamiento computacional, medición basada en evidencia y responsabilidad técnica.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Optimiza el rendimiento de un videojuego en Pygame</strong> demostrando comprensión de qué es el rendimiento, los FPS y el tiempo por fotograma; aplicando habilidades técnicas para medir con <code>get_fps()</code> y <code>perf_counter()</code>, cargar recursos una sola vez, usar <code>convert()</code>/<code>convert_alpha()</code>, aplicar culling, limitar objetos y partículas, y filtrar colisiones; resolviendo problemas de lentitud con base en mediciones; y actuando con responsabilidad al equilibrar calidad visual y capacidad del equipo.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">FPS, tiempo por fotograma, cuello de botella, culling, límites, memoria, calidad gráfica.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted"><code>Clock.tick()</code>, <code>get_fps()</code>, <code>perf_counter()</code>, <code>convert_alpha()</code>, superficies, sprites, animaciones.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Medir antes de optimizar, equilibrar calidad y rendimiento, documentar mejoras.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Andrés</h3>
+        <p>
+          Andrés vive en Manta y está terminando su videojuego en Pygame. Al principio todo iba fluido: un personaje,
+          dos enemigos y un fondo. Pero añadió partículas para una explosión, luego veinte enemigos, después un fondo
+          animado y, por último, música. Ahora el juego se entrecorta, las teclas responden tarde y la ventana
+          parece congelarse cuando explota algo.
+        </p>
+        <p>
+          Su primo, que estudia programación, le dice: “No cambies cosas al azar. Primero <em>mide</em>: ¿cuántos FPS
+          tienes?, ¿cuánto tarda cada parte del fotograma?, ¿qué operación consume más tiempo?”. Andrés abre su
+          consola y empieza a medir.
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          ¿Qué tres cosas medirías tú primero en el juego de Andrés? Anótalas antes de continuar.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Cómo sabrías si tu videojuego es lento por culpa de los enemigos, del dibujo del escenario o de las partículas?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 39.1 -->
+    <details open>
+      <summary>39.1 · ¿Qué es el rendimiento de un videojuego?</summary>
+      <p>
+        El rendimiento representa la capacidad del ordenador para ejecutar las operaciones del videojuego de manera
+        eficiente. Un buen rendimiento se nota en movimientos fluidos, respuestas rápidas, imagen estable, tiempos de
+        carga razonables y consumo controlado de recursos.
+      </p>
+      <table>
+        <tr><th>Buen rendimiento</th><th>Problemas de rendimiento</th></tr>
+        <tr><td>Movimientos fluidos</td><td>Movimientos entrecortados</td></tr>
+        <tr><td>Acciones responden rápido</td><td>Retrasos al pulsar una tecla</td></tr>
+        <tr><td>Imagen estable</td><td>Caídas de FPS</td></tr>
+        <tr><td>Tiempos de carga razonables</td><td>Demoras al cargar escenarios</td></tr>
+        <tr><td>Consumo controlado</td><td>Consumo excesivo de memoria</td></tr>
+        <tr><td>Funciona en diferentes equipos</td><td>Ventanas que dejan de responder</td></tr>
+      </table>
+      <h4>39.1.1 · Rendimiento y calidad gráfica</h4>
+      <p>Un videojuego con muchos efectos visuales no necesariamente tiene buen rendimiento. Una escena con cientos de partículas, muchos enemigos, fondos animados, luces y transparencias exige más trabajo al ordenador. La calidad visual debe equilibrarse con la capacidad de procesamiento disponible.</p>
+      <h4>39.1.2 · ¿Por qué optimizar desde el principio?</h4>
+      <ul class="tick">
+        <li>Organizar correctamente el código.</li>
+        <li>Evitar repetir operaciones innecesarias.</li>
+        <li>Cargar los recursos durante la inicialización.</li>
+        <li>Controlar el número de objetos activos.</li>
+        <li>Mantener una estructura clara de actualización y dibujo.</li>
+        <li>Medir el rendimiento cuando se incorporan nuevas características.</li>
+      </ul>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Optimizar no es hacer el juego más feo: es hacer que use mejor los recursos del ordenador sin perder las mecánicas.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como preparar una mochila para una caminata: si llevas lo necesario y bien organizado, avanzas fluido; si llevas de todo sin orden, te cansas pronto.
+      </div>
+    </details>
+
+    <!-- 39.2 -->
+    <details>
+      <summary>39.2 · Los fotogramas por segundo (FPS)</summary>
+      <p>Los FPS indican cuántos fotogramas se representan durante un segundo. 30 FPS, 60 FPS, 120 FPS. Una frecuencia mayor puede producir una representación más fluida, aunque también requiere más trabajo del equipo. En muchos videojuegos Pygame, 60 FPS es un objetivo adecuado.</p>
+      <h4>39.2.1 · Controlar los FPS con pygame.time.Clock</h4>
+<pre><code>reloj = pygame.time.Clock()
+<span class="tok-k">while</span> ejecutando:
+    reloj.tick(<span class="tok-n">60</span>)
+    <span class="tok-c"># Actualizar y dibujar el videojuego</span></code></pre>
+      <p><code>tick(60)</code> limita el ciclo a un máximo aproximado de 60 iteraciones por segundo, según la capacidad del equipo y la precisión de temporización disponible.</p>
+      <h4>39.2.2 · Medir los FPS reales</h4>
+<pre><code>fps_actuales = reloj.get_fps()
+<span class="tok-k">print</span>(<span class="tok-s">"FPS:"</span>, fps_actuales)
+
+fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">28</span>)
+fps_actuales = reloj.get_fps()
+texto_fps = fuente.render(<span class="tok-s">f"FPS: {fps_actuales:.1f}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+pantalla.blit(texto_fps, (<span class="tok-n">10</span>, <span class="tok-n">10</span>))</code></pre>
+      <p><code>get_fps()</code> devuelve una estimación basada en los intervalos recientes. Durante los primeros fotogramas puede mostrar cero o valores poco representativos.</p>
+      <h4>39.2.3 · ¿Cuántos FPS necesita un videojuego?</h4>
+      <table>
+        <tr><th>FPS</th><th>Característica general</th></tr>
+        <tr><td>30</td><td>Suficiente para juegos sencillos y experiencias menos exigentes</td></tr>
+        <tr><td>60</td><td>Objetivo habitual para videojuegos 2D fluidos</td></tr>
+        <tr><td>120</td><td>Mayor fluidez en equipos y pantallas compatibles</td></tr>
+        <tr><td>144 o más</td><td>Aprovecha pantallas de alta frecuencia, si el juego y el equipo lo permiten</td></tr>
+      </table>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Aumentar los FPS no siempre mejora la experiencia. Si el juego realiza demasiadas operaciones, intentar una frecuencia muy alta consume recursos sin aportar una mejora importante.
+      </div>
+    </details>
+
+    <!-- 39.3 -->
+    <details>
+      <summary>39.3 · Tiempo de procesamiento de cada fotograma</summary>
+      <p>Cada fotograma incluye: procesamiento de eventos, actualización de personajes, actualización de enemigos, comprobación de colisiones, actualización de animaciones, dibujo de elementos y presentación de la imagen.</p>
+      <p class="center big">Para 60 FPS: T = 1000 / 60 ≈ 16.67 ms</p>
+      <p>Si las operaciones tardan más de ese tiempo, los FPS pueden disminuir.</p>
+      <h4>39.3.1 · Medir el tiempo con time.perf_counter()</h4>
+<pre><code><span class="tok-k">import</span> time
+inicio = time.perf_counter()
+actualizar_enemigos()
+fin = time.perf_counter()
+duracion = fin - inicio
+<span class="tok-k">print</span>(<span class="tok-s">"Tiempo de actualización:"</span>, duracion)
+
+milisegundos = duracion * <span class="tok-n">1000</span>
+<span class="tok-k">print</span>(<span class="tok-s">"Tiempo:"</span>, milisegundos, <span class="tok-s">"ms"</span>)</code></pre>
+      <h4>39.3.2 · Medir diferentes partes del videojuego</h4>
+<pre><code><span class="tok-k">import</span> time
+inicio = time.perf_counter()
+actualizar_jugador(dt)
+tiempo_jugador = time.perf_counter() - inicio
+
+inicio = time.perf_counter()
+actualizar_enemigos(dt)
+tiempo_enemigos = time.perf_counter() - inicio
+
+inicio = time.perf_counter()
+dibujar_escenario()
+tiempo_escenario = time.perf_counter() - inicio
+
+<span class="tok-k">print</span>(<span class="tok-s">"Jugador:"</span>, tiempo_jugador * <span class="tok-n">1000</span>, <span class="tok-s">"ms"</span>)
+<span class="tok-k">print</span>(<span class="tok-s">"Enemigos:"</span>, tiempo_enemigos * <span class="tok-n">1000</span>, <span class="tok-s">"ms"</span>)
+<span class="tok-k">print</span>(<span class="tok-s">"Escenario:"</span>, tiempo_escenario * <span class="tok-n">1000</span>, <span class="tok-s">"ms"</span>)</code></pre>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        No optimices una parte solo porque “parece complicada”. Primero mide su rendimiento y comprueba si realmente representa un problema.
+      </div>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        <code>time.perf_counter()</code> mide intervalos con alta precisión. Es la misma técnica que usan los perfiles de rendimiento profesionales.
+      </div>
+    </details>
+
+    <!-- 39.4 -->
+    <details>
+      <summary>39.4 · Optimización del ciclo principal</summary>
+      <h4>39.4.1 · Evitar operaciones innecesarias</h4>
+<pre><code><span class="tok-c"># ❌ crear la ventana en cada iteración</span>
+<span class="tok-k">while</span> ejecutando:
+    pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+    pygame.display.set_caption(<span class="tok-s">"Mi videojuego"</span>)
+
+<span class="tok-c"># ✅ una sola vez</span>
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+pygame.display.set_caption(<span class="tok-s">"Mi videojuego"</span>)
+<span class="tok-k">while</span> ejecutando:
+    <span class="tok-c"># Procesar eventos, actualizar, dibujar</span>
+    <span class="tok-k">pass</span></code></pre>
+      <h4>39.4.2 · Separar la inicialización de la actualización</h4>
+<pre><code>pygame.init()
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">32</span>)
+jugador = Jugador(<span class="tok-n">100</span>, <span class="tok-n">100</span>)
+enemigos = crear_enemigos()</code></pre>
+      <h4>39.4.3 · Mantener un ciclo claro</h4>
+<pre><code><span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+    procesar_eventos()
+    actualizar(dt)
+    dibujar()
+pygame.quit()</code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        La inicialización se hace una vez; el ciclo principal actualiza y dibuja lo que ya existe. Esta separación es la base de la optimización en Pygame.
+      </div>
+    </details>
+
+    <!-- 39.5 -->
+    <details>
+      <summary>39.5 · Optimización de imágenes y superficies</summary>
+      <h4>39.5.1 · Cargar imágenes una sola vez</h4>
+<pre><code><span class="tok-c"># ❌ cargar en cada iteración</span>
+<span class="tok-k">while</span> ejecutando:
+    imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>)
+    pantalla.blit(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+    pygame.display.flip()
+
+<span class="tok-c"># ✅ cargar una vez</span>
+imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>).convert_alpha()
+<span class="tok-k">while</span> ejecutando:
+    pantalla.blit(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+    pygame.display.flip()</code></pre>
+      <h4>39.5.2 · Utilizar convert() y convert_alpha()</h4>
+<pre><code>fondo = pygame.image.load(<span class="tok-s">"fondo.png"</span>).convert()
+jugador_imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>).convert_alpha()</code></pre>
+      <p><code>convert()</code> adapta la imagen al formato de visualización sin canal alfa por píxel; <code>convert_alpha()</code> conserva la transparencia. Deben realizarse después de crear la ventana.</p>
+      <h4>39.5.3 · Evitar transformar imágenes continuamente</h4>
+<pre><code><span class="tok-c"># ❌ escalar en cada fotograma</span>
+<span class="tok-k">while</span> ejecutando:
+    imagen_grande = pygame.transform.scale(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+    pantalla.blit(imagen_grande, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+
+<span class="tok-c"># ✅ preparar antes</span>
+imagen_grande = pygame.transform.scale(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+<span class="tok-k">while</span> ejecutando:
+    pantalla.blit(imagen_grande, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))</code></pre>
+      <p>Si una imagen debe rotar continuamente, transforma solo cuando cambie el ángulo.</p>
+      <h4>39.5.4 · Evitar imágenes excesivamente grandes</h4>
+      <p>Si un personaje se ve a 50 × 50 px, usar una imagen de 3000 × 3000 es innecesario. Prepara recursos con dimensiones apropiadas. Usa PNG para transparencia, JPEG para fotografías o fondos sin transparencia.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Cargar una imagen dentro del ciclo principal es uno de los errores de rendimiento más comunes. Cárgala una vez y reutilízala.
+      </div>
+    </details>
+
+    <!-- 39.6 -->
+    <details>
+      <summary>39.6 · Optimización de textos y fuentes</summary>
+      <h4>39.6.1 · Crear las fuentes una sola vez</h4>
+<pre><code>fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">32</span>)
+texto = fuente.render(<span class="tok-s">"Nivel 1"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))</code></pre>
+      <h4>39.6.2 · Actualizar el texto cuando cambie su contenido</h4>
+<pre><code>puntuacion = <span class="tok-n">0</span>
+texto_puntuacion = fuente.render(<span class="tok-s">"Puntos: 0"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+
+<span class="tok-c"># Cuando se recoge un objeto:</span>
+puntuacion += <span class="tok-n">10</span>
+texto_puntuacion = fuente.render(<span class="tok-s">f"Puntos: {puntuacion}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+
+<span class="tok-c"># Durante el dibujo:</span>
+pantalla.blit(texto_puntuacion, (<span class="tok-n">20</span>, <span class="tok-n">20</span>))</code></pre>
+      <h4>39.6.3 · Organizar los elementos de la interfaz</h4>
+      <ul class="tick">
+        <li>El nombre del videojuego puede mantenerse sin cambios.</li>
+        <li>El título de un nivel puede cambiar al avanzar.</li>
+        <li>La puntuación puede cambiar al recoger objetos.</li>
+        <li>El tiempo restante puede actualizarse continuamente.</li>
+      </ul>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Renderizar texto es costoso. Si el contenido no cambió, reutiliza la superficie renderizada.
+      </div>
+    </details>
+
+    <!-- 39.7 -->
+    <details>
+      <summary>39.7 · Optimización de escenarios y fondos</summary>
+      <h4>39.7.1 · Utilizar una superficie para el fondo estático</h4>
+<pre><code>fondo = pygame.Surface((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+fondo.fill((<span class="tok-n">80</span>, <span class="tok-n">170</span>, <span class="tok-n">220</span>))
+pygame.draw.rect(fondo, (<span class="tok-n">50</span>, <span class="tok-n">140</span>, <span class="tok-n">70</span>), (<span class="tok-n">0</span>, <span class="tok-n">450</span>, <span class="tok-n">800</span>, <span class="tok-n">150</span>))
+
+<span class="tok-k">while</span> ejecutando:
+    pantalla.blit(fondo, (<span class="tok-n">0</span>, <span class="tok-n">0</span>))
+    <span class="tok-c"># Dibujar personajes y objetos móviles</span>
+    pygame.display.flip()</code></pre>
+      <h4>39.7.2 · Separar elementos estáticos y dinámicos</h4>
+      <p>Estáticos: montañas, edificios, árboles inmóviles, decoraciones, fondos. Dinámicos: personajes, enemigos, proyectiles, partículas, objetos animados. Los estáticos se preparan una vez; los dinámicos se actualizan y dibujan según el estado.</p>
+      <h4>39.7.3 · Dibujar únicamente los elementos visibles (culling)</h4>
+<pre><code><span class="tok-k">for</span> objeto <span class="tok-k">in</span> objetos:
+    rect_pantalla = objeto.rect.move(-camara_x, -camara_y)
+    <span class="tok-k">if</span> pantalla.get_rect().colliderect(rect_pantalla):
+        objeto.dibujar(pantalla, camara_x, camara_y)</code></pre>
+      <p><strong>Importante:</strong> que un objeto no se dibuje no significa que deba dejar de actualizarse. La actualización depende de las reglas del juego.</p>
+      <h4>39.7.4 · Preparar mapas por sectores</h4>
+      <p>En mapas muy grandes, divide el escenario en sectores y usa principalmente los visibles. En proyectos pequeños, una comprobación sencilla de visibilidad suele ser suficiente.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        El culling es la misma idea que usan los motores 3D modernos: no se dibuja lo que la cámara no ve.
+      </div>
+    </details>
+
+    <!-- 39.8 -->
+    <details>
+      <summary>39.8 · Optimización de personajes, enemigos y objetos</summary>
+      <h4>39.8.1 · Evitar recorrer listas innecesariamente</h4>
+<pre><code><span class="tok-k">def</span> actualizar_enemigos(enemigos, dt):
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.actualizar(dt)</code></pre>
+      <h4>39.8.2 · Eliminar los objetos que ya no se necesitan</h4>
+<pre><code><span class="tok-k">for</span> proyectil <span class="tok-k">in</span> proyectiles[:]:
+    proyectil.actualizar(dt)
+    <span class="tok-k">if</span> proyectil.rect.bottom &lt; <span class="tok-n">0</span>:
+        proyectiles.remove(proyectil)
+
+<span class="tok-c"># Alternativa con lista nueva</span>
+proyectiles = [p <span class="tok-k">for</span> p <span class="tok-k">in</span> proyectiles <span class="tok-k">if</span> p.activo]</code></pre>
+      <h4>39.8.3 · Controlar la cantidad de objetos</h4>
+<pre><code>MAX_ENEMIGOS = <span class="tok-n">15</span>
+<span class="tok-k">if</span> <span class="tok-k">len</span>(enemigos) &lt; MAX_ENEMIGOS:
+    crear_enemigo()</code></pre>
+      <p>También se pueden limitar proyectiles simultáneos, partículas activas, objetos temporales, efectos visuales y elementos animados.</p>
+      <h4>39.8.4 · Evitar actualizar objetos innecesariamente</h4>
+      <table>
+        <tr><th>Objeto</th><th>Necesidad de actualización</th></tr>
+        <tr><td>Plataforma estática</td><td>No necesita movimiento</td></tr>
+        <tr><td>Moneda inmóvil</td><td>Solo si cambia su estado o animación</td></tr>
+        <tr><td>Enemigo patrullero</td><td>Sí necesita actualizarse</td></tr>
+        <tr><td>Proyectil</td><td>Sí, mientras esté activo</td></tr>
+        <tr><td>Partícula</td><td>Sí, mientras tenga vida</td></tr>
+        <tr><td>Fondo estático</td><td>No necesita reconstruirse continuamente</td></tr>
+      </table>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        ¿Qué objetos de tu videojuego no cambian nunca? ¿Podrías dejar de actualizarlos en cada fotograma?
+      </div>
+    </details>
+
+    <!-- 39.9 -->
+    <details>
+      <summary>39.9 · Optimización de partículas y efectos visuales</summary>
+      <h4>39.9.1 · Establecer un límite de partículas</h4>
+<pre><code>MAX_PARTICULAS = <span class="tok-n">300</span>
+<span class="tok-k">if</span> <span class="tok-k">len</span>(particulas) &lt; MAX_PARTICULAS:
+    crear_particula()</code></pre>
+      <h4>39.9.2 · Eliminar las partículas agotadas</h4>
+<pre><code><span class="tok-k">for</span> particula <span class="tok-k">in</span> particulas[:]:
+    particula.actualizar(dt)
+    <span class="tok-k">if</span> particula.vida &lt;= <span class="tok-n">0</span>:
+        particulas.remove(particula)</code></pre>
+      <h4>39.9.3 · Reducir detalles en efectos lejanos</h4>
+<pre><code><span class="tok-k">if</span> distancia &lt; <span class="tok-n">300</span>:
+    cantidad = <span class="tok-n">40</span>
+<span class="tok-k">else</span>:
+    cantidad = <span class="tok-n">15</span></code></pre>
+      <h4>39.9.4 · Evitar crear superficies innecesarias</h4>
+<pre><code>pygame.draw.circle(pantalla, color, posicion, radio)</code></pre>
+      <p>Cuando se necesita transparencia real, prepara una superficie con canal alfa y reutilízala.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Las partículas son visualmente atractivas pero costosas. Un límite razonable y la eliminación de las agotadas evitan que el rendimiento se desplome.
+      </div>
+    </details>
+
+    <!-- 39.10 -->
+    <details>
+      <summary>39.10 · Optimización de colisiones</summary>
+      <p>Con 100 proyectiles y 50 enemigos, comprobar todos contra todos realiza 100 × 50 = 5000 comprobaciones por ciclo.</p>
+      <h4>39.10.1 · Comprobar colisiones solo cuando sea necesario</h4>
+      <p>Un objeto decorativo que no interactúa con el jugador no necesita participar en el sistema de colisiones.</p>
+      <h4>39.10.2 · Filtrar objetos antes de comprobar colisiones</h4>
+<pre><code>distancia = jugador.posicion.distance_to(enemigo.posicion)
+<span class="tok-k">if</span> distancia &lt; <span class="tok-n">100</span>:
+    <span class="tok-k">if</span> jugador.rect.colliderect(enemigo.rect):
+        <span class="tok-k">print</span>(<span class="tok-s">"Colisión"</span>)</code></pre>
+      <p>Para juegos con muchos objetos se pueden usar cuadrículas de colisión o árboles espaciales.</p>
+      <h4>39.10.3 · Utilizar grupos de sprites</h4>
+<pre><code>grupo_enemigos = pygame.sprite.Group()
+grupo_enemigos.add(enemigo1)
+grupo_enemigos.add(enemigo2)
+grupo_enemigos.update(dt)
+grupo_enemigos.draw(pantalla)
+
+colisiones = pygame.sprite.spritecollide(jugador, grupo_enemigos, <span class="tok-k">False</span>)</code></pre>
+      <p>Los grupos facilitan la organización, pero no hacen que cualquier operación sea automáticamente más rápida.</p>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Filtrar antes de comprobar reduce el número de comparaciones. Una comprobación de distancia es más barata que una de rectángulos.
+      </div>
+    </details>
+
+    <!-- 39.11 -->
+    <details>
+      <summary>39.11 · Optimización de animaciones</summary>
+      <h4>39.11.1 · Preparar los fotogramas de animación</h4>
+<pre><code>fotogramas = [
+    pygame.image.load(<span class="tok-s">"caminar1.png"</span>).convert_alpha(),
+    pygame.image.load(<span class="tok-s">"caminar2.png"</span>).convert_alpha(),
+    pygame.image.load(<span class="tok-s">"caminar3.png"</span>).convert_alpha(),
+    pygame.image.load(<span class="tok-s">"caminar4.png"</span>).convert_alpha()
+]</code></pre>
+      <h4>39.11.2 · Cambiar el fotograma cuando corresponde</h4>
+<pre><code>tiempo_animacion += dt
+<span class="tok-k">if</span> tiempo_animacion &gt;= <span class="tok-n">0.12</span>:
+    indice = (indice + <span class="tok-n">1</span>) % <span class="tok-k">len</span>(fotogramas)
+    tiempo_animacion = <span class="tok-n">0</span>
+
+<span class="tok-c"># Versión más precisa (no pierde tiempo acumulado)</span>
+tiempo_animacion += dt
+<span class="tok-k">while</span> tiempo_animacion &gt;= <span class="tok-n">0.12</span>:
+    indice = (indice + <span class="tok-n">1</span>) % <span class="tok-k">len</span>(fotogramas)
+    tiempo_animacion -= <span class="tok-n">0.12</span></code></pre>
+      <h4>39.11.3 · Evitar animaciones innecesarias</h4>
+      <ul class="tick">
+        <li>Una puerta cerrada puede permanecer estática.</li>
+        <li>Un objeto coleccionable puede animarse lentamente.</li>
+        <li>Un personaje en reposo puede usar una animación sencilla.</li>
+        <li>Un enemigo puede detener su animación cuando está inmóvil.</li>
+      </ul>
+      <div class="micro piensa">
+        <strong>Piensa un momento</strong>
+        ¿Por qué una animación que cambia cada 0.12 s no necesita actualizarse en cada fotograma? ¿Qué ganamos con eso?
+      </div>
+    </details>
+
+    <!-- 39.12 -->
+    <details>
+      <summary>39.12 · Uso eficiente de la memoria</summary>
+      <h4>39.12.1 · Evitar duplicar recursos</h4>
+<pre><code>imagen_enemigo = pygame.image.load(<span class="tok-s">"enemigo.png"</span>).convert_alpha()
+enemigo1 = Enemigo(<span class="tok-n">100</span>, <span class="tok-n">100</span>, imagen_enemigo)
+enemigo2 = Enemigo(<span class="tok-n">300</span>, <span class="tok-n">100</span>, imagen_enemigo)</code></pre>
+      <h4>39.12.2 · Liberar recursos que ya no se necesitan</h4>
+<pre><code>enemigos.clear()
+proyectiles.clear()
+particulas.clear()</code></pre>
+      <p>Python administra automáticamente la memoria de los objetos sin referencias. Lo importante es evitar conservar referencias innecesarias.</p>
+      <h4>39.12.3 · Evitar almacenar demasiadas copias de imágenes</h4>
+<pre><code>imagen_grande = pygame.transform.scale(imagen, (<span class="tok-n">200</span>, <span class="tok-n">200</span>))
+imagen_pequena = pygame.transform.scale(imagen, (<span class="tok-n">50</span>, <span class="tok-n">50</span>))</code></pre>
+      <p>Conserva solo las versiones que realmente utilizas.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Compartir una misma superficie entre varios objetos es una forma sencilla de ahorrar memoria y mejorar el rendimiento.
+      </div>
+    </details>
+
+    <!-- 39.13 -->
+    <details>
+      <summary>39.13 · Ajustes de rendimiento según el equipo</summary>
+      <h4>39.13.1 · Reducir los efectos visuales</h4>
+      <table>
+        <tr><th>Calidad</th><th>Partículas</th><th>Efectos</th></tr>
+        <tr><td>Baja</td><td>Pocas</td><td>Básicos</td></tr>
+        <tr><td>Media</td><td>Cantidad moderada</td><td>Algunos efectos</td></tr>
+        <tr><td>Alta</td><td>Muchas</td><td>Efectos completos</td></tr>
+      </table>
+      <h4>39.13.2 · Controlar la cantidad de enemigos</h4>
+<pre><code><span class="tok-k">if</span> calidad == <span class="tok-s">"baja"</span>:
+    max_enemigos = <span class="tok-n">8</span>
+<span class="tok-k">elif</span> calidad == <span class="tok-s">"media"</span>:
+    max_enemigos = <span class="tok-n">15</span>
+<span class="tok-k">else</span>:
+    max_enemigos = <span class="tok-n">25</span></code></pre>
+      <h4>39.13.3 · Ajustar la resolución</h4>
+      <table>
+        <tr><th>Resolución</th><th>Píxeles</th></tr>
+        <tr><td>800 × 600</td><td>480 000</td></tr>
+        <tr><td>1280 × 720</td><td>921 600</td></tr>
+        <tr><td>1920 × 1080</td><td>2 073 600</td></tr>
+      </table>
+      <p>Una resolución mayor aumenta el trabajo gráfico, especialmente con muchos efectos.</p>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como ajustar el aire acondicionado según el tamaño de la habitación: no necesitas la misma potencia en una sala pequeña que en un auditorio.
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Esta simulación te permite experimentar con los factores que afectan al rendimiento: número de enemigos,
+      partículas, culling y carga de imágenes. Observa los FPS y el tiempo por fotograma antes y después de optimizar.
+      No ejecuta código Python; reproduce la lógica de medición y optimización.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <canvas id="labCanvas" width="800" height="420" aria-label="Simulación de rendimiento con enemigos y partículas"></canvas>
+        <div class="hud">
+          <span>FPS simulados: <b id="labFps">60</b></span>
+          <span>Tiempo por fotograma: <b id="labFrame">0.0 ms</b></span>
+          <span>Objetos activos: <b id="labObjetos">0</b></span>
+        </div>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn ghost" id="labReset">Reiniciar simulación</button>
+          <button class="btn ghost" id="labToggle">Pausar / Reanudar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Variables modificables</h3>
+        <label for="labEnemigos">Enemigos: <b id="labEnemigosVal">10</b></label>
+        <input type="range" id="labEnemigos" min="0" max="100" value="10" step="1">
+        <label for="labParticulas">Partículas: <b id="labParticulasVal">50</b></label>
+        <input type="range" id="labParticulas" min="0" max="500" value="50" step="10">
+        <label for="labCulling" style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <input type="checkbox" id="labCulling"> Activar culling (dibujar solo lo visible)
+        </label>
+        <label for="labCarga" style="display:flex;align-items:center;gap:8px;margin-top:8px">
+          <input type="checkbox" id="labCarga"> Simular carga de imagen en cada fotograma (error común)
+        </label>
+        <h3 style="margin-top:14px">Comparación antes / después</h3>
+        <div class="bar-compare">
+          <div class="bar-row">
+            <span class="label">Antes</span>
+            <span class="track"><span class="fill bad" id="labBarBefore"></span></span>
+            <span class="val" id="labValBefore">—</span>
+          </div>
+          <div class="bar-row">
+            <span class="label">Después</span>
+            <span class="track"><span class="fill" id="labBarAfter"></span></span>
+            <span class="val" id="labValAfter">—</span>
+          </div>
+        </div>
+        <button class="btn ghost" id="labMeasure">Medir ahora</button>
+        <h3 style="margin-top:14px">Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Qué ocurre con los FPS al aumentar los enemigos y las partículas?</li>
+          <li>¿Cómo cambia el tiempo por fotograma al activar el culling?</li>
+          <li>¿Qué efecto tiene simular la carga de imagen en cada fotograma?</li>
+          <li>¿Qué límite razonable pondrías a las partículas en tu juego?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta simulación con Pygame. ¿Qué herramienta usarías en Pygame para medir lo mismo que ves aquí?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “Pon a punto tu videojuego”</h3>
+      <p><strong>Problema:</strong> Tu videojuego del capítulo 36 funciona, pero se ralentiza cuando hay muchos enemigos, partículas o elementos en pantalla. Debes medir, diagnosticar y optimizar sin perder las mecánicas.</p>
+      <p><strong>Objetivo:</strong> Aplicar el proceso de optimización: medir FPS y tiempos, identificar el cuello de botella, aplicar al menos cuatro técnicas de optimización y comparar el rendimiento antes y después con evidencia.</p>
+      <p><strong>Producto esperado:</strong> Un informe de optimización con: medición inicial (FPS y tiempo por fotograma), identificación del cuello de botella, técnicas aplicadas, medición final y comparación. El videojuego optimizado y funcionando.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Mide los FPS y el tiempo por fotograma en tu juego antes de optimizar.</li>
+        <li>Usa <code>time.perf_counter()</code> para medir actualización y dibujo por separado.</li>
+        <li>Identifica la operación que más tiempo consume.</li>
+        <li>Aplica al menos cuatro técnicas: cargar recursos una vez, <code>convert_alpha()</code>, culling, límite de partículas, eliminar objetos inactivos, filtrar colisiones, entre otras.</li>
+        <li>Vuelve a medir y compara.</li>
+        <li>Documenta cada cambio y su efecto.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Medición inicial y final con FPS y tiempo por fotograma.</li>
+        <li>Al menos cuatro técnicas de optimización aplicadas.</li>
+        <li>Evidencia de que las mecánicas siguen funcionando igual.</li>
+        <li>Informe con comparación antes/después.</li>
+        <li>Uso de <code>get_fps()</code> y <code>perf_counter()</code>.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Informe de optimización (documento o presentación).</li>
+        <li>Código optimizado y comentado.</li>
+        <li>Capturas de la consola con las mediciones.</li>
+        <li>Video corto o captura del juego funcionando.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Qué operación consumía más tiempo y por qué?</li>
+        <li>¿Qué técnica produjo la mayor mejora y por qué?</li>
+        <li>¿Cómo comprobaste que las mecánicas no cambiaron?</li>
+        <li>¿Qué optimizarías después si el juego creciera al doble?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Explica con precisión FPS, tiempo por fotograma, cuello de botella y técnicas de optimización, y los relaciona.</td>
+          <td>Explica los conceptos principales con detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>Mide con <code>get_fps()</code> y <code>perf_counter()</code>, aplica al menos cuatro técnicas y demuestra mejora con evidencia.</td>
+          <td>Mide y aplica técnicas con errores menores; demuestra mejora parcial.</td>
+          <td>Mide o aplica técnicas con dificultad; mejora poco evidente.</td>
+          <td>No mide ni aplica técnicas.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Identifica el cuello de botella con mediciones, optimiza la causa real y verifica que las mecánicas se mantienen.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone técnicas propias, ajustes de calidad y documenta con claridad.</td>
+          <td>Propone técnicas correctas con algunos elementos propios.</td>
+          <td>Propone técnicas muy cercanas al ejemplo.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Informe completo, claro, con mediciones y comparación; entrega puntual.</td>
+          <td>Informe completo con documentación básica.</td>
+          <td>Informe incompleto o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          El rendimiento se mide con FPS (<code>Clock.tick()</code>, <code>get_fps()</code>) y con el tiempo por fotograma
+          (<code>time.perf_counter()</code>). Para 60 FPS hay unos 16.67 ms por fotograma. Optimizar consiste en cargar
+          recursos una sola vez, usar <code>convert()</code>/<code>convert_alpha()</code>, preparar fondos estáticos,
+          aplicar culling, limitar objetos y partículas, eliminar los inactivos, filtrar colisiones, preparar animaciones
+          y ajustar la calidad según el equipo. Primero se mide; después se optimiza.
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Medir antes de optimizar.</li>
+          <li>Identificar cuellos de botella con evidencia.</li>
+          <li>Aplicar técnicas de optimización en Pygame.</li>
+          <li>Equilibrar calidad visual y rendimiento.</li>
+          <li>Documentar mejoras con comparaciones.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en una actividad cotidiana que se vuelve lenta cuando hay muchas cosas a la vez (cocinar para muchos,
+          organizar una fila, cargar una mochila). ¿Qué “mide” tu tiempo?, ¿qué “cuello de botella” identificas?,
+          ¿qué “optimización” aplicarías? Compara ese proceso con la optimización de un videojuego.
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">Medir primero, optimizar después: el rendimiento se construye con evidencia, no con suposiciones.</p>
+        <p class="muted">Sigue investigando: prueba límites, mide tiempos, compara versiones. Cada mejora medida te hace mejor programador.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante viva la optimización como un proceso basado en mediciones, no en suposiciones.
+        Recomendación: partir de un videojuego que se ralentiza y pedir un informe de optimización con mediciones antes y
+        después. Estrategia: modelar en clase una medición con <code>perf_counter()</code> y discutir qué parte conviene
+        optimizar.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación y diagnóstico</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>FPS, tiempo por fotograma y medición</td><td>1,5 horas</td></tr>
+        <tr><td>3</td><td>Ciclo principal, imágenes y textos</td><td>2 horas</td></tr>
+        <tr><td>4</td><td>Escenarios, culling y objetos</td><td>2 horas</td></tr>
+        <tr><td>5</td><td>Partículas, colisiones, animaciones y memoria</td><td>1,5 horas</td></tr>
+        <tr><td>6</td><td>Desafío integrador y evaluación</td><td>2 horas</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: informe de optimización, código optimizado, capturas de consola y video o captura del juego funcionando.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar una lista de técnicas con pistas y trabajar una por sesión.</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para Pygame, instalar Python y pygame previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y analizar mediciones impresas en papel.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Incorporar perfilado con <code>cProfile</code>, comparación de capturas de pantalla antes/después, y ajustes de calidad seleccionables por el jugador.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc39_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc39_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Qué indica el método reloj.get_fps() en Pygame?",
+    opts: ["La velocidad del personaje", "Una estimación de la frecuencia de fotogramas basada en los intervalos recientes", "El número de enemigos", "La memoria usada"],
+    ok: 1,
+    exp: "get_fps() devuelve una estimación de los FPS basada en los intervalos recientes. Al principio puede mostrar cero."
+  },
+  {
+    q: "Para mantener 60 FPS, ¿cuánto tiempo aproximado hay por fotograma?",
+    opts: ["60 ms", "16.67 ms", "1000 ms", "1 ms"],
+    ok: 1,
+    exp: "T = 1000 / 60 ≈ 16.67 ms por fotograma. Si las operaciones tardan más, los FPS disminuyen."
+  },
+  {
+    q: "¿Qué técnica evita dibujar objetos que están fuera de la ventana?",
+    opts: ["convert_alpha()", "Culling o descarte de elementos no visibles", "time.perf_counter()", "pygame.mixer.init()"],
+    ok: 1,
+    exp: "El culling comprueba si el rectángulo del objeto intersecta el área visible antes de dibujarlo."
+  },
+  {
+    q: "¿Cuál es la forma correcta de cargar una imagen en Pygame para optimizar?",
+    opts: ["Cargarla dentro del ciclo principal en cada fotograma", "Cargarla una vez durante la inicialización y reutilizarla", "Cargarla solo cuando el jugador la necesita", "Cargarla con pygame.mixer"],
+    ok: 1,
+    exp: "Cargar una imagen en cada fotograma es un error común. Se carga una vez en la inicialización y se reutiliza."
+  },
+  {
+    q: "¿Qué herramienta usarías para medir cuánto tarda una operación específica?",
+    opts: ["pygame.display.flip()", "time.perf_counter()", "pygame.draw.rect()", "pygame.font.Font()"],
+    ok: 1,
+    exp: "time.perf_counter() mide intervalos de tiempo con alta precisión. Se usa para medir operaciones concretas."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases de la optimización. Iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención FPS, tiempo por fotograma y técnicas de optimización.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: medir antes de optimizar es la clave.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante carga una imagen dentro del ciclo principal. ¿Qué problema produce y cómo se corrige?",
+    opts: [
+      "Ninguno, es una buena práctica.",
+      "Realiza trabajo innecesario en cada fotograma y puede ralentizar el juego; se corrige cargándola una vez en la inicialización.",
+      "Aumenta la memoria disponible.",
+      "Mejora los FPS."
+    ],
+    ok: 1,
+    exp: "Cargar una imagen en cada fotograma es costoso. Se carga una vez durante la inicialización y se reutiliza."
+  },
+  {
+    q: "El juego tiene 100 proyectiles y 50 enemigos. ¿Cuántas comprobaciones de pares se realizan si se comparan todos contra todos?",
+    opts: ["150", "5000", "500", "50"],
+    ok: 1,
+    exp: "100 × 50 = 5000 comprobaciones por ciclo. Filtrar con distancia o usar grupos reduce el número de comparaciones."
+  },
+  {
+    q: "¿Cuál de estas técnicas NO ayuda a optimizar el rendimiento?",
+    opts: [
+      "Usar convert_alpha() en las imágenes",
+      "Aplicar culling para dibujar solo lo visible",
+      "Crear una fuente nueva en cada fotograma",
+      "Limitar el número de partículas"
+    ],
+    ok: 2,
+    exp: "Crear una fuente en cada fotograma es un error de rendimiento. Las fuentes se crean una vez en la inicialización."
+  },
+  {
+    q: "¿Qué diferencia hay entre convert() y convert_alpha()?",
+    opts: [
+      "convert() conserva la transparencia; convert_alpha() no.",
+      "convert() adapta la imagen al formato de visualización sin canal alfa por píxel; convert_alpha() conserva la transparencia.",
+      "Son idénticos.",
+      "convert_alpha() solo funciona con sonidos."
+    ],
+    ok: 1,
+    exp: "convert() optimiza sin transparencia; convert_alpha() conserva el canal alfa. Ambos se aplican después de crear la ventana."
+  },
+  {
+    q: "El juego se ralentiza cuando hay muchas partículas. ¿Cuál es la mejor estrategia?",
+    opts: [
+      "Aumentar la velocidad del jugador.",
+      "Establecer un límite de partículas, eliminar las agotadas y reducir detalles en efectos lejanos.",
+      "Cambiar el color de las partículas.",
+      "Desactivar el reloj."
+    ],
+    ok: 1,
+    exp: "Limitar, eliminar las agotadas y reducir detalles según la distancia equilibra calidad visual y rendimiento."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas la optimización y estás listo para medir y mejorar cualquier videojuego.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa FPS, tiempo por fotograma y técnicas de optimización.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc39_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc39_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio: simulación de rendimiento ============ */
+(function(){
+  const canvas = document.getElementById('labCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const labFps = document.getElementById('labFps');
+  const labFrame = document.getElementById('labFrame');
+  const labObjetos = document.getElementById('labObjetos');
+  const labEnemigos = document.getElementById('labEnemigos');
+  const labEnemigosVal = document.getElementById('labEnemigosVal');
+  const labParticulas = document.getElementById('labParticulas');
+  const labParticulasVal = document.getElementById('labParticulasVal');
+  const labCulling = document.getElementById('labCulling');
+  const labCarga = document.getElementById('labCarga');
+  const labBarBefore = document.getElementById('labBarBefore');
+  const labBarAfter = document.getElementById('labBarAfter');
+  const labValBefore = document.getElementById('labValBefore');
+  const labValAfter = document.getElementById('labValAfter');
+
+  let enemigos = [];
+  let particulas = [];
+  let paused = false;
+  let lastTime = performance.now();
+  let frameCount = 0;
+  let accumulated = 0;
+  let currentFps = 60;
+  let currentFrameMs = 0;
+  let beforeValue = null;
+
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+
+  function initObjects(){
+    enemigos = [];
+    for (let i = 0; i < +labEnemigos.value; i++){
+      enemigos.push({
+        x: rand(0, W),
+        y: rand(0, H),
+        r: rand(6, 12),
+        vx: rand(-40, 40),
+        vy: rand(-40, 40)
+      });
+    }
+    particulas = [];
+    for (let i = 0; i < +labParticulas.value; i++){
+      particulas.push({
+        x: rand(0, W),
+        y: rand(0, H),
+        vx: rand(-30, 30),
+        vy: rand(-30, 30),
+        life: rand(1, 3),
+        maxLife: 3,
+        r: rand(1, 3)
+      });
+    }
+    labObjetos.textContent = enemigos.length + particulas.length;
+  }
+
+  function simulateCost(){
+    // Costo simulado por fotograma (ms)
+    let base = 1.2; // costo fijo del ciclo
+    let costEnemies = enemigos.length * 0.06;
+    let costParticles = particulas.length * 0.04;
+    let costCulling = labCulling.checked ? 0.4 : 0; // el culling añade una comprobación pero ahorra dibujo
+    let costDraw = 0;
+    if (labCulling.checked){
+      // Solo se dibuja una fracción de los objetos (los visibles)
+      costDraw = (enemigos.length * 0.03 + particulas.length * 0.02) * 0.4;
+    } else {
+      costDraw = enemigos.length * 0.03 + particulas.length * 0.02;
+    }
+    let costCarga = labCarga.checked ? 2.5 : 0; // carga de imagen en cada fotograma
+    return base + costEnemies + costParticles + costCulling + costDraw + costCarga;
+  }
+
+  function update(dt){
+    if (paused) return;
+    // Mover enemigos
+    for (const e of enemigos){
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      if (e.x < 0 || e.x > W) e.vx *= -1;
+      if (e.y < 0 || e.y > H) e.vy *= -1;
+    }
+    // Mover partículas y reducir vida
+    for (let i = particulas.length - 1; i >= 0; i--){
+      const p = particulas[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0){
+        particulas.splice(i, 1);
+      }
+    }
+    // Si se acaban las partículas, recrear algunas para mantener la simulación
+    if (particulas.length < +labParticulas.value){
+      const missing = +labParticulas.value - particulas.length;
+      for (let i = 0; i < missing; i++){
+        particulas.push({
+          x: rand(0, W),
+          y: rand(0, H),
+          vx: rand(-30, 30),
+          vy: rand(-30, 30),
+          life: rand(1, 3),
+          maxLife: 3,
+          r: rand(1, 3)
+        });
+      }
+    }
+    labObjetos.textContent = enemigos.length + particulas.length;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(0, 0, W, H);
+
+    // Fondo estático (simulado)
+    ctx.fillStyle = '#123a2a';
+    ctx.fillRect(0, H - 60, W, 60);
+
+    // Enemigos
+    for (const e of enemigos){
+      ctx.fillStyle = '#c83c3c';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Partículas
+    for (const p of particulas){
+      const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+      ctx.fillStyle = 'rgba(56,217,201,' + alpha.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(10, 10, 260, 70);
+    ctx.fillStyle = '#e8f0ff';
+    ctx.font = '14px monospace';
+    ctx.fillText('FPS simulados: ' + currentFps.toFixed(1), 20, 32);
+    ctx.fillText('Tiempo/fotograma: ' + currentFrameMs.toFixed(2) + ' ms', 20, 52);
+    ctx.fillText('Objetos: ' + (enemigos.length + particulas.length), 20, 72);
+
+    if (paused){
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('PAUSA', W/2 - 40, H/2);
+    }
+  }
+
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // Simular costo de fotograma
+    const cost = simulateCost();
+    currentFrameMs = cost;
+    const maxFps = 1000 / Math.max(cost, 0.1);
+    currentFps = Math.min(60, maxFps);
+    labFps.textContent = currentFps.toFixed(1);
+    labFrame.textContent = currentFrameMs.toFixed(2) + ' ms';
+
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function measure(){
+    const before = beforeValue !== null ? beforeValue : simulateCost();
+    const after = simulateCost();
+    // Normalizar para barras (0-20 ms)
+    const maxMs = 20;
+    const beforePct = Math.min(100, (before / maxMs) * 100);
+    const afterPct = Math.min(100, (after / maxMs) * 100);
+    labBarBefore.style.width = beforePct + '%';
+    labBarAfter.style.width = afterPct + '%';
+    labValBefore.textContent = before.toFixed(2) + ' ms';
+    labValAfter.textContent = after.toFixed(2) + ' ms';
+  }
+
+  labEnemigos.addEventListener('input', () => {
+    labEnemigosVal.textContent = labEnemigos.value;
+    initObjects();
+  });
+  labParticulas.addEventListener('input', () => {
+    labParticulasVal.textContent = labParticulas.value;
+    initObjects();
+  });
+  labCulling.addEventListener('change', () => {
+    // Guardar el valor "antes" si no existe
+    if (beforeValue === null) beforeValue = simulateCost();
+    measure();
+  });
+  labCarga.addEventListener('change', () => {
+    if (beforeValue === null) beforeValue = simulateCost();
+    measure();
+  });
+  document.getElementById('labMeasure').addEventListener('click', () => {
+    beforeValue = simulateCost();
+    measure();
+  });
+  document.getElementById('labReset').addEventListener('click', () => {
+    labEnemigos.value = 10;
+    labEnemigosVal.textContent = '10';
+    labParticulas.value = 50;
+    labParticulasVal.textContent = '50';
+    labCulling.checked = false;
+    labCarga.checked = false;
+    beforeValue = null;
+    labBarBefore.style.width = '0';
+    labBarAfter.style.width = '0';
+    labValBefore.textContent = '—';
+    labValAfter.textContent = '—';
+    initObjects();
+  });
+  document.getElementById('labToggle').addEventListener('click', () => {
+    paused = !paused;
+  });
+
+  initObjects();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

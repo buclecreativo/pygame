@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — Depuración y solución de errores en Pygame</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --surface:#121f38; --surface2:#172a4a;
+    --ink:#e8f0ff; --muted:#a9b8d6; --accent:#38d9c9; --accent2:#7c6cff;
+    --accent3:#ffb454; --ok:#35d07f; --bad:#ff6b6b; --line:rgba(255,255,255,.10);
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(11,18,32,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid transparent}
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow)}
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff}
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .lab-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  .codebox{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:var(--mono);font-size:.82rem;line-height:1.6;color:#d7e6ff;overflow:auto;max-height:360px}
+  .line{display:block;padding:1px 6px;border-radius:6px;white-space:pre}
+  .line.bp{background:rgba(255,107,107,.18);border-left:3px solid var(--bad)}
+  .line.current{background:rgba(56,217,201,.18);border-left:3px solid var(--accent)}
+  .line .num{color:#5d6f8f;display:inline-block;width:28px;text-align:right;margin-right:10px;user-select:none}
+  .console{background:#050c18;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-family:var(--mono);font-size:.8rem;color:#9be28f;height:160px;overflow:auto;white-space:pre-wrap}
+  .console .err{color:#ff9b9b}
+  .console .info{color:#8fc6ff}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(56,217,201,.15);border:1px solid rgba(56,217,201,.4);color:#8ff0e4;margin:2px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .node{background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.4);border-radius:10px;padding:6px 12px;font-size:.85rem}
+  .flow .arrow{color:var(--muted)}
+  .kbd{font-family:var(--mono);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.8rem}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#diario">Diario</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 38 · Pygame · Bachillerato</div>
+      <h1>Depuración y solución de errores en Pygame</h1>
+      <p class="lead">
+        Un personaje que no responde, una imagen que no aparece, una colisión que falla, una ventana que se cierra.
+        Hoy aprenderás a <strong>investigar, comprender y corregir</strong> errores con método: trazas, puntos de
+        interrupción, mensajes de seguimiento y pruebas organizadas.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración de una ventana de depuración con líneas de código, punto de interrupción y consola">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- code window -->
+        <rect x="24" y="24" width="372" height="180" rx="12" fill="#0b1220" stroke="#1e2c4a"/>
+        <circle cx="44" cy="42" r="5" fill="#ff6b6b"/>
+        <circle cx="60" cy="42" r="5" fill="#ffb454"/>
+        <circle cx="76" cy="42" r="5" fill="#35d07f"/>
+        <!-- code lines -->
+        <g font-family="monospace" font-size="11">
+          <text x="44" y="72" fill="#5d6f8f">1</text>
+          <text x="66" y="72" fill="#7fa7ff">import pygame</text>
+          <text x="44" y="92" fill="#5d6f8f">2</text>
+          <text x="66" y="92" fill="#d7e6ff">while ejecutando:</text>
+          <text x="44" y="112" fill="#5d6f8f">3</text>
+          <text x="66" y="112" fill="#d7e6ff">  for evento in pygame.event.get():</text>
+          <text x="44" y="132" fill="#5d6f8f">4</text>
+          <text x="66" y="132" fill="#d7e6ff">    jugador.actualizar(dt)</text>
+          <text x="44" y="152" fill="#5d6f8f">5</text>
+          <text x="66" y="152" fill="#9be28f">    pantalla.blit(imagen, (100, 100))</text>
+        </g>
+        <!-- breakpoint -->
+        <circle cx="34" cy="146" r="6" fill="#ff6b6b"/>
+        <line x1="34" y1="146" x2="60" y2="146" stroke="#ff6b6b" stroke-width="2"/>
+        <!-- console -->
+        <rect x="24" y="216" width="372" height="60" rx="10" fill="#050c18" stroke="#1e2c4a"/>
+        <text x="38" y="238" fill="#8fc6ff" font-family="monospace" font-size="11">Consola</text>
+        <text x="38" y="256" fill="#9be28f" font-family="monospace" font-size="10">Posición X: 300</text>
+        <text x="180" y="256" fill="#ff9b9b" font-family="monospace" font-size="10">TypeError: ...</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Investigar, comprender y corregir errores en videojuegos desarrollados con Pygame, diferenciando errores de sintaxis, ejecución y lógica; interpretando trazas de error; utilizando mensajes de seguimiento, puntos de interrupción y ejecución paso a paso; diagnosticando fallos en el ciclo principal, el movimiento, las colisiones, los recursos multimedia y los estados del juego; y diseñando pruebas organizadas que permitan mejorar la calidad del proyecto sin introducir problemas adicionales, aplicando pensamiento computacional, perseverancia y responsabilidad técnica.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Depura un videojuego en Pygame</strong> demostrando comprensión de los tipos de errores y de la diferencia entre síntoma y causa; aplicando habilidades técnicas para interpretar trazas, usar <code>print()</code>, puntos de interrupción y ejecución paso a paso; resolviendo problemas de lógica, colisiones, recursos y rendimiento con método; y actuando con responsabilidad al corregir la causa real y no ocultar el problema.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">Síntoma vs causa, sintaxis/ejecución/lógica, traza, ciclo principal, colisiones, estados.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted"><code>print()</code>, breakpoints, paso a paso, <code>get_fps()</code>, <code>time.perf_counter()</code>, <code>clamp_ip()</code>.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Perseverancia, método, paciencia, responsabilidad, evitar soluciones que ocultan el problema.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Sofía</h3>
+        <p>
+          Sofía vive en Cuenca y está terminando su videojuego en Pygame. Su personaje debe recoger monedas,
+          pero cuando lo acerca a una, la moneda no desaparece y la puntuación no cambia. Sofía revisa el código
+          y no ve nada raro. Decide cambiar el color de la moneda para “ver si así funciona”. No funciona.
+        </p>
+        <p>
+          Su profesor le dice: “No cambies cosas al azar. Primero pregúntate: ¿es un problema de posición, de
+          colisión, de puntuación o de dibujo? Luego comprueba con <code>print()</code> qué está pasando de verdad”.
+          Sofía respira, abre la consola y empieza a investigar.
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          ¿Qué harías tú en el lugar de Sofía? Escribe tres pasos concretos para investigar el problema antes de tocar el código.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Cómo distinguirías entre un síntoma (lo que ves) y la causa real (lo que lo produce) en un videojuego que falla?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 38.1 -->
+    <details open>
+      <summary>38.1 · ¿Qué es la depuración de un videojuego?</summary>
+      <p>
+        La depuración es el proceso de <strong>localizar, comprender y corregir</strong> errores en un programa.
+        No consiste únicamente en solucionar instrucciones que producen mensajes de error. También implica
+        identificar comportamientos inesperados, comprobar que las mecánicas funcionan correctamente y verificar
+        que los cambios realizados no provoquen nuevos problemas.
+      </p>
+      <h4>Síntoma vs causa</h4>
+      <table>
+        <tr><th>Síntoma (lo que observamos)</th><th>Posible causa (lo que lo produce)</th></tr>
+        <tr><td>El personaje no se mueve.</td><td>La entrada del teclado no se está leyendo.</td></tr>
+        <tr><td>El personaje atraviesa una pared.</td><td>La colisión no se comprueba correctamente.</td></tr>
+        <tr><td>La imagen no aparece.</td><td>La ruta del archivo es incorrecta.</td></tr>
+        <tr><td>La puntuación aumenta varias veces.</td><td>La colisión se procesa repetidamente.</td></tr>
+        <tr><td>El juego se ralentiza.</td><td>Se realizan demasiadas operaciones por fotograma.</td></tr>
+        <tr><td>La ventana deja de responder.</td><td>No se están procesando los eventos.</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        No confundas el síntoma con la causa. Cambiar una instrucción sin comprender el problema puede ocultarlo temporalmente, pero no necesariamente solucionarlo.
+      </div>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Si un enemigo quita varias vidas por contacto, reducir el daño no es la solución. La causa real es que falta un periodo de protección después de recibir daño.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como el dolor de cabeza: el síntoma es el dolor, pero la causa puede ser falta de sueño, deshidratación o estrés. Si solo tomas un analgésico sin investigar, el problema vuelve.
+      </div>
+    </details>
+
+    <!-- 38.2 -->
+    <details>
+      <summary>38.2 · Tipos de errores en Pygame</summary>
+
+      <h4>38.2.1 · Errores de sintaxis</h4>
+      <p>Se producen cuando una instrucción está escrita de una manera que Python no puede interpretar.</p>
+<pre><code><span class="tok-k">import</span> pygame
+pygame.init()
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>)   <span class="tok-c"># ❌ falta paréntesis</span>
+pygame.quit()
+
+<span class="tok-c"># Corrección</span>
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))</code></pre>
+      <ul class="tick">
+        <li>Olvidar los dos puntos al finalizar una estructura.</li>
+        <li>Escribir incorrectamente el nombre de una instrucción.</li>
+        <li>Utilizar paréntesis o comillas sin cerrar.</li>
+        <li>Mantener una indentación incorrecta.</li>
+        <li>Escribir una cadena de texto sin cerrar sus comillas.</li>
+      </ul>
+
+      <h4>38.2.2 · Errores durante la ejecución</h4>
+      <p>Aparecen cuando el programa comienza a ejecutarse, pero encuentra una situación que no puede resolver.</p>
+<pre><code><span class="tok-k">import</span> pygame
+pygame.init()
+pantalla = pygame.display.set_mode((<span class="tok-n">800</span>, <span class="tok-n">600</span>))
+imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>)  <span class="tok-c"># FileNotFoundError si no existe</span>
+pygame.quit()</code></pre>
+      <table>
+        <tr><th>Error</th><th>Situación habitual</th></tr>
+        <tr><td>NameError</td><td>Se utiliza una variable que no está definida</td></tr>
+        <tr><td>TypeError</td><td>Se realiza una operación con tipos incompatibles</td></tr>
+        <tr><td>IndexError</td><td>Se intenta acceder a una posición inexistente de una secuencia</td></tr>
+        <tr><td>AttributeError</td><td>Se intenta utilizar un atributo o método que no existe</td></tr>
+        <tr><td>FileNotFoundError</td><td>No se encuentra un archivo</td></tr>
+        <tr><td>ZeroDivisionError</td><td>Se intenta dividir entre cero</td></tr>
+        <tr><td>ModuleNotFoundError</td><td>No se encuentra un módulo que se intenta importar</td></tr>
+      </table>
+<pre><code>puntuacion = <span class="tok-n">100</span>
+<span class="tok-k">print</span>(puntuación)  <span class="tok-c"># ❌ NameError: distinto nombre</span>
+<span class="tok-k">print</span>(puntuacion)   <span class="tok-c"># ✅</span></code></pre>
+
+      <h4>38.2.3 · Errores de lógica</h4>
+      <p>El programa se ejecuta sin mostrar mensaje de error, pero su comportamiento no es correcto.</p>
+<pre><code>velocidad = <span class="tok-n">5</span>
+x = <span class="tok-n">100</span>
+x -= velocidad  <span class="tok-c"># ❌ si debía ir a la derecha, ahora va a la izquierda</span></code></pre>
+      <ul class="tick">
+        <li>Un enemigo persigue al jugador cuando debería huir.</li>
+        <li>Una puerta se abre aunque no se haya recogido la llave.</li>
+        <li>El tiempo aumenta en lugar de disminuir.</li>
+        <li>Un nivel se completa antes de alcanzar el objetivo.</li>
+        <li>El personaje pierde varias vidas durante una sola colisión.</li>
+      </ul>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Los errores de lógica son los más peligrosos en un videojuego porque no producen mensajes: el juego “funciona”, pero no como debería.
+      </div>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        Ante un error de lógica, compara el comportamiento real con las reglas del juego. Escribe en papel qué debería pasar y qué está pasando.
+      </div>
+    </details>
+
+    <!-- 38.3 -->
+    <details>
+      <summary>38.3 · Interpretación de mensajes de error en Thonny</summary>
+      <p>Cuando ocurre un error, Thonny muestra una <strong>traza de error</strong> (traceback) con: tipo de error, descripción, archivo, número de línea y secuencia de llamadas.</p>
+<pre><code>Traceback (most recent call last):
+  File <span class="tok-s">"main.py"</span>, line <span class="tok-n">15</span>, in &lt;module&gt;
+    jugador.actualizar(dt)
+  File <span class="tok-s">"jugador.py"</span>, line <span class="tok-n">22</span>, in actualizar
+    self.posicion.x += movimiento * self.velocidad
+TypeError: unsupported operand type(s)</code></pre>
+      <h4>38.3.1 · Comprender una traza</h4>
+      <ol>
+        <li>Localiza el archivo indicado.</li>
+        <li>Revisa la línea señalada.</li>
+        <li>Identifica los valores que participan en la operación.</li>
+        <li>Comprueba sus tipos.</li>
+        <li>Corrige la operación y vuelve a ejecutar.</li>
+      </ol>
+      <h4>38.3.2 · Revisar la línea y las anteriores</h4>
+      <p>No siempre la causa está en la línea señalada. Una variable pudo recibir un valor incorrecto antes. Revisa las instrucciones previas relacionadas con el dato problemático.</p>
+      <h4>38.3.3 · Utilizar la consola de Thonny</h4>
+<pre><code><span class="tok-k">print</span>(<span class="tok-s">"Posición del jugador:"</span>, jugador.rect.topleft)
+<span class="tok-k">print</span>(<span class="tok-s">"Puntuación actual:"</span>, puntuacion)
+<span class="tok-k">print</span>(<span class="tok-s">"Número de enemigos:"</span>, <span class="tok-k">len</span>(enemigos))</code></pre>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        La consola es tu ventana al interior del programa. Aprende a usarla: es la herramienta de depuración más simple y más poderosa.
+      </div>
+    </details>
+
+    <!-- 38.4 -->
+    <details>
+      <summary>38.4 · Depuración mediante mensajes de seguimiento</summary>
+      <h4>38.4.1 · Comprobar la posición de un personaje</h4>
+<pre><code><span class="tok-k">print</span>(<span class="tok-s">"Posición X:"</span>, jugador.rect.x)
+<span class="tok-k">print</span>(<span class="tok-s">"Posición del jugador:"</span>, jugador.rect.x, jugador.rect.y)</code></pre>
+      <p>Si el personaje se mueve a la derecha, X debe aumentar. Si permanece constante, el problema está en la lectura del teclado o en la actualización de la posición.</p>
+
+      <h4>38.4.2 · Comprobar las entradas del teclado</h4>
+<pre><code><span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+    <span class="tok-k">if</span> evento.type == pygame.KEYDOWN:
+        <span class="tok-k">print</span>(<span class="tok-s">"Tecla presionada:"</span>, evento.key)
+
+teclas = pygame.key.get_pressed()
+<span class="tok-k">if</span> teclas[pygame.K_SPACE]:
+    <span class="tok-k">print</span>(<span class="tok-s">"Se está presionando espacio"</span>)</code></pre>
+
+      <h4>38.4.3 · Comprobar el sistema de colisiones</h4>
+<pre><code><span class="tok-k">print</span>(<span class="tok-s">"Jugador:"</span>, jugador.rect)
+<span class="tok-k">print</span>(<span class="tok-s">"Moneda:"</span>, moneda.rect)
+<span class="tok-k">if</span> jugador.rect.colliderect(moneda.rect):
+    <span class="tok-k">print</span>(<span class="tok-s">"Colisión detectada"</span>)</code></pre>
+
+      <h4>38.4.4 · Evitar llenar la consola de mensajes</h4>
+      <p>Un <code>print()</code> dentro del ciclo principal puede aparecer decenas de veces por segundo. Muestra mensajes solo cuando ocurre un acontecimiento o controla la frecuencia:</p>
+<pre><code>contador = <span class="tok-n">0</span>
+<span class="tok-k">while</span> ejecutando:
+    contador += <span class="tok-n">1</span>
+    <span class="tok-k">if</span> contador % <span class="tok-n">60</span> == <span class="tok-n">0</span>:
+        <span class="tok-k">print</span>(<span class="tok-s">"Fotogramas procesados:"</span>, contador)</code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Demasiados <code>print()</code> en el ciclo principal no solo dificultan la lectura: también afectan al rendimiento.
+      </div>
+    </details>
+
+    <!-- 38.5 -->
+    <details>
+      <summary>38.5 · Depuración paso a paso en Thonny</summary>
+      <h4>38.5.1 · Punto de interrupción</h4>
+      <p>Un punto de interrupción es una marca que detiene temporalmente la ejecución cuando el programa llega a esa línea.</p>
+<pre><code><span class="tok-k">def</span> actualizar_jugador():
+    teclas = pygame.key.get_pressed()
+    <span class="tok-k">if</span> teclas[pygame.K_RIGHT]:
+        velocidad = <span class="tok-n">5</span>
+        jugador.rect.x += velocidad   <span class="tok-c"># ← punto de interrupción aquí</span>
+    jugador.rect.clamp_ip(pantalla.get_rect())</code></pre>
+      <h4>38.5.2 · Cómo utilizar el depurador</h4>
+      <ol>
+        <li>Abre el archivo del videojuego.</li>
+        <li>Localiza la instrucción a investigar.</li>
+        <li>Coloca un punto de interrupción en el margen izquierdo.</li>
+        <li>Inicia la ejecución con las herramientas de depuración.</li>
+        <li>Cuando se detenga, examina los valores de las variables.</li>
+        <li>Avanza paso a paso con los controles de ejecución.</li>
+        <li>Observa cómo cambian los valores después de cada operación.</li>
+      </ol>
+      <h4>38.5.3 · Observar los valores de las variables</h4>
+<pre><code>movimiento = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+<span class="tok-k">if</span> teclas[pygame.K_RIGHT]:
+    movimiento.x += <span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_LEFT]:
+    movimiento.x -= <span class="tok-n">1</span>
+<span class="tok-k">print</span>(<span class="tok-s">"Movimiento:"</span>, movimiento)
+jugador.posicion += movimiento * jugador.velocidad * dt</code></pre>
+      <p>Si <code>movimiento</code> siempre es (0, 0), el problema está en la lectura de teclas o en las condiciones. Si contiene el valor esperado, revisa velocidad, <code>dt</code> y actualización de la posición.</p>
+      <h4>38.5.4 · Ventajas de ejecutar paso a paso</h4>
+      <ul class="tick">
+        <li>Identificar qué instrucción se ejecuta primero.</li>
+        <li>Observar cómo cambian las variables.</li>
+        <li>Comprobar si una condición se cumple.</li>
+        <li>Detectar llamadas inesperadas a funciones.</li>
+        <li>Encontrar el momento en que aparece un valor incorrecto.</li>
+      </ul>
+      <div class="micro piensa">
+        <strong>Piensa un momento</strong>
+        Un videojuego usa un ciclo que se repite continuamente. Si detienes el programa demasiado tiempo, ¿qué comportamientos relacionados con el tiempo pueden verse alterados?
+      </div>
+    </details>
+
+    <!-- 38.6 -->
+    <details>
+      <summary>38.6 · Errores frecuentes en el ciclo principal</summary>
+      <h4>38.6.1 · No procesar los eventos</h4>
+<pre><code><span class="tok-c"># ❌ La ventana puede dejar de responder</span>
+<span class="tok-k">while</span> ejecutando:
+    pantalla.fill((<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>))
+    pygame.display.flip()
+
+<span class="tok-c"># ✅</span>
+<span class="tok-k">while</span> ejecutando:
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-k">False</span>
+    pantalla.fill((<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>))
+    pygame.display.flip()</code></pre>
+
+      <h4>38.6.2 · Olvidar actualizar la pantalla</h4>
+<pre><code>pantalla.fill((<span class="tok-n">20</span>, <span class="tok-n">30</span>, <span class="tok-n">50</span>))
+pygame.draw.circle(pantalla, (<span class="tok-n">255</span>, <span class="tok-n">200</span>, <span class="tok-n">0</span>), (<span class="tok-n">400</span>, <span class="tok-n">300</span>), <span class="tok-n">30</span>)
+pygame.display.flip()  <span class="tok-c"># sin esto, los cambios no aparecen</span></code></pre>
+
+      <h4>38.6.3 · No controlar la frecuencia de fotogramas</h4>
+<pre><code><span class="tok-c"># ❌ sin límite de FPS</span>
+<span class="tok-k">while</span> ejecutando:
+    actualizar()
+    dibujar()
+
+<span class="tok-c"># ✅ con reloj</span>
+reloj = pygame.time.Clock()
+<span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+    actualizar(dt)
+    dibujar()</code></pre>
+
+      <h4>38.6.4 · Confundir actualización y dibujo</h4>
+<pre><code><span class="tok-c"># ❌ el personaje se mueve cada vez que se dibuja</span>
+<span class="tok-k">def</span> dibujar_jugador(pantalla):
+    jugador.rect.x += <span class="tok-n">5</span>
+    pygame.draw.rect(pantalla, (<span class="tok-n">0</span>, <span class="tok-n">255</span>, <span class="tok-n">0</span>), jugador.rect)
+
+<span class="tok-c"># ✅ separado</span>
+<span class="tok-k">def</span> actualizar_jugador(dt):
+    jugador.rect.x += round(velocidad * dt)
+
+<span class="tok-k">def</span> dibujar_jugador(pantalla):
+    pygame.draw.rect(pantalla, (<span class="tok-n">0</span>, <span class="tok-n">255</span>, <span class="tok-n">0</span>), jugador.rect)</code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        El ciclo principal debe leer eventos, actualizar y dibujar. Si mezclas actualización y dibujo, el comportamiento depende de los FPS.
+      </div>
+    </details>
+
+    <!-- 38.7 -->
+    <details>
+      <summary>38.7 · Detección y corrección de errores de movimiento</summary>
+      <h4>38.7.1 · Movimiento demasiado rápido</h4>
+<pre><code><span class="tok-c"># ❌ depende de los FPS</span>
+<span class="tok-k">if</span> teclas[pygame.K_RIGHT]:
+    jugador.rect.x += <span class="tok-n">5</span>
+
+<span class="tok-c"># ✅ usa dt</span>
+velocidad = <span class="tok-n">250</span>
+<span class="tok-k">if</span> teclas[pygame.K_RIGHT]:
+    jugador.posicion.x += velocidad * dt</code></pre>
+      <h4>38.7.2 · Movimiento diagonal demasiado rápido</h4>
+<pre><code>movimiento = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+<span class="tok-k">if</span> teclas[pygame.K_RIGHT]: movimiento.x += <span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_LEFT]:  movimiento.x -= <span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_DOWN]:  movimiento.y += <span class="tok-n">1</span>
+<span class="tok-k">if</span> teclas[pygame.K_UP]:    movimiento.y -= <span class="tok-n">1</span>
+
+<span class="tok-k">if</span> movimiento.length_squared() &gt; <span class="tok-n">0</span>:
+    movimiento = movimiento.normalize()
+
+jugador.posicion += movimiento * velocidad * dt</code></pre>
+      <h4>38.7.3 · El personaje sale de la ventana</h4>
+<pre><code>limites = pantalla.get_rect()
+jugador.rect.clamp_ip(limites)</code></pre>
+      <p>Si usas una posición decimal independiente, sincronízala después de aplicar el límite.</p>
+      <h4>38.7.4 · El personaje atraviesa obstáculos (tunneling)</h4>
+      <p>Cuando el personaje se desplaza una distancia grande entre dos fotogramas, puede pasar de un lado del obstáculo al otro sin que se detecte intersección.</p>
+<pre><code><span class="tok-k">def</span> mover_con_colision(rect, desplazamiento, obstaculos):
+    pasos = max(<span class="tok-n">1</span>, <span class="tok-k">int</span>(<span class="tok-k">abs</span>(desplazamiento)) + <span class="tok-n">1</span>)
+    paso = desplazamiento / pasos
+    <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-k">range</span>(pasos):
+        rect.x += round(paso)
+        <span class="tok-k">for</span> obstaculo <span class="tok-k">in</span> obstaculos:
+            <span class="tok-k">if</span> rect.colliderect(obstaculo):
+                rect.x -= round(paso)
+                <span class="tok-k">return</span></code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        El tunneling es un error de lógica difícil de ver: el personaje “atraviesa” paredes. La solución es dividir el desplazamiento o resolver colisiones por ejes.
+      </div>
+    </details>
+
+    <!-- 38.8 -->
+    <details>
+      <summary>38.8 · Errores en la detección de colisiones</summary>
+      <h4>38.8.1 · Rectángulos de colisión incorrectos</h4>
+      <p>Si la imagen mide 80 × 100 pero el rectángulo de colisión mide 20 × 20, el personaje puede tocar visualmente una moneda sin que se detecte la colisión. Dibuja los rectángulos para investigar:</p>
+<pre><code>pygame.draw.rect(pantalla, (<span class="tok-n">255</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>), jugador.rect, <span class="tok-n">2</span>)
+pygame.draw.rect(pantalla, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">0</span>), moneda.rect, <span class="tok-n">2</span>)</code></pre>
+      <p>El tercer argumento <code>2</code> dibuja el contorno en lugar de rellenar.</p>
+
+      <h4>38.8.2 · Procesar una colisión varias veces</h4>
+<pre><code><span class="tok-c"># ❌ la puntuación aumenta mientras haya intersección</span>
+<span class="tok-k">if</span> jugador.rect.colliderect(moneda.rect):
+    puntuacion += <span class="tok-n">10</span>
+
+<span class="tok-c"># ✅ eliminar la moneda de la lista</span>
+<span class="tok-k">for</span> moneda <span class="tok-k">in</span> monedas[:]:
+    <span class="tok-k">if</span> jugador.rect.colliderect(moneda.rect):
+        puntuacion += <span class="tok-n">10</span>
+        monedas.remove(moneda)</code></pre>
+
+      <h4>38.8.3 · Daño repetido por contacto</h4>
+<pre><code>tiempo_proteccion = <span class="tok-n">0</span>
+duracion_proteccion = <span class="tok-n">1.5</span>
+
+<span class="tok-k">if</span> tiempo_proteccion &gt; <span class="tok-n">0</span>:
+    tiempo_proteccion = max(<span class="tok-n">0</span>, tiempo_proteccion - dt)
+
+<span class="tok-k">if</span> jugador.rect.colliderect(enemigo.rect):
+    <span class="tok-k">if</span> tiempo_proteccion == <span class="tok-n">0</span>:
+        vidas -= <span class="tok-n">1</span>
+        tiempo_proteccion = duracion_proteccion</code></pre>
+<pre><code><span class="tok-k">print</span>(<span class="tok-s">"Vidas:"</span>, vidas)
+<span class="tok-k">print</span>(<span class="tok-s">"Protección:"</span>, tiempo_proteccion)</code></pre>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        ¿Por qué se usa <code>monedas[:]</code> en lugar de <code>monedas</code>? (Pista: modificar una lista mientras la recorres).
+      </div>
+    </details>
+
+    <!-- 38.9 -->
+    <details>
+      <summary>38.9 · Errores relacionados con imágenes, sonidos y archivos</summary>
+      <h4>38.9.1 · Comprobar las rutas de las imágenes</h4>
+<pre><code><span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+<span class="tok-k">import</span> pygame
+
+BASE = Path(__file__).resolve().parent
+ruta = BASE / <span class="tok-s">"assets"</span> / <span class="tok-s">"imagenes"</span> / <span class="tok-s">"jugador.png"</span>
+imagen = pygame.image.load(str(ruta)).convert_alpha()
+
+<span class="tok-k">print</span>(<span class="tok-s">"Ruta de la imagen:"</span>, ruta)
+<span class="tok-k">print</span>(<span class="tok-s">"¿Existe el archivo?"</span>, ruta.is_file())</code></pre>
+      <p>Si <code>ruta.is_file()</code> devuelve <code>False</code>, comprueba el nombre del archivo y la ubicación de la carpeta.</p>
+
+      <h4>38.9.2 · Comprobar el sistema de audio</h4>
+<pre><code>pygame.mixer.init()
+sonido = pygame.mixer.Sound(<span class="tok-s">"salto.wav"</span>)
+sonido.play()
+<span class="tok-k">print</span>(<span class="tok-s">"Volumen:"</span>, sonido.get_volume())
+sonido.set_volume(<span class="tok-n">0.7</span>)</code></pre>
+      <p>Si el sonido no se reproduce, revisa: que el archivo exista, que el formato sea compatible, que el mezclador esté inicializado, que el volumen no esté en cero y que el dispositivo de audio esté disponible.</p>
+
+      <h4>38.9.3 · Comprobar las fuentes</h4>
+<pre><code>fuente = pygame.font.Font(<span class="tok-s">"assets/fuentes/fuente.ttf"</span>, <span class="tok-n">32</span>)
+texto = fuente.render(<span class="tok-s">"Prueba de fuente"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+pantalla.blit(texto, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))</code></pre>
+      <p>Si el texto aparece, la fuente se cargó correctamente.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Las rutas relativas pueden fallar si ejecutas desde otra carpeta. Construir rutas desde <code>__file__</code> es una práctica profesional.
+      </div>
+    </details>
+
+    <!-- 38.10 -->
+    <details>
+      <summary>38.10 · Diagnóstico de problemas de rendimiento</summary>
+      <h4>38.10.1 · Medir los FPS</h4>
+<pre><code>reloj = pygame.time.Clock()
+<span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+    fps_actuales = reloj.get_fps()
+    <span class="tok-k">print</span>(<span class="tok-s">"FPS:"</span>, fps_actuales)</code></pre>
+<pre><code>fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">28</span>)
+fps_actuales = reloj.get_fps()
+texto_fps = fuente.render(<span class="tok-s">f"FPS: {fps_actuales:.1f}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+pantalla.blit(texto_fps, (<span class="tok-n">10</span>, <span class="tok-n">10</span>))</code></pre>
+      <p>Al principio <code>get_fps()</code> puede mostrar cero porque todavía no hay suficientes mediciones.</p>
+
+      <h4>38.10.2 · Identificar operaciones innecesarias</h4>
+<pre><code><span class="tok-c"># ❌ cargar la imagen en cada fotograma</span>
+<span class="tok-k">while</span> ejecutando:
+    imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>)
+    pantalla.blit(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))
+
+<span class="tok-c"># ✅ cargarla una vez</span>
+imagen = pygame.image.load(<span class="tok-s">"jugador.png"</span>).convert_alpha()
+<span class="tok-k">while</span> ejecutando:
+    pantalla.blit(imagen, (<span class="tok-n">100</span>, <span class="tok-n">100</span>))</code></pre>
+      <ul class="tick">
+        <li>Crear fuentes continuamente.</li>
+        <li>Generar demasiadas partículas.</li>
+        <li>Dibujar objetos fuera de la cámara.</li>
+        <li>Realizar cálculos repetidos que podrían prepararse al inicio.</li>
+        <li>Recorrer listas innecesariamente grandes.</li>
+        <li>Crear superficies nuevas en cada fotograma sin necesidad.</li>
+      </ul>
+
+      <h4>38.10.3 · Medir cuánto tarda una operación</h4>
+<pre><code><span class="tok-k">import</span> time
+inicio = time.perf_counter()
+actualizar_enemigos()
+fin = time.perf_counter()
+<span class="tok-k">print</span>(<span class="tok-s">"Tiempo de actualización:"</span>, fin - inicio)</code></pre>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        No optimices todo sin medir. Primero identifica qué parte consume más tiempo; luego actúa.
+      </div>
+    </details>
+
+    <!-- 38.11 -->
+    <details>
+      <summary>38.11 · Depuración de estados y pantallas del videojuego</summary>
+      <h4>38.11.1 · Comprobar el estado actual</h4>
+<pre><code>INICIO = <span class="tok-n">0</span>
+JUGANDO = <span class="tok-n">1</span>
+PAUSA = <span class="tok-n">2</span>
+VICTORIA = <span class="tok-n">3</span>
+DERROTA = <span class="tok-n">4</span>
+estado = INICIO
+
+nombres_estados = {
+    INICIO: <span class="tok-s">"INICIO"</span>,
+    JUGANDO: <span class="tok-s">"JUGANDO"</span>,
+    PAUSA: <span class="tok-s">"PAUSA"</span>,
+    VICTORIA: <span class="tok-s">"VICTORIA"</span>,
+    DERROTA: <span class="tok-s">"DERROTA"</span>
+}
+<span class="tok-k">print</span>(<span class="tok-s">"Estado:"</span>, nombres_estados[estado])</code></pre>
+
+      <h4>38.11.2 · Comprobar las transiciones</h4>
+<pre><code><span class="tok-k">if</span> evento.type == pygame.KEYDOWN:
+    <span class="tok-k">if</span> evento.key == pygame.K_p:
+        <span class="tok-k">if</span> estado == JUGANDO:
+            estado = PAUSA
+        <span class="tok-k">elif</span> estado == PAUSA:
+            estado = JUGANDO
+        <span class="tok-k">print</span>(<span class="tok-s">"Nuevo estado:"</span>, estado)</code></pre>
+
+      <h4>38.11.3 · Evitar que el juego avance durante la pausa</h4>
+<pre><code><span class="tok-k">if</span> estado == JUGANDO:
+    actualizar_jugador(dt)
+    actualizar_enemigos(dt)
+    actualizar_tiempo(dt)
+<span class="tok-k">elif</span> estado == PAUSA:
+    dibujar_pantalla_pausa()</code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Detener solo el movimiento del personaje no es suficiente: en pausa no deben avanzar enemigos, temporizadores ni otros elementos.
+      </div>
+    </details>
+
+    <!-- 38.12 -->
+    <details>
+      <summary>38.12 · Pruebas para comprobar el funcionamiento del videojuego</summary>
+      <p>Depurar consiste en investigar y corregir problemas. Las pruebas permiten comprobar de manera organizada si el videojuego cumple con los comportamientos esperados.</p>
+      <h4>Tipos de pruebas útiles</h4>
+      <table>
+        <tr><th>Tipo</th><th>Qué comprueba</th><th>Ejemplo</th></tr>
+        <tr><td>Prueba de movimiento</td><td>Que el personaje se mueva en la dirección correcta y a velocidad constante</td><td>Pulsar derecha y verificar que X aumenta</td></tr>
+        <tr><td>Prueba de colisión</td><td>Que el personaje no atraviese obstáculos</td><td>Caminar contra una pared y verificar que se detiene</td></tr>
+        <tr><td>Prueba de coleccionables</td><td>Que el objeto desaparezca y la puntuación aumente una sola vez</td><td>Recoger una moneda y verificar el contador</td></tr>
+        <tr><td>Prueba de energía</td><td>Que el daño se aplique una vez por contacto y respete la protección</td><td>Tocar un enemigo y verificar vidas</td></tr>
+        <tr><td>Prueba de estados</td><td>Que las transiciones ocurran en el momento correcto</td><td>Pulsar P y verificar que todo se detiene</td></tr>
+        <tr><td>Prueba de recursos</td><td>Que imágenes, sonidos y fuentes carguen</td><td>Verificar <code>ruta.is_file()</code></td></tr>
+        <tr><td>Prueba de rendimiento</td><td>Que los FPS se mantengan estables</td><td>Mostrar <code>get_fps()</code> en pantalla</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Una prueba bien diseñada responde a una pregunta concreta: “¿el personaje se detiene ante la pared?”. Si la respuesta es no, ya sabes dónde investigar.
+      </div>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        Diseña tres pruebas para tu videojuego del capítulo 36. Escribe para cada una: qué haces, qué esperas y qué observas.
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Este laboratorio simula un depurador visual: puedes colocar puntos de interrupción, avanzar paso a paso y observar
+      la consola. No ejecuta código Python; te permite <strong>experimentar</strong> con la lógica de la depuración antes de aplicarla.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <h3>Código con puntos de interrupción</h3>
+        <p class="tag">Haz clic en una línea para colocar o quitar un punto de interrupción (🔴).</p>
+        <div class="codebox" id="labCode"></div>
+        <div class="controls">
+          <button class="btn" id="labRun">▶ Ejecutar</button>
+          <button class="btn ghost" id="labStep" disabled>⏭ Paso a paso</button>
+          <button class="btn ghost" id="labReset">↺ Reiniciar</button>
+        </div>
+        <div class="hud" style="margin-top:10px">
+          <span>Línea actual: <b id="labLine">—</b></span>
+          <span>Estado: <b id="labState">detenido</b></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Consola</h3>
+        <div class="console" id="labConsole"></div>
+        <h3 style="margin-top:14px">Variables observadas</h3>
+        <div class="console" id="labVars" style="height:110px"></div>
+        <h3 style="margin-top:14px">Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Qué ocurre si colocas un punto de interrupción dentro del ciclo principal? ¿Cuántas veces se detiene?</li>
+          <li>¿Por qué la consola muestra la posición X con valores crecientes?</li>
+          <li>¿Qué diferencia hay entre ejecutar todo y avanzar paso a paso?</li>
+          <li>¿Cómo comprobarías que la colisión se procesa una sola vez?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta simulación con Thonny. ¿Qué herramientas usaste aquí y cómo se llaman en Thonny?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “Cacería de errores”</h3>
+      <p><strong>Problema:</strong> Recibes un videojuego en Pygame que funciona parcialmente, pero tiene al menos cinco errores: uno de sintaxis, uno de ejecución, dos de lógica y uno de rendimiento. Debes investigarlos y corregirlos con método.</p>
+      <p><strong>Objetivo:</strong> Aplicar el proceso de depuración: reproducir el error, identificar el síntoma, formular hipótesis, comprobar con <code>print()</code> o paso a paso, corregir la causa real y verificar que no aparecieron nuevos problemas.</p>
+      <p><strong>Producto esperado:</strong> Un informe de depuración con: descripción del síntoma, hipótesis, evidencia (captura de consola o traza), causa real, corrección aplicada y prueba que confirma la solución. El videojuego corregido y funcionando.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Ejecuta el videojuego y anota cada comportamiento inesperado.</li>
+        <li>Clasifica cada error: sintaxis, ejecución, lógica o rendimiento.</li>
+        <li>Para cada error, escribe una hipótesis antes de tocar el código.</li>
+        <li>Comprueba la hipótesis con <code>print()</code>, breakpoints o paso a paso.</li>
+        <li>Corrige la causa real, no el síntoma.</li>
+        <li>Vuelve a ejecutar y verifica que el error desapareció y que no aparecieron nuevos.</li>
+        <li>Documenta cada corrección en el informe.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Informe con al menos cinco errores documentados.</li>
+        <li>Cada error con síntoma, hipótesis, evidencia, causa y corrección.</li>
+        <li>Al menos un error corregido con punto de interrupción o paso a paso.</li>
+        <li>Al menos un error de lógica corregido.</li>
+        <li>Al menos un error de rendimiento corregido.</li>
+        <li>Prueba final que demuestre que el juego funciona.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Informe de depuración (documento o presentación).</li>
+        <li>Código corregido y comentado.</li>
+        <li>Capturas de consola o de la traza de error.</li>
+        <li>Video corto o captura del juego funcionando.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Qué error te costó más encontrar y por qué?</li>
+        <li>¿Cómo distinguiste el síntoma de la causa en ese caso?</li>
+        <li>¿Qué herramienta de depuración te resultó más útil y por qué?</li>
+        <li>¿Qué harías diferente la próxima vez que aparezca un error?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Distingue síntoma y causa, clasifica errores y explica el ciclo principal, colisiones y estados con precisión.</td>
+          <td>Explica los conceptos principales con detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>Usa trazas, <code>print()</code>, breakpoints, paso a paso, <code>get_fps()</code> y <code>perf_counter()</code> con destreza; corrige sin errores nuevos.</td>
+          <td>Usa las herramientas con errores menores; corrige la mayoría de los errores.</td>
+          <td>Usa las herramientas con dificultad; corrige algunos errores.</td>
+          <td>No logra usar las herramientas ni corregir.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Formula hipótesis, las comprueba con evidencia y corrige la causa real de forma autónoma.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone pruebas propias, herramientas combinadas y documenta con claridad.</td>
+          <td>Propone pruebas correctas con algunos elementos propios.</td>
+          <td>Propone pruebas muy cercanas al ejemplo.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Informe completo, claro, con evidencias y reflexión; entrega puntual.</td>
+          <td>Informe completo con documentación básica.</td>
+          <td>Informe incompleto o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          Depurar es investigar con método. Se distinguen errores de sintaxis, ejecución y lógica; se interpreta la traza
+          de error; se usan <code>print()</code>, puntos de interrupción y ejecución paso a paso; se revisan el ciclo
+          principal (eventos, <code>display.flip()</code>, reloj, separación actualizar/dibujar), el movimiento
+          (<code>dt</code>, normalización, <code>clamp_ip</code>, tunneling), las colisiones (rectángulos, copias de
+          listas, protección temporal), los recursos (rutas con <code>__file__</code>, mezclador, fuentes), el rendimiento
+          (<code>get_fps()</code>, <code>perf_counter()</code>, carga única) y los estados (transiciones y pausa real).
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Formular hipótesis y comprobarlas con evidencia.</li>
+          <li>Interpretar trazas y mensajes de error.</li>
+          <li>Usar herramientas de depuración de forma organizada.</li>
+          <li>Diseñar pruebas para verificar comportamientos.</li>
+          <li>Corregir la causa real sin introducir nuevos problemas.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en un problema cotidiano que hayas resuelto investigando (un electrodoméstico que no funciona, una
+          conexión que falla, un trámite que se atasca). Escribe: ¿cuál era el síntoma?, ¿cuál fue tu hipótesis?,
+          ¿cómo la comprobaste?, ¿cuál era la causa real? Compara ese proceso con la depuración de un videojuego.
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">Un error no es un fracaso: es una pista. La depuración es el arte de seguir las pistas con calma y método.</p>
+        <p class="muted">Sigue investigando: añade pruebas, mide tiempos, documenta tus hallazgos. Cada error corregido te hace mejor programador.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante viva la depuración como un proceso de investigación, no como ensayo y error.
+        Recomendación: partir de un videojuego con errores intencionales y pedir un informe de depuración. Estrategia:
+        modelar en clase una sesión de depuración con puntos de interrupción y preguntas en voz alta.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación y diagnóstico</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>Tipos de errores y trazas</td><td>1,5 horas</td></tr>
+        <tr><td>3</td><td>Mensajes de seguimiento y paso a paso</td><td>2 horas</td></tr>
+        <tr><td>4</td><td>Ciclo principal, movimiento y colisiones</td><td>2 horas</td></tr>
+        <tr><td>5</td><td>Recursos, rendimiento y estados</td><td>1,5 horas</td></tr>
+        <tr><td>6</td><td>Desafío integrador y evaluación</td><td>2 horas</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: informe de depuración, código corregido, capturas de consola y video o captura del juego funcionando.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar una lista de errores con pistas y trabajar uno por sesión.</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para Pygame, instalar Python y pygame previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y analizar trazas impresas en papel.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Incorporar pruebas automatizadas con <code>unittest</code>, registro de errores en archivo (<code>logging</code>), y comparación de rendimiento antes y después de optimizar.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc38_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc38_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Cuál es la diferencia entre síntoma y causa?",
+    opts: ["Son sinónimos", "El síntoma es lo que observamos; la causa es el motivo que lo produce", "El síntoma es el código; la causa es el error", "La causa es lo que vemos en pantalla"],
+    ok: 1,
+    exp: "El síntoma es el comportamiento observable; la causa es el motivo real. Cambiar sin comprender puede ocultar el problema."
+  },
+  {
+    q: "El código 'pantalla = pygame.display.set_mode((800, 600)' produce un error. ¿Qué tipo de error es?",
+    opts: ["Error de lógica", "Error de ejecución", "Error de sintaxis", "Error de rendimiento"],
+    ok: 2,
+    exp: "Falta un paréntesis de cierre. Python no puede interpretar la instrucción: es un error de sintaxis."
+  },
+  {
+    q: "Un enemigo quita varias vidas rápidamente mientras permanece en contacto con el jugador. ¿Cuál es la causa más probable?",
+    opts: ["La imagen del enemigo es muy grande", "Falta un periodo de protección temporal después de recibir daño", "El personaje se mueve demasiado rápido", "La ventana no se actualiza"],
+    ok: 1,
+    exp: "Sin protección temporal, la colisión se procesa en cada fotograma. La solución es introducir un tiempo de invulnerabilidad."
+  },
+  {
+    q: "¿Para qué sirve un punto de interrupción en Thonny?",
+    opts: ["Para acelerar el programa", "Para detener temporalmente la ejecución en una línea y examinar los valores", "Para dibujar en pantalla", "Para cargar imágenes"],
+    ok: 1,
+    exp: "Un breakpoint detiene la ejecución en una línea para examinar variables y avanzar paso a paso."
+  },
+  {
+    q: "El juego se ralentiza cuando hay muchos enemigos. ¿Qué herramienta usarías primero para diagnosticar?",
+    opts: ["Cambiar el color de los enemigos", "Medir los FPS con reloj.get_fps() y medir tiempos con time.perf_counter()", "Aumentar la velocidad del jugador", "Cerrar y abrir el juego"],
+    ok: 1,
+    exp: "Primero se mide: get_fps() y perf_counter() permiten identificar qué parte consume más tiempo antes de optimizar."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases de la depuración. Iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención los tipos de errores, las trazas y las herramientas de depuración.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: síntoma vs causa y medición antes de optimizar son claves.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante ve que su personaje no se mueve y decide cambiar el color del personaje. ¿Qué está haciendo mal?",
+    opts: [
+      "Nada, es una buena práctica.",
+      "Está cambiando sin investigar: confunde el síntoma con la causa y puede ocultar el problema.",
+      "Está optimizando el rendimiento.",
+      "Está usando mal el reloj."
+    ],
+    ok: 1,
+    exp: "Cambiar sin comprender el problema puede ocultarlo temporalmente. Primero hay que investigar la causa (lectura del teclado, actualización, etc.)."
+  },
+  {
+    q: "El programa muestra: FileNotFoundError: No such file or directory: 'jugador.png'. ¿Cuál es la causa más probable?",
+    opts: [
+      "El código tiene un error de lógica.",
+      "La ruta o el nombre del archivo no coinciden con su ubicación real.",
+      "El reloj no está configurado.",
+      "Falta pygame.display.flip()."
+    ],
+    ok: 1,
+    exp: "FileNotFoundError indica que el archivo no se encuentra en la ruta indicada. Se corrige la ruta o se construye desde __file__."
+  },
+  {
+    q: "El personaje se mueve más rápido en diagonal que en horizontal. ¿Cuál es la solución?",
+    opts: [
+      "Aumentar la velocidad en horizontal.",
+      "Normalizar el vector de movimiento antes de aplicarlo.",
+      "Desactivar el reloj.",
+      "Cambiar el color del personaje."
+    ],
+    ok: 1,
+    exp: "El vector diagonal (1,1) mide √2. Normalizar hace que la velocidad sea uniforme en todas las direcciones."
+  },
+  {
+    q: "El personaje atraviesa una pared cuando se mueve muy rápido. ¿Qué nombre recibe este problema y cómo se corrige?",
+    opts: [
+      "Tunneling; se corrige dividiendo el desplazamiento en pasos pequeños o resolviendo colisiones por ejes.",
+      "NameError; se corrige definiendo la variable.",
+      "Error de sintaxis; se corrige cerrando paréntesis.",
+      "Error de rendimiento; se corrige midiendo FPS."
+    ],
+    ok: 0,
+    exp: "El tunneling ocurre cuando el desplazamiento es tan grande que salta el obstáculo entre fotogramas. Se corrige con pasos pequeños o colisión por ejes."
+  },
+  {
+    q: "¿Cuál es la forma correcta de procesar una colisión con una moneda para que la puntuación aumente una sola vez?",
+    opts: [
+      "if jugador.rect.colliderect(moneda.rect): puntuacion += 10",
+      "Recorrer una copia de la lista y eliminar la moneda al detectar la colisión.",
+      "Aumentar la puntuación en cada fotograma.",
+      "Cambiar el color de la moneda."
+    ],
+    ok: 1,
+    exp: "Si la moneda permanece en la lista, la colisión se procesa en cada fotograma. Se recorre monedas[:] y se elimina la moneda recogida."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas la depuración y estás listo para investigar cualquier error con método.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa síntoma vs causa, colisiones y herramientas de depuración.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc38_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc38_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio: depurador visual ============ */
+(function(){
+  const codeEl = document.getElementById('labCode');
+  const consoleEl = document.getElementById('labConsole');
+  const varsEl = document.getElementById('labVars');
+  const lineEl = document.getElementById('labLine');
+  const stateEl = document.getElementById('labState');
+  const btnRun = document.getElementById('labRun');
+  const btnStep = document.getElementById('labStep');
+  const btnReset = document.getElementById('labReset');
+
+  const lines = [
+    'import pygame',
+    'jugador_x = 100',
+    'velocidad = 250',
+    'dt = 0.016',
+    'while ejecutando:',
+    '    teclas = pygame.key.get_pressed()',
+    '    if teclas[pygame.K_RIGHT]:',
+    '        jugador_x += velocidad * dt',
+    '    print("Posición X:", jugador_x)',
+    '    dibujar()'
+  ];
+
+  let breakpoints = new Set();
+  let current = -1;
+  let running = false;
+  let jugadorX = 100;
+  let frame = 0;
+  const MAX_FRAMES = 8;
+
+  function renderCode(){
+    codeEl.innerHTML = '';
+    lines.forEach((line, i) => {
+      const div = document.createElement('span');
+      div.className = 'line' + (breakpoints.has(i) ? ' bp' : '') + (i === current ? ' current' : '');
+      div.innerHTML = '<span class="num">' + (i+1) + '</span>' + line.replace(/</g,'&lt;');
+      div.addEventListener('click', () => {
+        if (running) return;
+        if (breakpoints.has(i)) breakpoints.delete(i);
+        else breakpoints.add(i);
+        renderCode();
+      });
+      codeEl.appendChild(div);
+    });
+  }
+
+  function log(msg, cls){
+    const span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = msg + '\n';
+    consoleEl.appendChild(span);
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+  }
+
+  function updateVars(){
+    varsEl.textContent = 'jugador_x = ' + jugadorX.toFixed(2) + '\nframe = ' + frame;
+  }
+
+  function reset(){
+    breakpoints = new Set();
+    current = -1;
+    running = false;
+    jugadorX = 100;
+    frame = 0;
+    consoleEl.textContent = '';
+    varsEl.textContent = '';
+    lineEl.textContent = '—';
+    stateEl.textContent = 'detenido';
+    btnRun.disabled = false;
+    btnStep.disabled = true;
+    renderCode();
+  }
+
+  function step(){
+    if (frame >= MAX_FRAMES){
+      log('--- Fin de la simulación ---', 'info');
+      running = false;
+      btnStep.disabled = true;
+      stateEl.textContent = 'terminado';
+      return;
+    }
+    // Simular un fotograma del ciclo
+    frame++;
+    log('--- Fotograma ' + frame + ' ---', 'info');
+
+    // línea 6: leer teclas
+    current = 5; renderCode();
+    log('teclas = pygame.key.get_pressed()', 'info');
+
+    // línea 7: condición
+    current = 6; renderCode();
+    log('if teclas[pygame.K_RIGHT]: True', 'info');
+
+    // línea 8: actualizar posición
+    current = 7; renderCode();
+    const antes = jugadorX;
+    jugadorX += 250 * 0.016;
+    log('jugador_x: ' + antes.toFixed(2) + ' -> ' + jugadorX.toFixed(2), 'info');
+    updateVars();
+
+    // línea 9: print
+    current = 8; renderCode();
+    log('Posición X: ' + jugadorX.toFixed(2));
+
+    // línea 10: dibujar
+    current = 9; renderCode();
+    log('dibujar()', 'info');
+
+    // Si la siguiente línea (inicio del ciclo) tiene breakpoint, detenerse
+    current = 4; renderCode();
+    if (breakpoints.has(4)){
+      log('⏸ Punto de interrupción en línea 5: ciclo detenido.', 'err');
+      running = false;
+      btnStep.disabled = false;
+      stateEl.textContent = 'en breakpoint';
+      return;
+    }
+
+    lineEl.textContent = (current + 1);
+  }
+
+  btnRun.addEventListener('click', () => {
+    if (running) return;
+    running = true;
+    btnRun.disabled = true;
+    btnStep.disabled = false;
+    stateEl.textContent = 'ejecutando';
+    log('▶ Ejecución iniciada', 'info');
+    // Ejecutar hasta el primer breakpoint o hasta el final
+    let safety = 0;
+    while (running && frame < MAX_FRAMES && safety < 200){
+      safety++;
+      const bpBefore = breakpoints.has(4);
+      step();
+      if (bpBefore && current === 4) break;
+    }
+    if (frame >= MAX_FRAMES && running){
+      log('--- Fin de la simulación ---', 'info');
+      running = false;
+      btnStep.disabled = true;
+      stateEl.textContent = 'terminado';
+    }
+  });
+
+  btnStep.addEventListener('click', () => {
+    if (!running) {
+      running = true;
+      btnRun.disabled = true;
+      stateEl.textContent = 'ejecutando';
+    }
+    step();
+    if (frame >= MAX_FRAMES){
+      running = false;
+      btnStep.disabled = true;
+      stateEl.textContent = 'terminado';
+    }
+  });
+
+  btnReset.addEventListener('click', reset);
+
+  reset();
+})();
+</script>
+</body>
+</html>

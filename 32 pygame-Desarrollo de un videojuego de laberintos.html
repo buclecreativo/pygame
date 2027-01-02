@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · El misterio del laberinto — Videojuego de laberintos en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.6;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+/* ===== LABORATORIO: JUEGO WEB ===== */
+.game-shell{display:grid;grid-template-columns:1.2fr .8fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.game-shell{grid-template-columns:1fr;}}
+.game-stage{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#0a1022;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6);
+}
+#game-canvas{display:block;width:100%;height:auto;background:#0f121e;}
+.game-overlay{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;background:rgba(8,13,28,.85);text-align:center;padding:1rem;
+  backdrop-filter:blur(4px);
+}
+.game-overlay.show{display:flex;}
+.game-overlay h3{font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:.4rem;}
+.game-overlay p{color:var(--muted);margin-bottom:1rem;}
+.game-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+.lab-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+.hud-item{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
+  border-radius:10px;padding:.5rem;text-align:center;font-size:.78rem;}
+.hud-item .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.hud-item .val{font-size:1.15rem;font-weight:900;color:var(--accent);}
+.hud-item.warn .val{color:var(--err);}
+.dpad{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;max-width:220px;margin:0 auto;
+}
+.dpad button{
+  padding:.7rem .4rem;border-radius:10px;border:1px solid var(--surface2);
+  background:var(--surface2);color:var(--txt);cursor:pointer;font-size:1rem;
+  transition:.15s;user-select:none;
+}
+.dpad button:hover{background:var(--accent);color:#04121f;}
+.dpad button:active{transform:scale(.95);}
+.dpad .empty{visibility:hidden;}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+.file-tree{
+  background:#0a1022;border:1px solid rgba(56,189,248,.18);border-radius:12px;
+  padding:1rem;font-family:'Consolas',monospace;font-size:.82rem;color:#c9d8f5;
+  white-space:pre;overflow-x:auto;
+}
+.flow{display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap;margin:1rem 0;}
+.flow .step{
+  flex:1;min-width:130px;background:var(--surface2);border:1px solid rgba(56,189,248,.2);
+  border-radius:12px;padding:.7rem;text-align:center;font-size:.83rem;
+}
+.flow .step .n{font-size:.7rem;color:var(--accent2);font-weight:700;letter-spacing:1px;}
+.flow .step strong{display:block;color:var(--accent);margin:.2rem 0;}
+.flow .arrow{align-self:center;color:var(--accent);font-size:1.3rem;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 32 · Pygame</div>
+      <h1>El misterio del <span>laberinto</span></h1>
+      <p class="sub">Construye un videojuego de laberintos completo: mapa en cuadrícula, movimiento en cuatro direcciones, colisiones con paredes, llaves, enemigo patrullando, temporizador, vidas y puerta de salida.</p>
+      <div class="frase">🔑 «Un laberinto no se resuelve corriendo: se resuelve pensando cada paso.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🎮 Jugar el laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">Matriz</span>
+        <span class="tag">Cuadrícula</span><span class="tag">Enemigos</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar, implementar y probar un videojuego de laberintos en Pygame, representando el escenario mediante una matriz de celdas, controlando el movimiento del personaje en cuatro direcciones con normalización diagonal y colisiones con paredes, incorporando llaves y una puerta de salida como elementos interactivos, creando un enemigo que patrulla los pasillos con protección temporal tras daño, gestionando un temporizador y vidas con estados de juego, para desarrollar pensamiento computacional, capacidad de modelar espacios con estructuras de datos, creatividad en el diseño de niveles y responsabilidad técnica al construir software funcional.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir un juego de laberintos con matriz, movimiento, colisiones, llaves, enemigo, temporizador y meta.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Representando el mapa con una matriz de símbolos, usando <code>obtener_rectangulo()</code> y <code>hay_pared()</code>.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Comprender cómo se modelan espacios con datos y cómo el diseño del mapa determina la experiencia.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un videojuego de laberintos funcional en Pygame, <strong>integrando</strong> un mapa en cuadrícula, movimiento en cuatro direcciones, colisiones con paredes, llaves, enemigo patrullando, temporizador, vidas y estados de juego, <strong>resolviendo</strong> problemas derivados de la detección de paredes en celdas, la normalización del movimiento diagonal y la gestión de la protección temporal tras daño, y <strong>actuando</strong> con responsabilidad al organizar el código en funciones y diseñar un mapa coherente con las reglas del juego.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende los elementos de un juego de laberintos y cómo la matriz representa el espacio.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa funciones de detección, movimiento, colisiones, enemigos y estados.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Escribe código legible, separa responsabilidades y diseña un mapa justo y jugable.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>El laberinto que parecía imposible</h2>
+    <p>
+      Imagina que estás en el club de programación de tu colegio en <strong>Ambato</strong>. Has jugado videojuegos de laberintos toda tu vida y ahora quieres crear el tuyo. Dibujas un mapa en papel cuadriculado: pasillos, paredes, un punto de partida, tres llaves y una puerta al final.
+    </p>
+    <p>
+      Pero al pasarlo a Pygame, aparece el reto: ¿cómo le dices al personaje que no puede atravesar las paredes? ¿Cómo representas el escenario para que el código sepa dónde están los caminos? ¿Cómo haces que el enemigo camine sin salirse de los pasillos?
+    </p>
+    <p>
+      Tu profesor te dice: <em>«Bienvenido al mundo de las cuadrículas y las matrices. Un laberinto no es más que datos. Si aprendes a representarlos, podrás hacer que tu personaje los respete y que el enemigo los recorra.»</em>
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Cómo describirías un laberinto con palabras para que otra persona pudiera reconstruirlo en papel? ¿Cuál es la forma más eficiente de representarlo?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tuvieras que decidir en cada instante si el personaje puede moverse a la casilla siguiente, ¿cómo lo harías sin dibujar nada?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tu respuesta. Al final del taller habrás construido tu propio «El misterio del laberinto».</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Desarrollo de un videojuego de laberintos</h2>
+
+    <h3>32.1 Características de un videojuego de laberintos</h3>
+    <p>
+      Un videojuego de laberintos se desarrolla en un espacio compuesto por caminos conectados y obstáculos que limitan el desplazamiento. El jugador debe interpretar el escenario, elegir una ruta y encontrar la salida. Los elementos principales son:
+    </p>
+
+    <div class="grid3">
+      <div class="card"><h4>1. Laberinto</h4><p>Escenario formado por paredes y caminos.</p></div>
+      <div class="card"><h4>2. Personaje</h4><p>Elemento controlado por el jugador.</p></div>
+      <div class="card"><h4>3. Punto de inicio</h4><p>Indica dónde comienza la partida.</p></div>
+      <div class="card"><h4>4. Salida</h4><p>Destino que debe alcanzar el jugador.</p></div>
+      <div class="card"><h4>5. Objetos coleccionables</h4><p>Llaves, monedas, gemas o tesoros.</p></div>
+      <div class="card"><h4>6. Enemigos</h4><p>Recorren el laberinto y representan un peligro.</p></div>
+      <div class="card"><h4>7. Trampas</h4><p>Elementos que pueden provocar daño o impedir temporalmente el movimiento.</p></div>
+      <div class="card"><h4>8. Temporizador</h4><p>Establece un límite de tiempo para completar el recorrido.</p></div>
+      <div class="card"><h4>9. Niveles</h4><p>Permiten aumentar progresivamente la dificultad.</p></div>
+    </div>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Una característica importante de estos videojuegos es que el escenario puede representarse mediante una matriz. Cada posición de la matriz corresponde a una celda del laberinto. Esta técnica permite comprobar rápidamente si una posición está libre o contiene una pared.
+    </div>
+
+    <h3>32.2 Planificación del videojuego</h3>
+    <p>Nuestro proyecto se llamará <strong>«El misterio del laberinto»</strong>. El jugador tendrá que explorar un laberinto, encontrar tres llaves y llegar a la puerta de salida. Durante el recorrido deberá evitar a un enemigo que patrulla los pasillos.</p>
+
+    <table>
+      <thead><tr><th>Elemento</th><th>Característica</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles</td></tr>
+        <tr><td>Vista</td><td>Superior, en dos dimensiones</td></tr>
+        <tr><td>Mapa</td><td>Cuadrícula de celdas</td></tr>
+        <tr><td>Tamaño de celda</td><td>40 × 40 píxeles</td></tr>
+        <tr><td>Personaje</td><td>Círculo azul</td></tr>
+        <tr><td>Movimiento</td><td>Flechas del teclado o WASD</td></tr>
+        <tr><td>Objetos</td><td>Tres llaves</td></tr>
+        <tr><td>Enemigos</td><td>Un enemigo móvil</td></tr>
+        <tr><td>Vidas</td><td>3</td></tr>
+        <tr><td>Tiempo</td><td>90 segundos</td></tr>
+        <tr><td>Objetivo</td><td>Recoger las tres llaves</td></tr>
+        <tr><td>Salida</td><td>Puerta situada al final</td></tr>
+        <tr><td>Pausa</td><td>Tecla P</td></tr>
+        <tr><td>Reinicio</td><td>Tecla R</td></tr>
+        <tr><td>Salida del juego</td><td>Escape</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Diseño del escenario</h4>
+    <p>El laberinto estará formado por paredes exteriores, pasillos interiores, zonas de intersección, caminos sin salida, llaves distribuidas en diferentes zonas, un enemigo que patrulla un pasillo y una puerta que solo se abrirá cuando se hayan recogido todas las llaves. El mapa tendrá una estructura de 15 columnas y 13 filas. Cada celda representará una superficie de 40 píxeles de ancho y 40 píxeles de alto. Por tanto:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Dimensiones del mapa</span><button class="copy" data-code="dim">Copiar</button></div>
+      <pre id="dim"><code>15 x 40 = 600 pixeles
+13 x 40 = 520 pixeles</code></pre>
+    </div>
+    <p>El laberinto ocupará 600 × 520 píxeles dentro de una ventana de 800 × 600. Esto permitirá reservar espacio para mostrar la información de la partida.</p>
+
+    <h3>32.3 Preparación del proyecto en Thonny</h3>
+    <div class="file-tree">misterio_laberinto/
+    main.py</div>
+    <p>No necesitaremos imágenes ni archivos externos, porque dibujaremos todos los elementos mediante figuras geométricas.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Importar y configurar la ventana</span><button class="copy" data-code="imports">Copiar</button></div>
+      <pre id="imports"><code>import pygame
+import sys
+import random
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("El misterio del laberinto")
+
+reloj = pygame.time.Clock()
+FPS = 60
+
+NEGRO = (15, 18, 30)
+BLANCO = (245, 245, 245)
+AZUL = (50, 120, 230)
+AZUL_OSCURO = (25, 45, 90)
+GRIS = (100, 105, 120)
+AMARILLO = (255, 215, 0)
+ROJO = (220, 55, 55)
+VERDE = (50, 190, 100)
+MARRON = (130, 80, 45)
+
+fuente = pygame.font.SysFont("Arial", 23)
+fuente_grande = pygame.font.SysFont("Arial", 46)</code></pre>
+    </div>
+
+    <h3>32.4 Representación del laberinto mediante una matriz</h3>
+    <p>Para construir el laberinto utilizaremos una lista de filas. Cada fila contendrá una secuencia de símbolos que representarán los elementos del escenario:</p>
+
+    <table>
+      <thead><tr><th>Símbolo</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td><code>#</code></td><td>Pared</td></tr>
+        <tr><td><code>.</code></td><td>Camino</td></tr>
+        <tr><td><code>P</code></td><td>Posición inicial</td></tr>
+        <tr><td><code>S</code></td><td>Salida</td></tr>
+        <tr><td><code>K</code></td><td>Llave</td></tr>
+        <tr><td><code>E</code></td><td>Enemigo</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Mapa del laberinto</span><button class="copy" data-code="mapa">Copiar</button></div>
+      <pre id="mapa"><code>mapa = [
+    "###############",
+    "#P....#.......#",
+    "###.#.#.#####.#",
+    "#...#...#...#.#",
+    "#.#####.#.#.#.#",
+    "#.....#.#.#...#",
+    "#.###.#.#.###.#",
+    "#.#...#...#...#",
+    "#.#.#####.#.###",
+    "#...#...K.#...#",
+    "###.#.###.###.#",
+    "#K..#E..K...S#",
+    "###############"
+]
+
+FILAS = len(mapa)
+COLUMNAS = len(mapa[0])
+TAM_CELDA = 40</code></pre>
+    </div>
+
+    <p>La posición de cada celda se puede calcular mediante:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Coordenadas de una celda</span><button class="copy" data-code="coord">Copiar</button></div>
+      <pre id="coord"><code>x = columna * TAM_CELDA
+y = fila * TAM_CELDA
+
+# Ejemplo: columna 3, fila 2
+# x = 3 * 40 = 120
+# y = 2 * 40 = 80</code></pre>
+    </div>
+    <p>Esta relación será fundamental para dibujar el escenario y controlar el movimiento del personaje.</p>
+
+    <h3>32.5 Dibujo del laberinto</h3>
+    <div class="code-wrap">
+      <div class="code-head"><span>Obtener rectángulo y dibujar laberinto</span><button class="copy" data-code="dibujar-lab">Copiar</button></div>
+      <pre id="dibujar-lab"><code>def obtener_rectangulo(fila, columna):
+    return pygame.Rect(
+        columna * TAM_CELDA,
+        fila * TAM_CELDA,
+        TAM_CELDA,
+        TAM_CELDA
+    )
+
+def dibujar_laberinto():
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            simbolo = mapa[fila][columna]
+            rect = obtener_rectangulo(fila, columna)
+            if simbolo == "#":
+                pygame.draw.rect(pantalla, AZUL_OSCURO, rect)
+            else:
+                pygame.draw.rect(pantalla, GRIS, rect)
+                pygame.draw.rect(pantalla, NEGRO, rect, 1)</code></pre>
+    </div>
+    <p>Las paredes tendrán un color azul oscuro y los caminos serán de color gris. El borde negro permitirá distinguir visualmente cada celda. Con esta técnica podemos cambiar el diseño del escenario modificando únicamente la matriz.</p>
+
+    <h3>32.6 Creación del personaje</h3>
+    <p>El personaje comenzará en la posición identificada con el símbolo <code>P</code>. Buscaremos esa posición dentro del mapa:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Buscar elementos en el mapa</span><button class="copy" data-code="buscar">Copiar</button></div>
+      <pre id="buscar"><code>def buscar_elemento(simbolo):
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            if mapa[fila][columna] == simbolo:
+                return fila, columna
+    return None
+
+posicion_inicial = buscar_elemento("P")
+fila_inicial, columna_inicial = posicion_inicial
+
+jugador_x = columna_inicial * TAM_CELDA
+jugador_y = fila_inicial * TAM_CELDA
+
+jugador = pygame.Rect(
+    jugador_x + 7,
+    jugador_y + 7,
+    26,
+    26
+)
+
+# Dibujar como círculo azul:
+pygame.draw.circle(pantalla, AZUL, jugador.center, 13)</code></pre>
+    </div>
+    <p>El personaje tendrá un tamaño inferior al de la celda para que exista una separación visual respecto a las paredes. El rectángulo se utilizará para detectar colisiones, mientras que el círculo representará visualmente al personaje.</p>
+
+    <h3>32.7 Movimiento del personaje dentro del laberinto</h3>
+    <p>En los videojuegos de laberintos, el movimiento puede realizarse de dos maneras: movimiento libre (el personaje se desplaza gradualmente por los pasillos) o movimiento por celdas (el personaje avanza de una celda a otra). En este proyecto utilizaremos el movimiento libre, pero restringido por las paredes.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Movimiento en cuatro direcciones</span><button class="copy" data-code="mov">Copiar</button></div>
+      <pre id="mov"><code>velocidad = 220
+dt = reloj.tick(FPS) / 1000
+
+teclas = pygame.key.get_pressed()
+
+dx = 0
+if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
+    dx = -velocidad * dt
+if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
+    dx = velocidad * dt
+
+dy = 0
+if teclas[pygame.K_UP] or teclas[pygame.K_w]:
+    dy = -velocidad * dt
+if teclas[pygame.K_DOWN] or teclas[pygame.K_s]:
+    dy = velocidad * dt
+
+# Normalizar movimiento diagonal:
+if dx != 0 and dy != 0:
+    dx *= 0.7071
+    dy *= 0.7071</code></pre>
+    </div>
+    <p>Es importante que el movimiento diagonal no sea más rápido que el horizontal o vertical. Para conseguirlo normalizamos la dirección cuando ambas componentes sean distintas de cero.</p>
+
+    <h3>32.8 Detección de paredes y colisiones</h3>
+    <p>El jugador no debe atravesar las paredes del laberinto. Para conseguirlo, comprobaremos las celdas ocupadas por el personaje después de cada desplazamiento. Crearemos una función que determine si una posición contiene una pared:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>hay_pared</span><button class="copy" data-code="hay-pared">Copiar</button></div>
+      <pre id="hay-pared"><code>def hay_pared(rect):
+    columna_izq = rect.left // TAM_CELDA
+    columna_der = (rect.right - 1) // TAM_CELDA
+    fila_sup = rect.top // TAM_CELDA
+    fila_inf = (rect.bottom - 1) // TAM_CELDA
+
+    for fila in range(fila_sup, fila_inf + 1):
+        for columna in range(columna_izq, columna_der + 1):
+            if (
+                fila < 0
+                or fila >= FILAS
+                or columna < 0
+                or columna >= COLUMNAS
+            ):
+                return True
+            if mapa[fila][columna] == "#":
+                return True
+    return False</code></pre>
+    </div>
+    <p>Esta función comprueba todas las celdas que ocupa el rectángulo del personaje. Si alguna contiene una pared, el movimiento no podrá realizarse.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Aplicar movimiento con colisión</span><button class="copy" data-code="mov-col">Copiar</button></div>
+      <pre id="mov-col"><code># Movimiento horizontal
+jugador.x += round(dx)
+if hay_pared(jugador):
+    jugador.x -= round(dx)
+
+# Movimiento vertical
+jugador.y += round(dy)
+if hay_pared(jugador):
+    jugador.y -= round(dy)</code></pre>
+    </div>
+    <p>Esta separación permite que el personaje pueda deslizarse por una pared cuando intenta avanzar en diagonal. Por ejemplo, si intenta desplazarse hacia arriba y hacia la derecha, pero encuentra una pared a la derecha, podrá continuar subiendo si ese camino está libre.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      La división entera (<code>//</code>) convierte coordenadas en píxeles a coordenadas en celdas. El truco <code>(rect.right - 1) // TAM_CELDA</code> evita que al tocar el borde derecho de una celda se considere que ya está en la siguiente.
+    </div>
+
+    <h3>32.9 Incorporación de llaves y objetos coleccionables</h3>
+    <p>Las llaves serán los objetos principales del videojuego. El jugador tendrá que encontrar tres llaves antes de llegar a la salida. Aunque el mapa contiene el símbolo <code>K</code>, para facilitar su administración crearemos una lista de rectángulos que representen sus posiciones:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Crear y dibujar llaves</span><button class="copy" data-code="llaves">Copiar</button></div>
+      <pre id="llaves"><code>def crear_llaves():
+    llaves = []
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            if mapa[fila][columna] == "K":
+                rect = obtener_rectangulo(fila, columna)
+                llave = pygame.Rect(
+                    rect.x + 12,
+                    rect.y + 10,
+                    16,
+                    20
+                )
+                llaves.append(llave)
+    return llaves
+
+llaves = crear_llaves()
+
+def dibujar_llaves():
+    for llave in llaves:
+        pygame.draw.circle(
+            pantalla,
+            AMARILLO,
+            (llave.centerx, llave.top + 4),
+            6
+        )
+        pygame.draw.rect(
+            pantalla,
+            AMARILLO,
+            (llave.centerx - 2, llave.top + 8, 4, 12)
+        )</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Recoger llaves</span><button class="copy" data-code="recoger-llaves">Copiar</button></div>
+      <pre id="recoger-llaves"><code>for llave in llaves[:]:
+    if jugador.colliderect(llave):
+        llaves.remove(llave)
+        puntuacion += 50
+
+dibujar_texto(f"Llaves restantes: {len(llaves)}", 20, 20)</code></pre>
+    </div>
+    <p>Cada llave recogida aumenta la puntuación en 50 puntos.</p>
+
+    <h3>32.10 Creación de la puerta de salida</h3>
+    <p>La puerta estará situada en la celda identificada con el símbolo <code>S</code>. Buscaremos su ubicación:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Puerta de salida</span><button class="copy" data-code="salida">Copiar</button></div>
+      <pre id="salida"><code>fila_salida, columna_salida = buscar_elemento("S")
+
+salida = pygame.Rect(
+    columna_salida * TAM_CELDA + 5,
+    fila_salida * TAM_CELDA + 5,
+    30,
+    30
+)
+
+pygame.draw.rect(pantalla, MARRON, salida)
+pygame.draw.circle(
+    pantalla,
+    AMARILLO,
+    (salida.right - 7, salida.centery),
+    3
+)
+
+# Condición de victoria:
+if jugador.colliderect(salida):
+    if len(llaves) == 0:
+        estado = "VICTORIA"
+
+# Si intenta salir sin todas las llaves:
+if jugador.colliderect(salida) and len(llaves) > 0:
+    dibujar_texto("Necesitas todas las llaves", 250, 560, AMARILLO)</code></pre>
+    </div>
+    <p>El jugador solamente podrá terminar el nivel si ha recogido todas las llaves. Si intenta salir sin haber recogido todas las llaves, la partida continuará.</p>
+
+    <h3>32.11 Incorporación de enemigos</h3>
+    <p>Los enemigos harán que la exploración del laberinto sea más difícil. En este proyecto utilizaremos un enemigo que patrullará un pasillo horizontal. Primero buscaremos la posición marcada con <code>E</code>:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Enemigo patrullando</span><button class="copy" data-code="enemigo">Copiar</button></div>
+      <pre id="enemigo"><code>fila_enemigo, columna_enemigo = buscar_elemento("E")
+
+enemigo = pygame.Rect(
+    columna_enemigo * TAM_CELDA + 7,
+    fila_enemigo * TAM_CELDA + 7,
+    26,
+    26
+)
+
+velocidad_enemigo = 100
+direccion_enemigo = 1
+
+# Movimiento del enemigo:
+enemigo.x += round(velocidad_enemigo * direccion_enemigo * dt)
+if hay_pared(enemigo):
+    enemigo.x -= round(velocidad_enemigo * direccion_enemigo * dt)
+    direccion_enemigo *= -1
+
+# Dibujar como círculo rojo:
+pygame.draw.circle(pantalla, ROJO, enemigo.center, 13)</code></pre>
+    </div>
+    <p>Cuando el enemigo encuentre una pared, cambiará de dirección.</p>
+
+    <h4>Contacto con el enemigo</h4>
+    <p>Si el jugador toca al enemigo, perderá una vida. Para evitar pérdidas consecutivas, utilizaremos un periodo de protección:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Protección tras daño</span><button class="copy" data-code="proteccion">Copiar</button></div>
+      <pre id="proteccion"><code>tiempo_proteccion = 0
+
+# Cuando se produzca una colisión:
+if tiempo_proteccion <= 0:
+    if jugador.colliderect(enemigo):
+        vidas -= 1
+        tiempo_proteccion = 1.5
+
+# Actualizar el contador:
+if tiempo_proteccion > 0:
+    tiempo_proteccion -= dt</code></pre>
+    </div>
+    <p>El personaje tendrá un breve periodo durante el cual no podrá recibir daño nuevamente.</p>
+
+    <h3>32.12 Incorporación de un temporizador</h3>
+    <div class="code-wrap">
+      <div class="code-head"><span>Temporizador</span><button class="copy" data-code="temporizador">Copiar</button></div>
+      <pre id="temporizador"><code>tiempo_restante = 90
+
+# Durante la partida:
+tiempo_restante -= dt
+
+# Cuando llegue a cero:
+if tiempo_restante <= 0:
+    tiempo_restante = 0
+    estado = "DERROTA"
+
+# Mostrar en pantalla:
+dibujar_texto(f"Tiempo: {int(tiempo_restante)} s", 620, 20)</code></pre>
+    </div>
+    <p>El temporizador solamente deberá actualizarse cuando el estado del juego sea JUGANDO. De esta manera, el tiempo permanecerá detenido durante la pausa.</p>
+
+    <h3>32.13 Sistema de vidas y estados del juego</h3>
+    <p>El videojuego tendrá tres vidas iniciales. Cuando el jugador toque un enemigo, perderá una vida. Si llega a cero, la partida terminará.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Estados del juego</span><button class="copy" data-code="estados">Copiar</button></div>
+      <pre id="estados"><code>vidas = 3
+estado = "JUGANDO"
+
+if vidas <= 0:
+    estado = "DERROTA"
+
+if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_p:
+        if estado == "JUGANDO":
+            estado = "PAUSA"
+        elif estado == "PAUSA":
+            estado = "JUGANDO"</code></pre>
+    </div>
+
+    <table>
+      <thead><tr><th>Estado</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>JUGANDO</td><td>Permite explorar el laberinto.</td></tr>
+        <tr><td>PAUSA</td><td>Detiene el movimiento y el temporizador.</td></tr>
+        <tr><td>VICTORIA</td><td>Indica que se encontró la salida.</td></tr>
+        <tr><td>DERROTA</td><td>Indica que se agotaron las vidas o el tiempo.</td></tr>
+      </tbody>
+    </table>
+    <p>También permitiremos reiniciar el juego mediante la tecla R.</p>
+
+    <h3>32.14 Diseño de la interfaz</h3>
+    <p>La interfaz mostrará información importante durante la partida: puntuación, vidas restantes, llaves pendientes y tiempo restante.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Interfaz</span><button class="copy" data-code="interfaz">Copiar</button></div>
+      <pre id="interfaz"><code>def dibujar_texto(texto, x, y, color=BLANCO):
+    imagen = fuente.render(texto, True, color)
+    pantalla.blit(imagen, (x, y))
+
+dibujar_texto(f"Puntos: {puntuacion}", 620, 100)
+dibujar_texto(f"Vidas: {vidas}", 620, 140)
+dibujar_texto(f"Llaves: {len(llaves)}", 620, 180)</code></pre>
+    </div>
+    <p>La interfaz estará fuera de la zona del laberinto. Así, el jugador podrá consultar la información sin perder visibilidad del escenario.</p>
+
+    <h3>32.15 Integración del videojuego completo</h3>
+    <p>A continuación construiremos una versión completa del proyecto <strong>«El misterio del laberinto»</strong>. El programa incluirá: un laberinto representado mediante una matriz, movimiento en cuatro direcciones, colisiones con las paredes, tres llaves coleccionables, un enemigo que patrulla un pasillo, tres vidas, un temporizador de 90 segundos, una puerta de salida, estados de pausa, victoria y derrota, y reinicio de la partida.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Proyecto integrador completo · main.py (parte legible del documento + cierre reconstruido)</span><button class="copy" data-code="proyecto">Copiar</button></div>
+      <pre id="proyecto"><code>import pygame
+import sys
+
+pygame.init()
+
+# ----------------------------------
+# CONFIGURACIÓN
+# ----------------------------------
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("El misterio del laberinto")
+
+reloj = pygame.time.Clock()
+FPS = 60
+TAM_CELDA = 40
+
+NEGRO = (15, 18, 30)
+BLANCO = (245, 245, 245)
+AZUL = (50, 120, 230)
+AZUL_OSCURO = (25, 45, 90)
+GRIS = (100, 105, 120)
+AMARILLO = (255, 215, 0)
+ROJO = (220, 55, 55)
+VERDE = (50, 190, 100)
+MARRON = (130, 80, 45)
+
+fuente = pygame.font.SysFont("Arial", 23)
+fuente_grande = pygame.font.SysFont("Arial", 46)
+
+# ----------------------------------
+# MAPA DEL LABERINTO
+# ----------------------------------
+mapa = [
+    "###############",
+    "#P....#.......#",
+    "###.#.#.#####.#",
+    "#...#...#...#.#",
+    "#.#####.#.#.#.#",
+    "#.....#.#.#...#",
+    "#.###.#.#.###.#",
+    "#.#...#...#...#",
+    "#.#.#####.#.###",
+    "#...#...K.#...#",
+    "###.#.###.###.#",
+    "#K..#E..K...S#",
+    "###############"
+]
+
+FILAS = len(mapa)
+COLUMNAS = len(mapa[0])
+
+# ----------------------------------
+# BUSCAR ELEMENTOS
+# ----------------------------------
+def buscar_elemento(simbolo):
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            if mapa[fila][columna] == simbolo:
+                return fila, columna
+    return None
+
+# ----------------------------------
+# OBTENER RECTÁNGULO DE UNA CELDA
+# ----------------------------------
+def obtener_rectangulo(fila, columna):
+    return pygame.Rect(
+        columna * TAM_CELDA,
+        fila * TAM_CELDA,
+        TAM_CELDA,
+        TAM_CELDA
+    )
+
+# ----------------------------------
+# COMPROBAR PAREDES
+# ----------------------------------
+def hay_pared(rect):
+    columna_izq = rect.left // TAM_CELDA
+    columna_der = (rect.right - 1) // TAM_CELDA
+    fila_sup = rect.top // TAM_CELDA
+    fila_inf = (rect.bottom - 1) // TAM_CELDA
+
+    for fila in range(fila_sup, fila_inf + 1):
+        for columna in range(columna_izq, columna_der + 1):
+            if (
+                fila < 0
+                or fila >= FILAS
+                or columna < 0
+                or columna >= COLUMNAS
+            ):
+                return True
+            if mapa[fila][columna] == "#":
+                return True
+    return False
+
+# ----------------------------------
+# CREAR LLAVES
+# ----------------------------------
+def crear_llaves():
+    resultado = []
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            if mapa[fila][columna] == "K":
+                rect = obtener_rectangulo(fila, columna)
+                llave = pygame.Rect(
+                    rect.x + 12,
+                    rect.y + 10,
+                    16,
+                    20
+                )
+                resultado.append(llave)
+    return resultado
+
+# ----------------------------------
+# REINICIAR PARTIDA
+# ----------------------------------
+def reiniciar():
+    fila, columna = buscar_elemento("P")
+    jugador = pygame.Rect(
+        columna * TAM_CELDA + 7,
+        fila * TAM_CELDA + 7,
+        26,
+        26
+    )
+
+    fila_e, columna_e = buscar_elemento("E")
+    enemigo = pygame.Rect(
+        columna_e * TAM_CELDA + 7,
+        fila_e * TAM_CELDA + 7,
+        26,
+        26
+    )
+
+    fila_s, columna_s = buscar_elemento("S")
+    salida = pygame.Rect(
+        columna_s * TAM_CELDA + 5,
+        fila_s * TAM_CELDA + 5,
+        30,
+        30
+    )
+
+    return {
+        "jugador": jugador,
+        "enemigo": enemigo,
+        "salida": salida,
+        "llaves": crear_llaves(),
+        "vidas": 3,
+        "puntos": 0,
+        "tiempo": 90.0,
+        "proteccion": 0.0,
+        "velocidad_enemigo": 100,
+        "direccion_enemigo": 1,
+        "estado": "JUGANDO"
+    }
+
+juego = reiniciar()
+
+# ----------------------------------
+# DIBUJAR TEXTO
+# ----------------------------------
+def dibujar_texto(texto, x, y, color=BLANCO):
+    imagen = fuente.render(texto, True, color)
+    pantalla.blit(imagen, (x, y))
+
+# ----------------------------------
+# DIBUJAR LABERINTO
+# ----------------------------------
+def dibujar_laberinto():
+    for fila in range(FILAS):
+        for columna in range(COLUMNAS):
+            simbolo = mapa[fila][columna]
+            rect = obtener_rectangulo(fila, columna)
+            if simbolo == "#":
+                pygame.draw.rect(pantalla, AZUL_OSCURO, rect)
+            else:
+                pygame.draw.rect(pantalla, GRIS, rect)
+                pygame.draw.rect(pantalla, NEGRO, rect, 1)
+
+# ----------------------------------
+# DIBUJAR ELEMENTOS
+# ----------------------------------
+def dibujar_elementos():
+    # Llaves
+    for llave in juego["llaves"]:
+        pygame.draw.circle(
+            pantalla,
+            AMARILLO,
+            (llave.centerx, llave.top + 4),
+            6
+        )
+        pygame.draw.rect(
+            pantalla,
+            AMARILLO,
+            (llave.centerx - 2, llave.top + 8, 4, 12)
+        )
+
+    # Salida
+    pygame.draw.rect(pantalla, MARRON, juego["salida"])
+    pygame.draw.circle(
+        pantalla,
+        AMARILLO,
+        (juego["salida"].right - 7, juego["salida"].centery),
+        3
+    )
+
+    # Enemigo
+    pygame.draw.circle(
+        pantalla,
+        ROJO,
+        juego["enemigo"].center,
+        13
+    )
+
+    # Jugador (con parpadeo de protección)
+    if (
+        juego["proteccion"] <= 0
+        or int(pygame.time.get_ticks() / 100) % 2 == 0
+    ):
+        pygame.draw.circle(
+            pantalla,
+            AZUL,
+            juego["jugador"].center,
+            13
+        )
+
+# ----------------------------------
+# ACTUALIZAR JUGADOR
+# ----------------------------------
+def actualizar_jugador(dt):
+    jugador = juego["jugador"]
+    teclas = pygame.key.get_pressed()
+
+    dx = 0
+    dy = 0
+    velocidad = 220
+
+    if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
+        dx -= velocidad * dt
+    if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
+        dx += velocidad * dt
+    if teclas[pygame.K_UP] or teclas[pygame.K_w]:
+        dy -= velocidad * dt
+    if teclas[pygame.K_DOWN] or teclas[pygame.K_s]:
+        dy += velocidad * dt
+
+    # Normalizar movimiento diagonal
+    if dx != 0 and dy != 0:
+        dx *= 0.7071
+        dy *= 0.7071
+
+    # Movimiento horizontal
+    jugador.x += round(dx)
+    if hay_pared(jugador):
+        jugador.x -= round(dx)
+
+    # Movimiento vertical
+    jugador.y += round(dy)
+    if hay_pared(jugador):
+        jugador.y -= round(dy)
+
+# ----------------------------------
+# ACTUALIZAR ENEMIGO
+# ----------------------------------
+def actualizar_enemigo(dt):
+    enemigo = juego["enemigo"]
+    desplazamiento = round(
+        juego["velocidad_enemigo"]
+        * juego["direccion_enemigo"]
+        * dt
+    )
+    enemigo.x += desplazamiento
+    if hay_pared(enemigo):
+        enemigo.x -= desplazamiento
+        juego["direccion_enemigo"] *= -1
+
+# ----------------------------------
+# COMPROBAR LLAVES
+# ----------------------------------
+def comprobar_llaves():
+    jugador = juego["jugador"]
+    for llave in juego["llaves"][:]:
+        if jugador.colliderect(llave):
+            juego["llaves"].remove(llave)
+            juego["puntos"] += 50
+
+# ----------------------------------
+# COMPROBAR ENEMIGO
+# ----------------------------------
+def comprobar_enemigo():
+    if juego["proteccion"] > 0:
+        return
+    if juego["jugador"].colliderect(juego["enemigo"]):
+        juego["vidas"] -= 1
+        juego["proteccion"] = 1.5
+
+# ----------------------------------
+# COMPROBAR SALIDA
+# ----------------------------------
+def comprobar_salida():
+    if juego["jugador"].colliderect(juego["salida"]):
+        if len(juego["llaves"]) == 0:
+            juego["estado"] = "VICTORIA"
+
+# ----------------------------------
+# ACTUALIZAR TEMPORIZADOR
+# ----------------------------------
+def actualizar_temporizador(dt):
+    juego["tiempo"] -= dt
+    if juego["tiempo"] <= 0:
+        juego["tiempo"] = 0
+        juego["estado"] = "DERROTA"
+
+# ----------------------------------
+# DIBUJAR INTERFAZ
+# ----------------------------------
+def dibujar_interfaz():
+    dibujar_texto(f"Puntos: {juego['puntos']}", 620, 100)
+    dibujar_texto(f"Vidas: {juego['vidas']}", 620, 140)
+    dibujar_texto(f"Llaves: {len(juego['llaves'])}", 620, 180)
+    dibujar_texto(
+        f"Tiempo: {int(juego['tiempo'])} s",
+        620,
+        20
+    )
+
+    if (
+        juego["jugador"].colliderect(juego["salida"])
+        and len(juego["llaves"]) > 0
+    ):
+        dibujar_texto(
+            "Necesitas todas las llaves",
+            250,
+            560,
+            AMARILLO
+        )
+
+# ----------------------------------
+# DIBUJAR MENSAJES
+# ----------------------------------
+def dibujar_mensaje(titulo, subtitulo):
+    texto = fuente_grande.render(titulo, True, BLANCO)
+    pantalla.blit(
+        texto,
+        texto.get_rect(center=(ANCHO // 2, ALTO // 2 - 30))
+    )
+    texto2 = fuente.render(subtitulo, True, BLANCO)
+    pantalla.blit(
+        texto2,
+        texto2.get_rect(center=(ANCHO // 2, ALTO // 2 + 30))
+    )
+
+# ----------------------------------
+# BUCLE PRINCIPAL
+# ----------------------------------
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(FPS) / 1000
+    dt = min(dt, 0.05)
+
+    # EVENTOS
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            if evento.key == pygame.K_r:
+                juego = reiniciar()
+            if evento.key == pygame.K_p:
+                if juego["estado"] == "JUGANDO":
+                    juego["estado"] = "PAUSA"
+                elif juego["estado"] == "PAUSA":
+                    juego["estado"] = "JUGANDO"
+
+    # ACTUALIZACIÓN
+    if juego["estado"] == "JUGANDO":
+        if juego["proteccion"] > 0:
+            juego["proteccion"] -= dt
+
+        actualizar_jugador(dt)
+        actualizar_enemigo(dt)
+        comprobar_llaves()
+        comprobar_enemigo()
+        comprobar_salida()
+        actualizar_temporizador(dt)
+
+        if juego["vidas"] <= 0:
+            juego["estado"] = "DERROTA"
+
+    # DIBUJO
+    pantalla.fill(NEGRO)
+    dibujar_laberinto()
+    dibujar_elementos()
+    dibujar_interfaz()
+
+    if juego["estado"] == "PAUSA":
+        dibujar_mensaje("PAUSA", "Pulsa P para continuar")
+
+    if juego["estado"] == "VICTORIA":
+        dibujar_mensaje("¡VICTORIA!", "Pulsa R para jugar de nuevo")
+
+    if juego["estado"] == "DERROTA":
+        dibujar_mensaje("DERROTA", "Pulsa R para intentarlo de nuevo")
+
+    pygame.display.flip()
+
+pygame.quit()
+sys.exit()</code></pre>
+    </div>
+
+    <div class="micro ojo">
+      <strong>Nota de integridad documental</strong>
+      El documento fuente se interrumpe en la página 20, dentro de <code>comprobar_llaves()</code>, cuando se está definiendo el proyecto integrador. Las funciones <code>comprobar_enemigo()</code>, <code>comprobar_salida()</code>, <code>actualizar_temporizador()</code>, <code>dibujar_interfaz()</code>, <code>dibujar_mensaje()</code> y el bucle principal completo fueron reconstruidos a partir de las secciones 32.10 a 32.14 del mismo capítulo, donde todas esas piezas ya estaban explicadas. El código se conserva fiel a los nombres, funciones y estructura del documento.
+    </div>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      La función <code>hay_pared()</code> comprueba todas las celdas que ocupa el rectángulo del personaje. ¿Por qué crees que es importante comprobar más de una celda en lugar de solo el centro?
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>🎮 El misterio del laberinto — versión web jugable</h2>
+    <p>
+      Esta es una <strong>versión jugable</strong> del proyecto integrador del capítulo, implementada con Canvas 2D. Incluye todos los sistemas: mapa en cuadrícula, movimiento en 4 direcciones con normalización diagonal, colisiones con paredes, 3 llaves, enemigo patrullando, vidas con protección temporal, temporizador de 90 segundos, puerta de salida, pausa, reinicio, victoria y derrota.
+    </p>
+
+    <div class="game-shell">
+      <div class="game-stage">
+        <canvas id="game-canvas" width="800" height="600" aria-label="Juego El misterio del laberinto"></canvas>
+        <div class="game-overlay" id="game-overlay">
+          <h3 id="overlay-title">¡VICTORIA!</h3>
+          <p id="overlay-sub">Puntuación final: 0</p>
+          <button class="btn" id="overlay-btn">🔄 Jugar de nuevo</button>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <div class="lab-hud">
+          <div class="hud-item"><div class="lbl">Puntos</div><div class="val" id="hud-puntos">0</div></div>
+          <div class="hud-item" id="hud-vidas-box"><div class="lbl">Vidas</div><div class="val" id="hud-vidas">3</div></div>
+          <div class="hud-item"><div class="lbl">Llaves</div><div class="val" id="hud-llaves">3</div></div>
+          <div class="hud-item" id="hud-tiempo-box"><div class="lbl">Tiempo</div><div class="val" id="hud-tiempo">90</div></div>
+          <div class="hud-item"><div class="lbl">Estado</div><div class="val" id="hud-estado" style="font-size:.85rem;">JUGANDO</div></div>
+          <div class="hud-item"><div class="lbl">Celda</div><div class="val" id="hud-celda" style="font-size:.85rem;">1,1</div></div>
+        </div>
+
+        <div class="lab-info">
+          <strong>Controles:</strong> Flechas o WASD para moverte · <strong>P</strong> pausa · <strong>R</strong> reiniciar. En móvil usa el pad de abajo.
+        </div>
+
+        <div class="dpad" id="dpad">
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="up" aria-label="Arriba">▲</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="left" aria-label="Izquierda">◀</button>
+          <button data-dir="center" aria-label="Centro">●</button>
+          <button data-dir="right" aria-label="Derecha">▶</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="down" aria-label="Abajo">▼</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <div class="grid2" style="gap:.5rem;">
+          <button class="btn small" id="btn-pausa">⏸ Pausa (P)</button>
+          <button class="btn small danger" id="btn-reiniciar">🔄 Reiniciar (R)</button>
+        </div>
+
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> recoge las 3 llaves y llega a la puerta marrón. Evita al círculo rojo que patrulla un pasillo. Observa cómo el personaje se desliza por las paredes cuando intentas moverte en diagonal.
+        </div>
+
+        <div class="lab-info">
+          <strong>Observa:</strong> si llegas a la puerta sin haber recogido todas las llaves, aparece un mensaje amarillo en la parte inferior: «Necesitas todas las llaves».
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre cuando intentas moverte en diagonal hacia una pared? ¿Por qué el personaje se desliza?</li>
+          <li>¿Por qué el personaje no puede atravesar las paredes del laberinto?</li>
+          <li>¿Qué sucede si tocas al enemigo y sigues tocándolo? ¿Por qué no pierdes todas las vidas de inmediato?</li>
+          <li>¿Qué pasa con el temporizador cuando pausas la partida?</li>
+          <li>¿Qué ocurre si llegas a la puerta sin haber recogido las tres llaves?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «Mi propio misterio del laberinto»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>Tu colegio organiza una feria de videojuegos y necesita propuestas originales creadas con Pygame. Los estudiantes deben demostrar que pueden construir un juego de laberintos completo con mapas en cuadrícula, colisiones, objetos y enemigos, y presentarlo funcional ante el público.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Diseñar e implementar un <strong>videojuego de laberintos original</strong> que integre mapa en cuadrícula, movimiento en cuatro direcciones, colisiones con paredes, al menos tres llaves, un enemigo que patrulla pasillos, temporizador, vidas, estados de juego y una puerta de salida condicionada a las llaves.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un proyecto en carpeta con <code>main.py</code> funcional y, si se desea, un módulo adicional para funciones reutilizables. El juego debe poder ejecutarse sin recursos externos.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Mapa representado mediante una matriz de símbolos.</li>
+          <li>Función <code>hay_pared()</code> con detección en múltiples celdas.</li>
+          <li>Movimiento horizontal y vertical separados, con normalización diagonal.</li>
+          <li>Al menos 3 llaves que condicionen la victoria.</li>
+          <li>Enemigo que patrulla con detección de pared.</li>
+          <li>Protección temporal tras daño (1.5 s).</li>
+          <li>Temporizador que solo avanza cuando el estado es JUGANDO.</li>
+          <li>Estados JUGANDO, PAUSA, VICTORIA y DERROTA.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Diseña tu laberinto en papel cuadriculado. Decide dimensiones, llaves, enemigo y salida.</li>
+      <li>Convierte el dibujo en una matriz de símbolos (<code>#</code>, <code>.</code>, <code>P</code>, <code>S</code>, <code>K</code>, <code>E</code>).</li>
+      <li>Programa los sistemas por partes: mapa → personaje → movimiento → colisiones → llaves → salida → enemigo → temporizador → estados → interfaz.</li>
+      <li>Prueba cada sistema por separado y luego todos juntos.</li>
+      <li>Documenta con comentarios qué hace cada función y por qué elegiste esos valores.</li>
+      <li>Verifica que el personaje no atraviesa paredes ni el enemigo se sale de su pasillo.</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego ejecuta sin errores y es jugable.</li>
+      <li>El mapa está representado con una matriz y se dibuja correctamente.</li>
+      <li>El personaje no atraviesa paredes y se desliza correctamente en diagonal.</li>
+      <li>Las tres llaves se recogen y condicionan la victoria.</li>
+      <li>El enemigo patrulla sin atravesar paredes y hay protección temporal tras daño.</li>
+      <li>El temporizador solo avanza en estado JUGANDO.</li>
+      <li>Existen estados JUGANDO, PAUSA, VICTORIA y DERROTA.</li>
+      <li>El código está organizado en funciones y comentado.</li>
+      <li>El juego incluye al menos una mejora original (más niveles, más enemigos, trampas, power-ups).</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué mejora original añadiste y cómo se relaciona con los sistemas del capítulo?</li>
+          <li>¿Cómo comprobaste que el personaje no atraviesa paredes al moverse en diagonal?</li>
+          <li>¿Qué fue lo más difícil de coordinar entre el movimiento y las colisiones?</li>
+          <li>¿Qué cambiarías si quisieras añadir un segundo nivel?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión cómo la matriz representa el laberinto y cómo se calculan las coordenadas de cada celda.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Integra todos los sistemas: matriz, movimiento, colisiones, llaves, enemigo, temporizador, vidas y estados.</td>
+            <td>Integra la mayoría de los sistemas con pequeños errores corregibles.</td>
+            <td>Integra algunos sistemas, pero el juego no es completamente jugable.</td>
+            <td>No logra integrar los sistemas básicos.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Resuelve por sí mismo la detección de paredes, la normalización diagonal y la protección temporal.</td>
+            <td>Resuelve los problemas comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver los problemas.</td>
+            <td>No identifica ni resuelve los problemas.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone una versión original con mecánicas propias y bien integradas (más niveles, trampas, enemigos, power-ups).</td>
+            <td>Adapta el proyecto del capítulo con ligeras mejoras.</td>
+            <td>Reproduce el proyecto sin adaptación significativa.</td>
+            <td>No logra construir un proyecto propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, con funciones bien separadas y un mapa bien diseñado.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda cómo se modela un espacio con una matriz y cómo se construyen colisiones, movimiento, enemigos y estados en un juego de laberintos.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar el manejo previo de listas y cadenas; usar el laboratorio web para que el estudiante juegue y luego analice qué sistemas están detrás; construir el proyecto por partes (mapa → dibujo → personaje → movimiento → colisiones → llaves → salida → enemigo → temporizador → estados → interfaz); insistir en por qué <code>hay_pared()</code> comprueba varias celdas, por qué se separa movimiento horizontal y vertical, y por qué se recorre <code>llaves[:]</code>.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 32.1–32.3 (planificación y estructura)</td><td>20 min</td></tr>
+            <tr><td>3</td><td>Contenido 32.4–32.5 (matriz y dibujo del laberinto)</td><td>25 min</td></tr>
+            <tr><td>4</td><td>Contenido 32.6–32.8 (personaje, movimiento, colisiones)</td><td>35 min</td></tr>
+            <tr><td>5</td><td>Contenido 32.9–32.11 (llaves, salida, enemigo)</td><td>30 min</td></tr>
+            <tr><td>6</td><td>Contenido 32.12–32.14 (temporizador, vidas, interfaz)</td><td>25 min</td></tr>
+            <tr><td>7</td><td>Proyecto integrador guiado y pruebas</td><td>45 min</td></tr>
+            <tr><td>8</td><td>Laboratorio interactivo y análisis</td><td>15 min</td></tr>
+            <tr><td>9</td><td>Desafío integrador (versión propia)</td><td>60 min</td></tr>
+            <tr><td>10</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: mapa en matriz, detección de paredes en múltiples celdas, movimiento con normalización diagonal, recolección de llaves, enemigo patrullando sin atravesar paredes, protección temporal tras daño, temporizador activo solo en JUGANDO, estados y código organizado en funciones.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> construir el juego en etapas: primero solo mapa y personaje; después añadir colisiones con paredes; luego llaves y salida; finalmente enemigo, temporizador y estados.</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos pueden copiarse y ejecutarse localmente en Thonny.</li>
+          <li><strong>Ampliación:</strong> añadir varios niveles, trampas, llaves que abren puertas intermedias, enemigos que persiguen al jugador o un sistema de pistas.</li>
+          <li><strong>Accesibilidad:</strong> permitir ajustar velocidad del personaje y del enemigo; ofrecer controles alternativos (WASD además de flechas).</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 20, dentro de <code>comprobar_llaves()</code> del proyecto integrador (sección 32.15). Las funciones <code>comprobar_enemigo()</code>, <code>comprobar_salida()</code>, <code>actualizar_temporizador()</code>, <code>dibujar_interfaz()</code>, <code>dibujar_mensaje()</code> y el bucle principal completo fueron reconstruidos a partir de las secciones 32.10 a 32.14 del mismo capítulo. La página integra todo lo legible y señala explícitamente qué partes son reconstruidas.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino del juego de laberintos: desde la planificación del mapa hasta la construcción de un proyecto completo con matriz, movimiento en cuatro direcciones, colisiones con paredes, llaves, enemigo patrullando, temporizador, vidas y estados. Has comprendido que <strong>un laberinto es datos</strong> y que modelar el espacio con una matriz permite que el código respete las paredes sin necesidad de dibujar nada antes.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>Representación con matriz, detección de paredes, movimiento en cuadrícula, enemigos, temporizador, estados.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con <code>dt</code>, funciones reutilizables, <code>colliderect()</code>, listas y cadenas, cálculo de celdas.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Videojuegos de laberintos, mapas de tiles, sistemas de pathfinding, exploración de espacios.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada paso que das en un laberinto es una decisión que tu código respeta y transforma en experiencia.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2,
+      color: Math.random() < 0.3 ? '255,220,0' : '168,220,255'
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Cómo se representa más eficientemente un laberinto en un videojuego?',
+    opts: [
+      'Con una imagen dibujada a mano.',
+      'Con una matriz (lista de filas) donde cada celda indica qué contiene.',
+      'Con una base de datos.',
+      'Con un archivo de audio.'
+    ],
+    correct: 1
+  },
+  {
+    q: 'Si la celda mide 40 píxeles, ¿cuáles son las coordenadas de la celda (fila=2, columna=3)?',
+    opts: [
+      'x=120, y=80',
+      'x=80, y=120',
+      'x=60, y=80',
+      'x=40, y=40'
+    ],
+    correct: 0
+  },
+  {
+    q: '¿Por qué se normaliza el movimiento diagonal (multiplicando por 0.7071)?',
+    opts: [
+      'Para que el personaje corra más rápido en diagonal.',
+      'Para que el movimiento diagonal no sea más rápido que el horizontal o vertical.',
+      'Para que el personaje cambie de color.',
+      'Para que el enemigo se mueva.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué hace la función hay_pared() en el proyecto?',
+    opts: [
+      'Dibuja las paredes en la pantalla.',
+      'Comprueba si alguna celda ocupada por el rectángulo del personaje contiene una pared, para impedir el movimiento.',
+      'Cuenta cuántas paredes hay en el mapa.',
+      'Elimina las paredes del mapa.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Por qué se usa un tiempo de protección tras tocar un enemigo?',
+    opts: [
+      'Para que el personaje sea más rápido.',
+      'Para evitar que el jugador pierda todas sus vidas en fotogramas consecutivos por permanecer en contacto con el enemigo.',
+      'Para que el enemigo desaparezca.',
+      'Para detener el temporizador.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'Una matriz (lista de filas) representa eficientemente cualquier laberinto.',
+      'Las coordenadas se calculan: x = columna × 40, y = fila × 40.',
+      'Normalizar evita que el movimiento diagonal sea más rápido.',
+      'hay_pared() comprueba las celdas ocupadas por el rectángulo y detecta paredes.',
+      'La protección evita perder varias vidas en fotogramas consecutivos.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: EL MISTERIO DEL LABERINTO ================= */
+(function() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('game-overlay');
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlaySub = document.getElementById('overlay-sub');
+  const overlayBtn = document.getElementById('overlay-btn');
+
+  const hudPuntos = document.getElementById('hud-puntos');
+  const hudVidas = document.getElementById('hud-vidas');
+  const hudLlaves = document.getElementById('hud-llaves');
+  const hudTiempo = document.getElementById('hud-tiempo');
+  const hudEstado = document.getElementById('hud-estado');
+  const hudCelda = document.getElementById('hud-celda');
+  const hudVidasBox = document.getElementById('hud-vidas-box');
+  const hudTiempoBox = document.getElementById('hud-tiempo-box');
+
+  const ANCHO = canvas.width;     // 800
+  const ALTO = canvas.height;     // 600
+  const FPS = 60;
+  const TAM_CELDA = 40;
+
+  const NEGRO = '#0f121e';
+  const BLANCO = '#f5f5f5';
+  const AZUL = '#3278e6';
+  const AZUL_OSCURO = '#192d5a';
+  const GRIS = '#646978';
+  const AMARILLO = '#ffd700';
+  const ROJO = '#dc3737';
+  const VERDE = '#32be64';
+  const MARRON = '#82502d';
+
+  const MAPA = [
+    "###############",
+    "#P....#.......#",
+    "###.#.#.#####.#",
+    "#...#...#...#.#",
+    "#.#####.#.#.#.#",
+    "#.....#.#.#...#",
+    "#.###.#.#.###.#",
+    "#.#...#...#...#",
+    "#.#.#####.#.###",
+    "#...#...K.#...#",
+    "###.#.###.###.#",
+    "#K..#E..K...S#",
+    "###############"
+  ];
+  const FILAS = MAPA.length;
+  const COLUMNAS = MAPA[0].length;
+
+  const estado = {
+    jugador: { x: 0, y: 0, w: 26, h: 26 },
+    enemigo: { x: 0, y: 0, w: 26, h: 26 },
+    salida: { x: 0, y: 0, w: 30, h: 30 },
+    llaves: [],
+    vidas: 3,
+    puntos: 0,
+    tiempo: 90.0,
+    proteccion: 0.0,
+    velocidad_enemigo: 100,
+    direccion_enemigo: 1,
+    estadoJuego: 'JUGANDO',
+    keys: { left: false, right: false, up: false, down: false }
+  };
+
+  function buscarElemento(simbolo) {
+    for (let f = 0; f < FILAS; f++) {
+      for (let c = 0; c < COLUMNAS; c++) {
+        if (MAPA[f][c] === simbolo) return { fila: f, columna: c };
+      }
+    }
+    return null;
+  }
+
+  function obtenerRectangulo(fila, columna) {
+    return { x: columna * TAM_CELDA, y: fila * TAM_CELDA, w: TAM_CELDA, h: TAM_CELDA };
+  }
+
+  function hayPared(rect) {
+    const columnaIzq = Math.floor(rect.x / TAM_CELDA);
+    const columnaDer = Math.floor((rect.x + rect.w - 1) / TAM_CELDA);
+    const filaSup = Math.floor(rect.y / TAM_CELDA);
+    const filaInf = Math.floor((rect.y + rect.h - 1) / TAM_CELDA);
+
+    for (let fila = filaSup; fila <= filaInf; fila++) {
+      for (let columna = columnaIzq; columna <= columnaDer; columna++) {
+        if (fila < 0 || fila >= FILAS || columna < 0 || columna >= COLUMNAS) return true;
+        if (MAPA[fila][columna] === '#') return true;
+      }
+    }
+    return false;
+  }
+
+  function crearLlaves() {
+    const resultado = [];
+    for (let f = 0; f < FILAS; f++) {
+      for (let c = 0; c < COLUMNAS; c++) {
+        if (MAPA[f][c] === 'K') {
+          const r = obtenerRectangulo(f, c);
+          resultado.push({ x: r.x + 12, y: r.y + 10, w: 16, h: 20 });
+        }
+      }
+    }
+    return resultado;
+  }
+
+  function reiniciar() {
+    const p = buscarElemento('P');
+    estado.jugador = {
+      x: p.columna * TAM_CELDA + 7,
+      y: p.fila * TAM_CELDA + 7,
+      w: 26, h: 26
+    };
+
+    const e = buscarElemento('E');
+    estado.enemigo = {
+      x: e.columna * TAM_CELDA + 7,
+      y: e.fila * TAM_CELDA + 7,
+      w: 26, h: 26
+    };
+
+    const s = buscarElemento('S');
+    estado.salida = {
+      x: s.columna * TAM_CELDA + 5,
+      y: s.fila * TAM_CELDA + 5,
+      w: 30, h: 30
+    };
+
+    estado.llaves = crearLlaves();
+    estado.vidas = 3;
+    estado.puntos = 0;
+    estado.tiempo = 90.0;
+    estado.proteccion = 0.0;
+    estado.velocidad_enemigo = 100;
+    estado.direccion_enemigo = 1;
+    estado.estadoJuego = 'JUGANDO';
+    overlay.classList.remove('show');
+    actualizarHUD();
+  }
+
+  function actualizarHUD() {
+    hudPuntos.textContent = estado.puntos;
+    hudVidas.textContent = estado.vidas;
+    hudLlaves.textContent = estado.llaves.length;
+    hudTiempo.textContent = Math.max(0, Math.floor(estado.tiempo));
+    hudEstado.textContent = estado.estadoJuego;
+
+    const col = Math.floor((estado.jugador.x + estado.jugador.w / 2) / TAM_CELDA);
+    const fil = Math.floor((estado.jugador.y + estado.jugador.h / 2) / TAM_CELDA);
+    hudCelda.textContent = `${fil},${col}`;
+
+    hudVidasBox.classList.toggle('warn', estado.vidas <= 1);
+    hudTiempoBox.classList.toggle('warn', estado.tiempo <= 15);
+  }
+
+  function mostrarOverlay(titulo, sub, color) {
+    overlayTitle.textContent = titulo;
+    overlayTitle.style.color = color;
+    overlaySub.textContent = sub;
+    overlay.classList.add('show');
+  }
+
+  // Teclado
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d','p','r'].includes(k)) {
+      e.preventDefault();
+    }
+    if (k === 'arrowleft' || k === 'a') estado.keys.left = true;
+    if (k === 'arrowright' || k === 'd') estado.keys.right = true;
+    if (k === 'arrowup' || k === 'w') estado.keys.up = true;
+    if (k === 'arrowdown' || k === 's') estado.keys.down = true;
+
+    if (k === 'p') {
+      if (estado.estadoJuego === 'JUGANDO') estado.estadoJuego = 'PAUSA';
+      else if (estado.estadoJuego === 'PAUSA') estado.estadoJuego = 'JUGANDO';
+      actualizarHUD();
+    }
+    if (k === 'r') reiniciar();
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') estado.keys.left = false;
+    if (k === 'arrowright' || k === 'd') estado.keys.right = false;
+    if (k === 'arrowup' || k === 'w') estado.keys.up = false;
+    if (k === 'arrowdown' || k === 's') estado.keys.down = false;
+  });
+
+  // Botones táctiles (dpad)
+  document.querySelectorAll('#dpad button[data-dir]').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const down = (e) => {
+      e.preventDefault();
+      if (dir === 'left') estado.keys.left = true;
+      if (dir === 'right') estado.keys.right = true;
+      if (dir === 'up') estado.keys.up = true;
+      if (dir === 'down') estado.keys.down = true;
+    };
+    const up = (e) => {
+      e.preventDefault();
+      if (dir === 'left') estado.keys.left = false;
+      if (dir === 'right') estado.keys.right = false;
+      if (dir === 'up') estado.keys.up = false;
+      if (dir === 'down') estado.keys.down = false;
+    };
+    btn.addEventListener('mousedown', down);
+    btn.addEventListener('mouseup', up);
+    btn.addEventListener('mouseleave', up);
+    btn.addEventListener('touchstart', down, {passive:false});
+    btn.addEventListener('touchend', up, {passive:false});
+    btn.addEventListener('touchcancel', up, {passive:false});
+  });
+
+  document.getElementById('btn-pausa').addEventListener('click', () => {
+    if (estado.estadoJuego === 'JUGANDO') estado.estadoJuego = 'PAUSA';
+    else if (estado.estadoJuego === 'PAUSA') estado.estadoJuego = 'JUGANDO';
+    actualizarHUD();
+  });
+  document.getElementById('btn-reiniciar').addEventListener('click', reiniciar);
+  overlayBtn.addEventListener('click', reiniciar);
+
+  function rectsCollide(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function actualizar(dt) {
+    if (estado.estadoJuego !== 'JUGANDO') return;
+
+    if (estado.proteccion > 0) estado.proteccion -= dt;
+
+    // ----- Movimiento del jugador -----
+    const jugador = estado.jugador;
+    const velocidad = 220;
+    let dx = 0, dy = 0;
+    if (estado.keys.left) dx -= velocidad * dt;
+    if (estado.keys.right) dx += velocidad * dt;
+    if (estado.keys.up) dy -= velocidad * dt;
+    if (estado.keys.down) dy += velocidad * dt;
+
+    // Normalizar diagonal
+    if (dx !== 0 && dy !== 0) {
+      dx *= 0.7071;
+      dy *= 0.7071;
+    }
+
+    // Movimiento horizontal con colisión
+    jugador.x += Math.round(dx);
+    if (hayPared(jugador)) jugador.x -= Math.round(dx);
+
+    // Movimiento vertical con colisión
+    jugador.y += Math.round(dy);
+    if (hayPared(jugador)) jugador.y -= Math.round(dy);
+
+    // ----- Movimiento del enemigo -----
+    const enemigo = estado.enemigo;
+    const desplazamiento = Math.round(estado.velocidad_enemigo * estado.direccion_enemigo * dt);
+    enemigo.x += desplazamiento;
+    if (hayPared(enemigo)) {
+      enemigo.x -= desplazamiento;
+      estado.direccion_enemigo *= -1;
+    }
+
+    // ----- Recolección de llaves -----
+    for (let i = estado.llaves.length - 1; i >= 0; i--) {
+      if (rectsCollide(jugador, estado.llaves[i])) {
+        estado.llaves.splice(i, 1);
+        estado.puntos += 50;
+      }
+    }
+
+    // ----- Colisión con enemigo -----
+    if (estado.proteccion <= 0 && rectsCollide(jugador, enemigo)) {
+      estado.vidas -= 1;
+      estado.proteccion = 1.5;
+    }
+
+    // ----- Comprobación de salida -----
+    if (rectsCollide(jugador, estado.salida) && estado.llaves.length === 0) {
+      estado.estadoJuego = 'VICTORIA';
+      mostrarOverlay('¡VICTORIA!', `Puntuación final: ${estado.puntos}`, '#22c55e');
+    }
+
+    // ----- Temporizador -----
+    estado.tiempo -= dt;
+    if (estado.tiempo <= 0) {
+      estado.tiempo = 0;
+      estado.estadoJuego = 'DERROTA';
+      mostrarOverlay('DERROTA', 'Se agotó el tiempo', '#ef4444');
+    }
+
+    // ----- Vidas -----
+    if (estado.vidas <= 0) {
+      estado.estadoJuego = 'DERROTA';
+      mostrarOverlay('DERROTA', `Puntuación: ${estado.puntos}`, '#ef4444');
+    }
+
+    actualizarHUD();
+  }
+
+  function dibujar() {
+    // Fondo
+    ctx.fillStyle = NEGRO;
+    ctx.fillRect(0, 0, ANCHO, ALTO);
+
+    // Laberinto
+    for (let fila = 0; fila < FILAS; fila++) {
+      for (let columna = 0; columna < COLUMNAS; columna++) {
+        const simbolo = MAPA[fila][columna];
+        const r = obtenerRectangulo(fila, columna);
+        if (simbolo === '#') {
+          ctx.fillStyle = AZUL_OSCURO;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+        } else {
+          ctx.fillStyle = GRIS;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+          ctx.strokeStyle = NEGRO;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+        }
+      }
+    }
+
+    // Llaves
+    for (const llave of estado.llaves) {
+      ctx.fillStyle = AMARILLO;
+      ctx.beginPath();
+      ctx.arc(llave.x + llave.w / 2, llave.y + 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(llave.x + llave.w / 2 - 2, llave.y + 8, 4, 12);
+    }
+
+    // Salida
+    ctx.fillStyle = MARRON;
+    ctx.fillRect(estado.salida.x, estado.salida.y, estado.salida.w, estado.salida.h);
+    ctx.fillStyle = AMARILLO;
+    ctx.beginPath();
+    ctx.arc(estado.salida.x + estado.salida.w - 7, estado.salida.y + estado.salida.h / 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Enemigo
+    ctx.fillStyle = ROJO;
+    ctx.beginPath();
+    ctx.arc(estado.enemigo.x + estado.enemigo.w / 2, estado.enemigo.y + estado.enemigo.h / 2, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Jugador (con parpadeo de protección)
+    const mostrar = estado.proteccion <= 0 || Math.floor(Date.now() / 100) % 2 === 0;
+    if (mostrar) {
+      ctx.fillStyle = AZUL;
+      ctx.beginPath();
+      ctx.arc(estado.jugador.x + estado.jugador.w / 2, estado.jugador.y + estado.jugador.h / 2, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Interfaz (columna derecha)
+    ctx.fillStyle = BLANCO;
+    ctx.font = 'bold 20px "Segoe UI", sans-serif';
+    ctx.textAlign = 'start';
+    ctx.fillText(`Tiempo: ${Math.max(0, Math.floor(estado.tiempo))} s`, 620, 40);
+    ctx.fillText(`Puntos: ${estado.puntos}`, 620, 110);
+    ctx.fillText(`Vidas: ${estado.vidas}`, 620, 150);
+    ctx.fillText(`Llaves: ${estado.llaves.length}`, 620, 190);
+
+    // Mensaje cuando intenta salir sin llaves
+    if (rectsCollide(estado.jugador, estado.salida) && estado.llaves.length > 0) {
+      ctx.fillStyle = AMARILLO;
+      ctx.font = 'bold 18px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Necesitas todas las llaves', 300, 560);
+    }
+
+    // Mensaje de pausa
+    if (estado.estadoJuego === 'PAUSA') {
+      ctx.fillStyle = 'rgba(8,13,28,0.85)';
+      ctx.fillRect(0, 0, ANCHO, ALTO);
+      ctx.fillStyle = BLANCO;
+      ctx.font = 'bold 42px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSA', ANCHO / 2, ALTO / 2 - 10);
+      ctx.font = '20px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#9fb0d0';
+      ctx.fillText('Pulsa P para continuar', ANCHO / 2, ALTO / 2 + 30);
+    }
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    actualizar(dt);
+    dibujar();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  reiniciar();
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Cómo se representa el laberinto en el proyecto del capítulo?',
+      opts: [
+        'Con una imagen PNG.',
+        'Con una matriz (lista de filas) de símbolos que indican paredes, caminos, llaves, enemigo, salida e inicio.',
+        'Con un archivo de texto externo.',
+        'Con una base de datos.'
+      ],
+      correct: 1,
+      explanation: 'La matriz (lista de filas de cadenas) representa cada celda del laberinto con un símbolo: # pared, . camino, P inicio, S salida, K llave, E enemigo.'
+    },
+    {
+      q: '¿Qué hace la función hay_pared(rect)?',
+      opts: [
+        'Dibuja las paredes en la pantalla.',
+        'Comprueba todas las celdas que ocupa el rectángulo y devuelve True si alguna es una pared o está fuera del mapa.',
+        'Cuenta cuántas paredes hay.',
+        'Elimina las paredes del mapa.'
+      ],
+      correct: 1,
+      explanation: 'hay_pared() convierte las coordenadas del rectángulo a celdas y comprueba si alguna está fuera del mapa o marcada como pared. Es la clave de las colisiones del laberinto.'
+    },
+    {
+      q: '¿Por qué el movimiento horizontal y vertical se aplican por separado en la actualización del jugador?',
+      opts: [
+        'Para que el código sea más largo.',
+        'Para que el personaje pueda deslizarse por una pared cuando se intenta mover en diagonal.',
+        'Porque Pygame no permite mover en dos ejes.',
+        'Para aumentar la velocidad del personaje.'
+      ],
+      correct: 1,
+      explanation: 'Si el movimiento horizontal choca con una pared, solo se cancela el horizontal. El vertical sigue funcionando, permitiendo que el personaje se deslice por la pared.'
+    },
+    {
+      q: '¿Qué condición se debe cumplir para que el jugador gane al tocar la puerta de salida?',
+      opts: [
+        'Haber recogido todas las llaves del mapa.',
+        'Haber llegado en menos de 30 segundos.',
+        'No haber tocado nunca al enemigo.',
+        'Haber recogido al menos una llave.'
+      ],
+      correct: 0,
+      explanation: 'El jugador solo gana si toca la salida con todas las llaves recogidas. Si llega antes de tiempo, aparece un mensaje: «Necesitas todas las llaves».'
+    },
+    {
+      q: '¿Para qué se usa el tiempo de protección tras tocar al enemigo?',
+      opts: [
+        'Para que el personaje se mueva más rápido.',
+        'Para evitar perder todas las vidas en fotogramas consecutivos por permanecer en contacto con el enemigo.',
+        'Para que el enemigo desaparezca.',
+        'Para detener el temporizador.'
+      ],
+      correct: 1,
+      explanation: 'El tiempo de protección (1.5 s) evita perder vidas múltiples por permanecer en contacto con el enemigo durante varios fotogramas.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para diseñar tu propio juego de laberintos.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

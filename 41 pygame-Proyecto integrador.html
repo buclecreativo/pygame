@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — Proyecto integrador: videojuego original (Pygame)</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --surface:#121f38; --surface2:#172a4a;
+    --ink:#e8f0ff; --muted:#a9b8d6; --accent:#38d9c9; --accent2:#7c6cff;
+    --accent3:#ffb454; --ok:#35d07f; --bad:#ff6b6b; --line:rgba(255,255,255,.10);
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(11,18,32,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid transparent}
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow)}
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff}
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .lab-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  canvas{width:100%;height:auto;background:#07101f;border:1px solid var(--line);border-radius:14px;display:block}
+  .hud{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:8px}
+  .hud b{color:var(--ink)}
+  .kbd{font-family:var(--mono);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.8rem}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .node{background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.4);border-radius:10px;padding:6px 12px;font-size:.85rem}
+  .flow .arrow{color:var(--muted)}
+  .checklist{list-style:none;padding:0;margin:.4em 0}
+  .checklist li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .checklist input{margin-top:5px}
+  .checklist label{flex:1;font-size:.92rem}
+  .status{padding:12px 14px;border-radius:12px;margin-top:10px;font-size:.92rem}
+  .status.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .status.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .gdd{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:14px;font-family:var(--mono);font-size:.82rem;color:#d7e6ff;white-space:pre-wrap;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#diario">Diario</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 41 · Proyecto integrador · Bachillerato</div>
+      <h1>La expedición del cristal perdido</h1>
+      <p class="lead">
+        Has aprendido ventanas, personajes, colisiones, enemigos, niveles, sonidos y publicación. Ahora llega el
+        momento de <strong>reunirlo todo</strong> en un videojuego original: tu idea, tu documento de diseño, tus
+        sistemas, tus pruebas y tu versión final lista para presentar.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración del juego La expedición del cristal perdido con explorador, cristales, enemigos y salida">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- ground -->
+        <rect y="200" width="420" height="100" fill="#0d2a1f"/>
+        <rect y="200" width="420" height="8" fill="#123a2a"/>
+        <!-- obstacles -->
+        <rect x="60" y="120" width="40" height="90" fill="#4a2f1b"/>
+        <circle cx="80" cy="110" r="28" fill="#1f6b46"/>
+        <rect x="300" y="130" width="36" height="80" fill="#4a2f1b"/>
+        <circle cx="318" cy="120" r="24" fill="#1f6b46"/>
+        <!-- crystals -->
+        <g fill="#38d9c9">
+          <polygon points="150,160 160,148 170,160 160,172"/>
+          <polygon points="230,140 240,128 250,140 240,152" fill="#7c6cff"/>
+          <polygon points="200,210 208,200 216,210 208,220"/>
+        </g>
+        <!-- enemies -->
+        <circle cx="120" cy="180" r="12" fill="#c83c3c"/>
+        <circle cx="270" cy="190" r="12" fill="#c83c3c"/>
+        <!-- player -->
+        <rect x="180" y="200" width="16" height="20" rx="4" fill="#2864dc"/>
+        <circle cx="188" cy="196" r="7" fill="#f0be8c"/>
+        <!-- exit -->
+        <rect x="370" y="170" width="24" height="36" fill="#8a532e"/>
+        <rect x="374" y="174" width="16" height="32" fill="#b06a3a"/>
+        <!-- hud -->
+        <text x="14" y="24" fill="#a9b8d6" font-family="monospace" font-size="12">Vidas: ♥♥♥</text>
+        <text x="14" y="42" fill="#a9b8d6" font-family="monospace" font-size="12">Cristales: 2/5</text>
+        <text x="14" y="60" fill="#a9b8d6" font-family="monospace" font-size="12">Puntos: 20</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Diseñar, planificar, programar, probar y preparar para presentación un videojuego original en Pygame, elaborando un documento de diseño (GDD) con idea, objetivos, reglas, personajes y mecánicas; priorizando sistemas indispensables, complementarios y avanzados; organizando el proyecto en funciones, estructuras de datos y carpetas; integrando movimiento, colisiones, cristales, enemigos, vidas, puntuación, interfaz, estados y condiciones de victoria y derrota; realizando pruebas y optimización; y preparando una versión final distribuible, aplicando pensamiento computacional, creatividad, autonomía y responsabilidad técnica.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Desarrolla un videojuego original en Pygame</strong> demostrando comprensión de qué es un proyecto integrador y cómo se relacionan sus sistemas; aplicando habilidades técnicas para programar movimiento, colisiones, coleccionables, enemigos, vidas, puntuación, interfaz y estados; resolviendo problemas de diseño, integración y depuración con método; y actuando con creatividad, autonomía y responsabilidad al documentar, probar y presentar su proyecto.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">Proyecto integrador, GDD, reglas, sistemas, priorización, estados, victoria/derrota.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted">Pygame, Rect, Vector2, colisiones, enemigos, interfaz, estados, pruebas, optimización.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Creatividad, autonomía, perseverancia, documentación, responsabilidad.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Nicolás</h3>
+        <p>
+          Nicolás vive en Ambato y ha terminado todos los capítulos del libro. Sabe mover un personaje, detectar
+          colisiones, crear enemigos, mostrar puntuación y hasta empaquetar un ejecutable. Pero cuando su profesor
+          le pide “crea tu propio videojuego”, Nicolás se queda en blanco: “¿Por dónde empiezo? ¿Qué pongo primero?”.
+        </p>
+        <p>
+          Su profesor le dice: “No empieces por el código. Empieza por la <em>idea</em>: ¿qué quiere hacer el jugador?,
+          ¿qué reglas hay?, ¿cómo se gana?, ¿cómo se pierde? Escríbelo en un documento de diseño. Después prioriza:
+          ¿qué es indispensable?, ¿qué es complementario?, ¿qué puede esperar?”. Nicolás respira y abre un cuaderno.
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Si tuvieras que crear tu propio videojuego hoy, ¿cuál sería tu idea en una sola oración? Anótala antes de continuar.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Cómo pasar de “sé programar cada parte” a “tengo un videojuego completo que funciona como una experiencia”?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 41.1 -->
+    <details open>
+      <summary>41.1 · ¿Qué es un proyecto integrador?</summary>
+      <p>
+        Un proyecto integrador reúne conocimientos y habilidades desarrollados durante diferentes etapas. En
+        videojuegos, significa construir una aplicación donde varios sistemas funcionan conjuntamente.
+      </p>
+      <h4>Sistemas que puede necesitar un videojuego de aventuras</h4>
+      <ul class="tick">
+        <li>Un personaje controlado por el jugador.</li>
+        <li>Un escenario con obstáculos.</li>
+        <li>Un sistema de movimiento.</li>
+        <li>Detección de colisiones.</li>
+        <li>Objetos coleccionables.</li>
+        <li>Enemigos con comportamientos.</li>
+        <li>Una interfaz con información.</li>
+        <li>Un sistema de niveles.</li>
+        <li>Sonidos y efectos visuales.</li>
+        <li>Menús y pantallas de resultados.</li>
+        <li>Almacenamiento de récords.</li>
+      </ul>
+      <p>El reto no es programar cada elemento por separado, sino conseguir que todos trabajen como parte de una misma experiencia.</p>
+      <h4>41.1.1 · Diferencia entre un ejercicio y un videojuego completo</h4>
+      <table>
+        <tr><th>Ejercicio de programación</th><th>Proyecto integrador</th></tr>
+        <tr><td>Trabaja una función específica</td><td>Integra varios sistemas</td></tr>
+        <tr><td>Puede tener una sola mecánica</td><td>Tiene objetivos y reglas relacionadas</td></tr>
+        <tr><td>Se utiliza para practicar</td><td>Busca ofrecer una experiencia completa</td></tr>
+        <tr><td>Puede funcionar de manera aislada</td><td>Sus componentes deben comunicarse</td></tr>
+        <tr><td>Se evalúa una habilidad concreta</td><td>Se evalúa el funcionamiento general y la calidad del producto</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Es preferible un videojuego pequeño que funcione correctamente antes que uno demasiado ambicioso que quede incompleto.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como organizar una fiesta: no basta con tener la música, la comida y los invitados por separado; todo debe coordinarse para que la experiencia funcione.
+      </div>
+    </details>
+
+    <!-- 41.2 -->
+    <details>
+      <summary>41.2 · Elección de una idea original</summary>
+      <p>La idea debe ser interesante, pero también realizable con los conocimientos y el tiempo disponibles.</p>
+      <table>
+        <tr><th>Tipo de videojuego</th><th>Idea principal</th><th>Mecánicas posibles</th></tr>
+        <tr><td>Exploración</td><td>Descubrir un mundo desconocido</td><td>Movimiento, objetos y mapas</td></tr>
+        <tr><td>Plataformas</td><td>Superar obstáculos y alcanzar una meta</td><td>Saltos, gravedad y colisiones</td></tr>
+        <tr><td>Laberinto</td><td>Encontrar una salida</td><td>Navegación, llaves y puertas</td></tr>
+        <tr><td>Arcade</td><td>Conseguir la mayor puntuación</td><td>Movimiento, enemigos y tiempo</td></tr>
+        <tr><td>Carreras</td><td>Completar un recorrido</td><td>Velocidad, obstáculos y vueltas</td></tr>
+        <tr><td>Puzzle</td><td>Resolver desafíos</td><td>Selección, movimientos y condiciones</td></tr>
+        <tr><td>Aventuras</td><td>Cumplir misiones en un mundo</td><td>Exploración, inventario y enemigos</td></tr>
+        <tr><td>Supervivencia</td><td>Resistir durante cierto tiempo</td><td>Recursos, amenazas y puntuación</td></tr>
+      </table>
+      <h4>41.2.1 · Características de una buena idea</h4>
+      <ul class="tick">
+        <li><strong>Objetivo claro:</strong> el jugador necesita saber qué debe conseguir.</li>
+        <li><strong>Desafíos:</strong> debe existir alguna dificultad que haga interesante la partida.</li>
+        <li><strong>Reglas comprensibles:</strong> el jugador debe entender qué puede hacer y qué consecuencias tienen sus acciones.</li>
+        <li><strong>Técnicamente realizable:</strong> las mecánicas deben estar dentro de las posibilidades del proyecto.</li>
+        <li><strong>Permitir mejoras:</strong> se deben poder añadir características sin reconstruir todo.</li>
+      </ul>
+      <h4>41.2.2 · Ejemplo de idea original: La expedición del cristal perdido</h4>
+      <table>
+        <tr><th>Elemento</th><th>Descripción</th></tr>
+        <tr><td>Género</td><td>Aventura y exploración en dos dimensiones</td></tr>
+        <tr><td>Historia</td><td>Un explorador llega a un bosque antiguo para recuperar cristales mágicos que mantienen la energía de una región</td></tr>
+        <tr><td>Objetivo</td><td>Recoger cinco cristales y llegar a la puerta de salida</td></tr>
+        <tr><td>Desafíos</td><td>Evitar enemigos, recorrer obstáculos y administrar las tres vidas disponibles</td></tr>
+        <tr><td>Controles</td><td>Flechas o WASD para moverse, P para pausar, R para reiniciar tras terminar una partida</td></tr>
+      </table>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        ¿Tu idea cumple las cinco características de una buena idea? Escribe una lista y marca cuáles cumples y cuáles te faltan.
+      </div>
+    </details>
+
+    <!-- 41.3 -->
+    <details>
+      <summary>41.3 · Elaboración del documento de diseño (GDD)</summary>
+      <p>El documento de diseño del videojuego (Game Design Document o GDD) describe cómo funcionará el juego antes de programar. No tiene que ser extenso; su función es evitar decisiones improvisadas.</p>
+      <h4>41.3.1 · Información general</h4>
+      <table>
+        <tr><th>Elemento</th><th>Descripción</th></tr>
+        <tr><td>Nombre</td><td>La expedición del cristal perdido</td></tr>
+        <tr><td>Género</td><td>Aventura y exploración</td></tr>
+        <tr><td>Perspectiva</td><td>Vista superior 2D</td></tr>
+        <tr><td>Resolución</td><td>800 × 600 píxeles</td></tr>
+        <tr><td>Personaje</td><td>Explorador</td></tr>
+        <tr><td>Objetivo</td><td>Recoger cinco cristales y llegar a la salida</td></tr>
+        <tr><td>Enemigos</td><td>Guardianes del bosque</td></tr>
+        <tr><td>Vidas</td><td>Tres</td></tr>
+        <tr><td>Puntuación</td><td>Diez puntos por cristal</td></tr>
+        <tr><td>Plataforma</td><td>Computadora</td></tr>
+        <tr><td>Herramienta</td><td>Python y Pygame</td></tr>
+      </table>
+      <h4>41.3.2 · Reglas del videojuego</h4>
+      <ol>
+        <li>El jugador comienza con tres vidas.</li>
+        <li>Puede desplazarse por el escenario en cuatro direcciones.</li>
+        <li>Debe recoger cinco cristales.</li>
+        <li>Cada cristal recogido aumenta la puntuación.</li>
+        <li>Los enemigos patrullan determinadas zonas.</li>
+        <li>El contacto con un enemigo resta una vida.</li>
+        <li>Después de recibir daño, el jugador obtiene protección temporal.</li>
+        <li>La puerta de salida solo permite completar el nivel cuando se han recogido los cinco cristales.</li>
+        <li>Si las vidas llegan a cero, se produce la derrota.</li>
+        <li>Al completar el objetivo, se muestra la pantalla de victoria.</li>
+      </ol>
+      <h4>41.3.3 · Diagrama del funcionamiento general</h4>
+      <div class="flow">
+        <span class="node">Inicio</span><span class="arrow">→</span>
+        <span class="node">Menú principal</span><span class="arrow">→</span>
+        <span class="node">Explorar</span><span class="arrow">→</span>
+        <span class="node">Recoger cristales</span><span class="arrow">→</span>
+        <span class="node">¿5 cristales?</span><span class="arrow">→</span>
+        <span class="node">Alcanzar salida</span><span class="arrow">→</span>
+        <span class="node">Victoria</span>
+      </div>
+      <div class="flow">
+        <span class="node">Contacto enemigo</span><span class="arrow">→</span>
+        <span class="node">Perder vida</span><span class="arrow">→</span>
+        <span class="node">¿Quedan vidas?</span><span class="arrow">→</span>
+        <span class="node">No → Derrota</span>
+      </div>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        El diagrama permite comprender la secuencia de acciones y las condiciones que determinan el resultado.
+      </div>
+    </details>
+
+    <!-- 41.4 -->
+    <details>
+      <summary>41.4 · Planificación de los sistemas del videojuego</summary>
+      <table>
+        <tr><th>Sistema</th><th>Responsabilidad</th></tr>
+        <tr><td>Ventana y ciclo principal</td><td>Mantener la ejecución del videojuego</td></tr>
+        <tr><td>Jugador</td><td>Gestionar posición y movimiento</td></tr>
+        <tr><td>Escenario</td><td>Representar el mundo y sus obstáculos</td></tr>
+        <tr><td>Colisiones</td><td>Evitar atravesar paredes y detectar contactos</td></tr>
+        <tr><td>Cristales</td><td>Gestionar los objetos coleccionables</td></tr>
+        <tr><td>Enemigos</td><td>Patrullar el escenario</td></tr>
+        <tr><td>Vidas</td><td>Controlar el daño recibido</td></tr>
+        <tr><td>Puntuación</td><td>Registrar los cristales recogidos</td></tr>
+        <tr><td>Interfaz</td><td>Mostrar la información de la partida</td></tr>
+        <tr><td>Estados</td><td>Gestionar inicio, juego, pausa y resultados</td></tr>
+      </table>
+      <h4>41.4.1 · Priorizar las características</h4>
+      <ul class="tick">
+        <li><strong>Indispensables:</strong> permiten que el videojuego funcione y cumpla su objetivo.</li>
+        <li><strong>Complementarias:</strong> mejoran la experiencia, pero no son necesarias para terminar una partida.</li>
+        <li><strong>Avanzadas:</strong> amplían el proyecto y pueden incorporarse después.</li>
+      </ul>
+      <table>
+        <tr><th>Indispensables</th><th>Complementarias</th><th>Avanzadas</th></tr>
+        <tr><td>Movimiento</td><td>Música de fondo</td><td>Varios niveles</td></tr>
+        <tr><td>Colisiones</td><td>Partículas</td><td>Inventario</td></tr>
+        <tr><td>Cristales</td><td>Animaciones</td><td>Misiones secundarias</td></tr>
+        <tr><td>Enemigos</td><td>Efectos de sonido</td><td>Diálogos</td></tr>
+        <tr><td>Vidas</td><td>Récord</td><td>Guardado de partida</td></tr>
+        <tr><td>Victoria y derrota</td><td>Pantalla de ayuda</td><td>Nuevas zonas</td></tr>
+      </table>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        Esta clasificación evita dedicar demasiado tiempo a efectos secundarios antes de conseguir una versión funcional.
+      </div>
+    </details>
+
+    <!-- 41.5 -->
+    <details>
+      <summary>41.5 · Organización del proyecto</summary>
+      <h4>Estructura de carpetas</h4>
+      <div class="gdd">cristal_perdido/
+├── main.py
+├── recursos/
+│   ├── imagenes/
+│   ├── sonidos/
+│   └── fuentes/
+├── datos/
+│   └── record.json
+└── LEEME.txt</div>
+      <p>El ejemplo de programación no necesitará imágenes ni sonidos externos, ya que dibujará sus elementos con figuras geométricas. Sin embargo, mantener una estructura preparada permite incorporar recursos posteriormente.</p>
+      <h4>41.5.1 · Organización lógica del código</h4>
+      <div class="gdd">main.py
+├── Inicialización
+├── Configuración
+├── Creación de objetos
+├── Funciones de dibujo
+├── Actualización del jugador
+├── Actualización de enemigos
+├── Gestión de colisiones
+├── Gestión de estados
+└── Ciclo principal</div>
+      <p>Cuando el videojuego crezca, se pueden separar las clases y funciones en módulos diferentes. Lo importante es que cada parte tenga una responsabilidad clara y que no se repita innecesariamente el mismo código.</p>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        Esta organización lógica es la misma que usarás cuando dividas el proyecto en módulos (capítulo 37). Empieza por funciones y luego separa si crece.
+      </div>
+    </details>
+
+    <!-- 41.6 -->
+    <details>
+      <summary>41.6 · Desarrollo del proyecto integrador: La expedición del cristal perdido</summary>
+      <h4>41.6.1 · Características de la versión</h4>
+      <table>
+        <tr><th>Configuración</th><th>Valor</th></tr>
+        <tr><td>Resolución</td><td>800 × 600</td></tr>
+        <tr><td>FPS objetivo</td><td>60</td></tr>
+        <tr><td>Cristales necesarios</td><td>5</td></tr>
+        <tr><td>Vidas iniciales</td><td>3</td></tr>
+        <tr><td>Controles</td><td>Flechas o WASD: movimiento; P: pausa; R: reiniciar tras partida terminada; ESC: cerrar</td></tr>
+      </table>
+
+      <h4>41.6.2 · Preparación de la ventana y configuración</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> random
+<span class="tok-k">import</span> math
+<span class="tok-k">import</span> sys
+
+pygame.init()
+
+ANCHO = <span class="tok-n">800</span>
+ALTO = <span class="tok-n">600</span>
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption(<span class="tok-s">"La expedición del cristal perdido"</span>)
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont(<span class="tok-k">None</span>, <span class="tok-n">30</span>)
+fuente_grande = pygame.font.SysFont(<span class="tok-k">None</span>, <span class="tok-n">64</span>)
+
+BLANCO = (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>)
+NEGRO = (<span class="tok-n">20</span>, <span class="tok-n">25</span>, <span class="tok-n">30</span>)
+VERDE = (<span class="tok-n">45</span>, <span class="tok-n">115</span>, <span class="tok-n">65</span>)
+VERDE_CLARO = (<span class="tok-n">75</span>, <span class="tok-n">155</span>, <span class="tok-n">85</span>)
+AZUL = (<span class="tok-n">55</span>, <span class="tok-n">135</span>, <span class="tok-n">230</span>)
+ROJO = (<span class="tok-n">210</span>, <span class="tok-n">55</span>, <span class="tok-n">55</span>)
+AMARILLO = (<span class="tok-n">255</span>, <span class="tok-n">220</span>, <span class="tok-n">60</span>)
+MARRON = (<span class="tok-n">105</span>, <span class="tok-n">70</span>, <span class="tok-n">40</span>)
+GRIS = (<span class="tok-n">100</span>, <span class="tok-n">110</span>, <span class="tok-n">115</span>)</code></pre>
+
+      <h4>41.6.3 · Definición del escenario</h4>
+<pre><code>obstaculos = [
+    pygame.Rect(<span class="tok-n">130</span>, <span class="tok-n">100</span>, <span class="tok-n">80</span>, <span class="tok-n">220</span>),
+    pygame.Rect(<span class="tok-n">280</span>, <span class="tok-n">80</span>, <span class="tok-n">180</span>, <span class="tok-n">60</span>),
+    pygame.Rect(<span class="tok-n">550</span>, <span class="tok-n">100</span>, <span class="tok-n">80</span>, <span class="tok-n">200</span>),
+    pygame.Rect(<span class="tok-n">250</span>, <span class="tok-n">400</span>, <span class="tok-n">220</span>, <span class="tok-n">60</span>),
+    pygame.Rect(<span class="tok-n">570</span>, <span class="tok-n">420</span>, <span class="tok-n">100</span>, <span class="tok-n">70</span>)
+]
+
+salida = pygame.Rect(<span class="tok-n">730</span>, <span class="tok-n">250</span>, <span class="tok-n">40</span>, <span class="tok-n">100</span>)</code></pre>
+      <p>Los obstáculos impiden que el jugador atraviese determinadas zonas. La puerta está en el lado derecho del escenario.</p>
+
+      <h4>41.6.4 · Creación del personaje</h4>
+<pre><code>jugador = pygame.Rect(<span class="tok-n">40</span>, <span class="tok-n">270</span>, <span class="tok-n">32</span>, <span class="tok-n">40</span>)
+pos_jugador = pygame.Vector2(jugador.topleft)
+velocidad_jugador = <span class="tok-n">230</span></code></pre>
+      <p>La separación entre posición y rectángulo permite conservar desplazamientos fraccionarios durante el movimiento.</p>
+
+      <h4>41.6.5 · Creación de los cristales</h4>
+<pre><code><span class="tok-k">def</span> crear_cristal():
+    <span class="tok-k">while</span> <span class="tok-k">True</span>:
+        x = random.randint(<span class="tok-n">40</span>, ANCHO - <span class="tok-n">60</span>)
+        y = random.randint(<span class="tok-n">50</span>, ALTO - <span class="tok-n">50</span>)
+        cristal = pygame.Rect(x, y, <span class="tok-n">20</span>, <span class="tok-n">20</span>)
+        <span class="tok-k">if not</span> cristal.colliderect(jugador):
+            <span class="tok-k">if not</span> <span class="tok-k">any</span>(cristal.colliderect(o) <span class="tok-k">for</span> o <span class="tok-k">in</span> obstaculos):
+                <span class="tok-k">if not</span> cristal.colliderect(salida):
+                    <span class="tok-k">return</span> cristal
+
+cristales = [crear_cristal() <span class="tok-k">for</span> _ <span class="tok-k">in</span> <span class="tok-k">range</span>(<span class="tok-n">5</span>)]</code></pre>
+      <p>La función evita que los cristales aparezcan dentro del jugador, de los obstáculos o de la salida.</p>
+
+      <h4>41.6.6 · Creación de los enemigos</h4>
+<pre><code>enemigos = [
+    {
+        <span class="tok-s">"rect"</span>: pygame.Rect(<span class="tok-n">300</span>, <span class="tok-n">200</span>, <span class="tok-n">35</span>, <span class="tok-n">35</span>),
+        <span class="tok-s">"x"</span>: <span class="tok-n">300.0</span>,
+        <span class="tok-s">"velocidad"</span>: <span class="tok-n">100</span>,
+        <span class="tok-s">"dirección"</span>: <span class="tok-n">1</span>,
+        <span class="tok-s">"min"</span>: <span class="tok-n">250</span>,
+        <span class="tok-s">"max"</span>: <span class="tok-n">480</span>
+    },
+    {
+        <span class="tok-s">"rect"</span>: pygame.Rect(<span class="tok-n">580</span>, <span class="tok-n">350</span>, <span class="tok-n">35</span>, <span class="tok-n">35</span>),
+        <span class="tok-s">"x"</span>: <span class="tok-n">580.0</span>,
+        <span class="tok-s">"velocidad"</span>: <span class="tok-n">130</span>,
+        <span class="tok-s">"dirección"</span>: -<span class="tok-n">1</span>,
+        <span class="tok-s">"min"</span>: <span class="tok-n">500</span>,
+        <span class="tok-s">"max"</span>: <span class="tok-n">700</span>
+    }
+]</code></pre>
+      <p>Cada enemigo tiene un rectángulo de colisión, una velocidad, una dirección y un límite de desplazamiento. El movimiento se actualiza con el tiempo transcurrido entre fotogramas.</p>
+
+      <h4>41.6.7 · Variables de la partida</h4>
+<pre><code>vidas = <span class="tok-n">3</span>
+puntuacion = <span class="tok-n">0</span></code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Antes de programar el ciclo, define los datos que cambian durante la partida: vidas, puntuación, cristales, estado. Así sabes qué debe actualizarse y qué debe mostrarse.
+      </div>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        La función <code>crear_cristal()</code> usa un <code>while True</code>. Si el escenario está muy lleno, podría no encontrar una posición libre. En proyectos avanzados conviene limitar los intentos.
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Esta simulación reproduce las mecánicas de «La expedición del cristal perdido» en tu navegador: movimiento,
+      obstáculos, cristales, enemigos, vidas y salida. No ejecuta código Python; te permite <strong>experimentar</strong>
+      con las reglas antes de programarlas.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <canvas id="labCanvas" width="800" height="600" aria-label="Simulación de La expedición del cristal perdido"></canvas>
+        <div class="hud">
+          <span>Vidas: <b id="labVidas">3</b></span>
+          <span>Cristales: <b id="labCristales">0</b>/5</span>
+          <span>Puntos: <b id="labPuntos">0</b></span>
+          <span>Estado: <b id="labEstado">JUGANDO</b></span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="labReset">Reiniciar simulación</button>
+          <button class="btn ghost" id="labPausa">Pausar / Reanudar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Instrucciones</h3>
+        <p>
+          Usa <span class="kbd">W A S D</span> o las <span class="kbd">flechas</span> para mover al explorador.
+          Recoge los 5 cristales azules, evita a los guardianes rojos y llega a la salida marrón cuando tengas los 5 cristales.
+        </p>
+        <h3>Reglas de la simulación</h3>
+        <ul class="tick">
+          <li>Comienzas con 3 vidas.</li>
+          <li>Movimiento en 4 direcciones con normalización.</li>
+          <li>5 cristales repartidos por el escenario.</li>
+          <li>Cada cristal suma 10 puntos.</li>
+          <li>Los enemigos patrullan horizontalmente.</li>
+          <li>El contacto con un enemigo resta una vida y activa protección temporal.</li>
+          <li>La salida solo se activa con los 5 cristales.</li>
+          <li>Si las vidas llegan a 0, derrota.</li>
+        </ul>
+        <h3>Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Qué ocurre si tocas al enemigo dos veces seguidas? (Pista: protección temporal).</li>
+          <li>¿Por qué no puedes atravesar los obstáculos?</li>
+          <li>¿Qué pasa si llegas a la salida sin los 5 cristales?</li>
+          <li>¿Cómo comprobarías que la puntuación aumenta una sola vez por cristal?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta simulación con el código Pygame del capítulo. ¿Qué partes son iguales en lógica y cuáles cambian solo por el lenguaje?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “Mi videojuego original”</h3>
+      <p><strong>Problema:</strong> Debes crear tu propio videojuego original en Pygame, desde la idea inicial hasta una versión funcional y preparada para presentarse.</p>
+      <p><strong>Objetivo:</strong> Integrar todos los conocimientos del libro en un proyecto propio: documento de diseño, sistemas indispensables, organización del código, pruebas, optimización y versión final distribuible.</p>
+      <p><strong>Producto esperado:</strong> Un documento de diseño (GDD) breve, el código fuente funcional, una carpeta de proyecto organizada, un informe de pruebas y una versión final lista para presentar o distribuir.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Elige tu idea original y escribe el GDD: nombre, género, perspectiva, resolución, personaje, objetivo, enemigos, vidas, puntuación, plataforma y herramienta.</li>
+        <li>Escribe las reglas del juego (mínimo 8).</li>
+        <li>Dibuja el diagrama de funcionamiento general.</li>
+        <li>Clasifica las características en indispensables, complementarias y avanzadas.</li>
+        <li>Organiza la estructura de carpetas y la organización lógica del código.</li>
+        <li>Programa por capas: ventana y ciclo → jugador → escenario → colisiones → cristales → enemigos → vidas → puntuación → interfaz → estados → victoria/derrota.</li>
+        <li>Prueba cada capa antes de avanzar a la siguiente.</li>
+        <li>Realiza pruebas finales y documenta los errores y soluciones.</li>
+        <li>Prepara la versión final para presentar o distribuir.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Ventana de 800 × 600 y ciclo principal con reloj.</li>
+        <li>Movimiento en 4 direcciones con normalización y <code>dt</code>.</li>
+        <li>Colisiones con obstáculos y límites del escenario.</li>
+        <li>Al menos 5 objetos coleccionables y puntuación.</li>
+        <li>Al menos 2 enemigos con patrullaje.</li>
+        <li>Sistema de vidas con protección temporal.</li>
+        <li>Interfaz con vidas, cristales y puntuación.</li>
+        <li>Estados: inicio, juego, pausa, victoria y derrota.</li>
+        <li>Condiciones de victoria y derrota claras.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Documento de diseño (GDD) breve.</li>
+        <li>Código fuente comentado y organizado.</li>
+        <li>Informe de pruebas (qué probaste, qué esperabas, qué observaste).</li>
+        <li>Captura o video del juego funcionando.</li>
+        <li>Versión final (carpeta comprimida o ejecutable).</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Qué parte del proyecto fue la más difícil y cómo la resolviste?</li>
+        <li>¿Cómo decidiste qué características eran indispensables?</li>
+        <li>¿Qué error descubriste al probar y cómo lo corregiste?</li>
+        <li>¿Qué añadirías si tuvieras una semana más?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Explica con precisión qué es un proyecto integrador, el GDD, las reglas y la priorización de sistemas.</td>
+          <td>Explica los conceptos principales con detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>El videojuego funciona sin errores, integra todos los sistemas requeridos y está organizado y comentado.</td>
+          <td>El videojuego funciona con errores menores; la mayoría de sistemas operan.</td>
+          <td>El videojuego funciona parcialmente; varios sistemas fallan o faltan.</td>
+          <td>El videojuego no ejecuta o no integra los sistemas requeridos.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Identifica, descompone y resuelve problemas de integración y depuración de forma autónoma; documenta el proceso.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone una idea original con identidad propia, reglas claras y soluciones creativas.</td>
+          <td>Propone una idea correcta con algunos elementos propios.</td>
+          <td>Propone una idea muy cercana al ejemplo, con pocos elementos propios.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Entrega completa, puntual, documentada (GDD, pruebas, versión final) y con ética digital.</td>
+          <td>Entrega completa y puntual con documentación básica.</td>
+          <td>Entrega incompleta o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          Un proyecto integrador reúne sistemas que deben comunicarse: ventana y ciclo, jugador, escenario, colisiones,
+          cristales, enemigos, vidas, puntuación, interfaz y estados. Se planifica con un documento de diseño (GDD) que
+          define idea, reglas, objetivos y prioridades (indispensables, complementarias, avanzadas). Se organiza en
+          funciones, estructuras de datos y carpetas. Se programa por capas, se prueba cada capa, se depura y se prepara
+          una versión final para presentar o distribuir.
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Diseño de una idea original y sus reglas.</li>
+          <li>Elaboración de un documento de diseño (GDD).</li>
+          <li>Planificación y priorización de sistemas.</li>
+          <li>Integración de sistemas en Pygame.</li>
+          <li>Pruebas, depuración y preparación de la versión final.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en un proyecto escolar que no sea un videojuego (una feria de ciencias, una obra de teatro, un
+          emprendimiento). Escribe su “documento de diseño”: objetivo, reglas, recursos, responsables, prioridades y
+          criterios de éxito. Compara ese proceso con el GDD de un videojuego.
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">Programar es construir posibilidades. Diseñar un videojuego es construir una experiencia.</p>
+        <p class="muted">Sigue investigando: añade niveles, inventario, diálogos, guardado. Tu proyecto puede crecer tanto como tu curiosidad.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante viva el proyecto integrador como un proceso completo: idea → GDD → planificación →
+        programación por capas → pruebas → versión final. Recomendación: acompañar con revisiones parciales (GDD, primera
+        capa funcional, integración, versión final). Estrategia: aprendizaje basado en proyectos y depuración entre pares.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación, diagnóstico y elección de idea</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>Elaboración del GDD y reglas</td><td>1,5 horas</td></tr>
+        <tr><td>3</td><td>Planificación de sistemas y priorización</td><td>1 hora</td></tr>
+        <tr><td>4</td><td>Programación por capas (ventana, jugador, escenario, colisiones)</td><td>3 horas</td></tr>
+        <tr><td>5</td><td>Integración (cristales, enemigos, vidas, puntuación, interfaz, estados)</td><td>3 horas</td></tr>
+        <tr><td>6</td><td>Pruebas, depuración y versión final</td><td>2 horas</td></tr>
+        <tr><td>7</td><td>Presentación y evaluación</td><td>1 hora</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: GDD, código, informe de pruebas, captura o video y versión final.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar el GDD con huecos y el código base con funciones comentadas (<code># completa aquí</code>).</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para Pygame, instalar Python y pygame previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y diseñar el GDD y el diagrama en papel.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Incorporar segundo nivel, inventario, diálogos, guardado de partida, música y publicación con PyInstaller (capítulo 40).</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc41_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc41_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Qué diferencia hay entre un ejercicio de programación y un proyecto integrador?",
+    opts: ["Son lo mismo", "El ejercicio trabaja una función específica; el proyecto integrador integra varios sistemas que deben comunicarse", "El proyecto integrador es más corto", "El ejercicio siempre es más difícil"],
+    ok: 1,
+    exp: "El proyecto integrador integra varios sistemas con objetivos y reglas relacionadas; el ejercicio practica una habilidad concreta."
+  },
+  {
+    q: "¿Para qué sirve el documento de diseño (GDD)?",
+    opts: ["Para que el juego se ejecute más rápido", "Para describir cómo funcionará el videojuego antes de programar y evitar decisiones improvisadas", "Para empaquetar el juego", "Para medir los FPS"],
+    ok: 1,
+    exp: "El GDD establece idea, reglas, objetivos, sistemas y prioridades antes de programar."
+  },
+  {
+    q: "¿Cuál de estas características es indispensable en un videojuego de exploración con cristales?",
+    opts: ["Música de fondo", "Partículas", "Movimiento y colisiones", "Varios niveles"],
+    ok: 2,
+    exp: "Movimiento y colisiones son indispensables: sin ellos no se puede cumplir el objetivo. Música, partículas y niveles son complementarios o avanzados."
+  },
+  {
+    q: "¿Qué hace la función crear_cristal() del proyecto?",
+    opts: ["Dibuja un cristal en pantalla", "Genera una posición aleatoria para un cristal evitando que aparezca dentro del jugador, obstáculos o salida", "Aumenta la puntuación", "Mueve al jugador"],
+    ok: 1,
+    exp: "crear_cristal() genera una posición aleatoria y comprueba que no colisione con el jugador, obstáculos ni salida."
+  },
+  {
+    q: "¿Por qué se separa pos_jugador (Vector2) del rectángulo del jugador?",
+    opts: ["Para que el juego ocupe menos memoria", "Para conservar desplazamientos fraccionarios durante el movimiento y usar el rectángulo para colisiones", "Porque Pygame lo exige", "Para dibujar más rápido"],
+    ok: 1,
+    exp: "La posición decimal permite movimientos precisos; el rectángulo se usa para colisiones y dibujo."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases del proyecto integrador. Iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención GDD, priorización de sistemas e integración.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: planificar antes de programar es la clave.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante quiere añadir música, partículas, varios niveles e inventario antes de que el personaje se mueva. ¿Qué error está cometiendo?",
+    opts: [
+      "Ninguno, es una buena estrategia.",
+      "Está trabajando en características complementarias y avanzadas antes de las indispensables; debe priorizar movimiento y colisiones primero.",
+      "Está optimizando el rendimiento.",
+      "Está usando mal el reloj."
+    ],
+    ok: 1,
+    exp: "Primero se implementan las características indispensables (movimiento, colisiones, cristales, enemigos, vidas, victoria/derrota). Después las complementarias y avanzadas."
+  },
+  {
+    q: "¿Cuál es la función principal de un documento de diseño (GDD)?",
+    opts: [
+      "Aumentar los FPS del juego.",
+      "Describir idea, reglas, objetivos, sistemas y prioridades antes de programar para evitar decisiones improvisadas.",
+      "Empaquetar el ejecutable.",
+      "Medir el tiempo por fotograma."
+    ],
+    ok: 1,
+    exp: "El GDD establece las características principales del proyecto antes de programar."
+  },
+  {
+    q: "En el proyecto, la salida solo permite completar el nivel cuando se han recogido los cinco cristales. ¿Cómo se implementa esa regla?",
+    opts: [
+      "Comprobando la colisión con la salida y verificando que el contador de cristales sea mayor o igual a 5.",
+      "Cambiando el color de la salida.",
+      "Aumentando la velocidad del jugador.",
+      "Desactivando el reloj."
+    ],
+    ok: 0,
+    exp: "Se comprueba la colisión con la salida y se verifica que el contador de cristales haya alcanzado el objetivo."
+  },
+  {
+    q: "El jugador toca a un enemigo y pierde una vida. Al siguiente fotograma sigue tocándolo. ¿Qué sistema evita que pierda todas las vidas de golpe?",
+    opts: [
+      "La normalización de la dirección.",
+      "La protección temporal después de recibir daño.",
+      "El uso de Vector2.",
+      "La función crear_cristal()."
+    ],
+    ok: 1,
+    exp: "La protección temporal impide perder vidas repetidamente mientras se está en contacto con el enemigo."
+  },
+  {
+    q: "¿Por qué se recomienda programar por capas (ventana → jugador → escenario → colisiones → cristales → enemigos → vidas → interfaz → estados)?",
+    opts: [
+      "Porque Pygame lo exige.",
+      "Porque permite probar cada sistema antes de integrar el siguiente y detectar errores más fácilmente.",
+      "Porque hace el juego más rápido.",
+      "Porque reduce el tamaño del código."
+    ],
+    ok: 1,
+    exp: "Programar por capas permite probar cada sistema antes de integrarlo y detectar errores de forma temprana."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas el proyecto integrador y estás listo para crear tu propio videojuego.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa GDD, priorización e integración de sistemas.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc41_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc41_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio: simulación del proyecto integrador ============ */
+(function(){
+  const canvas = document.getElementById('labCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  const labVidas = document.getElementById('labVidas');
+  const labCristales = document.getElementById('labCristales');
+  const labPuntos = document.getElementById('labPuntos');
+  const labEstado = document.getElementById('labEstado');
+  const btnReset = document.getElementById('labReset');
+  const btnPausa = document.getElementById('labPausa');
+
+  let jugador, rectJugador, velJugador;
+  let obstaculos, cristales, enemigos, salida;
+  let vidas, puntuacion, cristalesRecogidos;
+  let proteccion, estado, paused;
+  let keys = {};
+  let lastTime = performance.now();
+
+  function rand(min, max){ return Math.random() * (max - min) + min; }
+
+  function rectsIntersect(a, b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function crearCristal(){
+    for (let intento = 0; intento < 200; intento++){
+      const x = rand(40, W - 60);
+      const y = rand(50, H - 50);
+      const c = {x, y, w: 20, h: 20};
+      if (!rectsIntersect(c, rectJugador) &&
+          !obstaculos.some(o => rectsIntersect(c, o)) &&
+          !rectsIntersect(c, salida)){
+        return c;
+      }
+    }
+    return {x: 100, y: 100, w: 20, h: 20};
+  }
+
+  function init(){
+    jugador = {x: 40, y: 270};
+    rectJugador = {x: 40, y: 270, w: 32, h: 40};
+    velJugador = 230;
+    obstaculos = [
+      {x: 130, y: 100, w: 80, h: 220},
+      {x: 280, y: 80, w: 180, h: 60},
+      {x: 550, y: 100, w: 80, h: 200},
+      {x: 250, y: 400, w: 220, h: 60},
+      {x: 570, y: 420, w: 100, h: 70}
+    ];
+    salida = {x: 730, y: 250, w: 40, h: 100};
+    vidas = 3;
+    puntuacion = 0;
+    cristalesRecogidos = 0;
+    proteccion = 0;
+    estado = 'JUGANDO';
+    paused = false;
+    cristales = [];
+    for (let i = 0; i < 5; i++){
+      cristales.push(crearCristal());
+    }
+    enemigos = [
+      {x: 300, y: 200, w: 35, h: 35, vel: 100, dir: 1, min: 250, max: 480},
+      {x: 580, y: 350, w: 35, h: 35, vel: 130, dir: -1, min: 500, max: 700}
+    ];
+    updateHUD();
+  }
+
+  function updateHUD(){
+    labVidas.textContent = vidas;
+    labCristales.textContent = cristalesRecogidos;
+    labPuntos.textContent = puntuacion;
+    labEstado.textContent = estado + (paused ? ' (PAUSA)' : '');
+  }
+
+  function update(dt){
+    if (estado !== 'JUGANDO' || paused) return;
+
+    // Movimiento
+    let dx = 0, dy = 0;
+    if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx -= 1;
+    if (keys['ArrowRight'] || keys['d'] || keys['D']) dx += 1;
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) dy -= 1;
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) dy += 1;
+
+    const len = Math.hypot(dx, dy);
+    if (len > 0) { dx /= len; dy /= len; }
+
+    // Horizontal
+    jugador.x += dx * velJugador * dt;
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+    for (const o of obstaculos){
+      if (rectsIntersect(rectJugador, o)){
+        if (dx > 0) rectJugador.x = o.x - rectJugador.w;
+        else if (dx < 0) rectJugador.x = o.x + o.w;
+        jugador.x = rectJugador.x;
+      }
+    }
+
+    // Vertical
+    jugador.y += dy * velJugador * dt;
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+    for (const o of obstaculos){
+      if (rectsIntersect(rectJugador, o)){
+        if (dy > 0) rectJugador.y = o.y - rectJugador.h;
+        else if (dy < 0) rectJugador.y = o.y + o.h;
+        jugador.y = rectJugador.y;
+      }
+    }
+
+    // Límites del escenario
+    jugador.x = Math.max(0, Math.min(jugador.x, W - rectJugador.w));
+    jugador.y = Math.max(0, Math.min(jugador.y, H - rectJugador.h));
+    rectJugador.x = Math.round(jugador.x);
+    rectJugador.y = Math.round(jugador.y);
+
+    // Cristales
+    for (let i = cristales.length - 1; i >= 0; i--){
+      if (rectsIntersect(rectJugador, cristales[i])){
+        cristales.splice(i, 1);
+        cristalesRecogidos++;
+        puntuacion += 10;
+      }
+    }
+
+    // Enemigos
+    for (const e of enemigos){
+      e.x += e.vel * e.dir * dt;
+      if (e.x <= e.min) { e.x = e.min; e.dir = 1; }
+      if (e.x + e.w >= e.max) { e.x = e.max - e.w; e.dir = -1; }
+      if (rectsIntersect(rectJugador, e)){
+        if (proteccion <= 0){
+          vidas--;
+          proteccion = 1.5;
+          if (vidas <= 0) estado = 'DERROTA';
+        }
+      }
+    }
+    if (proteccion > 0) proteccion = Math.max(0, proteccion - dt);
+
+    // Salida
+    if (rectsIntersect(rectJugador, salida)){
+      if (cristalesRecogidos >= 5) estado = 'VICTORIA';
+    }
+    updateHUD();
+  }
+
+  function draw(){
+    // Fondo
+    ctx.fillStyle = '#0d2a1f';
+    ctx.fillRect(0, 0, W, H);
+    // Cuadrícula
+    ctx.strokeStyle = 'rgba(255,255,255,.04)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 50){
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y <= H; y += 50){
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Obstáculos
+    for (const o of obstaculos){
+      ctx.fillStyle = '#4a2f1b';
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.fillStyle = '#1f6b46';
+      ctx.beginPath();
+      ctx.arc(o.x + o.w/2, o.y + o.h/2, Math.min(o.w, o.h)/2, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    // Salida
+    ctx.fillStyle = (cristalesRecogidos >= 5) ? '#b06a3a' : '#5a3320';
+    ctx.fillRect(salida.x, salida.y, salida.w, salida.h);
+    ctx.strokeStyle = '#ffd479';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(salida.x, salida.y, salida.w, salida.h);
+
+    // Cristales
+    for (const c of cristales){
+      const cx = c.x + c.w/2;
+      const cy = c.y + c.h/2;
+      ctx.fillStyle = '#38d9c9';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 12);
+      ctx.lineTo(cx + 9, cy);
+      ctx.lineTo(cx, cy + 12);
+      ctx.lineTo(cx - 9, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#dcffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Enemigos
+    for (const e of enemigos){
+      ctx.fillStyle = '#c83c3c';
+      ctx.fillRect(e.x, e.y, e.w, e.h);
+    }
+
+    // Jugador
+    const blink = proteccion > 0 && Math.floor(proteccion * 10) % 2 === 0;
+    ctx.fillStyle = blink ? 'rgba(40,100,220,.4)' : '#2864dc';
+    ctx.fillRect(rectJugador.x, rectJugador.y, rectJugador.w, rectJugador.h);
+    ctx.fillStyle = '#f0be8c';
+    ctx.beginPath();
+    ctx.arc(rectJugador.x + rectJugador.w/2, rectJugador.y + 8, 7, 0, Math.PI*2);
+    ctx.fill();
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(10, 10, 250, 90);
+    ctx.fillStyle = '#e8f0ff';
+    ctx.font = '16px monospace';
+    ctx.fillText('Vidas: ' + vidas, 20, 34);
+    ctx.fillText('Cristales: ' + cristalesRecogidos + '/5', 20, 56);
+    ctx.fillText('Puntos: ' + puntuacion, 20, 78);
+
+    if (estado === 'VICTORIA'){
+      ctx.fillStyle = 'rgba(0,0,0,.65)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#35d07f';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText('¡VICTORIA!', W/2 - 130, H/2 - 20);
+      ctx.fillStyle = '#e8f0ff';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('Puntuación: ' + puntuacion, W/2 - 80, H/2 + 30);
+      ctx.fillText('Pulsa R para reiniciar', W/2 - 100, H/2 + 70);
+    }
+    if (estado === 'DERROTA'){
+      ctx.fillStyle = 'rgba(0,0,0,.65)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ff6b6b';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText('DERROTA', W/2 - 110, H/2 - 20);
+      ctx.fillStyle = '#e8f0ff';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('Pulsa R para reiniciar', W/2 - 100, H/2 + 30);
+    }
+    if (paused){
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('PAUSA', W/2 - 45, H/2);
+    }
+  }
+
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    keys[e.key] = true;
+    if (e.key === 'r' || e.key === 'R'){
+      if (estado === 'VICTORIA' || estado === 'DERROTA'){
+        init();
+      }
+    }
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  });
+  window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+  btnReset.addEventListener('click', init);
+  btnPausa.addEventListener('click', () => { paused = !paused; updateHUD(); });
+
+  init();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

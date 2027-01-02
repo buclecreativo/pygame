@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Aventura en las plataformas — Videojuego de plataformas 2D en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.6;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+/* ===== LABORATORIO: JUEGO WEB ===== */
+.game-shell{display:grid;grid-template-columns:1.2fr .8fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.game-shell{grid-template-columns:1fr;}}
+.game-stage{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#0a1022;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.6);
+}
+#game-canvas{display:block;width:100%;height:auto;background:#78bee0;}
+.game-overlay{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;background:rgba(8,13,28,.85);text-align:center;padding:1rem;
+  backdrop-filter:blur(4px);
+}
+.game-overlay.show{display:flex;}
+.game-overlay h3{font-size:clamp(1.4rem,4vw,2.2rem);margin-bottom:.4rem;}
+.game-overlay p{color:var(--muted);margin-bottom:1rem;}
+.game-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+.lab-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+.hud-item{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
+  border-radius:10px;padding:.5rem;text-align:center;font-size:.78rem;}
+.hud-item .lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.hud-item .val{font-size:1.15rem;font-weight:900;color:var(--accent);}
+.hud-item.warn .val{color:var(--err);}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+.file-tree{
+  background:#0a1022;border:1px solid rgba(56,189,248,.18);border-radius:12px;
+  padding:1rem;font-family:'Consolas',monospace;font-size:.82rem;color:#c9d8f5;
+  white-space:pre;overflow-x:auto;
+}
+.flow{display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap;margin:1rem 0;}
+.flow .step{
+  flex:1;min-width:130px;background:var(--surface2);border:1px solid rgba(56,189,248,.2);
+  border-radius:12px;padding:.7rem;text-align:center;font-size:.83rem;
+}
+.flow .step .n{font-size:.7rem;color:var(--accent2);font-weight:700;letter-spacing:1px;}
+.flow .step strong{display:block;color:var(--accent);margin:.2rem 0;}
+.flow .arrow{align-self:center;color:var(--accent);font-size:1.3rem;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 31 · Pygame</div>
+      <h1>Aventura en las <span>plataformas</span></h1>
+      <p class="sub">Construye un videojuego de plataformas 2D completo: gravedad, salto, colisiones direccionales, cámara que sigue al personaje, monedas, enemigos, vidas, meta, pausa y reinicio.</p>
+      <div class="frase">🏃 «Saltar no es solo subir: es saber cuándo caer y dónde aterrizar.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🎮 Jugar el laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">Física 2D</span>
+        <span class="tag">Cámara</span><span class="tag">Colisiones</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar, implementar y probar un videojuego de plataformas 2D en Pygame, construyendo un personaje con movimiento horizontal y salto, aplicando gravedad y control de velocidad vertical, resolviendo colisiones direccionales con plataformas, incorporando monedas y enemigos con patrullaje, integrando una cámara que sigue al personaje y definiendo condiciones de victoria y derrota con estados de juego, para desarrollar pensamiento computacional, capacidad de modelar fenómenos físicos en código, creatividad en el diseño de niveles y responsabilidad técnica al construir software funcional y mantenible.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir un juego de plataformas con física, colisiones y cámara funcional.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Modelando gravedad, saltos, colisiones separadas por eje y cámara virtual con <code>dt</code>.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Comprender cómo se relacionan personaje y escenario, y cómo se construyen niveles jugables.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un videojuego de plataformas 2D funcional en Pygame, <strong>integrando</strong> movimiento horizontal, salto con física, colisiones direccionales, monedas, enemigos, cámara y estados de juego, <strong>resolviendo</strong> problemas de atravesar plataformas, perder vidas por contacto continuo y perder referencia visual del personaje, y <strong>actuando</strong> con responsabilidad al organizar el código en funciones, diseñar un nivel coherente y modelar fenómenos físicos con precisión.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende los elementos de un juego de plataformas y cómo interactúan entre sí.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Modela gravedad, saltos, colisiones separadas por eje y cámara virtual.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Escribe código legible, separa responsabilidades en funciones y diseña niveles jugables.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>El salto que nunca aterrizaba</h2>
+    <p>
+      Imagina que estás en el club de programación de tu colegio en <strong>Loja</strong>. Has construido un pequeño juego en Pygame donde el personaje se mueve con las flechas. Ahora quieres que pueda <strong>saltar</strong> y caminar por plataformas elevadas, como en tus videojuegos favoritos de infancia.
+    </p>
+    <p>
+      Programas la tecla de salto, pero algo falla: el personaje se eleva… y luego se queda flotando en el aire. Otras veces, al caer, atraviesa las plataformas como si fueran de humo. Y cuando avanzas mucho hacia la derecha, el personaje desaparece de la pantalla.
+    </p>
+    <p>
+      Tu profesor te dice: <em>«Bienvenido al mundo de los videojuegos de plataformas. Aquí la física importa, las colisiones tienen dirección y la cámara tiene que seguir al personaje. Vamos a construir uno juntos.»</em>
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué hace que un salto «se sienta» natural en un videojuego? ¿Por qué los personajes no suben infinitamente?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tuvieras que describir con palabras cómo actúa la gravedad sobre un personaje que salta, ¿qué pasaría segundo a segundo?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tu respuesta. Al final del taller habrás construido «Aventura en las plataformas».</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Desarrollo de un videojuego de plataformas 2D</h2>
+
+    <h3>31.1 Características de un videojuego de plataformas 2D</h3>
+    <p>
+      En un videojuego de plataformas, el escenario está formado por superficies sobre las que el personaje puede caminar o aterrizar. Estas superficies pueden encontrarse a diferentes alturas y estar separadas por espacios que el jugador debe superar mediante saltos.
+    </p>
+
+    <div class="grid3">
+      <div class="card"><h4>1. Personaje principal</h4><p>Controlado por el jugador. Puede caminar, saltar, caer y recibir daño.</p></div>
+      <div class="card"><h4>2. Plataformas</h4><p>Superficies que permiten al personaje permanecer a diferentes alturas.</p></div>
+      <div class="card"><h4>3. Gravedad</h4><p>Provoca que el personaje caiga cuando no existe una superficie que lo sostenga.</p></div>
+      <div class="card"><h4>4. Obstáculos</h4><p>Peligros que deben evitarse: pinchos, huecos o superficies peligrosas.</p></div>
+      <div class="card"><h4>5. Objetos coleccionables</h4><p>Monedas, gemas, estrellas u otros elementos que aumentan la puntuación.</p></div>
+      <div class="card"><h4>6. Enemigos</h4><p>Personajes controlados por el videojuego que patrullan, persiguen o impiden el avance.</p></div>
+      <div class="card"><h4>7. Meta</h4><p>Objetivo que debe alcanzar el jugador para completar el nivel.</p></div>
+      <div class="card"><h4>8. Cámara</h4><p>Permite mostrar diferentes partes de un escenario más grande que la ventana.</p></div>
+    </div>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      La combinación de estos elementos permite construir niveles con diferentes grados de dificultad. Un juego de plataformas es, ante todo, un ejercicio de <em>relación entre personaje y escenario</em>.
+    </div>
+
+    <h3>31.2 Planificación del videojuego</h3>
+    <p>Antes de programar, definiremos las reglas del proyecto. Nuestro videojuego se llamará <strong>«Aventura en las plataformas»</strong>. El jugador controlará un personaje que deberá recorrer un escenario horizontal, saltar sobre plataformas, recoger monedas y evitar enemigos. Para terminar el nivel, tendrá que recoger una cantidad determinada de monedas y alcanzar la puerta de salida.</p>
+
+    <table>
+      <thead><tr><th>Elemento</th><th>Característica</th></tr></thead>
+      <tbody>
+        <tr><td>Ventana</td><td>800 × 600 píxeles</td></tr>
+        <tr><td>Personaje</td><td>Rectángulo de color azul</td></tr>
+        <tr><td>Movimiento</td><td>Izquierda y derecha</td></tr>
+        <tr><td>Salto</td><td>Barra espaciadora</td></tr>
+        <tr><td>Gravedad</td><td>Hacia abajo</td></tr>
+        <tr><td>Plataformas</td><td>Superficies rectangulares</td></tr>
+        <tr><td>Monedas</td><td>Objetos coleccionables</td></tr>
+        <tr><td>Enemigos</td><td>Se desplazan horizontalmente</td></tr>
+        <tr><td>Vidas iniciales</td><td>3</td></tr>
+        <tr><td>Objetivo</td><td>Recoger 5 monedas</td></tr>
+        <tr><td>Meta</td><td>Puerta al final del escenario</td></tr>
+        <tr><td>Pausa</td><td>Tecla P</td></tr>
+        <tr><td>Reinicio</td><td>Tecla R</td></tr>
+        <tr><td>Salida</td><td>Tecla Escape</td></tr>
+      </tbody>
+    </table>
+
+    <p>El escenario tendrá una anchura superior a la ventana. Por esta razón, el jugador necesitará avanzar mientras la cámara desplaza la vista para mostrar nuevas zonas.</p>
+
+    <h4>Diseño general del nivel</h4>
+    <ul>
+      <li>Un suelo principal.</li>
+      <li>Varias plataformas elevadas.</li>
+      <li>Cinco monedas distribuidas por el recorrido.</li>
+      <li>Dos enemigos que patrullan determinadas zonas.</li>
+      <li>Una puerta de salida.</li>
+      <li>Un fondo de cielo y elementos decorativos.</li>
+    </ul>
+
+    <h3>31.3 Preparación del proyecto en Thonny</h3>
+    <div class="file-tree">aventura_plataformas/
+    main.py</div>
+    <p>En esta primera versión utilizaremos figuras geométricas dibujadas con Pygame. Así podremos concentrarnos en el funcionamiento de las mecánicas sin depender de imágenes externas.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Importar módulos y configurar la ventana</span><button class="copy" data-code="imports">Copiar</button></div>
+      <pre id="imports"><code>import pygame
+import random
+import sys
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura en las plataformas")
+
+reloj = pygame.time.Clock()
+FPS = 60
+
+BLANCO = (255, 255, 255)
+NEGRO = (20, 20, 25)
+AZUL = (50, 120, 230)
+VERDE = (50, 180, 80)
+AMARILLO = (255, 215, 0)
+ROJO = (220, 55, 55)
+MARRON = (120, 75, 40)
+CELESTE = (120, 190, 240)
+
+fuente = pygame.font.SysFont("Arial", 25)
+fuente_grande = pygame.font.SysFont("Arial", 48)</code></pre>
+    </div>
+
+    <h3>31.4 Creación del personaje principal</h3>
+    <p>El personaje será un rectángulo azul. Aunque posteriormente podría sustituirse por un sprite animado, esta representación es suficiente para implementar su movimiento y sus interacciones. Definiremos sus propiedades iniciales:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Propiedades iniciales del personaje</span><button class="copy" data-code="jugador">Copiar</button></div>
+      <pre id="jugador"><code>jugador = pygame.Rect(80, 400, 35, 50)
+
+posicion_x = float(jugador.x)
+posicion_y = float(jugador.y)
+
+velocidad_x = 260
+velocidad_y = 0
+
+gravedad = 1500
+fuerza_salto = -650
+
+en_suelo = False</code></pre>
+    </div>
+    <p>El personaje tendrá una posición horizontal y vertical, además de dos componentes de velocidad. La velocidad horizontal determinará cuánto se desplaza hacia los lados. La velocidad vertical permitirá controlar el salto y la caída.</p>
+
+    <h4>Movimiento horizontal</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Movimiento horizontal</span><button class="copy" data-code="mov-h">Copiar</button></div>
+      <pre id="mov-h"><code>teclas = pygame.key.get_pressed()
+direccion = 0
+
+if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
+    direccion = -1
+if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
+    direccion = 1
+
+posicion_x += direccion * velocidad_x * dt
+
+# Sincronizar el rectángulo:
+jugador.x = round(posicion_x)</code></pre>
+    </div>
+
+    <h4>Salto del personaje</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Salto</span><button class="copy" data-code="salto">Copiar</button></div>
+      <pre id="salto"><code>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_SPACE and en_suelo:
+        velocidad_y = fuerza_salto
+        en_suelo = False</code></pre>
+    </div>
+    <p>La velocidad inicial del salto es negativa porque en Pygame las coordenadas verticales aumentan hacia abajo.</p>
+
+    <h4>Aplicación de la gravedad</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Gravedad</span><button class="copy" data-code="gravedad">Copiar</button></div>
+      <pre id="gravedad"><code>velocidad_y += gravedad * dt
+posicion_y += velocidad_y * dt
+jugador.y = round(posicion_y)</code></pre>
+    </div>
+    <p>El resultado es un movimiento de subida y bajada. Cuando el personaje alcanza la altura máxima del salto, su velocidad vertical se aproxima a cero. Después comienza a caer. Sin embargo, todavía necesitamos resolver las colisiones para evitar que atraviese las plataformas.</p>
+
+    <div class="micro vida">
+      <strong>En la vida real</strong>
+      Un salto real sigue exactamente la misma lógica: la velocidad vertical comienza alta hacia arriba, la gravedad la frena, luego cambia de dirección y el personaje acelera hacia abajo. La gravedad de Pygame simula esa curva parabólica.
+    </div>
+
+    <h3>31.5 Creación de las plataformas</h3>
+    <p>Las plataformas serán rectángulos distribuidos a diferentes alturas. Definiremos una lista con sus posiciones:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Plataformas del escenario</span><button class="copy" data-code="plataformas">Copiar</button></div>
+      <pre id="plataformas"><code>plataformas = [
+    pygame.Rect(0, 550, 600, 50),
+    pygame.Rect(150, 450, 160, 20),
+    pygame.Rect(380, 380, 170, 20),
+    pygame.Rect(650, 470, 160, 20),
+    pygame.Rect(900, 400, 180, 20),
+    pygame.Rect(1200, 330, 180, 20),
+    pygame.Rect(1500, 450, 220, 20),
+    pygame.Rect(1800, 550, 500, 50)
+]</code></pre>
+    </div>
+    <p>Cada rectángulo representa una superficie sobre la que el personaje puede caminar o aterrizar. La coordenada horizontal permite distribuir las plataformas a lo largo del escenario. La coordenada vertical determina su altura.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Dibujo de las plataformas</span><button class="copy" data-code="dib-plataformas">Copiar</button></div>
+      <pre id="dib-plataformas"><code>for plataforma in plataformas:
+    pygame.draw.rect(pantalla, VERDE, plataforma)</code></pre>
+    </div>
+    <p>Por el momento, estas plataformas están definidas en las coordenadas del mundo. Más adelante utilizaremos la cámara para representarlas correctamente en la ventana.</p>
+
+    <h3>31.6 Detección y resolución de aterrizajes</h3>
+    <p>Una de las partes más importantes de un videojuego de plataformas consiste en conseguir que el personaje aterrice correctamente. No es suficiente con comprobar si dos rectángulos se superponen. También debemos identificar desde qué dirección se produjo el contacto. Para resolverlo separaremos el movimiento horizontal y el vertical.</p>
+
+    <h4>Colisiones horizontales</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Colisiones horizontales</span><button class="copy" data-code="colis-h">Copiar</button></div>
+      <pre id="colis-h"><code>posicion_x += direccion * velocidad_x * dt
+jugador.x = round(posicion_x)
+
+for plataforma in plataformas:
+    if jugador.colliderect(plataforma):
+        if direccion > 0:
+            jugador.right = plataforma.left
+        elif direccion < 0:
+            jugador.left = plataforma.right
+        posicion_x = float(jugador.x)</code></pre>
+    </div>
+    <p>De esta manera, el personaje no podrá atravesar las paredes laterales de las plataformas.</p>
+
+    <h4>Colisiones verticales</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Colisiones verticales</span><button class="copy" data-code="colis-v">Copiar</button></div>
+      <pre id="colis-v"><code>velocidad_y += gravedad * dt
+posicion_y += velocidad_y * dt
+jugador.y = round(posicion_y)
+
+en_suelo = False
+
+for plataforma in plataformas:
+    if jugador.colliderect(plataforma):
+        if velocidad_y > 0:
+            jugador.bottom = plataforma.top
+            velocidad_y = 0
+            en_suelo = True
+        elif velocidad_y < 0:
+            jugador.top = plataforma.bottom
+            velocidad_y = 0
+        posicion_y = float(jugador.y)</code></pre>
+    </div>
+    <p>Si el personaje está cayendo, se coloca sobre la parte superior de la plataforma. Si está saltando y golpea la parte inferior de una plataforma, se coloca debajo de ella.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Este método utiliza el rectángulo del personaje y la posición previa de cada actualización. Para un videojuego más avanzado se pueden emplear técnicas de detección de colisiones continuas y resolución de penetraciones para evitar atravesar superficies a velocidades muy elevadas.
+    </div>
+
+    <h4>Comprobación de caída</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Caída fuera del escenario</span><button class="copy" data-code="caida">Copiar</button></div>
+      <pre id="caida"><code>if jugador.top > 750:
+    vidas -= 1
+    jugador.x = 80
+    jugador.y = 400
+    posicion_x = float(jugador.x)
+    posicion_y = float(jugador.y)
+    velocidad_y = 0</code></pre>
+    </div>
+    <p>Si el personaje cae fuera del nivel, pierde una vida y regresa a una posición inicial.</p>
+
+    <h3>31.7 Incorporación de monedas</h3>
+    <p>Las monedas serán objetos coleccionables que aumentarán la puntuación. Definiremos cinco monedas:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Monedas</span><button class="copy" data-code="monedas">Copiar</button></div>
+      <pre id="monedas"><code>monedas = [
+    pygame.Rect(220, 410, 22, 22),
+    pygame.Rect(450, 340, 22, 22),
+    pygame.Rect(720, 430, 22, 22),
+    pygame.Rect(1000, 360, 22, 22),
+    pygame.Rect(1300, 290, 22, 22)
+]
+
+puntuacion = 0
+
+# Dibujar las monedas como círculos amarillos:
+for moneda in monedas:
+    pygame.draw.circle(pantalla, AMARILLO, moneda.center, 11)</code></pre>
+    </div>
+
+    <h4>Recoger monedas</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Recolección de monedas</span><button class="copy" data-code="recolec">Copiar</button></div>
+      <pre id="recolec"><code>for moneda in monedas[:]:
+    if jugador.colliderect(moneda):
+        monedas.remove(moneda)
+        puntuacion += 10
+
+# Control de acceso a la meta:
+if len(monedas) == 0:
+    print("¡Ya puedes llegar a la meta!")</code></pre>
+    </div>
+    <p>Se utiliza <code>monedas[:]</code> para recorrer una copia de la lista mientras eliminamos elementos de la lista original. La cantidad de monedas restantes también permitirá controlar el acceso a la meta.</p>
+
+    <h3>31.8 Incorporación de enemigos</h3>
+    <p>Los enemigos representarán un peligro adicional. Cada uno patrullará una zona determinada del escenario. Definiremos sus rectángulos y sus velocidades:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Enemigos</span><button class="copy" data-code="enemigos">Copiar</button></div>
+      <pre id="enemigos"><code>enemigos = [
+    {
+        "rect": pygame.Rect(500, 520, 35, 30),
+        "velocidad": 120,
+        "limite_izq": 430,
+        "limite_der": 580
+    },
+    {
+        "rect": pygame.Rect(1100, 370, 35, 30),
+        "velocidad": 100,
+        "limite_izq": 950,
+        "limite_der": 1200
+    }
+]
+
+# Actualizar su movimiento:
+for enemigo in enemigos:
+    rect = enemigo["rect"]
+    rect.x += round(enemigo["velocidad"] * dt)
+    if rect.right >= enemigo["limite_der"]:
+        enemigo["velocidad"] = -abs(enemigo["velocidad"])
+    if rect.left <= enemigo["limite_izq"]:
+        enemigo["velocidad"] = abs(enemigo["velocidad"])
+
+# Dibujar:
+for enemigo in enemigos:
+    pygame.draw.rect(pantalla, ROJO, enemigo["rect"])</code></pre>
+    </div>
+
+    <h4>Contacto con los enemigos</h4>
+    <p>Si el jugador toca un enemigo, perderá una vida. Para evitar que el contacto continuo reste todas las vidas en pocos fotogramas, implementaremos un breve periodo de protección:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Protección tras recibir daño</span><button class="copy" data-code="proteccion">Copiar</button></div>
+      <pre id="proteccion"><code>tiempo_proteccion = 0
+DURACION_PROTECCION = 1.5
+
+# Cuando el jugador reciba daño:
+if tiempo_proteccion <= 0:
+    for enemigo in enemigos:
+        if jugador.colliderect(enemigo["rect"]):
+            vidas -= 1
+            tiempo_proteccion = DURACION_PROTECCION
+            velocidad_y = -300
+            break
+
+# Actualizar el periodo de protección:
+if tiempo_proteccion > 0:
+    tiempo_proteccion -= dt</code></pre>
+    </div>
+    <p>Mientras este contador sea positivo, el personaje no recibirá daño nuevamente.</p>
+
+    <h3>31.9 Creación de la cámara de seguimiento</h3>
+    <p>Nuestro escenario tiene una anchura mayor que la ventana. Si el jugador avanzara sin desplazar la vista, terminaría desapareciendo de la pantalla. Para solucionar este problema utilizaremos una cámara virtual.</p>
+    <p>La cámara no mueve físicamente los objetos del mundo. Lo que hace es calcular dónde deben dibujarse dentro de la ventana. La fórmula básica es:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Fórmula de la cámara</span><button class="copy" data-code="formula">Copiar</button></div>
+      <pre id="formula"><code>x_pantalla = x_mundo - x_camara
+y_pantalla = y_mundo - y_camara</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Actualizar la cámara</span><button class="copy" data-code="camara">Copiar</button></div>
+      <pre id="camara"><code>camara_x = 0
+
+camara_x = jugador.centerx - ANCHO // 2
+camara_x = max(0, min(camara_x, 2300 - ANCHO))</code></pre>
+    </div>
+    <p>El valor 2300 representa la anchura aproximada del mundo.</p>
+
+    <h4>Dibujar los elementos con la cámara</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Dibujo con cámara</span><button class="copy" data-code="dib-camara">Copiar</button></div>
+      <pre id="dib-camara"><code># Plataformas
+for plataforma in plataformas:
+    rect_pantalla = plataforma.move(-camara_x, 0)
+    pygame.draw.rect(pantalla, VERDE, rect_pantalla)
+
+# Monedas
+for moneda in monedas:
+    rect_pantalla = moneda.move(-camara_x, 0)
+    pygame.draw.circle(pantalla, AMARILLO, rect_pantalla.center, 11)
+
+# Personaje
+jugador_pantalla = jugador.move(-camara_x, 0)
+pygame.draw.rect(pantalla, AZUL, jugador_pantalla)</code></pre>
+    </div>
+    <p>Aplicaremos la misma transformación a las monedas y los enemigos.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Gracias a la cámara, el jugador puede avanzar por un escenario más grande que la ventana sin perder su referencia visual. El mundo no se mueve: solo cambia el punto desde el que se dibuja.
+    </div>
+
+    <h3>31.10 Creación de la puerta de salida</h3>
+    <p>La puerta será el elemento que representa el final del nivel. La ubicaremos al final del escenario:</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Meta (puerta de salida)</span><button class="copy" data-code="meta">Copiar</button></div>
+      <pre id="meta"><code>meta = pygame.Rect(2150, 470, 60, 80)
+
+meta_pantalla = meta.move(-camara_x, 0)
+pygame.draw.rect(pantalla, MARRON, meta_pantalla)
+pygame.draw.circle(
+    pantalla,
+    AMARILLO,
+    (meta_pantalla.right - 12, meta_pantalla.centery),
+    4
+)
+
+# Condición de victoria:
+if jugador.colliderect(meta) and len(monedas) == 0:
+    estado = "VICTORIA"</code></pre>
+    </div>
+    <p>Si llega a la puerta sin haber recogido todas las monedas, el videojuego continuará y el jugador deberá regresar a buscarlas.</p>
+
+    <h3>31.11 Interfaz e información del videojuego</h3>
+    <p>Durante la partida mostraremos información importante: puntuación, vidas restantes, monedas pendientes y estado del juego.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Función para dibujar texto</span><button class="copy" data-code="dib-texto">Copiar</button></div>
+      <pre id="dib-texto"><code>def dibujar_texto(texto, x, y, color=BLANCO):
+    imagen = fuente.render(texto, True, color)
+    pantalla.blit(imagen, (x, y))
+
+# La interfaz se dibuja en coordenadas de pantalla,
+# no debe desplazarse junto con la cámara.
+dibujar_texto(f"Puntos: {puntuacion}", 20, 20)
+dibujar_texto(f"Vidas: {vidas}", 20, 55)
+dibujar_texto(f"Monedas: {len(monedas)}", 20, 90)</code></pre>
+    </div>
+
+    <h3>31.12 Estados del videojuego</h3>
+    <table>
+      <thead><tr><th>Estado</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>JUGANDO</td><td>El jugador puede controlar el personaje.</td></tr>
+        <tr><td>PAUSA</td><td>La simulación se encuentra detenida.</td></tr>
+        <tr><td>VICTORIA</td><td>El jugador ha completado el nivel.</td></tr>
+        <tr><td>DERROTA</td><td>El jugador ha perdido todas sus vidas.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Gestión de estados</span><button class="copy" data-code="estados">Copiar</button></div>
+      <pre id="estados"><code>estado = "JUGANDO"
+
+if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_p:
+        if estado == "JUGANDO":
+            estado = "PAUSA"
+        elif estado == "PAUSA":
+            estado = "JUGANDO"
+
+if vidas <= 0:
+    estado = "DERROTA"</code></pre>
+    </div>
+    <p>En los estados de victoria y derrota mostraremos un mensaje y permitiremos reiniciar la partida.</p>
+
+    <h3>31.13 Integración del videojuego completo</h3>
+    <p>A continuación construiremos una versión funcional que reúne los elementos principales del capítulo. El programa utiliza figuras geométricas, no requiere archivos externos y permite: caminar y saltar, aterrizar sobre plataformas, recoger cinco monedas, evitar enemigos, perder vidas al recibir daño, seguir al personaje mediante una cámara, llegar a la puerta para ganar, pausar y reiniciar la partida.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Proyecto integrador completo · main.py (parte legible del documento + cierre reconstruido)</span><button class="copy" data-code="proyecto">Copiar</button></div>
+      <pre id="proyecto"><code>import pygame
+import sys
+
+pygame.init()
+
+# ----------------------------------
+# CONFIGURACIÓN
+# ----------------------------------
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura en las plataformas")
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont("Arial", 24)
+fuente_grande = pygame.font.SysFont("Arial", 48)
+FPS = 60
+
+BLANCO = (255, 255, 255)
+NEGRO = (20, 20, 25)
+AZUL = (50, 120, 230)
+VERDE = (50, 180, 80)
+AMARILLO = (255, 215, 0)
+ROJO = (220, 55, 55)
+MARRON = (120, 75, 40)
+CELESTE = (120, 190, 240)
+
+ANCHO_MUNDO = 2300
+
+# ----------------------------------
+# ESCENARIO
+# ----------------------------------
+plataformas = [
+    pygame.Rect(0, 550, 600, 50),
+    pygame.Rect(150, 450, 160, 20),
+    pygame.Rect(380, 380, 170, 20),
+    pygame.Rect(650, 470, 160, 20),
+    pygame.Rect(900, 400, 180, 20),
+    pygame.Rect(1200, 330, 180, 20),
+    pygame.Rect(1500, 450, 220, 20),
+    pygame.Rect(1800, 550, 500, 50)
+]
+
+# ----------------------------------
+# MONEDAS
+# ----------------------------------
+def crear_monedas():
+    posiciones = [
+        (220, 410),
+        (450, 340),
+        (720, 430),
+        (1000, 360),
+        (1300, 290)
+    ]
+    return [pygame.Rect(x, y, 22, 22) for x, y in posiciones]
+
+# ----------------------------------
+# ENEMIGOS
+# ----------------------------------
+def crear_enemigos():
+    return [
+        {
+            "rect": pygame.Rect(500, 520, 35, 30),
+            "velocidad": 120,
+            "izq": 430,
+            "der": 580
+        },
+        {
+            "rect": pygame.Rect(1100, 370, 35, 30),
+            "velocidad": 100,
+            "izq": 950,
+            "der": 1200
+        }
+    ]
+
+# ----------------------------------
+# REINICIAR PARTIDA
+# ----------------------------------
+def reiniciar():
+    jugador = pygame.Rect(80, 490, 35, 50)
+    datos = {
+        "jugador": jugador,
+        "x": float(jugador.x),
+        "y": float(jugador.y),
+        "vx": 0,
+        "vy": 0,
+        "vidas": 3,
+        "puntos": 0,
+        "monedas": crear_monedas(),
+        "enemigos": crear_enemigos(),
+        "proteccion": 0,
+        "camara": 0,
+        "estado": "JUGANDO"
+    }
+    return datos
+
+juego = reiniciar()
+
+# ----------------------------------
+# TEXTO
+# ----------------------------------
+def dibujar_texto(texto, x, y, color=BLANCO):
+    imagen = fuente.render(texto, True, color)
+    pantalla.blit(imagen, (x, y))
+
+# ----------------------------------
+# ACTUALIZAR PERSONAJE
+# ----------------------------------
+def actualizar_jugador(dt):
+    jugador = juego["jugador"]
+
+    # Movimiento horizontal
+    teclas = pygame.key.get_pressed()
+    direccion = 0
+    if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
+        direccion -= 1
+    if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
+        direccion += 1
+
+    velocidad_x = 260
+    juego["x"] += direccion * velocidad_x * dt
+    juego["x"] = max(0, min(juego["x"], ANCHO_MUNDO - jugador.width))
+    jugador.x = round(juego["x"])
+
+    # Colisiones horizontales
+    for plataforma in plataformas:
+        if jugador.colliderect(plataforma):
+            if direccion > 0:
+                jugador.right = plataforma.left
+            elif direccion < 0:
+                jugador.left = plataforma.right
+            juego["x"] = float(jugador.x)
+
+    # Gravedad
+    gravedad = 1500
+    juego["vy"] += gravedad * dt
+    juego["y"] += juego["vy"] * dt
+    jugador.y = round(juego["y"])
+    juego["suelo"] = False
+
+    # Colisiones verticales
+    for plataforma in plataformas:
+        if jugador.colliderect(plataforma):
+            if juego["vy"] > 0:
+                jugador.bottom = plataforma.top
+                juego["vy"] = 0
+                juego["suelo"] = True
+            elif juego["vy"] < 0:
+                jugador.top = plataforma.bottom
+                juego["vy"] = 0
+            juego["y"] = float(jugador.y)
+
+    # Caída fuera del escenario
+    if jugador.top > ALTO + 100:
+        juego["vidas"] -= 1
+        jugador.x = 80
+        jugador.y = 490
+        juego["x"] = float(jugador.x)
+        juego["y"] = float(jugador.y)
+        juego["vy"] = 0
+
+    # Actualización de protección
+    if juego["proteccion"] > 0:
+        juego["proteccion"] -= dt
+
+# ----------------------------------
+# SALTO
+# ----------------------------------
+def saltar():
+    if juego.get("suelo", False):
+        juego["vy"] = -650
+        juego["suelo"] = False
+
+# ----------------------------------
+# ACTUALIZAR ENEMIGOS
+# ----------------------------------
+def actualizar_enemigos(dt):
+    for enemigo in juego["enemigos"]:
+        rect = enemigo["rect"]
+        rect.x += round(enemigo["velocidad"] * dt)
+        if rect.right >= enemigo["der"]:
+            enemigo["velocidad"] = -abs(enemigo["velocidad"])
+        if rect.left <= enemigo["izq"]:
+            enemigo["velocidad"] = abs(enemigo["velocidad"])
+
+# ----------------------------------
+# RECOGER MONEDAS
+# ----------------------------------
+def comprobar_monedas():
+    jugador = juego["jugador"]
+    for moneda in juego["monedas"][:]:
+        if jugador.colliderect(moneda):
+            juego["monedas"].remove(moneda)
+            juego["puntos"] += 10
+
+# ----------------------------------
+# COLISIONES CON ENEMIGOS
+# ----------------------------------
+def comprobar_enemigos():
+    jugador = juego["jugador"]
+    if juego["proteccion"] > 0:
+        return
+    for enemigo in juego["enemigos"]:
+        if jugador.colliderect(enemigo["rect"]):
+            juego["vidas"] -= 1
+            juego["proteccion"] = 1.5
+            juego["vy"] = -300
+            break
+
+# ----------------------------------
+# CÁMARA
+# ----------------------------------
+def actualizar_camara():
+    jugador = juego["jugador"]
+    camara = jugador.centerx - ANCHO // 2
+    camara = max(0, min(camara, ANCHO_MUNDO - ANCHO))
+    juego["camara"] = camara
+
+# ----------------------------------
+# DIBUJAR ESCENARIO
+# ----------------------------------
+def dibujar_escenario():
+    camara = juego["camara"]
+    pantalla.fill(CELESTE)
+
+    # Suelo y plataformas
+    for plataforma in plataformas:
+        rect = plataforma.move(-camara, 0)
+        pygame.draw.rect(pantalla, VERDE, rect)
+
+    # Monedas
+    for moneda in juego["monedas"]:
+        rect = moneda.move(-camara, 0)
+        pygame.draw.circle(pantalla, AMARILLO, rect.center, 11)
+
+    # Enemigos
+    for enemigo in juego["enemigos"]:
+        rect = enemigo["rect"].move(-camara, 0)
+        pygame.draw.rect(pantalla, ROJO, rect)
+
+    # Puerta
+    meta = pygame.Rect(2150, 470, 60, 80)
+    meta_pantalla = meta.move(-camara, 0)
+    pygame.draw.rect(pantalla, MARRON, meta_pantalla)
+    pygame.draw.circle(
+        pantalla, AMARILLO,
+        (meta_pantalla.right - 12, meta_pantalla.centery), 4
+    )
+
+    # Personaje
+    jugador = juego["jugador"]
+    jugador_pantalla = jugador.move(-camara, 0)
+
+    # Parpadeo durante la protección
+    if juego["proteccion"] <= 0 or int(pygame.time.get_ticks() / 100) % 2 == 0:
+        pygame.draw.rect(pantalla, AZUL, jugador_pantalla)
+
+    # Interfaz
+    dibujar_texto(f"Puntos: {juego['puntos']}", 20, 20)
+    dibujar_texto(f"Vidas: {juego['vidas']}", 20, 55)
+    dibujar_texto(f"Monedas: {len(juego['monedas'])}", 20, 90)
+
+# ----------------------------------
+# MENSAJES DE ESTADO
+# ----------------------------------
+def dibujar_mensaje(titulo, subtitulo):
+    texto = fuente_grande.render(titulo, True, BLANCO)
+    pantalla.blit(
+        texto,
+        texto.get_rect(center=(ANCHO // 2, ALTO // 2 - 35))
+    )
+    texto2 = fuente.render(subtitulo, True, BLANCO)
+    pantalla.blit(
+        texto2,
+        texto2.get_rect(center=(ANCHO // 2, ALTO // 2 + 30))
+    )
+
+# ----------------------------------
+# BUCLE PRINCIPAL
+# ----------------------------------
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(FPS) / 1000
+    dt = min(dt, 0.05)
+
+    # EVENTOS
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            if evento.key == pygame.K_r:
+                juego = reiniciar()
+            if juego["estado"] == "JUGANDO":
+                if evento.key == pygame.K_SPACE:
+                    saltar()
+            if evento.key == pygame.K_p:
+                if juego["estado"] == "JUGANDO":
+                    juego["estado"] = "PAUSA"
+                elif juego["estado"] == "PAUSA":
+                    juego["estado"] = "JUGANDO"
+
+    # ACTUALIZACIÓN
+    if juego["estado"] == "JUGANDO":
+        actualizar_jugador(dt)
+        actualizar_enemigos(dt)
+        comprobar_monedas()
+        comprobar_enemigos()
+        actualizar_camara()
+
+        # Condiciones de fin de partida
+        jugador = juego["jugador"]
+        meta = pygame.Rect(2150, 470, 60, 80)
+        if jugador.colliderect(meta) and len(juego["monedas"]) == 0:
+            juego["estado"] = "VICTORIA"
+        if juego["vidas"] <= 0:
+            juego["estado"] = "DERROTA"
+
+    # DIBUJO
+    dibujar_escenario()
+
+    if juego["estado"] == "PAUSA":
+        dibujar_mensaje("PAUSA", "Pulsa P para continuar")
+
+    if juego["estado"] == "VICTORIA":
+        dibujar_mensaje("¡VICTORIA!", "Pulsa R para jugar de nuevo")
+
+    if juego["estado"] == "DERROTA":
+        dibujar_mensaje("DERROTA", "Pulsa R para intentarlo de nuevo")
+
+    pygame.display.flip()
+
+pygame.quit()
+sys.exit()</code></pre>
+    </div>
+
+    <div class="micro ojo">
+      <strong>Nota de integridad documental</strong>
+      El documento fuente se interrumpe en la página 20, dentro del bucle principal, después del bloque de eventos. Las secciones correspondientes al resto del bucle (pausa, actualización, colisiones, cámara, condiciones de victoria/derrota, dibujo, <code>pygame.display.flip()</code> y <code>pygame.quit()</code>) fueron reconstruidas a partir de las secciones 31.4 a 31.12 del mismo capítulo, donde todas esas piezas ya estaban explicadas. El código se conserva fiel a los nombres, funciones y estructura del documento.
+    </div>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      El documento separa las colisiones en horizontales y verticales. ¿Por qué crees que lo hace? ¿Qué pasaría si las resolvieras todas al mismo tiempo, sin distinguir la dirección del movimiento?
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>🎮 Aventura en las plataformas — versión web jugable</h2>
+    <p>
+      Esta es una <strong>versión jugable</strong> del proyecto integrador del capítulo, implementada con Canvas 2D. Incluye todos los sistemas: gravedad, salto, colisiones direccionales con plataformas, monedas, enemigos patrullando, vidas con protección temporal, cámara que sigue al personaje, puerta de salida, pausa, reinicio, victoria y derrota.
+    </p>
+
+    <div class="game-shell">
+      <div class="game-stage">
+        <canvas id="game-canvas" width="800" height="600" aria-label="Juego Aventura en las plataformas"></canvas>
+        <div class="game-overlay" id="game-overlay">
+          <h3 id="overlay-title">¡VICTORIA!</h3>
+          <p id="overlay-sub">Puntuación final: 0</p>
+          <button class="btn" id="overlay-btn">🔄 Jugar de nuevo</button>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <div class="lab-hud">
+          <div class="hud-item"><div class="lbl">Puntos</div><div class="val" id="hud-puntos">0</div></div>
+          <div class="hud-item" id="hud-vidas-box"><div class="lbl">Vidas</div><div class="val" id="hud-vidas">3</div></div>
+          <div class="hud-item"><div class="lbl">Monedas</div><div class="val" id="hud-monedas">5</div></div>
+          <div class="hud-item"><div class="lbl">Estado</div><div class="val" id="hud-estado" style="font-size:.85rem;">JUGANDO</div></div>
+          <div class="hud-item"><div class="lbl">X jugador</div><div class="val" id="hud-x" style="font-size:.85rem;">80</div></div>
+          <div class="hud-item"><div class="lbl">Cámara</div><div class="val" id="hud-cam" style="font-size:.85rem;">0</div></div>
+        </div>
+
+        <div class="lab-info">
+          <strong>Controles:</strong> Flechas o A/D para moverse · <strong>Espacio</strong> para saltar · <strong>P</strong> pausa · <strong>R</strong> reiniciar. En móvil usa los botones de abajo.
+        </div>
+
+        <div class="grid2" style="gap:.5rem;">
+          <button class="btn small secondary" id="btn-left">◀ Izq (A)</button>
+          <button class="btn small secondary" id="btn-right">Der ▶ (D)</button>
+        </div>
+        <button class="btn small ok" id="btn-jump">⬆ Saltar (Espacio)</button>
+        <div class="grid2" style="gap:.5rem;">
+          <button class="btn small" id="btn-pausa">⏸ Pausa (P)</button>
+          <button class="btn small danger" id="btn-reiniciar">🔄 Reiniciar (R)</button>
+        </div>
+
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> recoge las 5 monedas y llega a la puerta marrón al final del escenario. Observa cómo la cámara sigue al personaje y cómo el mundo «se desplaza» a tu alrededor.
+        </div>
+
+        <div class="lab-info">
+          <strong>Observa:</strong> las colisiones se resuelven por separado. Si saltas contra la parte inferior de una plataforma, chocas y caes; si caminas contra un costado, te detienes.
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre si saltas mientras estás debajo de una plataforma? ¿Por qué?</li>
+          <li>¿Por qué el personaje no puede caminar a través de los costados de las plataformas?</li>
+          <li>¿Qué pasa con la cámara cuando el personaje avanza? ¿Por qué no se mueve más allá del límite del mundo?</li>
+          <li>¿Qué ocurre si tocas un enemigo y sigues tocándolo? ¿Por qué no pierdes todas las vidas de inmediato?</li>
+          <li>¿Qué pasa si llegas a la puerta sin haber recogido todas las monedas? ¿Por qué crees que se tomó esa decisión?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «Mi propia aventura en las plataformas»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>Tu colegio organiza una muestra de videojuegos creados con Pygame. Los estudiantes deben demostrar que pueden construir un juego de plataformas completo, con física, colisiones, cámara y reglas claras, y presentarlo funcional ante el público.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Diseñar e implementar un <strong>videojuego de plataformas 2D original</strong> que integre personaje con salto, gravedad, plataformas, colisiones direccionales, monedas, enemigos, cámara, meta y estados de juego.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un proyecto en carpeta con <code>main.py</code> funcional y, si se desea, un módulo adicional para funciones reutilizables. El juego debe poder ejecutarse sin recursos externos.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Usar <code>dt</code> y separar movimiento horizontal y vertical.</li>
+          <li>Resolver colisiones direccionales (costados vs. techo vs. suelo).</li>
+          <li>Incorporar gravedad y salto con fuerza negativa.</li>
+          <li>Cámara que siga al personaje con límites del mundo.</li>
+          <li>Enemigos con patrullaje y protección temporal tras daño.</li>
+          <li>Condiciones de victoria y derrota con estados.</li>
+          <li>Recorrer copias (<code>lista[:]</code>) al eliminar durante el bucle.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Define las reglas de tu juego: nombre, personaje, plataformas, monedas, enemigos, meta y condiciones de fin.</li>
+      <li>Diseña tu nivel: dibuja las plataformas y decide dónde van monedas y enemigos.</li>
+      <li>Programa los sistemas por partes: personaje → gravedad → colisiones → monedas → enemigos → cámara → meta → estados.</li>
+      <li>Prueba cada sistema por separado y luego todos juntos.</li>
+      <li>Documenta con comentarios qué hace cada función y por qué elegiste esos valores.</li>
+      <li>Verifica que el personaje no atraviesa plataformas ni sale del mundo.</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego ejecuta sin errores y es jugable.</li>
+      <li>El personaje salta, cae y aterriza correctamente sobre las plataformas.</li>
+      <li>Las colisiones direccionales están correctamente implementadas.</li>
+      <li>La cámara sigue al personaje sin salirse de los límites del mundo.</li>
+      <li>Existen monedas, enemigos y una meta con condiciones de victoria y derrota.</li>
+      <li>El código está organizado en funciones y comentado.</li>
+      <li>El juego incluye al menos una mejora original (mecánica nueva, nivel extendido, power-up).</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué mejora original añadiste y cómo se relaciona con los sistemas del capítulo?</li>
+          <li>¿Cómo comprobaste que el personaje no atraviesa plataformas al caer desde muy alto?</li>
+          <li>¿Qué fue lo más difícil de coordinar entre la física y las colisiones?</li>
+          <li>¿Qué cambiarías si quisieras añadir un segundo nivel?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión los elementos de un juego de plataformas y cómo se relacionan gravedad, salto y colisiones.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Integra todos los sistemas: salto, gravedad, colisiones direccionales, monedas, enemigos, cámara, meta y estados.</td>
+            <td>Integra la mayoría de los sistemas con pequeños errores corregibles.</td>
+            <td>Integra algunos sistemas, pero el juego no es completamente jugable.</td>
+            <td>No logra integrar los sistemas básicos.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Resuelve por sí mismo las colisiones direccionales, la pérdida de vidas por contacto continuo y los límites de la cámara.</td>
+            <td>Resuelve los problemas comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver los problemas.</td>
+            <td>No identifica ni resuelve los problemas.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone una versión original con mecánicas propias y bien integradas.</td>
+            <td>Adapta el proyecto del capítulo con ligeras mejoras.</td>
+            <td>Reproduce el proyecto sin adaptación significativa.</td>
+            <td>No logra construir un proyecto propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, con funciones bien separadas y niveles bien diseñados.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda cómo modelar un juego de plataformas con física, colisiones direccionales y cámara, y que construya un proyecto completo y jugable.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar el manejo previo de vectores, <code>dt</code> y colisiones; usar el laboratorio web para que el estudiante juegue y luego analice qué sistemas están detrás; construir el proyecto por partes (personaje → gravedad → salto → colisiones horizontales → verticales → monedas → enemigos → cámara → meta → estados); insistir en por qué se separan las colisiones horizontales y verticales, por qué se recorre <code>monedas[:]</code> y por qué la cámara se aplica solo al dibujar.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 31.1–31.3 (planificación y estructura)</td><td>20 min</td></tr>
+            <tr><td>3</td><td>Contenido 31.4–31.5 (personaje, gravedad, salto, plataformas)</td><td>35 min</td></tr>
+            <tr><td>4</td><td>Contenido 31.6 (colisiones horizontales y verticales)</td><td>30 min</td></tr>
+            <tr><td>5</td><td>Contenido 31.7–31.8 (monedas, enemigos, protección)</td><td>25 min</td></tr>
+            <tr><td>6</td><td>Contenido 31.9–31.12 (cámara, meta, interfaz, estados)</td><td>30 min</td></tr>
+            <tr><td>7</td><td>Proyecto integrador guiado y pruebas</td><td>45 min</td></tr>
+            <tr><td>8</td><td>Laboratorio interactivo y análisis</td><td>15 min</td></tr>
+            <tr><td>9</td><td>Desafío integrador (versión propia)</td><td>60 min</td></tr>
+            <tr><td>10</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: salto y aterrizaje correctos, colisiones direccionales bien resueltas, cámara funcional con límites, monedas recogidas con <code>monedas[:]</code>, enemigos patrullando con protección temporal, condiciones de victoria y derrota con estados y código organizado en funciones.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> construir el juego en etapas: primero movimiento horizontal y gravedad; después añadir plataformas con colisiones verticales; luego colisiones horizontales; luego monedas, enemigos y cámara.</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos pueden copiarse y ejecutarse localmente en Thonny.</li>
+          <li><strong>Ampliación:</strong> añadir doble salto, plataformas móviles, enemigos que disparan, checkpoints o un segundo nivel.</li>
+          <li><strong>Accesibilidad:</strong> permitir ajustar velocidad y gravedad; ofrecer controles alternativos (A/D además de flechas).</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 20, dentro del bucle principal del proyecto integrador (sección 31.13), después del bloque de eventos. Las secciones correspondientes al resto del bucle (pausa, actualización, colisiones, cámara, condiciones de victoria/derrota, dibujo y cierre) fueron reconstruidas a partir de las secciones 31.4 a 31.12 del mismo capítulo. La página integra todo lo legible y señala explícitamente qué partes son reconstruidas.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino del juego de plataformas: desde la planificación del nivel hasta la construcción de un proyecto completo con gravedad, salto, colisiones direccionales, monedas, enemigos, cámara, meta y estados de juego. Has comprendido que <strong>el personaje y el escenario se relacionan a través de la física y las colisiones</strong>, y que la cámara es una herramienta para ampliar el mundo sin perder la referencia visual.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>Modelado de gravedad, salto, colisiones direccionales, cámara virtual, estados del juego.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con <code>dt</code>, funciones reutilizables, <code>colliderect()</code>, listas y diccionarios, cámara.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Videojuegos de plataformas, simulaciones con física, juegos de aventura con cámara y scroll.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada salto que programa tu personaje es una pequeña victoria sobre la gravedad.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2,
+      color: Math.random() < 0.3 ? '255,220,0' : '168,220,255'
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Qué provoca que el personaje caiga cuando no hay una plataforma debajo?',
+    opts: [
+      'La cámara.',
+      'La gravedad.',
+      'Los enemigos.',
+      'La puntuación.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Por qué la velocidad inicial del salto es negativa en Pygame?',
+    opts: [
+      'Porque el personaje siempre salta hacia la izquierda.',
+      'Porque en Pygame las coordenadas verticales aumentan hacia abajo, así que subir es restar.',
+      'Porque así el salto es más largo.',
+      'Porque la gravedad es negativa.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Por qué se separa el movimiento horizontal y el vertical al resolver colisiones?',
+    opts: [
+      'Para que el código sea más largo.',
+      'Porque así se puede distinguir desde qué dirección se produjo el contacto (costado, suelo o techo).',
+      'Porque el personaje se mueve solo en un eje a la vez.',
+      'Porque Pygame no permite <code>colliderect()</code> con dos ejes.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Para qué sirve una cámara virtual en un juego de plataformas?',
+    opts: [
+      'Para mover físicamente los objetos del mundo.',
+      'Para calcular desde qué punto del mundo se dibuja la ventana, mostrando zonas más lejanas del escenario.',
+      'Para hacer que el personaje salte más alto.',
+      'Para eliminar los enemigos.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Por qué se recorre <code>monedas[:]</code> al eliminar monedas recogidas?',
+    opts: [
+      'Porque <code>monedas[:]</code> es más rápido.',
+      'Porque se recorre una copia de la lista y así eliminar del original no afecta el recorrido.',
+      'Porque <code>monedas[:]</code> ordena las monedas.',
+      'Porque Python no permite eliminar monedas.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'La gravedad provoca que el personaje caiga cuando no hay superficie debajo.',
+      'En Pygame Y crece hacia abajo, así que subir implica restar (velocidad negativa).',
+      'Separar por eje permite saber desde qué dirección se produjo el contacto y resolverlo correctamente.',
+      'La cámara virtual calcula el desplazamiento de dibujo, sin mover objetos reales.',
+      'Recorrer monedas[:] crea una copia; así eliminar del original no afecta el recorrido.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: AVENTURA EN LAS PLATAFORMAS ================= */
+(function() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('game-overlay');
+  const overlayTitle = document.getElementById('overlay-title');
+  const overlaySub = document.getElementById('overlay-sub');
+  const overlayBtn = document.getElementById('overlay-btn');
+
+  const hudPuntos = document.getElementById('hud-puntos');
+  const hudVidas = document.getElementById('hud-vidas');
+  const hudMonedas = document.getElementById('hud-monedas');
+  const hudEstado = document.getElementById('hud-estado');
+  const hudX = document.getElementById('hud-x');
+  const hudCam = document.getElementById('hud-cam');
+  const hudVidasBox = document.getElementById('hud-vidas-box');
+
+  const ANCHO = canvas.width;     // 800
+  const ALTO = canvas.height;     // 600
+  const ANCHO_MUNDO = 2300;
+  const FPS = 60;
+  const AZUL = '#3278e6';
+  const VERDE = '#32b450';
+  const AMARILLO = '#ffd700';
+  const ROJO = '#dc3737';
+  const MARRON = '#784b28';
+  const CELESTE = '#78bee0';
+  const BLANCO = '#ffffff';
+
+  const PLATAFORMAS = [
+    { x: 0, y: 550, w: 600, h: 50 },
+    { x: 150, y: 450, w: 160, h: 20 },
+    { x: 380, y: 380, w: 170, h: 20 },
+    { x: 650, y: 470, w: 160, h: 20 },
+    { x: 900, y: 400, w: 180, h: 20 },
+    { x: 1200, y: 330, w: 180, h: 20 },
+    { x: 1500, y: 450, w: 220, h: 20 },
+    { x: 1800, y: 550, w: 500, h: 50 }
+  ];
+
+  const META = { x: 2150, y: 470, w: 60, h: 80 };
+
+  const estado = {
+    jugador: { x: 80, y: 490, w: 35, h: 50 },
+    vx: 0,
+    vy: 0,
+    en_suelo: false,
+    vidas: 3,
+    puntos: 0,
+    monedas: [],
+    enemigos: [],
+    proteccion: 0,
+    camara: 0,
+    estadoJuego: 'JUGANDO',
+    keys: { left: false, right: false, space: false }
+  };
+
+  function crearMonedas() {
+    return [
+      { x: 220, y: 410, w: 22, h: 22 },
+      { x: 450, y: 340, w: 22, h: 22 },
+      { x: 720, y: 430, w: 22, h: 22 },
+      { x: 1000, y: 360, w: 22, h: 22 },
+      { x: 1300, y: 290, w: 22, h: 22 }
+    ];
+  }
+
+  function crearEnemigos() {
+    return [
+      { x: 500, y: 520, w: 35, h: 30, velocidad: 120, izq: 430, der: 580 },
+      { x: 1100, y: 370, w: 35, h: 30, velocidad: 100, izq: 950, der: 1200 }
+    ];
+  }
+
+  function reiniciar() {
+    estado.jugador = { x: 80, y: 490, w: 35, h: 50 };
+    estado.vx = 0;
+    estado.vy = 0;
+    estado.en_suelo = false;
+    estado.vidas = 3;
+    estado.puntos = 0;
+    estado.monedas = crearMonedas();
+    estado.enemigos = crearEnemigos();
+    estado.proteccion = 0;
+    estado.camara = 0;
+    estado.estadoJuego = 'JUGANDO';
+    overlay.classList.remove('show');
+    actualizarHUD();
+  }
+
+  function actualizarHUD() {
+    hudPuntos.textContent = estado.puntos;
+    hudVidas.textContent = estado.vidas;
+    hudMonedas.textContent = estado.monedas.length;
+    hudEstado.textContent = estado.estadoJuego;
+    hudX.textContent = Math.round(estado.jugador.x);
+    hudCam.textContent = Math.round(estado.camara);
+    hudVidasBox.classList.toggle('warn', estado.vidas <= 1);
+  }
+
+  function mostrarOverlay(titulo, sub, color) {
+    overlayTitle.textContent = titulo;
+    overlayTitle.style.color = color;
+    overlaySub.textContent = sub;
+    overlay.classList.add('show');
+  }
+
+  // Teclado
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft','arrowright',' ','a','d','p','r'].includes(k)) {
+      e.preventDefault();
+    }
+    if (k === 'arrowleft' || k === 'a') estado.keys.left = true;
+    if (k === 'arrowright' || k === 'd') estado.keys.right = true;
+    if (k === ' ') estado.keys.space = true;
+
+    if (k === 'p') {
+      if (estado.estadoJuego === 'JUGANDO') estado.estadoJuego = 'PAUSA';
+      else if (estado.estadoJuego === 'PAUSA') estado.estadoJuego = 'JUGANDO';
+      actualizarHUD();
+    }
+    if (k === 'r') reiniciar();
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') estado.keys.left = false;
+    if (k === 'arrowright' || k === 'd') estado.keys.right = false;
+    if (k === ' ') estado.keys.space = false;
+  });
+
+  // Botones táctiles
+  function bindHold(id, key) {
+    const btn = document.getElementById(id);
+    const down = (e) => { e.preventDefault(); estado.keys[key] = true; };
+    const up = (e) => { e.preventDefault(); estado.keys[key] = false; };
+    btn.addEventListener('mousedown', down);
+    btn.addEventListener('mouseup', up);
+    btn.addEventListener('mouseleave', up);
+    btn.addEventListener('touchstart', down, {passive:false});
+    btn.addEventListener('touchend', up, {passive:false});
+    btn.addEventListener('touchcancel', up, {passive:false});
+  }
+  bindHold('btn-left', 'left');
+  bindHold('btn-right', 'right');
+
+  document.getElementById('btn-jump').addEventListener('click', () => {
+    if (estado.estadoJuego === 'JUGANDO' && estado.en_suelo) {
+      estado.vy = -650;
+      estado.en_suelo = false;
+    }
+  });
+
+  document.getElementById('btn-pausa').addEventListener('click', () => {
+    if (estado.estadoJuego === 'JUGANDO') estado.estadoJuego = 'PAUSA';
+    else if (estado.estadoJuego === 'PAUSA') estado.estadoJuego = 'JUGANDO';
+    actualizarHUD();
+  });
+  document.getElementById('btn-reiniciar').addEventListener('click', reiniciar);
+  overlayBtn.addEventListener('click', reiniciar);
+
+  function rectsCollide(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function actualizar(dt) {
+    if (estado.estadoJuego !== 'JUGANDO') return;
+
+    // Salto con espacio
+    if (estado.keys.space && estado.en_suelo) {
+      estado.vy = -650;
+      estado.en_suelo = false;
+    }
+
+    const jugador = estado.jugador;
+
+    // Movimiento horizontal
+    let direccion = 0;
+    if (estado.keys.left) direccion -= 1;
+    if (estado.keys.right) direccion += 1;
+    const velocidad_x = 260;
+
+    jugador.x += direccion * velocidad_x * dt;
+    jugador.x = Math.max(0, Math.min(ANCHO_MUNDO - jugador.w, jugador.x));
+
+    // Colisiones horizontales
+    for (const plataforma of PLATAFORMAS) {
+      if (rectsCollide(jugador, plataforma)) {
+        if (direccion > 0) jugador.x = plataforma.x - jugador.w;
+        else if (direccion < 0) jugador.x = plataforma.x + plataforma.w;
+      }
+    }
+
+    // Gravedad
+    const gravedad = 1500;
+    estado.vy += gravedad * dt;
+    jugador.y += estado.vy * dt;
+    estado.en_suelo = false;
+
+    // Colisiones verticales
+    for (const plataforma of PLATAFORMAS) {
+      if (rectsCollide(jugador, plataforma)) {
+        if (estado.vy > 0) {
+          jugador.y = plataforma.y - jugador.h;
+          estado.vy = 0;
+          estado.en_suelo = true;
+        } else if (estado.vy < 0) {
+          jugador.y = plataforma.y + plataforma.h;
+          estado.vy = 0;
+        }
+      }
+    }
+
+    // Caída fuera del escenario
+    if (jugador.y > ALTO + 100) {
+      estado.vidas -= 1;
+      jugador.x = 80;
+      jugador.y = 490;
+      estado.vy = 0;
+    }
+
+    // Protección
+    if (estado.proteccion > 0) estado.proteccion -= dt;
+
+    // Enemigos
+    for (const enemigo of estado.enemigos) {
+      enemigo.x += Math.round(enemigo.velocidad * dt);
+      if (enemigo.x + enemigo.w >= enemigo.der) enemigo.velocidad = -Math.abs(enemigo.velocidad);
+      if (enemigo.x <= enemigo.izq) enemigo.velocidad = Math.abs(enemigo.velocidad);
+    }
+
+    // Monedas
+    for (let i = estado.monedas.length - 1; i >= 0; i--) {
+      if (rectsCollide(jugador, estado.monedas[i])) {
+        estado.monedas.splice(i, 1);
+        estado.puntos += 10;
+      }
+    }
+
+    // Colisiones con enemigos
+    if (estado.proteccion <= 0) {
+      for (const enemigo of estado.enemigos) {
+        if (rectsCollide(jugador, enemigo)) {
+          estado.vidas -= 1;
+          estado.proteccion = 1.5;
+          estado.vy = -300;
+          break;
+        }
+      }
+    }
+
+    // Cámara
+    const camara = jugador.x + jugador.w / 2 - ANCHO / 2;
+    estado.camara = Math.max(0, Math.min(camara, ANCHO_MUNDO - ANCHO));
+
+    // Condiciones de fin
+    if (rectsCollide(jugador, META) && estado.monedas.length === 0) {
+      estado.estadoJuego = 'VICTORIA';
+      mostrarOverlay('¡VICTORIA!', `Puntuación final: ${estado.puntos}`, '#22c55e');
+    } else if (estado.vidas <= 0) {
+      estado.estadoJuego = 'DERROTA';
+      mostrarOverlay('DERROTA', `Puntuación: ${estado.puntos}`, '#ef4444');
+    }
+
+    actualizarHUD();
+  }
+
+  function dibujar() {
+    const cam = estado.camara;
+    const jugador = estado.jugador;
+
+    // Fondo cielo
+    ctx.fillStyle = CELESTE;
+    ctx.fillRect(0, 0, ANCHO, ALTO);
+
+    // Nubes decorativas (parallax ligero)
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    const nubes = [
+      { x: 100, y: 120, r: 30 }, { x: 500, y: 90, r: 25 },
+      { x: 900, y: 150, r: 35 }, { x: 1400, y: 100, r: 28 },
+      { x: 1900, y: 130, r: 32 }
+    ];
+    for (const nube of nubes) {
+      const nx = nube.x - cam * 0.3;
+      if (nx > -100 && nx < ANCHO + 100) {
+        ctx.beginPath();
+        ctx.arc(nx, nube.y, nube.r, 0, Math.PI * 2);
+        ctx.arc(nx + nube.r * 0.8, nube.y + 5, nube.r * 0.7, 0, Math.PI * 2);
+        ctx.arc(nx - nube.r * 0.8, nube.y + 5, nube.r * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Plataformas
+    ctx.fillStyle = VERDE;
+    for (const plataforma of PLATAFORMAS) {
+      const px = plataforma.x - cam;
+      if (px + plataforma.w < 0 || px > ANCHO) continue;
+      ctx.fillRect(px, plataforma.y, plataforma.w, plataforma.h);
+    }
+
+    // Monedas
+    ctx.fillStyle = AMARILLO;
+    for (const moneda of estado.monedas) {
+      const mx = moneda.x - cam;
+      if (mx + moneda.w < 0 || mx > ANCHO) continue;
+      ctx.beginPath();
+      ctx.arc(mx + moneda.w/2, moneda.y + moneda.h/2, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Enemigos
+    ctx.fillStyle = ROJO;
+    for (const enemigo of estado.enemigos) {
+      const ex = enemigo.x - cam;
+      if (ex + enemigo.w < 0 || ex > ANCHO) continue;
+      ctx.fillRect(ex, enemigo.y, enemigo.w, enemigo.h);
+    }
+
+    // Meta (puerta)
+    const metaX = META.x - cam;
+    if (metaX + META.w > 0 && metaX < ANCHO) {
+      ctx.fillStyle = MARRON;
+      ctx.fillRect(metaX, META.y, META.w, META.h);
+      ctx.fillStyle = AMARILLO;
+      ctx.beginPath();
+      ctx.arc(metaX + META.w - 12, META.y + META.h/2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Jugador con parpadeo de protección
+    const mostrar = estado.proteccion <= 0 || Math.floor(Date.now() / 100) % 2 === 0;
+    if (mostrar) {
+      ctx.fillStyle = AZUL;
+      ctx.fillRect(jugador.x - cam, jugador.y, jugador.w, jugador.h);
+    }
+
+    // Interfaz
+    ctx.fillStyle = BLANCO;
+    ctx.font = 'bold 20px "Segoe UI", sans-serif';
+    ctx.textAlign = 'start';
+    ctx.fillText(`Puntos: ${estado.puntos}`, 20, 32);
+    ctx.fillText(`Vidas: ${estado.vidas}`, 20, 60);
+    ctx.fillText(`Monedas: ${estado.monedas.length}`, 20, 88);
+
+    // Pausa
+    if (estado.estadoJuego === 'PAUSA') {
+      ctx.fillStyle = 'rgba(8,13,28,0.85)';
+      ctx.fillRect(0, 0, ANCHO, ALTO);
+      ctx.fillStyle = BLANCO;
+      ctx.font = 'bold 42px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSA', ANCHO/2, ALTO/2 - 10);
+      ctx.font = '20px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#9fb0d0';
+      ctx.fillText('Pulsa P para continuar', ANCHO/2, ALTO/2 + 30);
+      ctx.textAlign = 'start';
+    }
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    actualizar(dt);
+    dibujar();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  reiniciar();
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Qué elemento de un juego de plataformas provoca que el personaje caiga cuando no hay superficie debajo?',
+      opts: [
+        'La cámara.',
+        'La gravedad.',
+        'Los enemigos.',
+        'La puntuación.'
+      ],
+      correct: 1,
+      explanation: 'La gravedad es una aceleración vertical que aumenta la velocidad del personaje hacia abajo cuando no hay una plataforma que lo sostenga.'
+    },
+    {
+      q: 'En Pygame, ¿por qué la velocidad inicial del salto es negativa?',
+      opts: [
+        'Porque el personaje siempre salta hacia la izquierda.',
+        'Porque las coordenadas verticales aumentan hacia abajo, así que subir implica una velocidad vertical negativa.',
+        'Porque así el salto es más alto.',
+        'Porque la gravedad es negativa.'
+      ],
+      correct: 1,
+      explanation: 'En Pygame, la coordenada Y crece hacia abajo. Para subir, la velocidad vertical debe ser negativa. Con gravedad positiva, la velocidad se frena, cambia de signo y el personaje cae.'
+    },
+    {
+      q: '¿Por qué se separa el movimiento horizontal y el vertical al resolver colisiones?',
+      opts: [
+        'Para que el código sea más largo.',
+        'Porque así se puede distinguir desde qué dirección se produjo el contacto (costado, suelo o techo) y resolverlo correctamente.',
+        'Porque el personaje solo puede moverse en un eje a la vez.',
+        'Porque colliderect() no funciona con dos ejes.'
+      ],
+      correct: 1,
+      explanation: 'Separar por eje permite detectar si el personaje llega desde un costado (movimiento horizontal) o desde arriba/abajo (movimiento vertical), y colocarlo en el borde correcto.'
+    },
+    {
+      q: '¿Qué hace la cámara virtual en un juego de plataformas?',
+      opts: [
+        'Mueve físicamente los objetos del mundo.',
+        'Calcula desde qué punto del mundo se dibuja la ventana, mostrando zonas más lejanas sin mover los objetos reales.',
+        'Hace que el personaje salte más alto.',
+        'Elimina los enemigos.'
+      ],
+      correct: 1,
+      explanation: 'La cámara no mueve objetos del mundo: solo cambia el desplazamiento aplicado al dibujar. La fórmula es x_pantalla = x_mundo - x_camara.'
+    },
+    {
+      q: '¿Por qué se recorre monedas[:] al eliminar monedas recogidas?',
+      opts: [
+        'Porque monedas[:] es más rápido.',
+        'Porque se recorre una copia de la lista y así eliminar del original no afecta el recorrido.',
+        'Porque monedas[:] ordena las monedas.',
+        'Porque Python no permite eliminar monedas.'
+      ],
+      correct: 1,
+      explanation: 'monedas[:] crea una copia. Recorrer la copia permite eliminar del original sin que el bucle se salte elementos.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para diseñar tu propio juego de plataformas.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

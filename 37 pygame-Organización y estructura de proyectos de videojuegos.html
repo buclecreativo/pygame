@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo — Organización y estructura de proyectos de videojuegos</title>
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --surface:#121f38; --surface2:#172a4a;
+    --ink:#e8f0ff; --muted:#a9b8d6; --accent:#38d9c9; --accent2:#7c6cff;
+    --accent3:#ffb454; --ok:#35d07f; --bad:#ff6b6b; --line:rgba(255,255,255,.10);
+    --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--sans); color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,108,255,.25), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(56,217,201,.18), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg2));
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+  header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(11,18,32,.78);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 0}
+  .brand{display:flex;flex-direction:column;line-height:1.1}
+  .brand strong{font-size:1.15rem;letter-spacing:.3px}
+  .brand span{font-size:.72rem;color:var(--muted)}
+  .nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:7px 10px;border-radius:10px;border:1px solid transparent}
+  .nav a:hover,.nav a:focus{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.04)}
+  .burger{display:none;margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+  @media (max-width:860px){
+    .burger{display:block}
+    .nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--line);padding:10px;flex-direction:column}
+    .nav.open{display:flex}
+  }
+  .progress{height:4px;background:rgba(255,255,255,.06)}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+  @media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:38px}}
+  .hero h1{font-size:clamp(2rem,4.2vw,3.1rem);margin:.2em 0 .3em;line-height:1.1}
+  .hero .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+  .hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow)}
+  .cta:hover{filter:brightness(1.06)}
+  .hero-art{background:linear-gradient(160deg,rgba(56,217,201,.18),rgba(124,108,255,.18));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:auto;display:block;border-radius:14px;background:#081425}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:.1em 0 .5em}
+  h3{font-size:1.15rem;margin:1.2em 0 .4em;color:#dfe9ff}
+  h4{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+  .muted{color:var(--muted)}
+  ul.tick{list-style:none;padding:0;margin:.4em 0}
+  ul.tick li{padding-left:26px;position:relative;margin:.35em 0}
+  ul.tick li::before{content:"◆";position:absolute;left:0;color:var(--accent);font-size:.8rem;top:.35em}
+  code, pre{font-family:var(--mono)}
+  pre{background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;font-size:.86rem;line-height:1.55;color:#d7e6ff}
+  .tok-k{color:#ff9d7a}.tok-s{color:#9be28f}.tok-c{color:#7fa7ff;font-style:italic}.tok-n{color:#ffd479}
+  .pill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .micro{border-left:4px solid var(--accent);background:rgba(56,217,201,.07);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+  .micro.vida{border-color:var(--accent3);background:rgba(255,180,84,.07)}
+  .micro.ojo{border-color:var(--bad);background:rgba(255,107,107,.08)}
+  .micro.piensa{border-color:var(--accent2);background:rgba(124,108,255,.08)}
+  .micro.digital{border-color:var(--ok);background:rgba(53,208,127,.08)}
+  .micro.mente{border-color:#5aa0ff;background:rgba(90,160,255,.08)}
+  .micro.reto{border-color:#ff78be;background:rgba(255,120,190,.08)}
+  .micro strong{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:rgba(255,255,255,.04);color:#dfe9ff}
+  details{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02);margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  button{font-family:inherit}
+  .btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06121f;border:none;padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .quiz .q{display:none}
+  .quiz .q.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:rgba(53,208,127,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.15)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.92rem;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(53,208,127,.12);border:1px solid rgba(53,208,127,.4)}
+  .fb.no{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4)}
+  .quizbar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+  .quizbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .lab-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+  @media (max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  .tree{font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#d7e6ff;background:#07101f;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;white-space:pre}
+  .tree .f{color:#9be28f}.tree .d{color:#ffd479}.tree .c{color:#7fa7ff;font-style:italic}
+  .file-item{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;background:rgba(255,255,255,.03)}
+  .file-item:hover{border-color:var(--accent)}
+  .file-item.active{border-color:var(--accent);background:rgba(56,217,201,.08)}
+  .file-item strong{color:var(--accent)}
+  footer.site{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+  .tag{font-size:.75rem;color:var(--muted)}
+  .center{text-align:center}
+  .big{font-size:1.3rem;font-weight:800}
+  .score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+  .teacher{background:linear-gradient(180deg,rgba(124,108,255,.12),rgba(56,217,201,.08));border:1px solid rgba(124,108,255,.35)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(56,217,201,.15);border:1px solid rgba(56,217,201,.4);color:#8ff0e4;margin:2px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .node{background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.4);border-radius:10px;padding:6px 12px;font-size:.85rem}
+  .flow .arrow{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#diario">Diario</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+  <div class="progress"><i id="progressBar"></i></div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. PORTADA -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="kicker">Capítulo 37 · Pygame · Bachillerato</div>
+      <h1>Organización y estructura de proyectos de videojuegos</h1>
+      <p class="lead">
+        Cuando tu videojuego crece, un solo archivo se convierte en un laberinto. Hoy aprenderás a
+        <strong>dividir, ordenar y coordinar</strong> módulos, recursos y responsabilidades para que tu proyecto
+        sea comprensible, mantenible y reutilizable.
+      </p>
+      <a class="cta" href="#objetivo">Comenzar la aventura →</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Ilustración de una estructura de carpetas y módulos de un videojuego">
+        <rect width="420" height="300" fill="#081425"/>
+        <!-- root folder -->
+        <rect x="30" y="30" width="120" height="34" rx="8" fill="#ffd479"/>
+        <text x="44" y="52" fill="#081425" font-family="monospace" font-size="13" font-weight="bold">mi_videojuego/</text>
+        <!-- branches -->
+        <line x1="90" y1="64" x2="90" y2="90" stroke="#38d9c9" stroke-width="2"/>
+        <line x1="90" y1="90" x2="60" y2="90" stroke="#38d9c9" stroke-width="2"/>
+        <line x1="90" y1="90" x2="120" y2="90" stroke="#38d9c9" stroke-width="2"/>
+        <line x1="60" y1="90" x2="60" y2="110" stroke="#38d9c9" stroke-width="2"/>
+        <line x1="120" y1="90" x2="120" y2="110" stroke="#38d9c9" stroke-width="2"/>
+        <!-- files -->
+        <rect x="20" y="110" width="80" height="26" rx="6" fill="#9be28f"/>
+        <text x="28" y="128" fill="#081425" font-family="monospace" font-size="11">main.py</text>
+        <rect x="110" y="110" width="80" height="26" rx="6" fill="#9be28f"/>
+        <text x="118" y="128" fill="#081425" font-family="monospace" font-size="11">config.py</text>
+        <rect x="200" y="110" width="90" height="26" rx="6" fill="#9be28f"/>
+        <text x="208" y="128" fill="#081425" font-family="monospace" font-size="11">jugador.py</text>
+        <rect x="300" y="110" width="90" height="26" rx="6" fill="#9be28f"/>
+        <text x="308" y="128" fill="#081425" font-family="monospace" font-size="11">enemigos.py</text>
+        <!-- assets folder -->
+        <rect x="30" y="160" width="90" height="28" rx="6" fill="#7c6cff"/>
+        <text x="38" y="179" fill="#fff" font-family="monospace" font-size="11">assets/</text>
+        <rect x="140" y="160" width="90" height="28" rx="6" fill="#7c6cff"/>
+        <text x="148" y="179" fill="#fff" font-family="monospace" font-size="11">datos/</text>
+        <!-- assets children -->
+        <rect x="30" y="200" width="90" height="24" rx="5" fill="#38d9c9"/>
+        <text x="38" y="216" fill="#081425" font-family="monospace" font-size="10">imagenes/</text>
+        <rect x="130" y="200" width="90" height="24" rx="5" fill="#38d9c9"/>
+        <text x="138" y="216" fill="#081425" font-family="monospace" font-size="10">sonidos/</text>
+        <rect x="230" y="200" width="90" height="24" rx="5" fill="#38d9c9"/>
+        <text x="238" y="216" fill="#081425" font-family="monospace" font-size="10">musica/</text>
+        <!-- arrows -->
+        <text x="150" y="270" fill="#a9b8d6" font-family="monospace" font-size="11">cada módulo = una responsabilidad</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 2. OBJETIVO -->
+  <section id="objetivo">
+    <h2>Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p>
+        Diseñar, implementar y documentar la estructura modular de un videojuego desarrollado con Pygame, organizando el código en módulos con responsabilidades claras (<code>main.py</code>, <code>config.py</code>, <code>jugador.py</code>, <code>enemigos.py</code>, <code>interfaz.py</code>, <code>recursos.py</code>), administrando recursos multimedia mediante rutas construidas a partir de <code>pathlib</code> y <code>__file__</code>, y coordinando los componentes desde un archivo principal que separa inicialización, eventos, actualización y dibujo, aplicando pensamiento computacional, buenas prácticas de nomenclatura, documentación y control de versiones para transformar un programa monolítico en un proyecto comprensible, mantenible, reutilizable y éticamente responsable.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3. COMPETENCIA -->
+  <section id="competencia">
+    <h2>Competencia a desarrollar</h2>
+    <div class="card">
+      <p>
+        <strong>Organiza un proyecto de videojuego en Pygame</strong> demostrando comprensión de la programación modular y las responsabilidades de cada componente; aplicando habilidades técnicas para crear módulos, importar clases y funciones, y cargar recursos con rutas portables; resolviendo problemas de dependencias, importaciones circulares y recursos faltantes; y actuando con responsabilidad y ética digital al documentar, nombrar y respaldar su proyecto.
+      </p>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h4>Conceptual</h4><p class="muted">Modularidad, responsabilidades, dependencias, rutas relativas, importación circular.</p></div>
+        <div class="card"><h4>Técnico</h4><p class="muted">Módulos, <code>import</code>, <code>pathlib</code>, <code>__file__</code>, clases, <code>main.py</code> coordinador.</p></div>
+        <div class="card"><h4>Actitudinal</h4><p class="muted">Orden, documentación, buenas prácticas, copias de seguridad, ética digital.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ACTIVACIÓN -->
+  <section id="activacion">
+    <h2>Activación de conocimientos previos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>La historia de Daniela</h3>
+        <p>
+          Daniela vive en Loja y está programando su primer videojuego en Pygame. Al principio todo cabía en un
+          archivo <code>juego.py</code>. Pero luego añadió un personaje, después un enemigo, luego una interfaz,
+          música y una pantalla de inicio. Ahora su archivo tiene más de 800 líneas y cada vez que quiere cambiar
+          el color del personaje tarda diez minutos en encontrarlo.
+        </p>
+        <p>
+          Un día su primo, que estudia ingeniería, le dice: “Tu juego funciona, pero no está <em>organizado</em>.
+          Si mañana quieres añadir un segundo enemigo, ¿vas a revisar todo el archivo?”. Daniela se queda pensando.
+        </p>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          ¿Qué problemas crees que tendrá Daniela si sigue con un solo archivo? Anota tres consecuencias concretas.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pregunta detonante</h3>
+        <p class="big">¿Cómo dividirías un videojuego en partes que puedan trabajar juntas sin depender innecesariamente unas de otras?</p>
+        <p class="muted">
+          Escribe tu respuesta en una o dos oraciones. Al final de la experiencia la compararás con lo que aprendiste.
+        </p>
+        <label for="respuestaInicial" class="tag">Tu respuesta inicial (se guarda solo en tu navegador):</label>
+        <textarea id="respuestaInicial" rows="4" style="width:100%;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:10px" placeholder="Escribe aquí tu idea..."></textarea>
+        <button class="btn ghost" id="guardarResp" style="margin-top:8px">Guardar mi idea</button>
+        <span id="guardadoMsg" class="tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DIAGNÓSTICO -->
+  <section id="diagnostico">
+    <h2>Diagnóstico inicial</h2>
+    <p class="muted">No es una calificación. Es un espejo para saber desde dónde partes. Responde con sinceridad.</p>
+    <div class="card" id="diag">
+      <div id="diagQuestions"></div>
+      <div id="diagResult" class="fb"></div>
+      <button class="btn ghost" id="diagReset" style="margin-top:10px">Reiniciar diagnóstico</button>
+    </div>
+  </section>
+
+  <!-- 6. CONTENIDO -->
+  <section id="contenido">
+    <h2>Contenido y construcción del conocimiento</h2>
+    <p class="muted">Recorre los módulos en orden. Cada uno tiene definición, explicación sencilla, ejemplo, errores frecuentes y aplicación real.</p>
+
+    <!-- 37.1 -->
+    <details open>
+      <summary>37.1 · ¿Por qué es importante organizar un proyecto?</summary>
+      <p>
+        Un videojuego está formado por elementos que deben funcionar de manera coordinada: código principal,
+        personajes, enemigos, escenarios, interfaz, recursos multimedia y sistemas auxiliares.
+      </p>
+      <h4>Problemas de no organizar</h4>
+      <table>
+        <tr><th>Problema</th><th>Consecuencia</th></tr>
+        <tr><td>Dificultad para encontrar instrucciones</td><td>El código se vuelve extenso y complicado de revisar</td></tr>
+        <tr><td>Repetición de código</td><td>Varias partes hacen tareas similares de forma independiente</td></tr>
+        <tr><td>Mayor dificultad para corregir errores</td><td>Un cambio pequeño afecta otras partes del programa</td></tr>
+        <tr><td>Problemas al ampliar el juego</td><td>Añadir enemigos o escenarios exige modificar demasiadas secciones</td></tr>
+        <tr><td>Mantenimiento complicado</td><td>Es difícil comprender cómo se relacionan los componentes</td></tr>
+      </table>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Una buena organización permite trabajar en un módulo (por ejemplo, el comportamiento de un enemigo) sin revisar el sistema de menús o el código que dibuja el escenario.
+      </div>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como tu mochila: si todo está revuelto, pierdes tiempo buscando el cuaderno. Si tienes compartimentos (cuadernos, estuche, botella), encuentras cada cosa en segundos.
+      </div>
+    </details>
+
+    <!-- 37.2 -->
+    <details>
+      <summary>37.2 · Estructura de carpetas de un videojuego</summary>
+      <p>Una estructura sencilla para un proyecto Pygame podría ser:</p>
+      <div class="tree"><span class="d">mi_videojuego/</span>
+│
+├── <span class="f">main.py</span>
+├── <span class="f">config.py</span>
+├── <span class="f">jugador.py</span>
+├── <span class="f">enemigos.py</span>
+├── <span class="f">niveles.py</span>
+├── <span class="f">interfaz.py</span>
+├── <span class="f">recursos.py</span>
+│
+├── <span class="d">assets/</span>
+│   ├── <span class="d">imagenes/</span>
+│   │   ├── jugador.png
+│   │   ├── enemigo.png
+│   │   └── fondo.png
+│   ├── <span class="d">sonidos/</span>
+│   │   ├── salto.wav
+│   │   └── moneda.wav
+│   ├── <span class="d">musica/</span>
+│   │   └── tema_principal.ogg
+│   └── <span class="d">fuentes/</span>
+│       └── fuente.ttf
+│
+└── <span class="d">datos/</span>
+    └── record.json</div>
+      <table>
+        <tr><th>Archivo o carpeta</th><th>Responsabilidad</th></tr>
+        <tr><td><code>main.py</code></td><td>Ejecuta y coordina el videojuego</td></tr>
+        <tr><td><code>config.py</code></td><td>Almacena configuraciones generales</td></tr>
+        <tr><td><code>jugador.py</code></td><td>Define el personaje principal</td></tr>
+        <tr><td><code>enemigos.py</code></td><td>Gestiona los enemigos</td></tr>
+        <tr><td><code>niveles.py</code></td><td>Administra los escenarios y niveles</td></tr>
+        <tr><td><code>interfaz.py</code></td><td>Dibuja información y elementos de la interfaz</td></tr>
+        <tr><td><code>recursos.py</code></td><td>Facilita la carga de archivos multimedia</td></tr>
+        <tr><td><code>assets/</code></td><td>Contiene los recursos del videojuego</td></tr>
+        <tr><td><code>datos/</code></td><td>Guarda información de las partidas</td></tr>
+      </table>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        No es necesario crear todos los archivos desde el principio. La estructura debe crecer a medida que el videojuego incorpora nuevas funcionalidades.
+      </div>
+    </details>
+
+    <!-- 37.3 -->
+    <details>
+      <summary>37.3 · Responsabilidades de los archivos principales</summary>
+
+      <h4>37.3.1 · main.py — el coordinador</h4>
+      <p>Es el punto de entrada. Inicia Pygame, crea la ventana, prepara los objetos y ejecuta el ciclo principal. No debe contener los detalles internos de cada personaje, enemigo o escenario.</p>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">from</span> jugador <span class="tok-k">import</span> Jugador
+
+pygame.init()
+ANCHO = <span class="tok-n">800</span>
+ALTO = <span class="tok-n">600</span>
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption(<span class="tok-s">"Mi videojuego"</span>)
+reloj = pygame.time.Clock()
+jugador = Jugador(<span class="tok-n">100</span>, <span class="tok-n">300</span>)
+ejecutando = <span class="tok-k">True</span>
+
+<span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-k">False</span>
+    jugador.actualizar(dt)
+    pantalla.fill((<span class="tok-n">30</span>, <span class="tok-n">40</span>, <span class="tok-n">70</span>))
+    jugador.dibujar(pantalla)
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+      <p>El archivo principal delega el movimiento y el dibujo al módulo <code>jugador.py</code>.</p>
+
+      <h4>37.3.2 · config.py — configuración central</h4>
+<pre><code>ANCHO = <span class="tok-n">800</span>
+ALTO = <span class="tok-n">600</span>
+FPS = <span class="tok-n">60</span>
+TITULO = <span class="tok-s">"Aventura espacial"</span>
+COLOR_FONDO = (<span class="tok-n">20</span>, <span class="tok-n">25</span>, <span class="tok-n">50</span>)
+VELOCIDAD_JUGADOR = <span class="tok-n">250</span></code></pre>
+<pre><code><span class="tok-k">import</span> config
+<span class="tok-k">print</span>(config.ANCHO)
+<span class="tok-k">print</span>(config.ALTO)</code></pre>
+      <p>Ventaja: puedes modificar dimensiones o velocidad desde un único lugar.</p>
+
+      <h4>37.3.3 · jugador.py — el protagonista</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> config
+
+<span class="tok-k">class</span> Jugador:
+    <span class="tok-k">def</span> __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, <span class="tok-n">40</span>, <span class="tok-n">50</span>)
+        self.velocidad = config.VELOCIDAD_JUGADOR
+
+    <span class="tok-k">def</span> actualizar(self, dt):
+        teclas = pygame.key.get_pressed()
+        movimiento = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+        <span class="tok-k">if</span> teclas[pygame.K_LEFT]:  movimiento.x -= <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_RIGHT]: movimiento.x += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_UP]:    movimiento.y -= <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_DOWN]:  movimiento.y += <span class="tok-n">1</span>
+
+        <span class="tok-k">if</span> movimiento.length_squared() &gt; <span class="tok-n">0</span>:
+            movimiento = movimiento.normalize()
+
+        self.rect.x += round(movimiento.x * self.velocidad * dt)
+        self.rect.y += round(movimiento.y * self.velocidad * dt)
+        self.rect.clamp_ip(pygame.Rect(<span class="tok-n">0</span>, <span class="tok-n">0</span>, config.ANCHO, config.ALTO))
+
+    <span class="tok-k">def</span> dibujar(self, pantalla):
+        pygame.draw.rect(pantalla, (<span class="tok-n">50</span>, <span class="tok-n">200</span>, <span class="tok-n">100</span>), self.rect)</code></pre>
+
+      <h4>37.3.4 · enemigos.py — los adversarios</h4>
+<pre><code><span class="tok-k">import</span> pygame
+
+<span class="tok-k">class</span> Enemigo:
+    <span class="tok-k">def</span> __init__(self, x, y):
+        self.rect = pygame.Rect(x, y, <span class="tok-n">40</span>, <span class="tok-n">40</span>)
+        self.velocidad = <span class="tok-n">100</span>
+        self.direccion = <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> actualizar(self, dt):
+        self.rect.x += round(self.velocidad * self.direccion * dt)
+        <span class="tok-k">if</span> self.rect.right &gt;= <span class="tok-n">750</span>:
+            self.direccion = -<span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.rect.left &lt;= <span class="tok-n">0</span>:
+            self.direccion = <span class="tok-n">1</span>
+
+    <span class="tok-k">def</span> dibujar(self, pantalla):
+        pygame.draw.rect(pantalla, (<span class="tok-n">220</span>, <span class="tok-n">60</span>, <span class="tok-n">60</span>), self.rect)</code></pre>
+
+      <h4>37.3.5 · interfaz.py — la información</h4>
+<pre><code><span class="tok-k">import</span> pygame
+
+<span class="tok-k">class</span> Interfaz:
+    <span class="tok-k">def</span> __init__(self):
+        self.fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">32</span>)
+
+    <span class="tok-k">def</span> dibujar(self, pantalla, puntuacion, vidas):
+        texto = self.fuente.render(<span class="tok-s">f"Puntos: {puntuacion}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+        pantalla.blit(texto, (<span class="tok-n">20</span>, <span class="tok-n">20</span>))
+        texto_vidas = self.fuente.render(<span class="tok-s">f"Vidas: {vidas}"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))
+        pantalla.blit(texto_vidas, (<span class="tok-n">20</span>, <span class="tok-n">55</span>))</code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        Cada archivo tiene una responsabilidad clara. <code>main.py</code> coordina; los demás hacen su trabajo.
+      </div>
+    </details>
+
+    <!-- 37.4 -->
+    <details>
+      <summary>37.4 · Importación y comunicación entre módulos</summary>
+<pre><code><span class="tok-k">from</span> jugador <span class="tok-k">import</span> Jugador
+<span class="tok-k">from</span> enemigos <span class="tok-k">import</span> Enemigo
+<span class="tok-k">from</span> interfaz <span class="tok-k">import</span> Interfaz
+
+jugador = Jugador(<span class="tok-n">100</span>, <span class="tok-n">300</span>)
+enemigo = Enemigo(<span class="tok-n">400</span>, <span class="tok-n">300</span>)
+interfaz = Interfaz()
+
+jugador.actualizar(dt)
+enemigo.actualizar(dt)
+interfaz.dibujar(pantalla, <span class="tok-n">100</span>, <span class="tok-n">3</span>)</code></pre>
+      <h4>Evitar dependencias innecesarias</h4>
+      <p>
+        Una dependencia aparece cuando un módulo necesita otro para realizar una operación. Son normales, pero
+        conviene evitar que todos dependan de todos. Por ejemplo, es preferible que la interfaz reciba la
+        puntuación como argumento: <code>interfaz.dibujar(pantalla, puntuacion, vidas)</code>, en lugar de
+        acceder a variables internas de otros módulos.
+      </p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Evita que dos módulos se importen mutuamente. Ese problema se llama <em>importación circular</em> y produce errores difíciles de identificar.
+      </div>
+      <div class="flow">
+        <span class="node">main.py</span><span class="arrow">→</span>
+        <span class="node">jugador.py</span><span class="arrow">→</span>
+        <span class="node">config.py</span>
+        <span class="arrow">|</span>
+        <span class="node">interfaz.py</span><span class="arrow">→</span>
+        <span class="node">config.py</span>
+      </div>
+      <p class="tag">Las flechas indican quién importa a quién. Observa que no hay ciclos.</p>
+    </details>
+
+    <!-- 37.5 -->
+    <details>
+      <summary>37.5 · Organización y carga de recursos multimedia</summary>
+      <h4>37.5.1 · Rutas relativas y absolutas</h4>
+      <p>Una ruta relativa: <code>assets/imagenes/jugador.png</code>. Una ruta absoluta comienza con <code>C:\</code> en Windows o <code>/home/</code> en Linux. Las absolutas dejan de funcionar cuando el proyecto se copia a otro equipo.</p>
+      <p>Con <code>pathlib</code> construimos rutas a partir de la ubicación del propio proyecto:</p>
+<pre><code><span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+
+CARPETA_PROYECTO = Path(__file__).resolve().parent
+CARPETA_IMAGENES = CARPETA_PROYECTO / <span class="tok-s">"assets"</span> / <span class="tok-s">"imagenes"</span>
+RUTA_JUGADOR = CARPETA_IMAGENES / <span class="tok-s">"jugador.png"</span>
+<span class="tok-k">print</span>(RUTA_JUGADOR)</code></pre>
+      <p><code>Path(__file__).resolve().parent</code> localiza la carpeta donde está el archivo que contiene estas instrucciones. Así las rutas no dependen del directorio de trabajo de Thonny.</p>
+
+      <h4>37.5.2 · Crear un módulo para cargar recursos</h4>
+<pre><code><span class="tok-k">from</span> pathlib <span class="tok-k">import</span> Path
+<span class="tok-k">import</span> pygame
+
+BASE = Path(__file__).resolve().parent
+IMAGENES = BASE / <span class="tok-s">"assets"</span> / <span class="tok-s">"imagenes"</span>
+SONIDOS = BASE / <span class="tok-s">"assets"</span> / <span class="tok-s">"sonidos"</span>
+MUSICA = BASE / <span class="tok-s">"assets"</span> / <span class="tok-s">"musica"</span>
+FUENTES = BASE / <span class="tok-s">"assets"</span> / <span class="tok-s">"fuentes"</span>
+
+<span class="tok-k">def</span> cargar_imagen(nombre, tamano=<span class="tok-k">None</span>):
+    ruta = IMAGENES / nombre
+    imagen = pygame.image.load(str(ruta)).convert_alpha()
+    <span class="tok-k">if</span> tamano <span class="tok-k">is not None</span>:
+        imagen = pygame.transform.scale(imagen, tamano)
+    <span class="tok-k">return</span> imagen
+
+<span class="tok-k">def</span> cargar_sonido(nombre):
+    ruta = SONIDOS / nombre
+    <span class="tok-k">return</span> pygame.mixer.Sound(str(ruta))
+
+<span class="tok-k">def</span> cargar_musica(nombre):
+    ruta = MUSICA / nombre
+    pygame.mixer.music.load(str(ruta))
+
+<span class="tok-k">def</span> cargar_fuente(nombre, tamano):
+    ruta = FUENTES / nombre
+    <span class="tok-k">return</span> pygame.font.Font(str(ruta), tamano)</code></pre>
+<pre><code><span class="tok-k">from</span> recursos <span class="tok-k">import</span> cargar_imagen, cargar_sonido, cargar_musica
+
+imagen_jugador = cargar_imagen(<span class="tok-s">"jugador.png"</span>, (<span class="tok-n">50</span>, <span class="tok-n">60</span>))
+sonido_salto = cargar_sonido(<span class="tok-s">"salto.wav"</span>)
+
+cargar_musica(<span class="tok-s">"tema_principal.ogg"</span>)
+pygame.mixer.music.set_volume(<span class="tok-n">0.5</span>)
+pygame.mixer.music.play(-<span class="tok-n">1</span>)</code></pre>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        La carga de recursos debe realizarse durante la <em>preparación</em>, no en cada fotograma. Cargar una imagen dentro del ciclo principal produce ralentizaciones.
+      </div>
+      <div class="micro digital">
+        <strong>Conexión digital</strong>
+        <code>convert_alpha()</code> requiere que exista una pantalla de Pygame o que se haya establecido el formato de visualización. Por eso las imágenes se cargan después de crear la ventana. Los sonidos necesitan que el sistema de audio esté disponible.
+      </div>
+
+      <h4>37.5.3 · Comprobar que los recursos existen</h4>
+<pre><code><span class="tok-k">def</span> cargar_imagen(nombre, tamano=<span class="tok-k">None</span>):
+    ruta = IMAGENES / nombre
+    <span class="tok-k">if not</span> ruta.is_file():
+        <span class="tok-k">raise</span> FileNotFoundError(
+            <span class="tok-s">f"No se encontró la imagen: {ruta}"</span>
+        )
+    imagen = pygame.image.load(str(ruta)).convert_alpha()
+    <span class="tok-k">if</span> tamano <span class="tok-k">is not None</span>:
+        imagen = pygame.transform.scale(imagen, tamano)
+    <span class="tok-k">return</span> imagen</code></pre>
+      <p>Si la imagen no existe, el programa muestra un mensaje que identifica el archivo que falta. Esto facilita la detección de errores.</p>
+    </details>
+
+    <!-- 37.6 -->
+    <details>
+      <summary>37.6 · Separar las responsabilidades del videojuego</summary>
+      <table>
+        <tr><th>Componente</th><th>Tareas principales</th></tr>
+        <tr><td>Jugador</td><td>Movimiento, animación y estado del protagonista</td></tr>
+        <tr><td>Enemigos</td><td>Movimiento y comportamiento de los adversarios</td></tr>
+        <tr><td>Niveles</td><td>Distribución de obstáculos y elementos del escenario</td></tr>
+        <tr><td>Cámara</td><td>Seguimiento del jugador y desplazamiento visual</td></tr>
+        <tr><td>Interfaz</td><td>Puntuación, vidas y mensajes</td></tr>
+        <tr><td>Recursos</td><td>Carga de imágenes, sonidos y fuentes</td></tr>
+        <tr><td>Partida</td><td>Puntuación, progreso y condiciones de victoria o derrota</td></tr>
+        <tr><td>Programa principal</td><td>Inicialización, eventos y coordinación general</td></tr>
+      </table>
+      <h4>37.6.1 · Diferenciar actualización y dibujo</h4>
+<pre><code>jugador.actualizar(dt)
+jugador.dibujar(pantalla)</code></pre>
+      <p><code>actualizar()</code> se ocupa del movimiento y cambios internos; <code>dibujar()</code> representa al personaje en la ventana.</p>
+<pre><code><span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+
+    <span class="tok-c"># Procesar eventos</span>
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-k">False</span>
+
+    <span class="tok-c"># Actualizar componentes</span>
+    jugador.actualizar(dt)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.actualizar(dt)
+
+    <span class="tok-c"># Dibujar escenario y personajes</span>
+    pantalla.fill((<span class="tok-n">25</span>, <span class="tok-n">35</span>, <span class="tok-n">55</span>))
+    jugador.dibujar(pantalla)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.dibujar(pantalla)
+
+    pygame.display.flip()</code></pre>
+
+      <h4>37.6.2 · Evitar cargar recursos y crear objetos innecesariamente</h4>
+      <p>Conviene hacer una sola vez durante la inicialización: crear fuentes, cargar imágenes, cargar efectos, crear objetos principales, preparar configuraciones y construir elementos estáticos del escenario.</p>
+<pre><code><span class="tok-c"># Bien: fuente creada una vez</span>
+fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">36</span>)
+
+<span class="tok-k">while</span> ejecutando:
+    texto = fuente.render(<span class="tok-s">"Nivel 1"</span>, <span class="tok-k">True</span>, (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>))</code></pre>
+      <div class="micro mente">
+        <strong>Mentalidad de programador</strong>
+        Pregúntate siempre: “¿esto cambia en cada fotograma o solo una vez?”. Si solo cambia una vez, prepáralo fuera del ciclo.
+      </div>
+    </details>
+
+    <!-- 37.7 -->
+    <details>
+      <summary>37.7 · El archivo principal como coordinador</summary>
+      <p>Una forma de organizar <code>main.py</code> es dividirlo en etapas:</p>
+      <ol>
+        <li>Importar los módulos.</li>
+        <li>Inicializar Pygame.</li>
+        <li>Crear la ventana y el reloj.</li>
+        <li>Cargar los recursos.</li>
+        <li>Crear los objetos del videojuego.</li>
+        <li>Procesar los eventos.</li>
+        <li>Actualizar los componentes.</li>
+        <li>Dibujar el escenario.</li>
+        <li>Finalizar correctamente el programa.</li>
+      </ol>
+<pre><code><span class="tok-k">def</span> procesar_eventos():
+    <span class="tok-k">global</span> ejecutando
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-k">False</span>
+
+<span class="tok-k">def</span> actualizar(dt):
+    jugador.actualizar(dt)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.actualizar(dt)
+
+<span class="tok-k">def</span> dibujar():
+    pantalla.fill((<span class="tok-n">30</span>, <span class="tok-n">40</span>, <span class="tok-n">70</span>))
+    jugador.dibujar(pantalla)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.dibujar(pantalla)
+    interfaz.dibujar(pantalla, puntuacion, vidas)
+    pygame.display.flip()
+
+<span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(<span class="tok-n">60</span>) / <span class="tok-n">1000</span>
+    procesar_eventos()
+    actualizar(dt)
+    dibujar()</code></pre>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        El ciclo principal queda legible: eventos → actualizar → dibujar. Cada función agrupa una etapa.
+      </div>
+    </details>
+
+    <!-- 37.8 -->
+    <details>
+      <summary>37.8 · Proyecto práctico: Exploradores del valle</summary>
+      <p>Aplicamos la estructura modular sin depender de imágenes ni sonidos externos.</p>
+      <h4>37.8.1 · Estructura</h4>
+      <div class="tree"><span class="d">exploradores_valle/</span>
+│
+├── <span class="f">main.py</span>
+├── <span class="f">config.py</span>
+├── <span class="f">jugador.py</span>
+├── <span class="f">enemigos.py</span>
+└── <span class="f">interfaz.py</span></div>
+
+      <h4>37.8.2 · config.py</h4>
+<pre><code>ANCHO = <span class="tok-n">800</span>
+ALTO = <span class="tok-n">600</span>
+FPS = <span class="tok-n">60</span>
+TITULO = <span class="tok-s">"Exploradores del valle"</span>
+VELOCIDAD_JUGADOR = <span class="tok-n">250</span>
+COLOR_FONDO = (<span class="tok-n">35</span>, <span class="tok-n">90</span>, <span class="tok-n">120</span>)
+COLOR_JUGADOR = (<span class="tok-n">50</span>, <span class="tok-n">220</span>, <span class="tok-n">120</span>)
+COLOR_ENEMIGO = (<span class="tok-n">220</span>, <span class="tok-n">65</span>, <span class="tok-n">65</span>)
+COLOR_TEXTO = (<span class="tok-n">255</span>, <span class="tok-n">255</span>, <span class="tok-n">255</span>)
+COLOR_SUELO = (<span class="tok-n">65</span>, <span class="tok-n">130</span>, <span class="tok-n">70</span>)</code></pre>
+
+      <h4>37.8.3 · jugador.py</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> config
+
+<span class="tok-k">class</span> Jugador:
+    <span class="tok-k">def</span> __init__(self, x, y):
+        self.posicion = pygame.Vector2(x, y)
+        self.rect = pygame.Rect(x, y, <span class="tok-n">40</span>, <span class="tok-n">50</span>)
+        self.velocidad = config.VELOCIDAD_JUGADOR
+
+    <span class="tok-k">def</span> actualizar(self, dt):
+        teclas = pygame.key.get_pressed()
+        movimiento = pygame.Vector2(<span class="tok-n">0</span>, <span class="tok-n">0</span>)
+        <span class="tok-k">if</span> teclas[pygame.K_LEFT] <span class="tok-k">or</span> teclas[pygame.K_a]:  movimiento.x -= <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_RIGHT] <span class="tok-k">or</span> teclas[pygame.K_d]: movimiento.x += <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_UP] <span class="tok-k">or</span> teclas[pygame.K_w]:    movimiento.y -= <span class="tok-n">1</span>
+        <span class="tok-k">if</span> teclas[pygame.K_DOWN] <span class="tok-k">or</span> teclas[pygame.K_s]:  movimiento.y += <span class="tok-n">1</span>
+
+        <span class="tok-k">if</span> movimiento.length_squared() &gt; <span class="tok-n">0</span>:
+            movimiento = movimiento.normalize()
+
+        self.posicion += movimiento * self.velocidad * dt
+        self.posicion.x = max(<span class="tok-n">0</span>, min(self.posicion.x, config.ANCHO - self.rect.width))
+        self.posicion.y = max(<span class="tok-n">0</span>, min(self.posicion.y, config.ALTO - self.rect.height))
+        self.rect.topleft = (round(self.posicion.x), round(self.posicion.y))
+
+    <span class="tok-k">def</span> dibujar(self, pantalla):
+        pygame.draw.rect(pantalla, config.COLOR_JUGADOR, self.rect, border_radius=<span class="tok-n">8</span>)</code></pre>
+
+      <h4>37.8.4 · enemigos.py</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> config
+
+<span class="tok-k">class</span> Enemigo:
+    <span class="tok-k">def</span> __init__(self, x, y):
+        self.posicion_x = <span class="tok-k">float</span>(x)
+        self.rect = pygame.Rect(x, y, <span class="tok-n">40</span>, <span class="tok-n">40</span>)
+        self.velocidad = <span class="tok-n">130</span>
+        self.direccion = <span class="tok-n">1</span>
+        self.limite_izquierdo = <span class="tok-n">250</span>
+        self.limite_derecho = <span class="tok-n">650</span>
+
+    <span class="tok-k">def</span> actualizar(self, dt):
+        self.posicion_x += self.velocidad * self.direccion * dt
+        <span class="tok-k">if</span> self.posicion_x + self.rect.width &gt;= self.limite_derecho:
+            self.posicion_x = self.limite_derecho - self.rect.width
+            self.direccion = -<span class="tok-n">1</span>
+        <span class="tok-k">if</span> self.posicion_x &lt;= self.limite_izquierdo:
+            self.posicion_x = self.limite_izquierdo
+            self.direccion = <span class="tok-n">1</span>
+        self.rect.x = round(self.posicion_x)
+
+    <span class="tok-k">def</span> dibujar(self, pantalla):
+        pygame.draw.rect(pantalla, config.COLOR_ENEMIGO, self.rect, border_radius=<span class="tok-n">6</span>)</code></pre>
+
+      <h4>37.8.5 · interfaz.py</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> config
+
+<span class="tok-k">class</span> Interfaz:
+    <span class="tok-k">def</span> __init__(self):
+        self.fuente = pygame.font.Font(<span class="tok-k">None</span>, <span class="tok-n">34</span>)
+
+    <span class="tok-k">def</span> dibujar(self, pantalla, puntuacion, vidas):
+        texto_puntos = self.fuente.render(<span class="tok-s">f"Puntos: {puntuacion}"</span>, <span class="tok-k">True</span>, config.COLOR_TEXTO)
+        texto_vidas = self.fuente.render(<span class="tok-s">f"Vidas: {vidas}"</span>, <span class="tok-k">True</span>, config.COLOR_TEXTO)
+        pantalla.blit(texto_puntos, (<span class="tok-n">20</span>, <span class="tok-n">20</span>))
+        pantalla.blit(texto_vidas, (<span class="tok-n">20</span>, <span class="tok-n">60</span>))</code></pre>
+
+      <h4>37.8.6 · main.py</h4>
+<pre><code><span class="tok-k">import</span> pygame
+<span class="tok-k">import</span> config
+<span class="tok-k">from</span> jugador <span class="tok-k">import</span> Jugador
+<span class="tok-k">from</span> enemigos <span class="tok-k">import</span> Enemigo
+<span class="tok-k">from</span> interfaz <span class="tok-k">import</span> Interfaz
+
+pygame.init()
+pantalla = pygame.display.set_mode((config.ANCHO, config.ALTO))
+pygame.display.set_caption(config.TITULO)
+reloj = pygame.time.Clock()
+
+jugador = Jugador(<span class="tok-n">100</span>, <span class="tok-n">300</span>)
+enemigos = [Enemigo(<span class="tok-n">300</span>, <span class="tok-n">300</span>), Enemigo(<span class="tok-n">500</span>, <span class="tok-n">450</span>)]
+interfaz = Interfaz()
+puntuacion = <span class="tok-n">0</span>
+vidas = <span class="tok-n">3</span>
+ejecutando = <span class="tok-k">True</span>
+
+<span class="tok-k">def</span> procesar_eventos():
+    <span class="tok-k">global</span> ejecutando
+    <span class="tok-k">for</span> evento <span class="tok-k">in</span> pygame.event.get():
+        <span class="tok-k">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-k">False</span>
+        <span class="tok-k">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-k">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-k">False</span>
+
+<span class="tok-k">def</span> actualizar(dt):
+    jugador.actualizar(dt)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.actualizar(dt)
+
+<span class="tok-k">def</span> dibujar():
+    pantalla.fill(config.COLOR_FONDO)
+    pygame.draw.rect(pantalla, config.COLOR_SUELO, (<span class="tok-n">0</span>, <span class="tok-n">520</span>, config.ANCHO, <span class="tok-n">80</span>))
+    jugador.dibujar(pantalla)
+    <span class="tok-k">for</span> enemigo <span class="tok-k">in</span> enemigos:
+        enemigo.dibujar(pantalla)
+    interfaz.dibujar(pantalla, puntuacion, vidas)
+    pygame.display.flip()
+
+<span class="tok-k">while</span> ejecutando:
+    dt = reloj.tick(config.FPS) / <span class="tok-n">1000</span>
+    procesar_eventos()
+    actualizar(dt)
+    dibujar()
+
+pygame.quit()</code></pre>
+
+      <h4>37.8.7 · Ejecución en Thonny</h4>
+      <ol>
+        <li>Abre Thonny.</li>
+        <li>Abre la carpeta <code>exploradores_valle</code>.</li>
+        <li>Selecciona el archivo <code>main.py</code>.</li>
+        <li>Comprueba que los otros cuatro archivos están en la misma carpeta.</li>
+        <li>Ejecuta el programa con F5.</li>
+      </ol>
+      <p><strong>Resultado esperado:</strong> ventana con fondo azul, zona de suelo verde, personaje rectangular y dos enemigos rojos que patrullan horizontalmente. El personaje se controla con flechas o WASD. La interfaz muestra tres vidas y puntuación cero.</p>
+      <div class="micro idea">
+        <strong>Idea clave</strong>
+        La aplicación todavía no incorpora colisiones ni puntuación activa. Es intencional: el objetivo es comprender cómo se distribuyen y coordinan los módulos.
+      </div>
+      <h4>37.8.8 · ¿Qué ventajas tiene esta organización?</h4>
+      <ul class="tick">
+        <li><code>config.py</code> permite modificar parámetros generales.</li>
+        <li><code>jugador.py</code> controla al protagonista.</li>
+        <li><code>enemigos.py</code> gestiona los adversarios.</li>
+        <li><code>interfaz.py</code> presenta la información.</li>
+        <li><code>main.py</code> coordina el funcionamiento.</li>
+      </ul>
+      <p>Si quieres cambiar el color del personaje, lo haces en la configuración. Si necesitas un nuevo tipo de enemigo, trabajas en <code>enemigos.py</code> sin tocar <code>jugador.py</code>.</p>
+    </details>
+
+    <!-- 37.9 -->
+    <details>
+      <summary>37.9 · Buenas prácticas para organizar proyectos</summary>
+      <h4>37.9.1 · Nombres descriptivos</h4>
+      <p>Bien: <code>cargar_imagen()</code>, <code>actualizar_enemigos()</code>, <code>dibujar_puntuacion()</code>. Mal: <code>funcion1()</code>, <code>hacer_cosas()</code>, <code>proceso()</code>.</p>
+      <h4>37.9.2 · Una responsabilidad por módulo</h4>
+      <ul class="tick">
+        <li>El módulo del jugador no debería reproducir toda la música.</li>
+        <li>El módulo de interfaz no debería controlar el movimiento de los enemigos.</li>
+        <li>El módulo de recursos no debería decidir las condiciones de victoria.</li>
+        <li>El archivo principal no debería contener todas las instrucciones de dibujo y comportamiento.</li>
+      </ul>
+      <h4>37.9.3 · Evitar repetir código</h4>
+      <p>Si varias pantallas dibujan texto, crea una función que reciba contenido, posición y tamaño.</p>
+      <h4>37.9.4 · Mantener los recursos ordenados</h4>
+      <p>Bien: <code>jugador_caminando.png</code>, <code>enemigo_volador.png</code>, <code>recoger_objeto.wav</code>. Mal: <code>imagen1.png</code>, <code>sonido2.wav</code>, <code>archivo_nuevo.png</code>.</p>
+      <h4>37.9.5 · Documentar los módulos</h4>
+<pre><code><span class="tok-s">"""
+Módulo jugador.py
+Contiene la clase Jugador y las operaciones
+relacionadas con el movimiento y dibujo
+del personaje principal.
+"""</span></code></pre>
+      <h4>37.9.6 · Copias de seguridad</h4>
+      <p>Mantén copias del proyecto. Puedes usar un sistema de control de versiones como Git para registrar cambios y recuperar versiones anteriores.</p>
+      <div class="micro vida">
+        <strong>En la vida real</strong>
+        Es como guardar tu trabajo escolar en la nube y en una memoria: si una falla, tienes la otra.
+      </div>
+    </details>
+
+    <!-- 37.10 -->
+    <details>
+      <summary>37.10 · Errores frecuentes al organizar proyectos</summary>
+      <table>
+        <tr><th>Problema</th><th>Posible causa</th><th>Solución</th></tr>
+        <tr><td>ModuleNotFoundError</td><td>El archivo no se encuentra o tiene otro nombre</td><td>Comprobar ubicación y nombre del módulo</td></tr>
+        <tr><td>ImportError</td><td>Se intenta importar una clase o función inexistente</td><td>Revisar nombres e instrucciones de importación</td></tr>
+        <tr><td>FileNotFoundError</td><td>No se encuentra una imagen o sonido</td><td>Comprobar ruta y nombre del recurso</td></tr>
+        <tr><td>NameError</td><td>Se usa una variable no definida en ese módulo</td><td>Revisar cómo se comparte la información</td></tr>
+        <tr><td>Importación circular</td><td>Dos módulos se importan mutuamente</td><td>Reorganizar las dependencias</td></tr>
+        <tr><td>Recursos que no cargan</td><td>Las rutas dependen del directorio de ejecución</td><td>Construir las rutas desde <code>__file__</code></td></tr>
+        <tr><td>Ventana que se ralentiza</td><td>Se cargan recursos o se crean objetos en cada fotograma</td><td>Preparar los recursos durante la inicialización</td></tr>
+      </table>
+      <h4>37.10.1 · Error al importar un módulo</h4>
+<pre><code><span class="tok-c"># Si el archivo se llama personaje.py, esto falla:</span>
+<span class="tok-k">from</span> jugador <span class="tok-k">import</span> Jugador
+
+<span class="tok-c"># Solución:</span>
+<span class="tok-k">from</span> personaje <span class="tok-k">import</span> Jugador</code></pre>
+      <h4>37.10.2 · Error al localizar una imagen</h4>
+<pre><code><span class="tok-c"># La imagen está en assets/imagenes/jugador.png, no en assets/jugador.png</span>
+pygame.image.load(<span class="tok-s">"assets/jugador.png"</span>)   <span class="tok-c"># ❌</span>
+pygame.image.load(<span class="tok-s">"assets/imagenes/jugador.png"</span>)  <span class="tok-c"># ✅ (o mejor con recursos.py)</span></code></pre>
+      <h4>37.10.3 · Importaciones circulares</h4>
+      <p>Si <code>jugador.py</code> importa <code>enemigos.py</code> y <code>enemigos.py</code> importa <code>jugador.py</code>, un módulo puede intentar usar elementos del otro antes de que estén preparados.</p>
+      <div class="micro ojo">
+        <strong>Ojo con esto</strong>
+        Si dos módulos se necesitan mutuamente, probablemente hay una responsabilidad mal ubicada. Reorganiza: mueve la lógica compartida a un tercer módulo.
+      </div>
+      <div class="micro reto">
+        <strong>Reto rápido</strong>
+        Observa el siguiente error: <code>ModuleNotFoundError: No module named 'enemigo'</code>. ¿Cuál es la causa más probable? (Pista: el archivo se llama <code>enemigos.py</code> en plural).
+      </div>
+    </details>
+  </section>
+
+  <!-- 7. LABORATORIO -->
+  <section id="laboratorio">
+    <h2>Laboratorio práctico interactivo</h2>
+    <p class="muted">
+      Explora la estructura modular de un proyecto y descubre qué responsabilidad tiene cada archivo y cómo se comunican.
+      Haz clic en cada archivo para ver su contenido y su rol. No ejecuta código Python; te permite <strong>experimentar</strong> con la organización antes de programarla.
+    </p>
+    <div class="lab-grid">
+      <div class="card">
+        <h3>Árbol del proyecto</h3>
+        <div class="tree" id="labTree"></div>
+        <h3 style="margin-top:16px">Detalle del archivo</h3>
+        <div id="labDetail" class="card" style="background:rgba(255,255,255,.03)">Selecciona un archivo del árbol.</div>
+      </div>
+      <div class="card">
+        <h3>Simulador de importaciones</h3>
+        <p class="tag">Marca qué módulos importa cada archivo y observa si hay importación circular.</p>
+        <div id="labImports"></div>
+        <div id="labImportResult" class="fb"></div>
+        <button class="btn ghost" id="labCheck" style="margin-top:10px">Comprobar dependencias</button>
+        <h3 style="margin-top:16px">Preguntas de análisis</h3>
+        <ul class="tick">
+          <li>¿Por qué <code>main.py</code> no debe contener la lógica interna del jugador?</li>
+          <li>¿Qué ventaja tiene <code>config.py</code> frente a escribir los valores en cada módulo?</li>
+          <li>¿Cómo detectarías una importación circular en tu proyecto?</li>
+          <li>¿Por qué las rutas deben construirse desde <code>__file__</code>?</li>
+        </ul>
+        <div class="micro piensa">
+          <strong>Piensa un momento</strong>
+          Compara esta estructura con el capítulo 36 (un solo archivo). ¿Qué ganaste y qué perdiste al dividir?
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DESAFÍO -->
+  <section id="desafio">
+    <h2>Desafío integrador</h2>
+    <div class="card">
+      <h3>Nombre: “Mi proyecto modular”</h3>
+      <p><strong>Problema:</strong> Tienes un videojuego pequeño funcionando en un solo archivo. Debes reorganizarlo en módulos con responsabilidades claras y recursos ordenados, sin perder funcionalidad.</p>
+      <p><strong>Objetivo:</strong> Transformar un programa monolítico en un proyecto modular en Pygame, aplicando la estructura de carpetas, la separación de responsabilidades y la carga centralizada de recursos.</p>
+      <p><strong>Producto esperado:</strong> Una carpeta de proyecto con <code>main.py</code>, <code>config.py</code>, <code>jugador.py</code>, <code>enemigos.py</code>, <code>interfaz.py</code> y, si usas recursos, <code>recursos.py</code> y <code>assets/</code>. Un documento breve que explique la responsabilidad de cada archivo y un diagrama de dependencias.</p>
+      <h4>Instrucciones</h4>
+      <ol>
+        <li>Elige tu videojuego del capítulo 36 o uno propio.</li>
+        <li>Identifica los componentes: configuración, jugador, enemigos, interfaz, recursos.</li>
+        <li>Crea la carpeta y los archivos.</li>
+        <li>Mueve cada parte a su módulo, sin mezclar responsabilidades.</li>
+        <li>Centraliza las rutas de recursos en <code>recursos.py</code> con <code>pathlib</code>.</li>
+        <li>Organiza <code>main.py</code> en funciones: <code>procesar_eventos()</code>, <code>actualizar(dt)</code>, <code>dibujar()</code>.</li>
+        <li>Prueba que el juego funcione igual que antes.</li>
+        <li>Documenta cada módulo con un docstring breve.</li>
+      </ol>
+      <h4>Requisitos técnicos mínimos</h4>
+      <ul class="tick">
+        <li>Al menos 4 módulos además de <code>main.py</code>.</li>
+        <li><code>config.py</code> con dimensiones, FPS y colores.</li>
+        <li>Separación <code>actualizar()</code> / <code>dibujar()</code> en los componentes.</li>
+        <li>Rutas de recursos construidas desde <code>__file__</code> (si usas recursos).</li>
+        <li>Sin importaciones circulares.</li>
+        <li>Nombres descriptivos en archivos, clases y funciones.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul class="tick">
+        <li>Carpeta del proyecto comprimida o en repositorio.</li>
+        <li>Documento de responsabilidades por archivo.</li>
+        <li>Diagrama de dependencias (quién importa a quién).</li>
+        <li>Captura o video del juego funcionando tras la reorganización.</li>
+      </ul>
+      <h4>Criterios de evaluación</h4>
+      <p>Ver rúbrica en la sección de evaluación. Se valora comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+      <h4>Preguntas de reflexión</h4>
+      <ul class="tick">
+        <li>¿Qué fue más difícil: dividir el código o volver a hacerlo funcionar? ¿Por qué?</li>
+        <li>¿Qué ventaja concreta obtuviste al separar <code>config.py</code>?</li>
+        <li>¿Cómo comprobaste que no había importaciones circulares?</li>
+        <li>¿Qué mejorarías de tu estructura si el proyecto creciera al doble?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. EVALUACIÓN LÚDICA -->
+  <section id="evaluacion">
+    <h2>Evaluación lúdica final</h2>
+    <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata. No puedes avanzar sin responder.</p>
+    <div class="card quiz" id="quiz">
+      <div class="quizbar"><i id="quizBar"></i></div>
+      <div id="quizProgress" class="tag"></div>
+      <div id="quizQuestions"></div>
+      <div id="quizFeedback" class="fb"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="quizNext" disabled>Siguiente</button>
+        <button class="btn ghost" id="quizRestart" style="display:none">Reiniciar juego</button>
+      </div>
+      <div id="quizResult" style="display:none;margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- 10. RÚBRICA -->
+  <section id="rubrica">
+    <h2>Rúbrica de evaluación por competencias</h2>
+    <div class="card" style="overflow:auto">
+      <table>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+        <tr>
+          <td><strong>Comprensión conceptual</strong> (20 %)</td>
+          <td>Explica con precisión modularidad, responsabilidades, dependencias y rutas portables, y los relaciona.</td>
+          <td>Explica los conceptos principales con detalles menores ausentes.</td>
+          <td>Reconoce los conceptos pero los confunde o describe superficialmente.</td>
+          <td>No distingue los conceptos básicos.</td>
+        </tr>
+        <tr>
+          <td><strong>Aplicación técnica</strong> (30 %)</td>
+          <td>El proyecto funciona sin errores, está dividido en módulos coherentes, usa <code>pathlib</code> y está documentado.</td>
+          <td>El proyecto funciona con errores menores; la mayoría de módulos están bien separados.</td>
+          <td>El proyecto funciona parcialmente; varios módulos mezclan responsabilidades o faltan.</td>
+          <td>El proyecto no ejecuta o no está dividido.</td>
+        </tr>
+        <tr>
+          <td><strong>Resolución de problemas</strong> (20 %)</td>
+          <td>Identifica, descompone y resuelve problemas de dependencias y rutas de forma autónoma; documenta el proceso.</td>
+          <td>Resuelve la mayoría de problemas con apoyo ocasional.</td>
+          <td>Resuelve algunos problemas con ayuda constante.</td>
+          <td>No logra resolver los problemas planteados.</td>
+        </tr>
+        <tr>
+          <td><strong>Creatividad e innovación</strong> (15 %)</td>
+          <td>Propone una estructura propia, con módulos adicionales justificados y nombres claros.</td>
+          <td>Propone una estructura correcta con algunos elementos propios.</td>
+          <td>Propone una estructura muy cercana al ejemplo, con pocos elementos propios.</td>
+          <td>Copia el ejemplo sin adaptación.</td>
+        </tr>
+        <tr>
+          <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+          <td>Entrega completa, puntual, documentada, con diagrama de dependencias y respaldo.</td>
+          <td>Entrega completa y puntual con documentación básica.</td>
+          <td>Entrega incompleta o con documentación insuficiente.</td>
+          <td>No entrega o entrega sin documentación.</td>
+        </tr>
+      </table>
+      <p class="tag">La rúbrica orienta la mejora: úsala para revisar tu trabajo antes de entregarlo.</p>
+    </div>
+  </section>
+
+  <!-- 11. DIARIO -->
+  <section id="diario">
+    <h2>Diario de aprendizaje (opcional)</h2>
+    <div class="card">
+      <p class="muted">Tus respuestas se guardan solo en tu navegador. No se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4" rows="2" style="width:100%;margin:4px 0 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:8px"></textarea>
+      <button class="btn ghost" id="guardarDiario">Guardar diario</button>
+      <span id="diarioMsg" class="tag"></span>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section id="cierre">
+    <h2>Cierre pedagógico</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p>
+          Un proyecto de videojuego organizado separa responsabilidades en módulos: <code>main.py</code> coordina;
+          <code>config.py</code> centraliza parámetros; <code>jugador.py</code>, <code>enemigos.py</code> e
+          <code>interfaz.py</code> contienen su propia lógica; <code>recursos.py</code> carga imágenes, sonidos y
+          fuentes con rutas construidas desde <code>__file__</code>. Cada módulo expone métodos claros
+          (<code>actualizar</code>, <code>dibujar</code>) y evita dependencias innecesarias y ciclos.
+        </p>
+        <h3>Habilidades desarrolladas</h3>
+        <ul class="tick">
+          <li>Descomposición de problemas en módulos.</li>
+          <li>Diseño de responsabilidades y dependencias.</li>
+          <li>Uso de <code>pathlib</code> y rutas portables.</li>
+          <li>Documentación y nomenclatura descriptiva.</li>
+          <li>Depuración de importaciones y recursos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p>
+          Piensa en un proyecto escolar que no sea un videojuego (una aplicación de inventario, un sitio web, un
+          sistema de notas). ¿Cómo lo dividirías en módulos? ¿Qué archivo sería tu <code>main</code>? ¿Cuál sería
+          tu <code>config</code>? ¿Dónde guardarías los recursos?
+        </p>
+        <h3>Mensaje inspirador</h3>
+        <p class="big">Organizar no es perder tiempo: es ganar libertad para crear.</p>
+        <p class="muted">Sigue investigando: añade un módulo de sonidos, un sistema de partidas, un archivo de niveles. La estructura está lista para crecer contigo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. PANEL DOCENTE -->
+  <section id="docente">
+    <h2>Panel docente</h2>
+    <div class="card teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>
+        El propósito es que el estudiante experimente la reorganización de un proyecto real. Recomendación:
+        partir de un archivo monolítico funcional y pedir que lo dividan sin romperlo. Estrategia: depuración entre pares
+        y revisión cruzada de estructuras.
+      </p>
+      <h3>Planificación sugerida</h3>
+      <table>
+        <tr><th>Momento</th><th>Actividad</th><th>Tiempo</th></tr>
+        <tr><td>1</td><td>Activación y diagnóstico</td><td>1 hora</td></tr>
+        <tr><td>2</td><td>Estructura de carpetas y responsabilidades</td><td>1,5 horas</td></tr>
+        <tr><td>3</td><td>Módulos, importaciones y dependencias</td><td>2 horas</td></tr>
+        <tr><td>4</td><td>Recursos y rutas con <code>pathlib</code></td><td>1,5 horas</td></tr>
+        <tr><td>5</td><td>Proyecto práctico Exploradores del valle</td><td>2 horas</td></tr>
+        <tr><td>6</td><td>Desafío integrador y evaluación</td><td>2 horas</td></tr>
+      </table>
+      <h3>Evaluación</h3>
+      <p>Rúbrica de la sección anterior; evidencias: carpeta del proyecto, documento de responsabilidades, diagrama de dependencias y captura o video.</p>
+      <h3>Adaptaciones</h3>
+      <ul class="tick">
+        <li><strong>Mayor acompañamiento:</strong> entregar la estructura de carpetas vacía y los módulos con huecos comentados (<code># completa aquí</code>).</li>
+        <li><strong>Conectividad limitada:</strong> la página funciona sin internet; el laboratorio interactivo puede usarse offline. Para Pygame, instalar Python y pygame previamente en los equipos.</li>
+        <li><strong>Sin computadoras:</strong> usar el laboratorio interactivo y diseñar la estructura en papel con el árbol de carpetas y el diagrama de dependencias.</li>
+      </ul>
+      <h3>Extensiones</h3>
+      <p>Incorporar control de versiones con Git, pruebas unitarias con <code>unittest</code>, empaquetado con <code>pyinstaller</code> y un módulo de niveles con archivos JSON.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="center">
+      <strong>Bucle creativo</strong><br>
+      Taller diseñado con el corazón de un docente y la mente de un programador.<br><br>
+      Aprender. Experimentar. Reflexionar. Crear.<br><br>
+      Diseñado por: Edwin Méndez J.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const nav = document.getElementById('nav');
+burger.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============ Barra de progreso de scroll ============ */
+const progressBar = document.getElementById('progressBar');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+  progressBar.style.width = Math.min(100, Math.max(0, scrolled * 100)) + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* ============ Guardar idea inicial ============ */
+const respInicial = document.getElementById('respuestaInicial');
+const guardadoMsg = document.getElementById('guardadoMsg');
+try {
+  const saved = localStorage.getItem('bc37_idea_inicial');
+  if (saved) respInicial.value = saved;
+} catch(e){}
+document.getElementById('guardarResp').addEventListener('click', () => {
+  try {
+    localStorage.setItem('bc37_idea_inicial', respInicial.value);
+    guardadoMsg.textContent = 'Idea guardada en tu navegador.';
+  } catch(e) {
+    guardadoMsg.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+
+/* ============ Diagnóstico inicial ============ */
+const diagData = [
+  {
+    q: "¿Qué significa que un proyecto esté organizado en módulos?",
+    opts: ["Que tiene muchos archivos sin relación", "Que cada archivo tiene una responsabilidad clara y se comunica con los demás mediante interfaces", "Que se ejecuta más rápido", "Que usa menos memoria"],
+    ok: 1,
+    exp: "Modularidad es dividir el proyecto en partes con responsabilidad clara que se comunican mediante métodos y atributos."
+  },
+  {
+    q: "¿Cuál es la función principal de main.py?",
+    opts: ["Contener toda la lógica del jugador", "Dibujar la interfaz", "Coordinar: iniciar Pygame, crear objetos, procesar eventos, actualizar y dibujar", "Cargar imágenes y sonidos"],
+    ok: 2,
+    exp: "main.py es el punto de entrada y coordinador. No debe contener los detalles internos de cada componente."
+  },
+  {
+    q: "¿Por qué es preferible usar rutas construidas con pathlib y __file__?",
+    opts: ["Porque son más cortas", "Porque funcionan independientemente del directorio de ejecución y del equipo", "Porque Pygame lo exige", "Porque aceleran la carga"],
+    ok: 1,
+    exp: "Las rutas absolutas dejan de funcionar al copiar el proyecto. Path(__file__).resolve().parent las hace portables."
+  },
+  {
+    q: "¿Qué es una importación circular?",
+    opts: ["Un error de sintaxis en el import", "Dos módulos que se importan mutuamente y pueden usar elementos antes de que estén preparados", "Importar un módulo dos veces", "Importar desde una carpeta distinta"],
+    ok: 1,
+    exp: "La importación circular ocurre cuando jugador.py importa enemigos.py y enemigos.py importa jugador.py. Produce errores difíciles de identificar."
+  },
+  {
+    q: "¿Dónde deben cargarse las imágenes y crearse las fuentes?",
+    opts: ["En cada fotograma del ciclo principal", "Durante la inicialización, una sola vez", "Dentro de actualizar()", "Dentro de dibujar()"],
+    ok: 1,
+    exp: "Cargar recursos o crear fuentes en cada fotograma produce trabajo innecesario y ralentizaciones. Se preparan durante la inicialización."
+  }
+];
+const diagQuestions = document.getElementById('diagQuestions');
+const diagResult = document.getElementById('diagResult');
+let diagAnswers = {};
+
+function renderDiag(){
+  diagAnswers = {};
+  diagQuestions.innerHTML = '';
+  diagResult.className = 'fb';
+  diagResult.textContent = '';
+  diagData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.style.margin = '14px 0';
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>' + (i+1) + '. ' + item.q + '</strong>';
+    div.appendChild(p);
+    item.opts.forEach((opt, j) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.type = 'button';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        div.querySelectorAll('.opt').forEach(x => x.classList.remove('correct','wrong'));
+        b.classList.add('correct');
+        diagAnswers[i] = j;
+      });
+      div.appendChild(b);
+    });
+    diagQuestions.appendChild(div);
+  });
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  btn.textContent = 'Ver mi punto de partida';
+  btn.addEventListener('click', () => {
+    let aciertos = 0;
+    diagData.forEach((item, i) => {
+      if (diagAnswers[i] === item.ok) aciertos++;
+    });
+    const total = diagData.length;
+    let msg = '';
+    if (aciertos <= 1) msg = 'Estás en un buen punto para empezar: este capítulo te dará las bases de organización. Iremos paso a paso.';
+    else if (aciertos <= 3) msg = 'Tienes algunas ideas claras. Revisa con atención las secciones de responsabilidades, importaciones y rutas.';
+    else msg = '¡Buen punto de partida! Aun así, revisa los detalles: importaciones circulares y carga de recursos son trampas frecuentes.';
+    diagResult.className = 'fb show ok';
+    diagResult.innerHTML = '<strong>Resultado orientativo: ' + aciertos + ' de ' + total + '.</strong><br>' + msg + '<br><span class="tag">Esto no es una calificación.</span>';
+  });
+  diagQuestions.appendChild(btn);
+}
+renderDiag();
+document.getElementById('diagReset').addEventListener('click', renderDiag);
+
+/* ============ Evaluación lúdica (5 preguntas) ============ */
+const quizData = [
+  {
+    q: "Un estudiante tiene todo su videojuego en un archivo juego.py. ¿Qué problema es más probable que enfrente al añadir un nuevo tipo de enemigo?",
+    opts: [
+      "El juego se ejecutará más rápido.",
+      "Tendrá que revisar y modificar demasiadas secciones del archivo, con riesgo de afectar otras partes.",
+      "Pygame no permitirá añadir enemigos.",
+      "El archivo se comprimirá automáticamente."
+    ],
+    ok: 1,
+    exp: "Sin modularidad, añadir funcionalidades exige modificar muchas secciones y aumenta el riesgo de errores."
+  },
+  {
+    q: "¿Cuál de estas afirmaciones sobre main.py es correcta?",
+    opts: [
+      "Debe contener toda la lógica del jugador y de los enemigos.",
+      "Debe coordinar: iniciar Pygame, crear objetos, procesar eventos, actualizar y dibujar.",
+      "Debe cargar las imágenes y sonidos directamente.",
+      "Debe definir las clases Jugador y Enemigo."
+    ],
+    ok: 1,
+    exp: "main.py coordina. La lógica interna de cada componente vive en su propio módulo."
+  },
+  {
+    q: "El programa intenta cargar 'assets/jugador.png' pero la imagen está en 'assets/imagenes/jugador.png'. ¿Qué error aparece y cómo se corrige?",
+    opts: [
+      "ModuleNotFoundError; se corrige renombrando el módulo.",
+      "FileNotFoundError; se corrige la ruta o se usa un módulo de recursos con pathlib.",
+      "ImportError; se corrige el import.",
+      "NameError; se define la variable."
+    ],
+    ok: 1,
+    exp: "La ruta no coincide con la ubicación real. Se corrige la ruta o se centraliza la carga en recursos.py con pathlib."
+  },
+  {
+    q: "jugador.py importa enemigos.py y enemigos.py importa jugador.py. ¿Qué problema produce esto?",
+    opts: [
+      "Ninguno, es una práctica recomendada.",
+      "Una importación circular que puede hacer que un módulo use elementos del otro antes de que estén preparados.",
+      "Un error de sintaxis en Pygame.",
+      "Un aumento de la velocidad del juego."
+    ],
+    ok: 1,
+    exp: "Es una importación circular. Se corrige reorganizando las dependencias o moviendo la lógica compartida a un tercer módulo."
+  },
+  {
+    q: "¿Cuál es la mejor práctica respecto a la carga de recursos y la creación de fuentes?",
+    opts: [
+      "Cargar las imágenes y crear fuentes en cada fotograma para que estén actualizadas.",
+      "Prepararlas una sola vez durante la inicialización y reutilizarlas en el ciclo principal.",
+      "Cargarlas dentro de actualizar() para ahorrar memoria.",
+      "Cargarlas dentro de dibujar() para que se vean mejor."
+    ],
+    ok: 1,
+    exp: "Los recursos y fuentes se preparan durante la inicialización. Hacerlo en cada fotograma produce trabajo innecesario y ralentizaciones."
+  }
+];
+
+const quizQuestions = document.getElementById('quizQuestions');
+const quizFeedback = document.getElementById('quizFeedback');
+const quizNext = document.getElementById('quizNext');
+const quizRestart = document.getElementById('quizRestart');
+const quizResult = document.getElementById('quizResult');
+const quizBar = document.getElementById('quizBar');
+const quizProgress = document.getElementById('quizProgress');
+
+let qIndex = 0;
+let qScore = 0;
+let qAnswered = false;
+
+function renderQuizQuestion(){
+  qAnswered = false;
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.textContent = (qIndex === quizData.length - 1) ? 'Ver resultado' : 'Siguiente';
+  quizResult.style.display = 'none';
+  quizResult.innerHTML = '';
+  quizRestart.style.display = 'none';
+
+  const item = quizData[qIndex];
+  quizQuestions.innerHTML = '';
+  const p = document.createElement('p');
+  p.innerHTML = '<strong>Pregunta ' + (qIndex+1) + ' de ' + quizData.length + ':</strong> ' + item.q;
+  quizQuestions.appendChild(p);
+
+  const buttons = [];
+  item.opts.forEach((opt, j) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    b.textContent = opt;
+    b.addEventListener('click', () => {
+      if (qAnswered) return;
+      qAnswered = true;
+      buttons.forEach(x => x.disabled = true);
+      const correct = j === item.ok;
+      if (correct) {
+        b.classList.add('correct');
+        qScore++;
+      } else {
+        b.classList.add('wrong');
+        buttons[item.ok].classList.add('correct');
+      }
+      quizFeedback.className = 'fb show ' + (correct ? 'ok' : 'no');
+      quizFeedback.innerHTML = (correct ? '<strong>¡Correcto!</strong> ' : '<strong>No exactamente.</strong> ') + item.exp;
+      quizNext.disabled = false;
+    });
+    buttons.push(b);
+    quizQuestions.appendChild(b);
+  });
+
+  quizProgress.textContent = 'Progreso: ' + qIndex + ' de ' + quizData.length + ' respondidas';
+  quizBar.style.width = (qIndex / quizData.length * 100) + '%';
+}
+
+quizNext.addEventListener('click', () => {
+  if (!qAnswered) return;
+  qIndex++;
+  if (qIndex >= quizData.length) {
+    showQuizResult();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+function showQuizResult(){
+  quizBar.style.width = '100%';
+  quizProgress.textContent = 'Progreso: ' + quizData.length + ' de ' + quizData.length + ' respondidas';
+  quizQuestions.innerHTML = '';
+  quizFeedback.className = 'fb';
+  quizFeedback.innerHTML = '';
+  quizNext.disabled = true;
+  quizNext.style.display = 'none';
+  quizRestart.style.display = 'inline-block';
+
+  let interpretacion = '';
+  if (qScore === 5) interpretacion = '¡Excelente! Dominas la organización modular y estás listo para estructurar tu propio proyecto.';
+  else if (qScore === 4) interpretacion = '¡Muy bien! Revisa el punto que falló y vuelve a intentarlo.';
+  else if (qScore === 3) interpretacion = 'Buen trabajo. Repasa responsabilidades, importaciones y carga de recursos.';
+  else if (qScore === 2) interpretacion = 'Vas por buen camino. Vuelve al contenido y experimenta con el laboratorio.';
+  else interpretacion = 'No te desanimes: este es un punto de partida. Repasa el contenido y vuelve a intentarlo.';
+
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = '<div class="center"><div class="score">' + qScore + ' / ' + quizData.length + '</div><p>' + interpretacion + '</p></div>';
+}
+
+quizRestart.addEventListener('click', () => {
+  qIndex = 0;
+  qScore = 0;
+  quizNext.style.display = 'inline-block';
+  renderQuizQuestion();
+});
+
+renderQuizQuestion();
+
+/* ============ Diario ============ */
+document.getElementById('guardarDiario').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bc37_diario', JSON.stringify(data));
+    document.getElementById('diarioMsg').textContent = 'Diario guardado en tu navegador.';
+  } catch(e) {
+    document.getElementById('diarioMsg').textContent = 'No se pudo guardar.';
+  }
+});
+try {
+  const savedDiario = JSON.parse(localStorage.getItem('bc37_diario') || 'null');
+  if (savedDiario) {
+    document.getElementById('d1').value = savedDiario.d1 || '';
+    document.getElementById('d2').value = savedDiario.d2 || '';
+    document.getElementById('d3').value = savedDiario.d3 || '';
+    document.getElementById('d4').value = savedDiario.d4 || '';
+  }
+} catch(e){}
+
+/* ============ Laboratorio: árbol de proyecto e importaciones ============ */
+(function(){
+  const treeEl = document.getElementById('labTree');
+  const detailEl = document.getElementById('labDetail');
+  const importsEl = document.getElementById('labImports');
+  const importResult = document.getElementById('labImportResult');
+
+  const files = {
+    'main.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Punto de entrada y coordinador. Inicia Pygame, crea la ventana, carga recursos, crea objetos, procesa eventos, actualiza y dibuja.',
+      imports: ['config', 'jugador', 'enemigos', 'interfaz', 'recursos'],
+      codigo: `import pygame\nimport config\nfrom jugador import Jugador\nfrom enemigos import Enemigo\nfrom interfaz import Interfaz\n\npygame.init()\n...`
+    },
+    'config.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Almacena configuraciones generales: dimensiones, FPS, título, colores, velocidades.',
+      imports: [],
+      codigo: `ANCHO = 800\nALTO = 600\nFPS = 60\nTITULO = "Exploradores del valle"\nVELOCIDAD_JUGADOR = 250`
+    },
+    'jugador.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Define la clase Jugador: movimiento, normalización, límites y dibujo del protagonista.',
+      imports: ['config'],
+      codigo: `import pygame\nimport config\n\nclass Jugador:\n    def __init__(self, x, y): ...\n    def actualizar(self, dt): ...\n    def dibujar(self, pantalla): ...`
+    },
+    'enemigos.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Define la clase Enemigo: patrullaje horizontal entre límites y dibujo.',
+      imports: ['config'],
+      codigo: `import pygame\nimport config\n\nclass Enemigo:\n    def __init__(self, x, y): ...\n    def actualizar(self, dt): ...\n    def dibujar(self, pantalla): ...`
+    },
+    'interfaz.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Dibuja puntuación, vidas y mensajes. Recibe los datos como argumentos.',
+      imports: ['config'],
+      codigo: `import pygame\nimport config\n\nclass Interfaz:\n    def __init__(self): ...\n    def dibujar(self, pantalla, puntuacion, vidas): ...`
+    },
+    'recursos.py': {
+      tipo: 'archivo',
+      responsabilidad: 'Centraliza la carga de imágenes, sonidos, música y fuentes con rutas construidas desde __file__.',
+      imports: ['pathlib', 'pygame'],
+      codigo: `from pathlib import Path\nimport pygame\n\nBASE = Path(__file__).resolve().parent\nIMAGENES = BASE / "assets" / "imagenes"\n\ndef cargar_imagen(nombre, tamano=None): ...`
+    },
+    'assets/': {
+      tipo: 'carpeta',
+      responsabilidad: 'Contiene los recursos del videojuego: imagenes/, sonidos/, musica/, fuentes/.',
+      imports: [],
+      codigo: 'assets/\n  imagenes/\n  sonidos/\n  musica/\n  fuentes/'
+    },
+    'datos/': {
+      tipo: 'carpeta',
+      responsabilidad: 'Guarda información de las partidas, por ejemplo record.json.',
+      imports: [],
+      codigo: 'datos/\n  record.json'
+    }
+  };
+
+  function renderTree(){
+    treeEl.innerHTML = '';
+    const lines = [
+      ['mi_videojuego/', 'd'],
+      ['├── main.py', 'f'],
+      ['├── config.py', 'f'],
+      ['├── jugador.py', 'f'],
+      ['├── enemigos.py', 'f'],
+      ['├── interfaz.py', 'f'],
+      ['├── recursos.py', 'f'],
+      ['├── assets/', 'd'],
+      ['│   ├── imagenes/', 'd'],
+      ['│   ├── sonidos/', 'd'],
+      ['│   ├── musica/', 'd'],
+      ['│   └── fuentes/', 'd'],
+      ['└── datos/', 'd'],
+      ['    └── record.json', 'f']
+    ];
+    lines.forEach(([text, kind]) => {
+      const div = document.createElement('div');
+      div.textContent = text;
+      div.className = kind === 'd' ? 'd' : 'f';
+      const key = text.replace(/[│├└─\s]/g, '');
+      if (files[key]) {
+        div.style.cursor = 'pointer';
+        div.addEventListener('click', () => showDetail(key));
+      }
+      treeEl.appendChild(div);
+    });
+  }
+
+  function showDetail(key){
+    const f = files[key];
+    if (!f) return;
+    detailEl.innerHTML = '<h4>' + key + '</h4>' +
+      '<p><strong>Responsabilidad:</strong> ' + f.responsabilidad + '</p>' +
+      '<p><strong>Importa:</strong> ' + (f.imports.length ? f.imports.join(', ') : 'ninguno') + '</p>' +
+      '<pre><code>' + f.codigo.replace(/</g,'&lt;') + '</code></pre>';
+  }
+
+  // Simulador de importaciones
+  const importable = ['config', 'jugador', 'enemigos', 'interfaz', 'recursos'];
+  const importState = {};
+  function renderImports(){
+    importsEl.innerHTML = '';
+    const sourceFiles = ['main.py', 'jugador.py', 'enemigos.py', 'interfaz.py', 'recursos.py'];
+    sourceFiles.forEach(src => {
+      const div = document.createElement('div');
+      div.className = 'file-item';
+      div.innerHTML = '<strong>' + src + '</strong> importa: ';
+      const opts = importable.filter(x => x + '.py' !== src);
+      opts.forEach(opt => {
+        const label = document.createElement('label');
+        label.style.marginRight = '10px';
+        label.style.fontSize = '.85rem';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = opt;
+        cb.dataset.src = src;
+        cb.addEventListener('change', () => {
+          importState[src] = importState[src] || new Set();
+          if (cb.checked) importState[src].add(opt);
+          else importState[src].delete(opt);
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + opt));
+        div.appendChild(label);
+      });
+      importsEl.appendChild(div);
+    });
+  }
+
+  function checkImports(){
+    // Detectar ciclos simples: A importa B y B importa A
+    const cycles = [];
+    const keys = Object.keys(importState);
+    for (let i = 0; i < keys.length; i++){
+      for (let j = i + 1; j < keys.length; j++){
+        const a = keys[i].replace('.py','');
+        const b = keys[j].replace('.py','');
+        const setA = importState[keys[i]] || new Set();
+        const setB = importState[keys[j]] || new Set();
+        if (setA.has(b) && setB.has(a)) {
+          cycles.push(a + ' ↔ ' + b);
+        }
+      }
+    }
+    if (cycles.length === 0){
+      importResult.className = 'fb show ok';
+      importResult.innerHTML = '<strong>Sin importaciones circulares detectadas.</strong> La estructura es coherente.';
+    } else {
+      importResult.className = 'fb show no';
+      importResult.innerHTML = '<strong>Importación circular detectada:</strong> ' + cycles.join(', ') + '. Reorganiza las dependencias o mueve la lógica compartida a un tercer módulo.';
+    }
+  }
+
+  renderTree();
+  renderImports();
+  document.getElementById('labCheck').addEventListener('click', checkImports);
+})();
+</script>
+</body>
+</html>
