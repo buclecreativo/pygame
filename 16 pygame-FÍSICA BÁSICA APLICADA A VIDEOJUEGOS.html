@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Física Básica Aplicada a Videojuegos con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+  position:relative;
+}
+pre code{color:#cbd5e1}
+.kw{color:#f472b6}.fn{color:#38bdf8}.num{color:#fbbf24}.str{color:#4ade80}.com{color:#64748b;font-style:italic}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:#c084fc}
+.micro.reto strong{color:#c084fc}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:2000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted)}
+.controls input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.controls input[type=number]{width:80px;background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);padding:6px 8px;border-radius:8px}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 16 · PYGAME</span>
+  <h1>Física Básica Aplicada a Videojuegos</h1>
+  <p class="sub">Descubre cómo los personajes saltan, caen, rebotan y responden a fuerzas. Aprende a programar movimiento natural con Python y Pygame usando vectores, tiempo y colisiones.</p>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Comenzar el desafío 🚀</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Comprender y aplicar los principios fundamentales de la física en el desarrollo de videojuegos con Python y Pygame —posición, desplazamiento, velocidad, aceleración, gravedad, fuerzas, fricción y rebotes— mediante el análisis de sus fórmulas, la programación de simulaciones funcionales y la construcción de un videojuego sencillo que integre movimiento natural y detección de colisiones, desarrollando pensamiento crítico, creatividad y autonomía para resolver problemas reales de diseño de experiencias interactivas.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Diseña e implementa sistemas de movimiento físico en videojuegos 2D</strong> utilizando vectores y el tiempo transcurrido (<code>dt</code>) como base de cálculo, aplicando aceleración, gravedad, fuerzas, fricción y coeficientes de restitución para lograr comportamientos coherentes y controlables; resuelve problemas de colisiones y límites del escenario con responsabilidad ética y técnica, documentando sus decisiones y evaluando la calidad de sus soluciones.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Magnitudes del movimiento, leyes de Newton, vectores, coeficiente de restitución.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p>Pygame.Vector2, <code>dt</code>, <code>math.exp()</code>, detección de colisiones, límites.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Perseverancia, pensamiento crítico, responsabilidad digital, colaboración.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que estás jugando <strong>un plataformas ecuatoriano</strong> ambientado en los Andes. Tu personaje, un cóndor, debe saltar entre plataformas de piedra para recoger monedas de oro. Cuando presionas la barra espaciadora, el cóndor sube, alcanza una altura máxima y cae. Si toca el suelo, aterriza; si toca una pared, rebota.</p>
+  <p>Pero… ¿qué ocurre <em>detrás</em> de esa escena? ¿Cómo sabe el juego cuánto debe subir el cóndor? ¿Por qué no se queda flotando? ¿Por qué al soltar la tecla de movimiento el personaje no se detiene de inmediato?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    ¿Qué magnitudes físicas crees que intervienen en el salto de un personaje de videojuego? Escribe tres en tu cuaderno antes de continuar.
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Cómo harías para que un personaje salte exactamente 100 píxeles de altura con una gravedad de 800 píxeles/s²?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>16.1 ¿Qué es la física en un videojuego?</h3>
+  <p>La física en un videojuego es el <strong>conjunto de reglas y cálculos</strong> que determinan cómo se mueven los objetos y cómo reaccionan cuando interactúan entre sí o con el escenario. No necesita reproducir exactamente el mundo real: busca una experiencia <em>coherente, divertida y controlable</em>.</p>
+  <table>
+    <tr><th>Aplicación</th><th>Comportamiento</th></tr>
+    <tr><td>Plataformas</td><td>Saltos, caídas y aterrizajes.</td></tr>
+    <tr><td>Juegos deportivos</td><td>Lanzamientos, trayectorias y rebotes.</td></tr>
+    <tr><td>Juegos de carreras</td><td>Aceleración, frenado y fricción.</td></tr>
+    <tr><td>Juegos de acción</td><td>Proyectiles y explosiones.</td></tr>
+    <tr><td>Juegos de aventura</td><td>Empujes, caídas y movimiento de objetos.</td></tr>
+    <tr><td>Juegos de naves</td><td>Inercia, aceleración y cambios de dirección.</td></tr>
+  </table>
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    La física del videojuego se relaciona con el tiempo, los estados del personaje y la detección de colisiones: tres contenidos de capítulos anteriores.
+  </div>
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Cuando juegas <em>Among Us</em> o <em>Minecraft</em>, cada salto, caída o empujón está calculado con estas mismas magnitudes. Incluso los juegos educativos ecuatorianos de matemáticas usan física para animar sus personajes.
+  </div>
+
+  <h3>16.2 Posición, desplazamiento y velocidad</h3>
+
+  <h4>16.2.1 Posición</h4>
+  <p>Indica <strong>dónde se encuentra</strong> un objeto. En Pygame se representa con coordenadas: <code>x</code> (horizontal) y <code>y</code> (vertical).</p>
+  <pre><code>posicion = pygame.Vector2(100, 200)</code></pre>
+
+  <h4>16.2.2 Desplazamiento</h4>
+  <p>Es el <strong>cambio de posición</strong>. Si un personaje pasa de x=100 a x=150, su desplazamiento es 50 unidades hacia la derecha.</p>
+  <p><code>Δx = 150 − 100 = 50</code></p>
+
+  <h4>16.2.3 Velocidad</h4>
+  <p>Indica <strong>qué tan rápido cambia la posición</strong> y en qué dirección. Se calcula como <code>v = Δx / Δt</code>. Si un personaje recorre 200 píxeles en 2 segundos, su velocidad es 100 px/s.</p>
+  <pre><code>velocidad = pygame.Vector2(100, 0)  # 100 px/s hacia la derecha</code></pre>
+  <p>En Pygame, la velocidad vertical negativa representa movimiento hacia arriba y positiva hacia abajo (porque el eje y crece hacia abajo).</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 1 · Movimiento con velocidad constante <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Velocidad constante")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(100, 250)
+velocidad = pygame.Vector2(150, 0)
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+    posicion += velocidad * dt          # actualizar posición
+    if posicion.x > 850:
+        posicion.x = -50
+    ventana.fill((25, 30, 45))
+    pygame.draw.circle(ventana, (60, 180, 240),
+                       (round(posicion.x), round(posicion.y)), 25)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El círculo se desplaza a 150 px/s. La instrucción <code>posicion += velocidad * dt</code> actualiza la posición teniendo en cuenta el tiempo transcurrido, así el movimiento es consistente aunque la frecuencia de actualización varíe.</p>
+    </div>
+  </div>
+
+  <h3>16.3 Aceleración</h3>
+  <p>La aceleración representa el <strong>cambio de velocidad</strong> durante un período de tiempo: <code>a = Δv / Δt</code>. Si un vehículo pasa de 0 a 100 px/s en 5 s, su aceleración es 20 px/s².</p>
+  <p>En Pygame se actualiza primero la velocidad y después la posición:</p>
+  <pre><code>v_nueva = v_anterior + a * dt
+x_nueva = x_anterior + v * dt</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 2 · Aceleración de un personaje <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento con aceleración")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(100, 300)
+velocidad = pygame.Vector2(0, 0)
+aceleracion = 400
+velocidad_maxima = 300
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]:
+        velocidad.x += aceleracion * dt
+    elif teclas[pygame.K_LEFT]:
+        velocidad.x -= aceleracion * dt
+    else:
+        velocidad.x *= 0.95           # frenado aproximado
+
+    velocidad.x = max(-velocidad_maxima, min(velocidad.x, velocidad_maxima))
+    posicion.x += velocidad.x * dt
+    posicion.x = max(25, min(posicion.x, 775))
+
+    ventana.fill((25, 30, 45))
+    pygame.draw.circle(ventana, (50, 190, 100),
+                       (round(posicion.x), round(posicion.y)), 25)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>La variable <code>aceleracion</code> determina qué tan rápido cambia la velocidad. La instrucción <code>velocidad.x *= 0.95</code> reduce progresivamente la velocidad cuando no se presiona ninguna tecla.</p>
+    </div>
+  </div>
+
+  <h3>16.4 La gravedad en los videojuegos</h3>
+  <p>La gravedad se representa como una <strong>aceleración vertical constante hacia abajo</strong>. Como el eje y crece hacia abajo, se aplica con valor positivo:</p>
+  <pre><code>v_y = v_y + g * dt
+y = y + v_y * dt</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 3 · Simulación de gravedad <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Simulación de gravedad")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(400, 100)
+velocidad = pygame.Vector2(0, 0)
+gravedad = 900
+suelo = 550
+radio = 25
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    velocidad.y += gravedad * dt
+    posicion += velocidad * dt
+
+    if posicion.y + radio >= suelo:
+        posicion.y = suelo - radio
+        velocidad.y = 0
+
+    ventana.fill((25, 30, 45))
+    pygame.draw.line(ventana, (200,200,200), (0,suelo), (800,suelo), 3)
+    pygame.draw.circle(ventana, (240,190,50),
+                       (round(posicion.x), round(posicion.y)), radio)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>La gravedad aumenta la velocidad hacia abajo en cada actualización. Cuando la parte inferior del círculo alcanza el suelo, se corrige la posición y se detiene la velocidad vertical.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Error frecuente: aplicar la gravedad a la posición directamente. La gravedad es una <em>aceleración</em>, no una velocidad. Primero se actualiza <code>velocidad.y</code> y luego la posición.
+  </div>
+
+  <h3>16.5 Crear saltos realistas</h3>
+  <p>Un salto requiere tres elementos: velocidad inicial hacia arriba, gravedad hacia abajo y comprobación de contacto con el suelo. Al presionar la tecla de salto se asigna una velocidad vertical negativa (por ejemplo, <code>-450</code>).</p>
+  <p>La altura máxima aproximada es <code>h = v₀² / (2g)</code> y el tiempo de subida es <code>t = v₀ / g</code>.</p>
+  <p>Ejemplo: si <code>v₀ = 800</code> y <code>g = 800</code>, la altura máxima es <code>800²/(2·800) = 400 píxeles</code> y el tiempo de subida es 1 segundo.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4 · Personaje que salta y aterriza <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Salto con gravedad")
+reloj = pygame.time.Clock()
+
+personaje = pygame.Rect(100, 450, 45, 50)
+posicion_y = float(personaje.y)
+velocidad_y = 0
+gravedad = 1000
+fuerza_salto = -450
+suelo = 500
+en_suelo = True
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE and en_suelo:
+                velocidad_y = fuerza_salto
+                en_suelo = False
+
+    velocidad_y += gravedad * dt
+    posicion_y += velocidad_y * dt
+    personaje.y = round(posicion_y)
+
+    if personaje.bottom >= suelo:
+        personaje.bottom = suelo
+        posicion_y = float(personaje.y)
+        velocidad_y = 0
+        en_suelo = True
+
+    ventana.fill((30, 40, 60))
+    pygame.draw.rect(ventana, (50, 190, 90), personaje)
+    pygame.draw.rect(ventana, (120,120,130), (0, suelo, 800, 100))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>La variable <code>en_suelo</code> impide que el jugador inicie otro salto mientras está en el aire. Es la base de un sistema de salto que puede integrarse con plataformas y estados del personaje.</p>
+    </div>
+  </div>
+
+  <h3>16.6 Fuerzas aplicadas a los objetos</h3>
+  <p>Una fuerza puede modificar el movimiento. Se representa con un vector (intensidad y dirección). La segunda ley de Newton establece <code>F = m·a</code>, de donde <code>a = F/m</code>. La masa permite que unos objetos respondan más fácilmente que otros: una caja pesada se moverá menos ante la misma fuerza.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4b · Fuerzas aplicadas (impulso con barra espaciadora) <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Fuerzas aplicadas")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(100, 300)
+velocidad = pygame.Vector2(0, 0)
+masa = 2
+fuerza = pygame.Vector2(500, 0)
+radio = 25
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                aceleracion = fuerza / masa
+                velocidad += aceleracion * 0.1
+
+    posicion += velocidad * dt
+    if posicion.x + radio > 800:
+        posicion.x = 800 - radio
+        velocidad.x *= -0.8
+    if posicion.x - radio < 0:
+        posicion.x = radio
+        velocidad.x *= -0.8
+
+    ventana.fill((25, 30, 45))
+    pygame.draw.circle(ventana, (240,190,50),
+                       (round(posicion.x), round(posicion.y)), radio)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>La instrucción <code>aceleracion = fuerza / masa</code> calcula la aceleración; después <code>velocidad += aceleracion * 0.1</code> aplica un impulso. El valor <code>0.1</code> es un intervalo de aplicación elegido para el ejemplo, no una constante universal. El factor <code>0.8</code> en el rebote simula pérdida de energía.</p>
+    </div>
+  </div>
+
+  <h3>16.7 Fricción y resistencia al movimiento</h3>
+  <p>La fricción reduce la velocidad cuando el objeto deja de recibir fuerza. Se simula con:</p>
+  <pre><code>v_nueva = v_anterior * math.exp(-k * dt)</code></pre>
+  <p>Donde <code>k</code> es el coeficiente de fricción. Cuanto mayor sea <code>k</code>, más rápido se detiene el objeto. En Python se usa <code>math.exp()</code>.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 5 · Movimiento con fricción <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame, math
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Fricción")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(100, 300)
+velocidad = pygame.Vector2(0, 0)
+aceleracion = 500
+velocidad_maxima = 350
+friccion = 3
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]:
+        velocidad.x += aceleracion * dt
+    elif teclas[pygame.K_LEFT]:
+        velocidad.x -= aceleracion * dt
+    else:
+        velocidad.x *= math.exp(-friccion * dt)
+
+    velocidad.x = max(-velocidad_maxima, min(velocidad.x, velocidad_maxima))
+    posicion.x += velocidad.x * dt
+    posicion.x = max(25, min(posicion.x, 775))
+
+    ventana.fill((25, 30, 45))
+    pygame.draw.circle(ventana, (70,180,240),
+                       (round(posicion.x), round(posicion.y)), 25)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>Con un valor de <code>friccion</code> pequeño, el personaje tarda más en detenerse; con uno grande, se detiene más rápidamente. Esto simula vehículos, personajes que se deslizan o superficies con diferente resistencia.</p>
+    </div>
+  </div>
+
+  <h3>16.8 Rebotes y conservación de la energía</h3>
+  <p>Para simular un rebote se invierte el sentido de la velocidad en el eje correspondiente (<code>velocidad.x *= -1</code> o <code>velocidad.y *= -1</code>). En la práctica se pierde energía usando un <strong>coeficiente de restitución</strong>:</p>
+  <table>
+    <tr><th>Coeficiente</th><th>Comportamiento</th></tr>
+    <tr><td>1.0</td><td>Rebote ideal sin pérdida de velocidad.</td></tr>
+    <tr><td>0.8</td><td>Rebote con una pequeña pérdida de energía.</td></tr>
+    <tr><td>0.5</td><td>Rebote más débil.</td></tr>
+    <tr><td>0.0</td><td>El objeto no rebota.</td></tr>
+  </table>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 6 · Pelota con rebotes <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Pelota con rebotes")
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(400, 100)
+velocidad = pygame.Vector2(180, 0)
+radio = 25
+gravedad = 900
+restitucion = 0.8
+suelo = 550
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    velocidad.y += gravedad * dt
+    posicion += velocidad * dt
+
+    if posicion.y + radio >= suelo:
+        posicion.y = suelo - radio
+        velocidad.y = -abs(velocidad.y) * restitucion
+        if abs(velocidad.y) < 25:
+            velocidad.y = 0
+
+    if posicion.x + radio >= 800:
+        posicion.x = 800 - radio
+        velocidad.x = -abs(velocidad.x) * restitucion
+    elif posicion.x - radio <= 0:
+        posicion.x = radio
+        velocidad.x = abs(velocidad.x) * restitucion
+
+    ventana.fill((25, 30, 45))
+    pygame.draw.line(ventana, (200,200,200), (0,suelo), (800,suelo), 3)
+    pygame.draw.circle(ventana, (240,190,50),
+                       (round(posicion.x), round(posicion.y)), radio)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El coeficiente <code>restitucion</code> reduce la velocidad tras cada impacto. La condición <code>abs(velocidad.y) < 25</code> evita rebotes interminables.</p>
+    </div>
+  </div>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Cambia el coeficiente de restitución a <code>0.5</code> y observa cuántos rebotes realiza la pelota antes de detenerse. ¿Qué ocurre con <code>1.0</code>?
+  </div>
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Cuando algo no se mueve como esperabas, no es un fracaso: es una pista. Revisa si actualizaste la velocidad antes que la posición, si usaste <code>dt</code> o si confundiste los signos. Equivocarse es parte del bucle creativo.
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con las fórmulas del documento. Cada simulación reproduce el comportamiento de los ejemplos en Python.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Gravedad y rebote</h4>
+    <canvas id="cvA" width="760" height="360"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnA">▶ Lanzar pelota</button>
+      <label>Gravedad <input type="range" id="gA" min="200" max="1500" value="900"></label>
+      <label>Restitución <input type="range" id="rA" min="0" max="100" value="80"></label>
+      <label>Vel. inicial X <input type="number" id="vxA" value="180"></label>
+    </div>
+    <p id="infoA" class="save-msg"></p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Salto con gravedad</h4>
+    <canvas id="cvB" width="760" height="360"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnB">🦘 Saltar (Espacio)</button>
+      <label>Gravedad <input type="range" id="gB" min="500" max="2000" value="1000"></label>
+      <label>Fuerza de salto <input type="range" id="fB" min="-800" max="-200" value="-450"></label>
+    </div>
+    <p id="infoB" class="save-msg"></p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Fricción y aceleración</h4>
+    <canvas id="cvC" width="760" height="360"></canvas>
+    <div class="controls">
+      <button class="btn" id="btnCleft">← Acelerar izq</button>
+      <button class="btn" id="btnCright">Acelerar der →</button>
+      <button class="btn" id="btnCstop">Detener</button>
+      <label>Fricción k <input type="range" id="kC" min="0" max="8" value="3"></label>
+    </div>
+    <p id="infoC" class="save-msg"></p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “El cóndor de los Andes”</h4>
+    <p><strong>Problema:</strong> Un grupo de estudiantes ecuatorianos quiere crear un mini juego educativo para enseñar física a niños de octavo. Necesitan un personaje que salte, caiga con gravedad, rebote y se detenga con fricción.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego en Pygame que integre al menos <strong>cuatro</strong> principios físicos del capítulo: gravedad, salto, fricción y rebote.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>condor_andino.py</code> funcional con ventana de 800×600, un personaje controlable, plataformas y al menos un obstáculo que rebote o impulse.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Diseña el escenario: suelo, al menos dos plataformas y una pared.</li>
+      <li>Implementa el salto con barra espaciadora usando <code>en_suelo</code> y gravedad.</li>
+      <li>Agrega movimiento horizontal con aceleración y fricción (<code>math.exp</code>).</li>
+      <li>Incluye una pelota que rebote contra el suelo con coeficiente <code>0.7</code>.</li>
+      <li>Documenta cada bloque con comentarios explicando su fórmula.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.Vector2</code> para posición y velocidad.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+      <li>Corregir la posición al detectar colisión (no penetrar superficies).</li>
+      <li>Comentar el código.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 15 s del juego, y un documento breve explicando las fórmulas usadas.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra los cuatro principios, código limpio, comentado, sin errores y con creatividad en el escenario.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra tres principios funcionales y el código es comprensible.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra dos principios, con errores menores de movimiento.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra un principio o presenta errores que impiden la ejecución.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Qué ocurre si duplicas la gravedad? ¿Cómo cambia el salto?</li>
+      <li>¿Por qué usamos <code>dt</code> en lugar de valores fijos?</li>
+      <li>¿Cómo podrías reutilizar este sistema en un juego de carreras?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento en la vida real?</label>
+    <textarea id="d4" placeholder="Podría usarlo para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>La física en videojuegos se construye con posición, velocidad, aceleración, gravedad, fuerzas, fricción y rebotes, todos ellos calculados con vectores y <code>dt</code>.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Programación con Pygame, análisis de fórmulas, resolución de problemas de colisiones, pensamiento computacional y trabajo autónomo.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Diseño de videojuegos educativos, simuladores de movilidad, animaciones interactivas y proyectos escolares con impacto comunitario.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el sistema de salto para crear un juego de carreras donde la gravedad afecte cuestas y la fricción cambie según el terreno.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    Programar física es programar sensaciones. Un salto bien calculado se siente justo; uno mal calculado se siente extraño. Esa diferencia se construye con matemáticas y con curiosidad.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y comprensión física mediante la construcción de un sistema de movimiento en Pygame.</p>
+    <p><strong>Secuencia sugerida (4 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Magnitudes del movimiento (16.2–16.3) + Ejemplo 1 y 2.</li>
+      <li>Gravedad y salto (16.4–16.5) + Ejemplo 3 y 4.</li>
+      <li>Fuerzas y fricción (16.6–16.7) + Ejemplo 5.</li>
+      <li>Rebotes (16.8) + Ejemplo 6 y desafío integrador.</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador (Bloque 16): comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> entregar código base en papel o USB y usar Thonny sin internet.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> iniciar con valores ya calibrados y modificar una sola variable por vez.</li>
+      <li><strong>Profundización:</strong> implementar colisiones AABB, múltiples plataformas y guardado de récords.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: juegos de concienciación ambiental, simuladores de tráfico local o minijuegos de matemática para niveles inferiores.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué magnitud indica "qué tan rápido cambia la posición"?', o:['Masa','Velocidad','Gravedad','Fricción'], c:1,
+   e:'La velocidad mide el cambio de posición en el tiempo: v = Δx/Δt.'},
+  {q:'En Pygame, el eje y crece hacia…', o:['Arriba','Abajo','La izquierda','Es infinito'], c:1,
+   e:'El eje y crece hacia abajo; por eso la gravedad se aplica con signo positivo.'},
+  {q:'Si una pelota se suelta y cae, ¿qué aceleración actúa?', o:['Fricción','Gravedad','Fuerza horizontal','Ninguna'], c:1,
+   e:'La gravedad es la aceleración vertical constante hacia abajo.'},
+  {q:'¿Para qué sirve el coeficiente de restitución?', o:['Aumentar la masa','Simular pérdida de energía en rebotes','Cambiar el color','Detener el reloj'], c:1,
+   e:'El coeficiente de restitución determina qué proporción de velocidad se conserva tras un impacto.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.textContent = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- UTILIDADES canvas ---------- */
+function setupCanvas(id){
+  const c = document.getElementById(id);
+  const ctx = c.getContext('2d');
+  return {c, ctx, w:c.width, h:c.height};
+}
+
+/* ---------- SIMULACIÓN A: gravedad y rebote ---------- */
+(function(){
+  const {c, ctx, w, h} = setupCanvas('cvA');
+  const floor = h - 30;
+  let ball = {x: w/2, y: 60, r: 18, vx: 180, vy: 0};
+  let running = false, raf, lastT = 0;
+  const gEl = document.getElementById('gA');
+  const rEl = document.getElementById('rA');
+  const vxEl = document.getElementById('vxA');
+  const info = document.getElementById('infoA');
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, floor, w, h-floor);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+    ctx.fillText(`g = ${gEl.value} px/s²   e = ${(rEl.value/100).toFixed(2)}   vx = ${vxEl.value}`, 12, 22);
+  }
+
+  function step(t){
+    if(!running) return;
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    const g = parseFloat(gEl.value);
+    const rest = parseFloat(rEl.value)/100;
+    ball.vy += g * dt;
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
+    if (ball.y + ball.r >= floor){
+      ball.y = floor - ball.r;
+      ball.vy = -Math.abs(ball.vy) * rest;
+      if (Math.abs(ball.vy) < 25) ball.vy = 0;
+    }
+    if (ball.x + ball.r >= w){ ball.x = w - ball.r; ball.vx = -Math.abs(ball.vx)*rest; }
+    if (ball.x - ball.r <= 0){ ball.x = ball.r; ball.vx = Math.abs(ball.vx)*rest; }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnA').addEventListener('click', () => {
+    cancelAnimationFrame(raf);
+    ball = {x: w/2, y: 60, r: 18, vx: parseFloat(vxEl.value), vy: 0};
+    running = true; lastT = performance.now();
+    raf = requestAnimationFrame(step);
+  });
+  gEl.addEventListener('input', () => { if(!running) draw(); });
+  rEl.addEventListener('input', () => { if(!running) draw(); });
+  draw();
+})();
+
+/* ---------- SIMULACIÓN B: salto ---------- */
+(function(){
+  const {c, ctx, w, h} = setupCanvas('cvB');
+  const floor = h - 30;
+  let p = {x: w/2, y: floor - 50, vy: 0, w: 40, h: 50, onGround: true};
+  let raf, lastT = 0, running = false;
+  const gEl = document.getElementById('gB');
+  const fEl = document.getElementById('fB');
+  const info = document.getElementById('infoB');
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, floor, w, h-floor);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(p.x - p.w/2, p.y, p.w, p.h);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+    ctx.fillText(`g = ${gEl.value}   fuerza = ${fEl.value}`, 12, 22);
+  }
+
+  function step(t){
+    if(!running) return;
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    const g = parseFloat(gEl.value);
+    p.vy += g * dt;
+    p.y += p.vy * dt;
+    if (p.y + p.h >= floor){
+      p.y = floor - p.h; p.vy = 0; p.onGround = true;
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  function jump(){
+    if(p.onGround){
+      p.vy = parseFloat(fEl.value);
+      p.onGround = false;
+      if(!running){ running = true; lastT = performance.now(); raf = requestAnimationFrame(step); }
+    }
+  }
+  document.getElementById('btnB').addEventListener('click', jump);
+  document.addEventListener('keydown', e => { if(e.code === 'Space' && document.activeElement === document.body){ e.preventDefault(); jump(); }});
+  draw();
+  info.textContent = 'Presiona el botón o la barra espaciadora para saltar. Observa cómo la gravedad frena la subida y acelera la bajada.';
+})();
+
+/* ---------- SIMULACIÓN C: fricción ---------- */
+(function(){
+  const {c, ctx, w, h} = setupCanvas('cvC');
+  const floor = h - 30;
+  let p = {x: w/2, y: floor - 30, vx: 0, r: 18};
+  const acc = 500, vmax = 350;
+  let left = false, right = false;
+  let raf, lastT = 0;
+  const kEl = document.getElementById('kC');
+  const info = document.getElementById('infoC');
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, floor, w, h-floor);
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+    ctx.fillText(`vx = ${p.vx.toFixed(1)} px/s   k = ${kEl.value}`, 12, 22);
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    if (left) p.vx -= acc * dt;
+    else if (right) p.vx += acc * dt;
+    else p.vx *= Math.exp(-parseFloat(kEl.value) * dt);
+    p.vx = Math.max(-vmax, Math.min(vmax, p.vx));
+    p.x += p.vx * dt;
+    p.x = Math.max(p.r, Math.min(w - p.r, p.x));
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnCleft').addEventListener('mousedown', () => left = true);
+  document.getElementById('btnCleft').addEventListener('mouseup', () => left = false);
+  document.getElementById('btnCleft').addEventListener('mouseleave', () => left = false);
+  document.getElementById('btnCright').addEventListener('mousedown', () => right = true);
+  document.getElementById('btnCright').addEventListener('mouseup', () => right = false);
+  document.getElementById('btnCright').addEventListener('mouseleave', () => right = false);
+  document.getElementById('btnCstop').addEventListener('click', () => { p.vx = 0; });
+
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+  info.textContent = 'Mantén presionados los botones para acelerar. Suelta y observa cómo la fricción reduce la velocidad según k.';
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Qué fórmula describe la altura máxima de un salto con gravedad constante?',
+   o:['h = v₀ · g','h = v₀² / (2g)','h = g / v₀','h = v₀ / g'], c:1,
+   e:'La altura máxima se obtiene con h = v₀²/(2g), donde v₀ es la velocidad inicial de salto y g la gravedad.'},
+  {q:'¿Por qué se usa dt en lugar de valores fijos al actualizar la posición?',
+   o:['Para que el código sea más largo','Para que el movimiento sea consistente aunque varíe la frecuencia de actualización','Para reducir el uso de memoria','Para cambiar el color del personaje'], c:1,
+   e:'Multiplicar por dt hace que el desplazamiento dependa del tiempo real y no del número de fotogramas, logrando movimiento estable en cualquier equipo.'},
+  {q:'Un objeto con masa 4 recibe una fuerza de 800. ¿Cuál es su aceleración?',
+   o:['3200','800','200','0.005'], c:2,
+   e:'Por la segunda ley de Newton, a = F/m = 800/4 = 200.'},
+  {q:'¿Qué ocurre si el coeficiente de restitución es 0.0?',
+   o:['El objeto rebota con más fuerza','El objeto no rebota','El objeto acelera','El objeto desaparece'], c:1,
+   e:'Con coeficiente 0.0 toda la velocidad se pierde en el impacto: el objeto no rebota.'},
+  {q:'En el código de salto, ¿para qué sirve la variable en_suelo?',
+   o:['Para cambiar la gravedad','Para impedir que el jugador salte mientras está en el aire','Para hacer rebotar al personaje','Para aumentar la velocidad horizontal'], c:1,
+   e:'en_suelo evita saltos múltiples en el aire: solo permite saltar cuando el personaje ha aterrizado.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas la física básica para videojuegos. ¡Ahora construye tu propio juego!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.textContent = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.textContent = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

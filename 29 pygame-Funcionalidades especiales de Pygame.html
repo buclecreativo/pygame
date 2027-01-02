@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Funcionalidades especiales de Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.65;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+.lab-shell{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.lab-shell{grid-template-columns:1fr;}}
+.lab-stage{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#080d1c;min-height:360px;
+}
+#lab-canvas{display:block;width:100%;height:auto;background:#080d1c;}
+.lab-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-controls .row{display:flex;gap:.6rem;flex-wrap:wrap;}
+.lab-controls label{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:.25rem;}
+.lab-controls input[type=range]{
+  background:var(--bg2);border:1px solid var(--surface2);border-radius:8px;
+  accent-color:var(--accent);
+}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+.lab-hud{display:flex;gap:.6rem;flex-wrap:wrap;}
+.pill{font-size:.75rem;padding:.3rem .7rem;border-radius:999px;
+  background:rgba(56,189,248,.15);color:var(--accent);}
+.pill.ok{background:rgba(34,197,94,.15);color:var(--ok);}
+.shot-thumb{width:100%;border-radius:8px;border:1px solid var(--surface2);margin-top:.4rem;}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 29 · Pygame</div>
+      <h1>Funcionalidades <span>especiales</span> de Pygame</h1>
+      <p class="sub">Descubre herramientas avanzadas que transforman tus videojuegos: rotaciones y escalado de imágenes, transparencias y modos de mezcla, transiciones, sacudida de pantalla, capturas, cursores personalizados, dibujo suavizado y optimización de superficies.</p>
+      <div class="frase">✨ «Los detalles visuales convierten un juego correcto en una experiencia memorable.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🧪 Ir al laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">pygame.transform</span>
+        <span class="tag">Transparencias</span><span class="tag">Efectos visuales</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar e integrar funcionalidades especiales de Pygame en un proyecto propio, aplicando transformaciones de imágenes, transparencias y modos de mezcla, transiciones entre pantallas, efectos de sacudida, captura de pantalla, cursores personalizados y técnicas de dibujo suavizado, así como optimizando superficies con <code>convert()</code> y <code>convert_alpha()</code>, para enriquecer la presentación y la experiencia del jugador, desarrollando pensamiento técnico, creatividad visual y conciencia del rendimiento, reconociendo que cada efecto debe aportar valor comunicativo y no ser un simple adorno.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Aplicar herramientas avanzadas de Pygame para mejorar la presentación del videojuego.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Usando <code>pygame.transform</code>, superficies con alfa, <code>set_alpha</code>, transiciones, <code>image.save()</code> y optimización.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Ofrecer experiencias visualmente expresivas, fluidas y accesibles sin sacrificar el rendimiento.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Integrar</strong> funcionalidades especiales de Pygame en un proyecto propio, <strong>aplicando</strong> transformaciones, transparencias, transiciones, sacudida de pantalla y captura de imágenes, <strong>resolviendo</strong> problemas de rendimiento mediante la reutilización de superficies transformadas y la optimización con <code>convert()</code>/<code>convert_alpha()</code>, y <strong>actuando</strong> con responsabilidad técnica al elegir efectos que comunican y no solo adornan, manteniendo el código legible y eficiente.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende qué hace cada función especial, cuándo usarla y qué coste de rendimiento implica.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa transformaciones, transparencias, transiciones, sacudidas, capturas y optimización de superficies.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Elige efectos con intención comunicativa, cuida el rendimiento y respeta la accesibilidad visual.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>El juego que se veía «plano»</h2>
+    <p>
+      Imagina que estás en el taller de tecnología del colegio en <strong>Cuenca</strong>. Tu equipo ha terminado un videojuego de naves en Pygame. Funciona: la nave se mueve con las flechas, dispara proyectiles y elimina enemigos. Pero cuando lo presentaron al profesor, él comentó: <em>«Funciona muy bien, pero se ve un poco plano. Las naves siempre miran hacia arriba, no hay sensación de impacto cuando disparan, y cuando se pierde una vida no hay ninguna transición. ¿Pueden hacerlo más expresivo?»</em>
+    </p>
+    <p>
+      Un compañero propone: <em>«Podríamos rotar la nave según hacia dónde se mueve, hacer que aparezca un destello con transparencia cuando dispara, y cuando se pierda una vida que la pantalla se sacuda.»</em> Otro añade: <em>«Y podríamos guardar una captura del mejor momento para la presentación.»</em>
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué efectos visuales recuerdas de tus videojuegos favoritos? ¿Cuáles te comunican algo (un impacto, una victoria) y cuáles son solo decoración?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tu videojuego tuviera que comunicar «el jugador recibió daño» solo con efectos visuales, ¿qué combinación de herramientas usarías?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tres efectos que te gustaría añadir a un juego propio. Al final del taller podrás programarlos.</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Funcionalidades especiales de Pygame</h2>
+
+    <h3>29.1 Transformaciones avanzadas de imágenes</h3>
+    <p>
+      Pygame permite modificar imágenes y superficies sin necesidad de utilizar programas externos de edición gráfica. El módulo <code>pygame.transform</code> incluye funciones para cambiar el tamaño, rotar, reflejar y transformar imágenes. Estas operaciones son útiles para crear animaciones, adaptar recursos gráficos y generar diferentes versiones de un mismo elemento.
+    </p>
+
+    <table>
+      <thead><tr><th>Función</th><th>Utilidad</th></tr></thead>
+      <tbody>
+        <tr><td><code>pygame.transform.scale()</code></td><td>Cambia el tamaño de una imagen.</td></tr>
+        <tr><td><code>pygame.transform.smoothscale()</code></td><td>Cambia el tamaño con interpolación suavizada.</td></tr>
+        <tr><td><code>pygame.transform.rotate()</code></td><td>Rota una imagen.</td></tr>
+        <tr><td><code>pygame.transform.flip()</code></td><td>Invierte una imagen horizontal o verticalmente.</td></tr>
+        <tr><td><code>pygame.transform.rotozoom()</code></td><td>Rota y cambia el tamaño simultáneamente.</td></tr>
+        <tr><td><code>pygame.transform.scale_by()</code></td><td>Escala una imagen mediante un factor.</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Cambiar el tamaño de una imagen</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Escalar una imagen</span><button class="copy" data-code="scale">Copiar</button></div>
+      <pre id="scale"><code>imagen_grande = pygame.transform.scale(
+    imagen,
+    (200, 200)
+)
+
+# Con interpolación suavizada:
+imagen_grande = pygame.transform.smoothscale(
+    imagen,
+    (200, 200)
+)</code></pre>
+    </div>
+    <p>El primer argumento es la imagen original y el segundo contiene las nuevas dimensiones. <code>smoothscale()</code> puede resultar útil cuando trabajamos con imágenes que necesitan ampliarse o reducirse.</p>
+
+    <h4>Rotar una imagen</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Rotar</span><button class="copy" data-code="rotate">Copiar</button></div>
+      <pre id="rotate"><code>imagen_rotada = pygame.transform.rotate(
+    imagen,
+    45
+)
+
+# Girar 90 grados:
+imagen_rotada = pygame.transform.rotate(imagen, 90)</code></pre>
+    </div>
+    <p>El segundo argumento representa el ángulo de rotación en grados.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      <code>rotate()</code> devuelve una nueva superficie. No modifica directamente la imagen original. Además, las dimensiones de la superficie resultante pueden cambiar para contener la imagen rotada. Si necesitamos mantener el centro de rotación en una posición determinada, debemos actualizar el rectángulo de dibujo:
+    </div>
+    <div class="code-wrap">
+      <div class="code-head"><span>Rotar conservando el centro</span><button class="copy" data-code="rotate-centro">Copiar</button></div>
+      <pre id="rotate-centro"><code>imagen_rotada = pygame.transform.rotate(imagen, angulo)
+rect = imagen_rotada.get_rect(center=posicion)
+pantalla.blit(imagen_rotada, rect)</code></pre>
+    </div>
+
+    <h4>Reflejar una imagen</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Voltear horizontalmente</span><button class="copy" data-code="flip">Copiar</button></div>
+      <pre id="flip"><code>imagen_invertida = pygame.transform.flip(
+    imagen,
+    True,
+    False
+)</code></pre>
+    </div>
+    <p>Los argumentos indican:</p>
+    <ul>
+      <li><strong>True</strong>: invertir horizontalmente.</li>
+      <li><strong>False</strong>: no invertir verticalmente.</li>
+    </ul>
+    <p>Esta técnica resulta especialmente útil cuando un personaje debe mirar hacia la izquierda o hacia la derecha sin necesitar dos imágenes diferentes.</p>
+
+    <h4>Rotación y escala simultáneas</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>rotozoom</span><button class="copy" data-code="rotozoom">Copiar</button></div>
+      <pre id="rotozoom"><code>imagen_transformada = pygame.transform.rotozoom(
+    imagen,
+    30,
+    1.5
+)</code></pre>
+    </div>
+    <p>En este caso la imagen gira 30 grados y su tamaño aumenta al 150 %. Esta función puede utilizarse para crear efectos de objetos mágicos, proyectiles giratorios o elementos visuales especiales.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Recomendación de rendimiento: realiza las transformaciones cuando sea necesario, no en cada fotograma si la imagen no cambia. Es preferible guardar las superficies transformadas y reutilizarlas.
+    </div>
+
+    <h3>29.2 Transparencia y efectos de mezcla</h3>
+    <p>La transparencia permite mostrar elementos visuales parcialmente visibles. Es especialmente útil para: sombras, interfaces superpuestas, efectos de iluminación, explosiones, humo, pantallas de transición y elementos decorativos.</p>
+    <p>Pygame permite trabajar con superficies que contienen un <strong>canal alfa</strong>, que representa el nivel de opacidad de un color:</p>
+
+    <table>
+      <thead><tr><th>Alfa</th><th>Apariencia</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Completamente transparente</td></tr>
+        <tr><td>64</td><td>Muy transparente</td></tr>
+        <tr><td>128</td><td>Semitransparente</td></tr>
+        <tr><td>192</td><td>Poco transparente</td></tr>
+        <tr><td>255</td><td>Completamente opaco</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Crear una superficie transparente</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Superficie con alfa</span><button class="copy" data-code="surf-alpha">Copiar</button></div>
+      <pre id="surf-alpha"><code>superficie = pygame.Surface(
+    (200, 150),
+    pygame.SRCALPHA
+)
+
+pygame.draw.rect(
+    superficie,
+    (255, 0, 0, 120),   # el último valor es la transparencia
+    (20, 20, 160, 100)
+)
+
+pantalla.blit(superficie, (100, 100))</code></pre>
+    </div>
+
+    <h4>Crear una sombra semitransparente</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Sombra</span><button class="copy" data-code="sombra">Copiar</button></div>
+      <pre id="sombra"><code>sombra = pygame.Surface(
+    (100, 25),
+    pygame.SRCALPHA
+)
+pygame.draw.ellipse(
+    sombra,
+    (0, 0, 0, 100),
+    (0, 0, 100, 25)
+)
+pantalla.blit(sombra, (200, 450))</code></pre>
+    </div>
+    <p>Esta superficie representa una sombra ovalada semitransparente que da profundidad a los escenarios.</p>
+
+    <h4>Transparencia global</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>set_alpha</span><button class="copy" data-code="set-alpha">Copiar</button></div>
+      <pre id="set-alpha"><code>imagen.set_alpha(150)</code></pre>
+    </div>
+    <p>Este valor hace que la superficie se dibuje con una opacidad aproximada de 150 sobre 255. Podemos utilizar esta técnica para crear personajes que desaparecen progresivamente o elementos que se vuelven transparentes.</p>
+
+    <h4>Modos de mezcla</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mezcla aditiva</span><button class="copy" data-code="blend">Copiar</button></div>
+      <pre id="blend"><code>pantalla.blit(
+    superficie,
+    (100, 100),
+    special_flags=pygame.BLEND_ADD
+)</code></pre>
+    </div>
+    <p><code>pygame.BLEND_ADD</code> realiza una mezcla aditiva de colores. Este efecto puede utilizarse para representar luces, destellos y efectos luminosos. También existen otros modos:</p>
+    <ul>
+      <li><code>pygame.BLEND_SUB</code>: mezcla sustractiva.</li>
+      <li><code>pygame.BLEND_MULT</code>: mezcla multiplicativa.</li>
+      <li><code>pygame.BLEND_ADD</code>: suma de colores.</li>
+    </ul>
+    <p>Los resultados dependen de los colores originales y del modo de mezcla seleccionado.</p>
+
+    <h3>29.3 Efectos de transición entre pantallas</h3>
+    <p>Las transiciones permiten cambiar de una pantalla a otra de manera visualmente agradable. Por ejemplo, cuando el jugador pasa del menú principal al videojuego, podemos utilizar un fundido a negro. También podemos aplicar una transición cuando se completa un nivel, se inicia una nueva partida, el jugador pierde, se cambia de escenario o aparece una pantalla de presentación.</p>
+    <p>Una transición de fundido consiste en modificar progresivamente la opacidad de una superficie que cubre la pantalla.</p>
+
+    <h4>Crear un fundido a negro</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Fundido de salida</span><button class="copy" data-code="fade-out">Copiar</button></div>
+      <pre id="fade-out"><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+reloj = pygame.time.Clock()
+
+capa = pygame.Surface((ANCHO, ALTO))
+capa.fill((0, 0, 0))
+
+opacidad = 0
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    pantalla.fill((70, 130, 200))
+
+    opacidad = min(255, opacidad + 100 * dt)
+    capa.set_alpha(int(opacidad))
+    pantalla.blit(capa, (0, 0))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+    <p>La opacidad aumenta progresivamente hasta alcanzar 255. El resultado es una pantalla que se oscurece hasta quedar completamente negra.</p>
+
+    <h4>Crear un fundido de entrada</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Fundido de entrada</span><button class="copy" data-code="fade-in">Copiar</button></div>
+      <pre id="fade-in"><code>opacidad = 255
+opacidad = max(0, opacidad - 100 * dt)</code></pre>
+    </div>
+
+    <h4>Integrar las transiciones en un videojuego</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Fases de transición</span><button class="copy" data-code="fade-fases">Copiar</button></div>
+      <pre id="fade-fases"><code>transicion = "entrada"
+opacidad = 255
+
+# Durante la actualización:
+if transicion == "entrada":
+    opacidad = max(0, opacidad - 150 * dt)
+    if opacidad == 0:
+        transicion = "normal"
+elif transicion == "salida":
+    opacidad = min(255, opacidad + 150 * dt)</code></pre>
+    </div>
+    <p>Este mecanismo permite organizar las transiciones sin tener que modificar el funcionamiento de los personajes o las mecánicas principales.</p>
+
+    <div class="micro vida">
+      <strong>En la vida real</strong>
+      Las transiciones son como el fundido a negro del cine: indican que algo va a cambiar sin cortar de golpe la experiencia.
+    </div>
+
+    <h3>29.4 Efectos de movimiento de cámara y pantalla</h3>
+    <p>En algunos videojuegos podemos mejorar la sensación de movimiento mediante pequeños efectos aplicados a la pantalla. Uno de ellos es el efecto de sacudida, conocido como <strong>screen shake</strong>. Consiste en desplazar temporalmente la imagen del escenario para representar acontecimientos como una explosión, un terremoto, el impacto de un enemigo, un choque de vehículos o la caída de un objeto pesado.</p>
+    <p>Este efecto no necesita modificar las posiciones reales de los personajes. Podemos desplazar únicamente la posición desde la que dibujamos los elementos.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Efecto de sacudida</span><button class="copy" data-code="shake">Copiar</button></div>
+      <pre id="shake"><code>import pygame
+import random
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+reloj = pygame.time.Clock()
+
+intensidad = 0
+duracion_sacudida = 0
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                intensidad = 12
+                duracion_sacudida = 0.4
+
+    pantalla.fill((30, 40, 70))
+
+    # Posición normal de dibujo
+    desplazamiento_x = 0
+    desplazamiento_y = 0
+
+    # Actualizar la sacudida
+    if duracion_sacudida > 0:
+        duracion_sacudida -= dt
+        desplazamiento_x = random.randint(-intensidad, intensidad)
+        desplazamiento_y = random.randint(-intensidad, intensidad)
+
+    # Dibujar elementos con desplazamiento
+    pygame.draw.rect(
+        pantalla,
+        (50, 220, 100),
+        (350 + desplazamiento_x, 250 + desplazamiento_y, 100, 100)
+    )
+    pygame.draw.circle(
+        pantalla,
+        (255, 220, 0),
+        (400 + desplazamiento_x, 200 + desplazamiento_y),
+        30
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+    <p>Presiona la barra espaciadora para observar el efecto. En este ejemplo se desplazan dos figuras al mismo tiempo. En un videojuego real, podemos aplicar el desplazamiento a todos los elementos del escenario mediante una cámara o una función de dibujo común.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      La sacudida debe afectar a la representación visual, no a las coordenadas reales de los objetos. De esta manera, las colisiones y el movimiento del personaje siguen funcionando correctamente.
+    </div>
+
+    <h4>Variar la intensidad</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Sacudida decreciente</span><button class="copy" data-code="shake-dec">Copiar</button></div>
+      <pre id="shake-dec"><code>intensidad = max(0, intensidad - 30 * dt)</code></pre>
+    </div>
+    <p>Así, el efecto será más fuerte al principio y desaparecerá poco a poco.</p>
+
+    <h3>29.5 Capturar imágenes del videojuego</h3>
+    <p>Durante el desarrollo de un videojuego puede ser útil guardar imágenes de la pantalla: para documentar el proyecto, mostrar el resultado de una partida, crear imágenes promocionales, registrar errores visuales, elaborar informes y presentaciones o conservar momentos importantes.</p>
+    <p>Pygame incluye la función <code>pygame.image.save()</code>, que permite guardar una superficie como archivo de imagen.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardar captura directa</span><button class="copy" data-code="captura">Copiar</button></div>
+      <pre id="captura"><code>pygame.image.save(pantalla, "captura.png")</code></pre>
+    </div>
+    <p>Esta instrucción crea un archivo PNG con la imagen actual de la superficie.</p>
+
+    <h4>Capturar la pantalla al presionar una tecla</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Captura con F12</span><button class="copy" data-code="captura-f12">Copiar</button></div>
+      <pre id="captura-f12"><code>import pygame
+import os
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+reloj = pygame.time.Clock()
+
+os.makedirs("capturas", exist_ok=True)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_F12:
+                pygame.image.save(pantalla, "capturas/captura.png")
+                print("Captura guardada.")
+
+    pantalla.fill((30, 50, 90))
+    pygame.draw.circle(pantalla, (255, 220, 0), (400, 300), 70)
+    pygame.display.flip()
+
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Nombre único por tiempo</span><button class="copy" data-code="captura-nombre">Copiar</button></div>
+      <pre id="captura-nombre"><code>nombre = f"capturas/captura_{pygame.time.get_ticks()}.png"
+pygame.image.save(pantalla, nombre)</code></pre>
+    </div>
+    <p>De esta manera, cada captura tendrá un nombre basado en el tiempo transcurrido desde la inicialización de Pygame.</p>
+
+    <h3>29.6 Cambiar las características de la ventana</h3>
+    <p>Pygame permite configurar la ventana del videojuego: modificar su tamaño, activar pantalla completa, permitir que el usuario cambie sus dimensiones o establecer un icono.</p>
+
+    <h4>Crear una ventana redimensionable</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Ventana redimensionable</span><button class="copy" data-code="resizable">Copiar</button></div>
+      <pre id="resizable"><code>pantalla = pygame.display.set_mode(
+    (800, 600),
+    pygame.RESIZABLE
+)
+
+# Cuando el usuario cambia las dimensiones:
+if evento.type == pygame.VIDEORESIZE:
+    pantalla = pygame.display.set_mode(
+        (evento.w, evento.h),
+        pygame.RESIZABLE
+    )</code></pre>
+    </div>
+
+    <h4>Activar pantalla completa</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Pantalla completa</span><button class="copy" data-code="fullscreen">Copiar</button></div>
+      <pre id="fullscreen"><code>pantalla = pygame.display.set_mode(
+    (0, 0),
+    pygame.FULLSCREEN
+)</code></pre>
+    </div>
+    <p>En este caso, el sistema utiliza la resolución de pantalla disponible. Algunas opciones habituales:</p>
+    <table>
+      <thead><tr><th>Constante</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td><code>pygame.FULLSCREEN</code></td><td>Activa pantalla completa.</td></tr>
+        <tr><td><code>pygame.RESIZABLE</code></td><td>Permite cambiar el tamaño de la ventana.</td></tr>
+        <tr><td><code>pygame.NOFRAME</code></td><td>Crea una ventana sin bordes ni barra de título.</td></tr>
+        <tr><td><code>pygame.SCALED</code></td><td>Permite utilizar una superficie lógica escalada a la ventana.</td></tr>
+      </tbody>
+    </table>
+    <p>La disponibilidad y el comportamiento de algunas opciones pueden variar según el sistema operativo y la versión de Pygame.</p>
+
+    <h4>Colocar un icono personalizado</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Icono de ventana</span><button class="copy" data-code="icono">Copiar</button></div>
+      <pre id="icono"><code>icono = pygame.image.load("recursos/icono.png")
+pygame.display.set_icon(icono)</code></pre>
+    </div>
+    <p>Esta instrucción debe ejecutarse después de inicializar Pygame y antes o después de crear la ventana. El icono permite identificar visualmente el videojuego en la barra de título o en el entorno de escritorio, según el sistema operativo.</p>
+
+    <h4>Consultar información de pantalla</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Info de pantalla</span><button class="copy" data-code="info">Copiar</button></div>
+      <pre id="info"><code>informacion = pygame.display.Info()
+print("Ancho:", informacion.current_w)
+print("Alto:", informacion.current_h)</code></pre>
+    </div>
+
+    <h3>29.7 Crear cursores personalizados</h3>
+    <p>El cursor del ratón también puede formar parte de la presentación de un videojuego: una mano para seleccionar botones, una mira para apuntar, una flecha para indicar direcciones o un cursor especial para construir o recoger objetos.</p>
+
+    <h4>Ocultar y mostrar el cursor</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Visibilidad del cursor</span><button class="copy" data-code="cursor-vis">Copiar</button></div>
+      <pre id="cursor-vis"><code>pygame.mouse.set_visible(False)   # ocultar
+pygame.mouse.set_visible(True)    # mostrar</code></pre>
+    </div>
+    <p>Esta característica es útil cuando el videojuego utiliza un personaje o una mira que sigue la posición del ratón.</p>
+
+    <h4>Utilizar un cursor del sistema</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Cursor del sistema</span><button class="copy" data-code="cursor-sys">Copiar</button></div>
+      <pre id="cursor-sys"><code>pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+
+# Algunos cursores disponibles:
+# pygame.SYSTEM_CURSOR_ARROW
+# pygame.SYSTEM_CURSOR_HAND
+# pygame.SYSTEM_CURSOR_IBEAM
+# pygame.SYSTEM_CURSOR_CROSSHAIR
+# pygame.SYSTEM_CURSOR_WAIT
+# pygame.SYSTEM_CURSOR_SIZEALL</code></pre>
+    </div>
+    <p>Por ejemplo, podemos cambiar el cursor cuando el jugador pasa sobre un botón:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Cursor sobre botón</span><button class="copy" data-code="cursor-boton">Copiar</button></div>
+      <pre id="cursor-boton"><code>posicion = pygame.mouse.get_pos()
+if boton.collidepoint(posicion):
+    pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+else:
+    pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_ARROW)</code></pre>
+    </div>
+
+    <h4>Utilizar una mira personalizada</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mira dibujada</span><button class="copy" data-code="mira">Copiar</button></div>
+      <pre id="mira"><code>pygame.mouse.set_visible(False)
+
+x, y = pygame.mouse.get_pos()
+
+pygame.draw.circle(pantalla, (255, 255, 255), (x, y), 12, 2)
+pygame.draw.line(pantalla, (255, 255, 255), (x - 18, y), (x + 18, y), 2)
+pygame.draw.line(pantalla, (255, 255, 255), (x, y - 18), (x, y + 18), 2)</code></pre>
+    </div>
+    <p>La mira seguirá la posición del ratón y podrá utilizarse como referencia para apuntar.</p>
+
+    <h3>29.8 Dibujar formas con mayor suavidad mediante pygame.gfxdraw</h3>
+    <p>En algunos videojuegos necesitamos representar figuras con bordes suavizados. Aunque Pygame incluye funciones de dibujo como <code>pygame.draw.circle()</code> y <code>pygame.draw.line()</code>, también dispone de herramientas adicionales en el módulo <code>pygame.gfxdraw</code>.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Importar gfxdraw</span><button class="copy" data-code="gfx-imp">Copiar</button></div>
+      <pre id="gfx-imp"><code>import pygame.gfxdraw</code></pre>
+    </div>
+
+    <table>
+      <thead><tr><th>Función</th><th>Utilidad</th></tr></thead>
+      <tbody>
+        <tr><td><code>pygame.gfxdraw.aacircle()</code></td><td>Dibuja un círculo con bordes suavizados.</td></tr>
+        <tr><td><code>pygame.gfxdraw.filled_circle()</code></td><td>Dibuja un círculo relleno.</td></tr>
+        <tr><td><code>pygame.gfxdraw.aaellipse()</code></td><td>Dibuja una elipse suavizada.</td></tr>
+        <tr><td><code>pygame.gfxdraw.filled_polygon()</code></td><td>Dibuja un polígono relleno.</td></tr>
+        <tr><td><code>pygame.gfxdraw.aapolygon()</code></td><td>Dibuja un polígono con bordes suavizados.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Círculo suavizado</span><button class="copy" data-code="gfx-circ">Copiar</button></div>
+      <pre id="gfx-circ"><code>import pygame
+import pygame.gfxdraw
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 600))
+pantalla.fill((25, 35, 65))
+
+pygame.gfxdraw.filled_circle(
+    pantalla,
+    400,
+    300,
+    80,
+    (255, 180, 0)
+)
+
+pygame.gfxdraw.aacircle(
+    pantalla,
+    400,
+    300,
+    80,
+    (255, 255, 255)
+)
+
+pygame.display.flip()
+pygame.time.wait(3000)
+pygame.quit()</code></pre>
+    </div>
+    <p>La primera función dibuja el círculo relleno y la segunda suaviza su contorno.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Polígono suavizado</span><button class="copy" data-code="gfx-poly">Copiar</button></div>
+      <pre id="gfx-poly"><code>puntos = [
+    (400, 100),
+    (500, 250),
+    (460, 400),
+    (340, 400),
+    (300, 250)
+]
+
+pygame.gfxdraw.filled_polygon(pantalla, puntos, (50, 180, 100))
+pygame.gfxdraw.aapolygon(pantalla, puntos, (255, 255, 255))</code></pre>
+    </div>
+    <p>Esta técnica es útil para dibujar elementos de escenarios, objetos coleccionables y componentes de interfaces.</p>
+
+    <h3>29.9 Optimizar superficies e imágenes</h3>
+    <p>Cuando un videojuego utiliza muchas imágenes, es importante prepararlas correctamente para mejorar el rendimiento. Pygame permite convertir superficies para adaptarlas al formato de visualización. Existen dos métodos especialmente importantes: <code>convert()</code> y <code>convert_alpha()</code>.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>convert() y convert_alpha()</span><button class="copy" data-code="convert">Copiar</button></div>
+      <pre id="convert"><code># Imagen sin transparencia por píxel
+imagen = pygame.image.load("recursos/fondo.png").convert()
+
+# Imagen que conserva su transparencia
+personaje = pygame.image.load("recursos/personaje.png").convert_alpha()</code></pre>
+    </div>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Cargar una imagen no significa que esté preparada de la manera más eficiente para su uso repetido. La conversión puede mejorar el rendimiento de las operaciones de dibujo.
+    </div>
+
+    <p>Estas operaciones deben realizarse una sola vez, al preparar los recursos del videojuego, y no en cada fotograma.</p>
+
+    <h4>Reutilizar superficies transformadas</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Preparar versiones al inicio</span><button class="copy" data-code="reutil">Copiar</button></div>
+      <pre id="reutil"><code>imagen = pygame.image.load("personaje.png").convert_alpha()
+imagen_pequena = pygame.transform.scale(imagen, (40, 40))
+imagen_mediana = pygame.transform.scale(imagen, (80, 80))
+imagen_grande = pygame.transform.scale(imagen, (120, 120))</code></pre>
+    </div>
+    <p>Así evitamos repetir las operaciones de transformación durante el ciclo principal.</p>
+
+    <h3>29.10 Manipulación de píxeles y superficies</h3>
+    <p>Una superficie de Pygame contiene información gráfica que puede consultarse y modificarse. En algunos proyectos podemos necesitar cambiar el color de determinados píxeles, crear efectos especiales o generar patrones.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>get_at y set_at</span><button class="copy" data-code="pixeles">Copiar</button></div>
+      <pre id="pixeles"><code>superficie.get_at((x, y))             # leer color de un píxel
+superficie.set_at((x, y), color)      # modificar color de un píxel</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Cambiar un píxel</span><button class="copy" data-code="pixel-cambiar">Copiar</button></div>
+      <pre id="pixel-cambiar"><code>import pygame
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 600))
+
+superficie = pygame.Surface((200, 200))
+superficie.fill((255, 255, 255))
+
+superficie.set_at((100, 100), (255, 0, 0))
+
+pantalla.blit(superficie, (300, 200))
+pygame.display.flip()
+pygame.time.wait(3000)
+pygame.quit()</code></pre>
+    </div>
+
+    <h4>Obtener el color de un píxel</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer píxel</span><button class="copy" data-code="pixel-leer">Copiar</button></div>
+      <pre id="pixel-leer"><code>color = superficie.get_at((100, 100))
+print("Color:", color)</code></pre>
+    </div>
+
+    <h4>Crear un degradado sencillo</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Degradado</span><button class="copy" data-code="degradado">Copiar</button></div>
+      <pre id="degradado"><code>for y in range(600):
+    rojo = int(255 * y / 599)
+    verde = 80
+    azul = 200
+    pygame.draw.line(pantalla, (rojo, verde, azul), (0, y), (800, y))</code></pre>
+    </div>
+
+    <h4>Manipulación avanzada con pygame.surfarray</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>surfarray</span><button class="copy" data-code="surfarray">Copiar</button></div>
+      <pre id="surfarray"><code>import pygame.surfarray
+
+pixeles = pygame.surfarray.array3d(superficie)</code></pre>
+    </div>
+    <p>Esta operación devuelve un arreglo tridimensional con los componentes de color de los píxeles. Podemos utilizar esta herramienta para crear efectos gráficos avanzados, como modificaciones de color, filtros o procesamiento de imágenes. Sin embargo, <code>surfarray</code> requiere NumPy. Si el módulo no está disponible en la instalación de Python utilizada por Thonny, será necesario instalarlo.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Para proyectos pequeños, utiliza <code>get_at()</code> y <code>set_at()</code> cuando necesites modificar unos pocos píxeles. Para procesar grandes cantidades de píxeles, las operaciones con arreglos suelen ser más apropiadas.
+    </div>
+
+    <h3>29.11 Control avanzado de eventos</h3>
+    <p>El sistema de eventos permite gestionar las interacciones del usuario y los acontecimientos que se producen durante el videojuego. Además de los eventos de teclado, ratón y mandos, Pygame permite controlar qué eventos se reciben y cuáles se ignoran.</p>
+
+    <h4>Permitir determinados eventos</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>set_allowed</span><button class="copy" data-code="allowed">Copiar</button></div>
+      <pre id="allowed"><code>pygame.event.set_allowed(pygame.KEYDOWN)
+
+# Permitir varias clases:
+pygame.event.set_allowed([
+    pygame.KEYDOWN,
+    pygame.KEYUP,
+    pygame.QUIT
+])</code></pre>
+    </div>
+
+    <h4>Bloquear eventos</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>set_blocked</span><button class="copy" data-code="blocked">Copiar</button></div>
+      <pre id="blocked"><code>pygame.event.set_blocked(pygame.MOUSEMOTION)
+
+# Para volver a permitirlos:
+pygame.event.set_allowed(pygame.MOUSEMOTION)</code></pre>
+    </div>
+    <p>Estas herramientas son útiles cuando un videojuego genera muchos eventos que no necesita procesar. Por ejemplo, si una pantalla no utiliza el ratón, podemos evitar recibir continuamente eventos de movimiento.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Debemos tener cuidado de no bloquear eventos importantes como <code>pygame.QUIT</code>, porque la ventana debe poder cerrarse correctamente.
+    </div>
+
+    <h3>29.12 Repetición automática de teclas</h3>
+    <p>Pygame permite controlar la repetición automática de una tecla cuando permanece presionada:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>set_repeat</span><button class="copy" data-code="repeat">Copiar</button></div>
+      <pre id="repeat"><code>pygame.key.set_repeat(400, 50)
+
+# Desactivar:
+pygame.key.set_repeat()</code></pre>
+    </div>
+    <p>Los valores representan:</p>
+    <ul>
+      <li><strong>400</strong> milisegundos antes de comenzar la repetición.</li>
+      <li><strong>50</strong> milisegundos entre repeticiones.</li>
+    </ul>
+    <p>Esto resulta útil para navegar por menús, modificar valores numéricos, desplazarse por listas, introducir texto y cambiar opciones de configuración.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      La repetición automática afecta a los eventos de teclado. No sustituye el uso de <code>pygame.key.get_pressed()</code> cuando necesitamos consultar continuamente el estado de las teclas para controlar el movimiento.
+    </div>
+
+    <h3>29.13 Integración de funcionalidades especiales</h3>
+    <p>Hasta ahora hemos estudiado herramientas individuales. Sin embargo, su verdadero potencial aparece cuando las combinamos. Por ejemplo, podemos desarrollar un videojuego que utilice:</p>
+    <ul>
+      <li>Una ventana redimensionable.</li>
+      <li>Un cursor personalizado.</li>
+      <li>Imágenes transformadas.</li>
+      <li>Transparencia.</li>
+      <li>Efectos de sacudida.</li>
+      <li>Transiciones entre pantallas.</li>
+      <li>Capturas de pantalla.</li>
+    </ul>
+
+    <h4>Ejemplo: escena interactiva con efectos especiales</h4>
+    <p>El programa permitirá:</p>
+    <ul>
+      <li>Mover una figura con las flechas.</li>
+      <li>Rotarla con las teclas A y D.</li>
+      <li>Cambiar su transparencia con las teclas W y S.</li>
+      <li>Activar una sacudida con la barra espaciadora.</li>
+      <li>Guardar una captura con F12.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Escena interactiva con efectos especiales (fragmento legible en el documento)</span><button class="copy" data-code="escena">Copiar</button></div>
+      <pre id="escena"><code>import pygame
+import random
+import os
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode(
+    (ANCHO, ALTO),
+    pygame.RESIZABLE
+)
+
+pygame.display.set_caption("Funciones especiales de Pygame")
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont("Arial", 22)
+
+# Superficie original del personaje
+personaje = pygame.Surface((100, 100), pygame.SRCALPHA)
+pygame.draw.rect(
+    personaje,
+    (50, 220, 100),
+    (10, 10, 80, 80),
+    border_radius=15
+)
+
+# Parámetros
+x = 350.0
+y = 250.0
+velocidad = 250
+angulo = 0
+opacidad = 255
+intensidad = 0
+duracion = 0
+
+os.makedirs("capturas", exist_ok=True)
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.VIDEORESIZE:
+            pantalla = pygame.display.set_mode(
+                (evento.w, evento.h),
+                pygame.RESIZABLE
+            )
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            if evento.key == pygame.K_a:
+                angulo += 15
+            if evento.key == pygame.K_d:
+                angulo -= 15
+            if evento.key == pygame.K_w:
+                opacidad = min(255, opacidad + 25)
+            if evento.key == pygame.K_s:
+                opacidad = max(0, opacidad - 25)
+            if evento.key == pygame.K_SPACE:
+                intensidad = 12
+                duracion = 0.4
+            if evento.key == pygame.K_F12:
+                pygame.image.save(
+                    pantalla,
+                    f"capturas/escena_{pygame.time.get_ticks()}.png"
+                )
+
+    # Movimiento
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        x -= velocidad * dt
+    if teclas[pygame.K_RIGHT]:
+        x += velocidad * dt
+    if teclas[pygame.K_UP]:
+        y -= velocidad * dt
+    if teclas[pygame.K_DOWN]:
+        y += velocidad * dt
+
+    # Límites
+    x = max(0, min(x, pantalla.get_width() - 100))
+    y = max(0, min(y, pantalla.get_height() - 100))
+
+    # Sacudida
+    desplazamiento_x = 0
+    desplazamiento_y = 0
+    if duracion > 0:
+        duracion -= dt
+        desplazamiento_x = random.randint(-intensidad, intensidad)
+        desplazamiento_y = random.randint(-intensidad, intensidad)
+
+    # Dibujar escenario
+    pantalla.fill((25, 35, 65))
+
+    # Transformar personaje
+    personaje_transformado = pygame.transform.rotate(personaje, angulo)
+    personaje_transformado.set_alpha(opacidad)
+
+    rect = personaje_transformado.get_rect(
+        center=(
+            int(x + 50 + desplazamiento_x),
+            int(y + 50 + desplazamiento_y)
+        )
+    )
+
+    pantalla.blit(personaje_transformado, rect)
+
+    # Instrucciones
+    instrucciones = [
+        "Flechas: mover",
+        "A / D: rotar",
+        "W / S: transparencia",
+        "ESPACIO: sacudida",
+        "F12: captura",
+        "ESC: salir"
+    ]
+
+    for i, texto in enumerate(instrucciones):
+        superficie = fuente.render(texto, True, (255, 255, 255))
+        pantalla.blit(superficie, (20, 20 + i * 30))
+
+    # (El documento fuente se interrumpe aquí; faltan el cierre del bucle,
+    #  pygame.display.flip(), reloj.tick(60) y pygame.quit())</code></pre>
+    </div>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      El ejemplo integra rotación, transparencia, sacudida, ventana redimensionable y captura en un solo programa. ¿Qué pasaría si olvidaras actualizar <code>rect</code> al rotar? ¿Y si aplicaras la sacudida a las coordenadas reales del personaje en lugar de solo a su dibujo?
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>Escena interactiva con efectos especiales</h2>
+    <p>
+      Esta es una versión web del ejemplo integrador del capítulo. Puedes mover, rotar y hacer transparente la figura, activar la sacudida de pantalla y descargar una captura de la escena. Observa cómo cada herramienta aporta algo diferente a la experiencia visual.
+    </p>
+
+    <div class="lab-shell">
+      <div class="lab-stage">
+        <canvas id="lab-canvas" width="760" height="420" aria-label="Escena interactiva con efectos especiales"></canvas>
+      </div>
+      <div class="lab-controls">
+        <div class="lab-hud">
+          <span class="pill">Ángulo: <strong id="hud-angulo">0°</strong></span>
+          <span class="pill">Opacidad: <strong id="hud-opacidad">255</strong></span>
+        </div>
+
+        <div class="lab-info">
+          <strong>Teclado:</strong> Flechas para mover · <strong>A / D</strong> para rotar · <strong>W / S</strong> para opacidad · <strong>ESPACIO</strong> para sacudida · <strong>F12</strong> o botón para captura.
+        </div>
+
+        <label>Rotación (grados)
+          <input type="range" id="lab-angulo" min="-180" max="180" value="0">
+        </label>
+        <label>Opacidad (0–255)
+          <input type="range" id="lab-opacidad" min="0" max="255" value="255">
+        </label>
+
+        <div class="row">
+          <button class="btn small" id="lab-shake">💥 Sacudida</button>
+          <button class="btn small ok" id="lab-captura">📸 Captura</button>
+          <button class="btn small secondary" id="lab-reset">🔄 Reiniciar</button>
+        </div>
+
+        <div id="lab-shot-container" class="lab-info" style="display:none;">
+          <strong>Captura generada:</strong> haz clic derecho para guardarla.
+          <img id="lab-shot" class="shot-thumb" alt="Captura de la escena">
+        </div>
+
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> intenta dejar la figura casi transparente (opacidad baja) y activar la sacudida. ¿Sigue siendo visible el efecto? ¿Qué combinación comunica mejor «daño»?
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre con la figura al rotarla? ¿Cambia su tamaño aparente?</li>
+          <li>¿Por qué al reducir la opacidad la figura sigue siendo visible pero «desvaída»?</li>
+          <li>¿La sacudida mueve la figura o toda la escena? ¿Qué diferencia hay?</li>
+          <li>¿Qué herramienta de Pygame equivale a cada control del laboratorio?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «El videojuego que se ve y se siente»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>El equipo de desarrollo de tu colegio quiere que su videojuego de naves deje de verse «plano». El profesor les pidió incorporar efectos visuales que comuniquen mejor lo que ocurre: impactos, daños, cambios de pantalla y momentos importantes.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Integrar en el proyecto de naves al menos <strong>cinco funcionalidades especiales</strong> de Pygame: rotación según dirección, transparencia para efectos, sacudida al recibir daño, transición entre pantallas y captura de pantalla.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un archivo <code>main.py</code> funcional con el videojuego, un módulo <code>efectos.py</code> con funciones reutilizables (<code>aplicar_sacudida</code>, <code>transicion</code>, <code>capturar</code>) y una carpeta <code>capturas/</code> con al menos una imagen generada.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Usar <code>pygame.transform.rotate()</code> conservando el centro.</li>
+          <li>Superficies con <code>pygame.SRCALPHA</code> y/o <code>set_alpha()</code>.</li>
+          <li>Sacudida aplicada al dibujo, no a las coordenadas reales.</li>
+          <li>Transición de fundido entre pantallas.</li>
+          <li>Captura con <code>pygame.image.save()</code>.</li>
+          <li>Optimizar con <code>convert()</code>/<code>convert_alpha()</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Analiza tu videojuego y decide qué efecto comunica mejor cada evento (impacto, daño, victoria, cambio de nivel).</li>
+      <li>Prepara los recursos: convierte las imágenes al inicio y guarda las superficies transformadas que vayas a reutilizar.</li>
+      <li>Programa las funciones de efectos en un módulo separado.</li>
+      <li>Intégralas en el ciclo principal y pruébalas.</li>
+      <li>Documenta con comentarios qué hace cada función y por qué elegiste esos parámetros.</li>
+      <li>Verifica el rendimiento: ¿las transformaciones se hacen una sola vez o en cada fotograma?</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego rota la nave según su dirección sin perder el centro.</li>
+      <li>Los efectos de transparencia se aplican correctamente (alfa o <code>set_alpha</code>).</li>
+      <li>La sacudida no altera las colisiones ni el movimiento real.</li>
+      <li>Hay una transición visual entre al menos dos pantallas.</li>
+      <li>La captura se guarda con un nombre único en la carpeta adecuada.</li>
+      <li>Las imágenes se convierten una vez al inicio; las transformaciones no se repiten innecesariamente.</li>
+      <li>El código está comentado y es legible.</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué efecto comunica mejor el «daño» en tu juego? ¿Por qué elegiste esa combinación?</li>
+          <li>¿Cómo comprobaste que la sacudida no rompía las colisiones?</li>
+          <li>¿Qué transformaciones reutilizaste y cuáles se hacían en cada fotograma?</li>
+          <li>¿Qué efecto añadirías si tuvieras una semana más de desarrollo?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión qué hace cada función especial, cuándo usarla y qué coste de rendimiento implica.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce las funciones pero las confunde o las describe superficialmente.</td>
+            <td>No logra definir las funcionalidades básicas.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Integra al menos cinco funcionalidades especiales funcionando correctamente en el proyecto.</td>
+            <td>Integra la mayoría de las funcionalidades con pequeños errores corregibles.</td>
+            <td>Integra algunas funcionalidades, pero otras fallan o no están terminadas.</td>
+            <td>No logra integrar funcionalidades especiales.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Resuelve por sí mismo problemas de centro de rotación, sacudida que no rompe colisiones, rendimiento de transformaciones y transiciones fluidas.</td>
+            <td>Resuelve los problemas comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver los problemas.</td>
+            <td>No identifica ni resuelve los problemas.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone combinaciones originales de efectos con intención comunicativa clara y bien integradas.</td>
+            <td>Adapta los ejemplos del capítulo con ligeras mejoras.</td>
+            <td>Reproduce los ejemplos sin adaptación significativa.</td>
+            <td>No logra construir efectos propios.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, optimizado (convert/convert_alpha, superficies reutilizadas) y accesible.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda y aplique herramientas avanzadas de Pygame que enriquecen la presentación del videojuego sin sacrificar el rendimiento.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar manejo previo de superficies, alfa y transformaciones; usar el laboratorio web para visualizar el efecto de cada herramienta antes de programar; guiar la lectura de los ejemplos mostrando <em>por qué</em> cada función se usa en el momento adecuado; promover que los estudiantes conecten efectos con intención comunicativa (no decorativa).</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 29.1–29.2 (transformaciones, transparencias)</td><td>35 min</td></tr>
+            <tr><td>3</td><td>Contenido 29.3–29.4 (transiciones, sacudida)</td><td>30 min</td></tr>
+            <tr><td>4</td><td>Contenido 29.5–29.7 (captura, ventana, cursores)</td><td>30 min</td></tr>
+            <tr><td>5</td><td>Contenido 29.8–29.10 (gfxdraw, optimización, píxeles)</td><td>35 min</td></tr>
+            <tr><td>6</td><td>Contenido 29.11–29.13 (eventos, repetición, integración)</td><td>25 min</td></tr>
+            <tr><td>7</td><td>Laboratorio interactivo y análisis</td><td>20 min</td></tr>
+            <tr><td>8</td><td>Desafío integrador</td><td>60 min</td></tr>
+            <tr><td>9</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: rotación conservando el centro, transparencias funcionales, sacudida que no rompe colisiones, transición de fundido, captura guardada con nombre único, optimización con <code>convert()</code>/<code>convert_alpha()</code> y reutilización de superficies transformadas.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> comenzar con el ejemplo 29.1 (escalar) y avanzar añadiendo una sola herramienta a la vez: rotación → transparencia → sacudida → captura.</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos pueden copiarse y ejecutarse localmente en Thonny.</li>
+          <li><strong>Ampliación:</strong> proponer <code>rotozoom</code>, modos de mezcla (<code>BLEND_ADD</code>, <code>BLEND_MULT</code>), cursores personalizados con mira o integración de transiciones entre pantallas reales.</li>
+          <li><strong>Accesibilidad:</strong> recordar que los efectos no deben dificultar la lectura ni la comprensión del juego; preferir transiciones suaves y evitar parpadeos intensos.</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 19, dentro del Ejemplo «Escena interactiva con efectos especiales» de la sección 29.13. El código del ejemplo no muestra su cierre (faltan <code>pygame.display.flip()</code>, <code>reloj.tick(60)</code> y <code>pygame.quit()</code> dentro del bucle, y el cierre del propio bucle). La página integra todo lo legible y completa la explicación con una nota explícita sobre ese cierre faltante.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino de las funcionalidades especiales: desde transformar una imagen hasta integrar en una sola escena rotaciones, transparencias, sacudida, ventana redimensionable y captura. Has comprendido que <strong>cada efecto comunica algo</strong>, que la optimización también es parte del buen desarrollo y que las herramientas avanzadas están al servicio de la experiencia del jugador.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p><code>pygame.transform</code>, superficies con alfa, transiciones, sacudida, captura, ventana, cursores, <code>gfxdraw</code>, optimización.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar efectos con intención comunicativa, reutilizar superficies, controlar el rendimiento, integrar herramientas.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Videojuegos con presentación pulida, interfaces interactivas, simulaciones con transiciones, herramientas de captura.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada efecto bien elegido es una forma de comunicar sin palabras.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,220,255,${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Qué función de Pygame permite rotar una imagen?',
+    opts: [
+      'pygame.transform.scale()',
+      'pygame.transform.rotate()',
+      'pygame.transform.flip()',
+      'pygame.image.save()'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué valor de alfa hace que una superficie sea completamente transparente?',
+    opts: [
+      '255',
+      '128',
+      '0',
+      '64'
+    ],
+    correct: 2
+  },
+  {
+    q: '¿Para qué sirve pygame.image.save()?',
+    opts: [
+      'Para guardar una imagen de la pantalla como archivo.',
+      'Para cargar una imagen desde el disco.',
+      'Para cambiar el tamaño de la ventana.',
+      'Para rotar una imagen.'
+    ],
+    correct: 0
+  },
+  {
+    q: '¿Qué hace convert_alpha() al cargar una imagen?',
+    opts: [
+      'La rota automáticamente.',
+      'La convierte para conservar su transparencia y mejorar el rendimiento al dibujarla.',
+      'La elimina de la memoria.',
+      'La guarda como archivo PNG.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué ocurre al aplicar una sacudida de pantalla (screen shake)?',
+    opts: [
+      'Se mueven las coordenadas reales de los personajes.',
+      'Se desplaza la posición desde la que se dibujan los elementos, sin cambiar las coordenadas reales.',
+      'Se borra la pantalla y se vuelve a dibujar.',
+      'Se cambia la resolución de la ventana.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'rotate() rota una imagen; scale() cambia tamaño; flip() voltea.',
+      'Alfa 0 es completamente transparente; 255 es completamente opaco.',
+      'image.save() guarda una superficie como archivo de imagen.',
+      'convert_alpha() conserva el canal alfa y prepara la superficie para dibujarla más rápido.',
+      'La sacudida afecta el dibujo, no las coordenadas reales de los objetos.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: ESCENA INTERACTIVA ================= */
+(function() {
+  const canvas = document.getElementById('lab-canvas');
+  const ctx = canvas.getContext('2d');
+  const hudAngulo = document.getElementById('hud-angulo');
+  const hudOpacidad = document.getElementById('hud-opacidad');
+  const anguloInput = document.getElementById('lab-angulo');
+  const opacidadInput = document.getElementById('lab-opacidad');
+  const shotContainer = document.getElementById('lab-shot-container');
+  const shotImg = document.getElementById('lab-shot');
+
+  const estado = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    angulo: 0,
+    opacidad: 255,
+    shakeDur: 0,
+    shakeInt: 0,
+    keys: { left: false, right: false, up: false, down: false }
+  };
+
+  // Teclado
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s',' '].includes(key)) {
+      if (key !== ' ') e.preventDefault();
+    }
+    if (key === 'arrowleft') estado.keys.left = true;
+    if (key === 'arrowright') estado.keys.right = true;
+    if (key === 'arrowup') estado.keys.up = true;
+    if (key === 'arrowdown') estado.keys.down = true;
+    if (key === 'a') { estado.angulo = Math.min(180, estado.angulo + 15); syncSliders(); }
+    if (key === 'd') { estado.angulo = Math.max(-180, estado.angulo - 15); syncSliders(); }
+    if (key === 'w') { estado.opacidad = Math.min(255, estado.opacidad + 25); syncSliders(); }
+    if (key === 's') { estado.opacidad = Math.max(0, estado.opacidad - 25); syncSliders(); }
+    if (key === ' ') { activarSacudida(); }
+    if (key === 'f12') { e.preventDefault(); hacerCaptura(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    const key = e.key.toLowerCase();
+    if (key === 'arrowleft') estado.keys.left = false;
+    if (key === 'arrowright') estado.keys.right = false;
+    if (key === 'arrowup') estado.keys.up = false;
+    if (key === 'arrowdown') estado.keys.down = false;
+  });
+
+  function syncSliders() {
+    anguloInput.value = estado.angulo;
+    opacidadInput.value = estado.opacidad;
+    hudAngulo.textContent = estado.angulo + '°';
+    hudOpacidad.textContent = estado.opacidad;
+  }
+
+  anguloInput.addEventListener('input', () => {
+    estado.angulo = parseInt(anguloInput.value, 10);
+    hudAngulo.textContent = estado.angulo + '°';
+  });
+  opacidadInput.addEventListener('input', () => {
+    estado.opacidad = parseInt(opacidadInput.value, 10);
+    hudOpacidad.textContent = estado.opacidad;
+  });
+
+  function activarSacudida() {
+    estado.shakeDur = 0.4;
+    estado.shakeInt = 12;
+  }
+  document.getElementById('lab-shake').addEventListener('click', activarSacudida);
+  document.getElementById('lab-reset').addEventListener('click', () => {
+    estado.x = canvas.width / 2;
+    estado.y = canvas.height / 2;
+    estado.angulo = 0;
+    estado.opacidad = 255;
+    syncSliders();
+  });
+
+  function hacerCaptura() {
+    try {
+      const url = canvas.toDataURL('image/png');
+      shotImg.src = url;
+      shotContainer.style.display = 'block';
+    } catch (e) {
+      alert('No se pudo generar la captura.');
+    }
+  }
+  document.getElementById('lab-captura').addEventListener('click', hacerCaptura);
+
+  function draw() {
+    // Fondo
+    ctx.fillStyle = '#080d1c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Rejilla
+    ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // Sacudida
+    let sx = 0, sy = 0;
+    if (estado.shakeDur > 0) {
+      estado.shakeDur -= 1 / 60;
+      const int = Math.max(0, estado.shakeInt * (estado.shakeDur / 0.4));
+      sx = (Math.random() - 0.5) * int * 2;
+      sy = (Math.random() - 0.5) * int * 2;
+    }
+
+    // Figura
+    ctx.save();
+    ctx.translate(estado.x + sx, estado.y + sy);
+    ctx.rotate(estado.angulo * Math.PI / 180);
+    ctx.globalAlpha = estado.opacidad / 255;
+
+    ctx.fillStyle = '#32dc64';
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(-40, -40, 80, 80, 15);
+    } else {
+      ctx.rect(-40, -40, 80, 80);
+    }
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Texto
+    ctx.fillStyle = 'rgba(230,238,252,0.7)';
+    ctx.font = '14px "Segoe UI", sans-serif';
+    ctx.fillText('Flechas: mover · A/D: rotar · W/S: opacidad · ESPACIO: sacudida · F12: captura', 16, canvas.height - 16);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+
+    const speed = 250;
+    if (estado.keys.left) estado.x -= speed * dt;
+    if (estado.keys.right) estado.x += speed * dt;
+    if (estado.keys.up) estado.y -= speed * dt;
+    if (estado.keys.down) estado.y += speed * dt;
+
+    estado.x = Math.max(50, Math.min(canvas.width - 50, estado.x));
+    estado.y = Math.max(50, Math.min(canvas.height - 50, estado.y));
+
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  syncSliders();
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Cuál de estas funciones de pygame.transform cambia el tamaño de una imagen con interpolación suavizada?',
+      opts: [
+        'scale()',
+        'smoothscale()',
+        'rotate()',
+        'flip()'
+      ],
+      correct: 1,
+      explanation: 'smoothscale() cambia el tamaño con interpolación suavizada, útil cuando la imagen se amplía o reduce.'
+    },
+    {
+      q: '¿Qué significa un valor de alfa 128 en una superficie?',
+      opts: [
+        'Completamente opaco.',
+        'Completamente transparente.',
+        'Semitransparente.',
+        'Muy transparente.'
+      ],
+      correct: 2,
+      explanation: 'El canal alfa va de 0 (transparente) a 255 (opaco). 128 está en el punto medio: semitransparente.'
+    },
+    {
+      q: 'Al crear una transición de fundido a negro, ¿qué se modifica progresivamente?',
+      opts: [
+        'La posición de los personajes.',
+        'La opacidad de una superficie que cubre la pantalla.',
+        'La velocidad de los enemigos.',
+        'La resolución de la ventana.'
+      ],
+      correct: 1,
+      explanation: 'El fundido modifica progresivamente la opacidad de una capa que cubre la pantalla, de 0 a 255 o viceversa.'
+    },
+    {
+      q: '¿Por qué la sacudida de pantalla (screen shake) no debe aplicarse a las coordenadas reales de los objetos?',
+      opts: [
+        'Porque cambiaría los colores del escenario.',
+        'Porque rompería las colisiones y el movimiento del personaje.',
+        'Porque haría más lenta la ventana.',
+        'Porque no es compatible con pygame.transform.'
+      ],
+      correct: 1,
+      explanation: 'La sacudida debe afectar solo al dibujo. Si se modifica la posición real, las colisiones y la lógica del juego se desajustan.'
+    },
+    {
+      q: '¿Cuál es la diferencia principal entre convert() y convert_alpha()?',
+      opts: [
+        'convert() conserva la transparencia por píxel; convert_alpha() la elimina.',
+        'convert() prepara la superficie para dibujarla más rápido; convert_alpha() hace lo mismo pero conservando el canal alfa.',
+        'convert() es más lento que convert_alpha() siempre.',
+        'Son exactamente lo mismo.'
+      ],
+      correct: 1,
+      explanation: 'convert() optimiza superficies sin transparencia por píxel. convert_alpha() optimiza conservando el canal alfa.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para enriquecer tus videojuegos con efectos profesionales.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

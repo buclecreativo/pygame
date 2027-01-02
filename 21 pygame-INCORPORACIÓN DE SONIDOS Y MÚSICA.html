@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Incorporación de Sonidos y Música con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(192,132,252,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Sound wave */
+.wave{
+  display:flex;align-items:flex-end;gap:4px;height:40px;justify-content:center;
+  margin:16px 0;
+}
+.wave span{
+  width:6px;background:linear-gradient(180deg,var(--accent),var(--accent2));
+  border-radius:3px;animation:bounce 1.2s ease-in-out infinite;
+}
+.wave span:nth-child(2){animation-delay:.15s}
+.wave span:nth-child(3){animation-delay:.3s}
+.wave span:nth-child(4){animation-delay:.45s}
+.wave span:nth-child(5){animation-delay:.6s}
+.wave span:nth-child(6){animation-delay:.75s}
+.wave span:nth-child(7){animation-delay:.9s}
+@keyframes bounce{0%,100%{height:10px}50%{height:40px}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:6000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Formula box */
+.formula{
+  background:var(--surface2);border:1px solid #2a3a5f;border-radius:10px;
+  padding:14px 18px;margin:12px 0;font-family:'Consolas',monospace;
+  font-size:.95rem;color:var(--accent2);text-align:center;
+}
+
+/* Status badge */
+.badge{
+  display:inline-block;padding:4px 10px;border-radius:999px;
+  font-size:.75rem;font-weight:700;letter-spacing:.5px;
+}
+.badge.on{background:rgba(74,222,128,.15);color:var(--accent);border:1px solid var(--accent)}
+.badge.off{background:rgba(148,163,184,.15);color:var(--muted);border:1px solid var(--muted)}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 21 · PYGAME</span>
+  <h1>Incorporación de Sonidos y Música</h1>
+  <p class="sub">El sonido no es decoración: comunica acciones, crea atmósfera y da vida al videojuego. Aprende a cargar efectos, reproducir música de fondo, controlar volúmenes, pausar y asociar cada sonido a un acontecimiento del juego con Python y Pygame.</p>
+  <div class="wave" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Activar el audio 🔊</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Integrar sonidos y música en videojuegos 2D con Python y Pygame —inicializando el módulo <code>pygame.mixer</code>, cargando efectos con <code>Sound()</code> y música con <code>music.load()</code>, controlando volúmenes de manera independiente, pausando y reanudando la reproducción, gestionando canales de audio, aplicando transiciones con <code>fadeout()</code>, asociando cada efecto a un acontecimiento del juego y manejando errores de carga— mediante el análisis de sus funciones, la experimentación con un laboratorio interactivo y la construcción de un videojuego sonoro completo, desarrollando pensamiento crítico, creatividad y responsabilidad ética en el uso de recursos de audio.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye videojuegos con ambiente sonoro completo usando Pygame</strong> aplicando <code>pygame.mixer.init()</code>, <code>Sound()</code> para efectos, <code>music.load/play/pause/unpause/stop/fadeout</code> para música de fondo, control independiente de volúmenes con <code>set_volume()</code>, canales con <code>Channel()</code>, gestión de estados del juego (menú, partida, pausa, victoria, derrota) y buenas prácticas de organización de archivos, evaluando la experiencia auditiva desde la perspectiva del jugador, con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Música vs. efectos. Estados del juego. Canales. Formatos WAV/OGG/MP3. Buenas prácticas.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>mixer.init()</code>, <code>Sound()</code>, <code>music.load()</code>, <code>set_volume()</code>, <code>pause()</code>, <code>fadeout()</code>, <code>Channel()</code>, <code>try/except</code>.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Uso responsable de licencias, moderación en la saturación, diseño centrado en el jugador.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu grupo quiere crear <strong>“Aventura sonora: la ruta del cacao”</strong>, un videojuego educativo sobre el cacao ecuatoriano. El personaje recorre una hacienda recogiendo mazorcas, mientras suena una música suave de fondo. Cada vez que recoge una mazorca, se escucha un tintineo; cuando choca con una espina, un sonido de impacto; al completar el nivel, una fanfarria de victoria.</p>
+  <p>Pero… ¿qué pasaría si el sonido de recoger mazorca se reprodujera 60 veces por segundo mientras el personaje toca el objeto? ¿Y si la música siguiera sonando cuando el jugador pausa el juego? ¿Cómo haría Pygame para saber cuándo reproducir cada sonido?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe en tu cuaderno tres acciones de tu juego que merezcan un efecto sonoro y una situación que merezca música de fondo. ¿En qué se diferencian?
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Qué instrucciones de Pygame usarías para cargar un efecto, reproducir música y pausarla?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>21.1 Importancia del sonido en los videojuegos</h3>
+  <p>El sonido transmite información y emociones durante una partida. No es decoración: comunica situaciones importantes y mejora la respuesta del videojuego ante las acciones del jugador.</p>
+  <table>
+    <tr><th>Situación del videojuego</th><th>Sonido que puede utilizarse</th></tr>
+    <tr><td>Inicio de una partida</td><td>Música de introducción</td></tr>
+    <tr><td>Movimiento de un personaje</td><td>Pasos</td></tr>
+    <tr><td>Salto</td><td>Efecto de salto</td></tr>
+    <tr><td>Recolección de una moneda</td><td>Sonido de recompensa</td></tr>
+    <tr><td>Colisión con un enemigo</td><td>Sonido de impacto</td></tr>
+    <tr><td>Pérdida de una vida</td><td>Sonido de daño</td></tr>
+    <tr><td>Victoria</td><td>Música o efecto de celebración</td></tr>
+    <tr><td>Derrota</td><td>Sonido de final de partida</td></tr>
+  </table>
+  <p><strong>Diferencia:</strong> la <em>música de fondo</em> acompaña la partida durante un período prolongado y puede repetirse; los <em>efectos sonoros</em> son breves y responden a acciones específicas. Es recomendable usar ambos con moderación.</p>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    Un efecto sonoro bien usado vale más que diez sonidos simultáneos. El audio comunica, no satura.
+  </div>
+
+  <h3>21.2 El módulo pygame.mixer</h3>
+  <pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+print(pygame.mixer.get_init())   # None si no está disponible</code></pre>
+  <p>La primera instrucción inicializa Pygame; la segunda inicializa específicamente el sistema de audio.</p>
+  <p><strong>Parámetros de inicialización</strong> (opcionales):</p>
+  <pre><code>pygame.mixer.init(
+    frequency=44100,   # 44 100 muestras por segundo
+    size=-16,          # muestras de 16 bits con signo
+    channels=2,        # reproducción estéreo
+    buffer=512         # tamaño del búfer de audio
+)</code></pre>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si usas <code>pygame.init()</code>, el mezclador normalmente se inicializa solo cuando está disponible. Si necesitas controlar su configuración, inicialízalo explícitamente antes de cargar los archivos de audio. Evita inicializarlo dos veces sin necesidad.
+  </div>
+
+  <h3>21.3 Organización de los archivos de audio</h3>
+  <table>
+    <tr><th>Formato</th><th>Uso habitual</th></tr>
+    <tr><td>WAV</td><td>Efectos sonoros</td></tr>
+    <tr><td>OGG</td><td>Música y efectos</td></tr>
+    <tr><td>MP3</td><td>Música de fondo</td></tr>
+  </table>
+  <p>Para los ejemplos del documento se usan WAV para efectos y OGG para música.</p>
+<pre><code>MiVideojuego/
+│
+├── principal.py
+│
+└── sonidos/
+    ├── musica.ogg
+    ├── moneda.wav
+    ├── salto.wav
+    ├── golpe.wav
+    └── victoria.wav</code></pre>
+  <p>Se usan rutas relativas como <code>"sonidos/moneda.wav"</code>. Se recomienda usar nombres cortos, claros y sin caracteres especiales.</p>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Cualquier videojuego educativo que hagas en tu colegio puede sonar profesional con una sola canción de fondo y tres efectos bien colocados. Lo importante no es la cantidad: es la coherencia entre lo que ocurre en pantalla y lo que se escucha.
+  </div>
+
+  <h3>21.4 Carga y reproducción de efectos sonoros</h3>
+  <pre><code>sonido_moneda = pygame.mixer.Sound("sonidos/moneda.wav")
+sonido_moneda.play()</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 1 · Reproducir un efecto al presionar una tecla <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+ventana = pygame.display.set_mode((600, 400))
+pygame.display.set_caption("Prueba de sonidos")
+reloj = pygame.time.Clock()
+
+sonido = pygame.mixer.Sound("sonidos/salto.wav")
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                sonido.play()
+
+    ventana.fill((30, 30, 50))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>Cuando se presiona la barra espaciadora, se reproduce el efecto. El sonido se asocia directamente a una acción del jugador.</p>
+    </div>
+  </div>
+
+  <h3>21.5 Control del volumen de los efectos sonoros</h3>
+  <div class="formula">sonido.set_volume(valor)  // 0.0 a 1.0</div>
+  <table>
+    <tr><th>Valor</th><th>Intensidad</th></tr>
+    <tr><td>0.0</td><td>Silencio</td></tr>
+    <tr><td>0.2</td><td>Muy bajo</td></tr>
+    <tr><td>0.5</td><td>Medio</td></tr>
+    <tr><td>0.8</td><td>Alto</td></tr>
+    <tr><td>1.0</td><td>Máximo</td></tr>
+  </table>
+  <pre><code>sonido_moneda = pygame.mixer.Sound("sonidos/moneda.wav")
+sonido_moneda.set_volume(0.5)
+sonido_moneda.play()
+
+# También puede modificarse durante la partida:
+sonido_moneda.set_volume(0.8)</code></pre>
+
+  <h3>21.6 Reproducción de música de fondo</h3>
+  <p><code>pygame.mixer.music</code> gestiona una pista musical principal (a diferencia de <code>Sound()</code>, que permite varios efectos independientes).</p>
+  <pre><code>pygame.mixer.music.load("sonidos/musica.ogg")
+pygame.mixer.music.play()      # una vez
+pygame.mixer.music.play(-1)    # indefinidamente
+pygame.mixer.music.play(2)     # una vez + 2 repeticiones</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 2 · Música de fondo en una ventana <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+ventana = pygame.display.set_mode((700, 450))
+pygame.display.set_caption("Música de fondo")
+reloj = pygame.time.Clock()
+
+pygame.mixer.music.load("sonidos/musica.ogg")
+pygame.mixer.music.set_volume(0.4)
+pygame.mixer.music.play(-1)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((20, 60, 100))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.mixer.music.stop()
+pygame.quit()</code></pre>
+    <p>La música comienza al iniciar la partida y continúa reproduciéndose mientras la ventana permanece abierta. Al cerrar el videojuego, la música se detiene.</p>
+    </div>
+  </div>
+
+  <h3>21.7 Control del volumen de la música</h3>
+  <pre><code>pygame.mixer.music.set_volume(0.3)   # 30 % del volumen máximo
+sonido_moneda.set_volume(0.8)        # efecto al 80 %</code></pre>
+  <p>La música y los efectos se controlan <strong>por separado</strong>. Esta separación permite que los efectos importantes se escuchen claramente sin que la música domine la experiencia.</p>
+
+  <h3>21.8 Pausar, reanudar y detener la música</h3>
+  <table>
+    <tr><th>Instrucción</th><th>Función</th></tr>
+    <tr><td><code>pygame.mixer.music.pause()</code></td><td>Pausa la música</td></tr>
+    <tr><td><code>pygame.mixer.music.unpause()</code></td><td>Reanuda la música</td></tr>
+    <tr><td><code>pygame.mixer.music.stop()</code></td><td>Detiene la música</td></tr>
+    <tr><td><code>pygame.mixer.music.fadeout(ms)</code></td><td>Reduce progresivamente el volumen hasta detenerla</td></tr>
+  </table>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 3 · Pausar y reanudar la música con la tecla P <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+ventana = pygame.display.set_mode((600, 400))
+pygame.mixer.music.load("sonidos/musica.ogg")
+pygame.mixer.music.play(-1)
+reloj = pygame.time.Clock()
+
+ejecutando = True
+pausado = False
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_p:
+                pausado = not pausado
+                if pausado:
+                    pygame.mixer.music.pause()
+                else:
+                    pygame.mixer.music.unpause()
+
+    ventana.fill((35, 35, 65))
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.mixer.music.stop()
+pygame.quit()</code></pre>
+    <p>Cuando se presiona P, la música se pausa o continúa. Al cerrar la ventana, la reproducción se detiene. Esta funcionalidad se integra con el sistema de pausa de capítulos anteriores.</p>
+    </div>
+  </div>
+
+  <h3>21.9 Reproducir sonidos según los acontecimientos del juego</h3>
+  <p>La clave consiste en reproducir el sonido <strong>en el momento en que ocurre el acontecimiento</strong>, no continuamente en cada fotograma.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4 · Sonido al recoger una moneda <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+ventana = pygame.display.set_mode((700, 450))
+pygame.display.set_caption("Recolección de monedas")
+reloj = pygame.time.Clock()
+
+sonido_moneda = pygame.mixer.Sound("sonidos/moneda.wav")
+
+jugador = pygame.Rect(50, 200, 40, 40)
+moneda  = pygame.Rect(400, 200, 25, 25)
+puntos = 0
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]: jugador.x += 4
+    if teclas[pygame.K_LEFT]:  jugador.x -= 4
+    if teclas[pygame.K_UP]:    jugador.y -= 4
+    if teclas[pygame.K_DOWN]:  jugador.y += 4
+
+    if jugador.colliderect(moneda):
+        puntos += 1
+        sonido_moneda.play()
+        moneda.x = 600
+        moneda.y = 100
+
+    ventana.fill((25, 30, 55))
+    pygame.draw.rect(ventana, (50, 200, 100), jugador)
+    pygame.draw.circle(ventana, (255, 220, 0), moneda.center, 12)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>El sonido se reproduce <strong>dentro de la condición</strong> que detecta la colisión. Después, la moneda cambia de posición para que pueda recogerse nuevamente. Así el sonido responde a una acción concreta y no se repite en cada fotograma.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si colocas <code>sonido_moneda.play()</code> fuera del <code>if jugador.colliderect(moneda)</code>, el efecto se reproducirá 60 veces por segundo mientras el jugador toque la moneda. Asocia siempre el sonido al acontecimiento.
+  </div>
+
+  <h3>21.10 Canales de reproducción de audio</h3>
+  <p>Pygame usa canales para reproducir varios efectos simultáneamente.</p>
+  <pre><code>print(pygame.mixer.get_num_channels())     # canales disponibles
+pygame.mixer.set_num_channels(16)          # establecer 16 canales
+
+canal = pygame.mixer.Channel(0)
+sonido = pygame.mixer.Sound("sonidos/golpe.wav")
+canal.play(sonido)
+canal.stop()
+canal.set_volume(0.5)</code></pre>
+  <p>Los canales son útiles cuando se necesita controlar efectos concretos, como sonidos ambientales o motores de vehículos.</p>
+
+  <h3>21.11 Repetición de efectos sonoros</h3>
+  <pre><code>sonido_motor.play(-1)   # repetición indefinida
+sonido_motor.stop()     # detener
+sonido_motor.play(3)    # una reproducción + 3 repeticiones</code></pre>
+  <p><strong>Recomendación:</strong> evita repetir indefinidamente sonidos breves que deberían escucharse una sola vez, como el sonido de recoger una moneda.</p>
+
+  <h3>21.12 Sonidos asociados a los estados del videojuego</h3>
+  <table>
+    <tr><th>Estado del videojuego</th><th>Comportamiento del audio</th></tr>
+    <tr><td>Menú principal</td><td>Música tranquila</td></tr>
+    <tr><td>Partida</td><td>Música de acción</td></tr>
+    <tr><td>Pausa</td><td>Música pausada</td></tr>
+    <tr><td>Victoria</td><td>Efecto de celebración</td></tr>
+    <tr><td>Derrota</td><td>Efecto de finalización</td></tr>
+  </table>
+  <pre><code># Al ganar un nivel:
+pygame.mixer.music.stop()
+sonido_victoria.play()
+
+# Al perder:
+pygame.mixer.music.stop()
+sonido_derrota.play()
+
+# Evitar repetir el sonido en cada fotograma:
+if estado_anterior != estado_actual:
+    if estado_actual == "VICTORIA":
+        sonido_victoria.play()
+    elif estado_actual == "DERROTA":
+        sonido_derrota.play()</code></pre>
+
+  <h3>21.13 Cambiar la música según el nivel</h3>
+  <pre><code>pygame.mixer.music.load("sonidos/nivel2.ogg")
+pygame.mixer.music.play(-1)
+
+# Transición gradual:
+pygame.mixer.music.fadeout(1500)   # reduce volumen durante 1500 ms
+pygame.mixer.music.load("sonidos/jefe_final.ogg")
+pygame.mixer.music.play(-1)</code></pre>
+  <p><strong>Importante:</strong> <code>fadeout()</code> inicia la transición, pero no espera automáticamente a que termine. Si se necesita una transición perfectamente coordinada, gestiona el tiempo de espera o la secuencia desde el ciclo principal.</p>
+
+  <h3>21.14 Gestión de errores al cargar archivos de audio</h3>
+  <p>Problemas frecuentes: archivo inexistente, ruta mal escrita, formato incompatible, archivo dañado o mezclador no inicializado.</p>
+  <pre><code>import pygame
+pygame.init()
+pygame.mixer.init()
+
+try:
+    sonido = pygame.mixer.Sound("sonidos/moneda.wav")
+    print("Sonido cargado correctamente")
+except (pygame.error, FileNotFoundError) as error:
+    print("No se pudo cargar el sonido:", error)
+
+pygame.quit()</code></pre>
+  <p>Es recomendable comprobar los archivos de audio antes de iniciar una partida, especialmente cuando el videojuego contiene numerosos recursos.</p>
+
+  <h4>Errores frecuentes y soluciones</h4>
+  <table>
+    <tr><th>Error</th><th>Posible solución</th></tr>
+    <tr><td>No se escucha ningún sonido</td><td>Comprobar el volumen y la inicialización del mezclador</td></tr>
+    <tr><td>El archivo no se encuentra</td><td>Revisar la carpeta y la ruta</td></tr>
+    <tr><td>La música no se repite</td><td>Utilizar <code>play(-1)</code></td></tr>
+    <tr><td>El efecto se escucha demasiado fuerte</td><td>Reducir su volumen con <code>set_volume()</code></td></tr>
+    <tr><td>La música continúa durante la pausa</td><td>Utilizar <code>pause()</code></td></tr>
+    <tr><td>El efecto se reproduce muchas veces</td><td>Asociarlo al acontecimiento y controlar su repetición</td></tr>
+    <tr><td>La música cambia bruscamente</td><td>Utilizar una transición con <code>fadeout()</code></td></tr>
+  </table>
+
+  <h3>21.15 Buenas prácticas para incorporar audio</h3>
+  <ol style="margin-left:20px">
+    <li><strong>Sonidos apropiados:</strong> cada efecto se relaciona con la acción que representa.</li>
+    <li><strong>Evitar la saturación:</strong> no reproducir demasiados efectos simultáneamente sin necesidad.</li>
+    <li><strong>Controlar los volúmenes:</strong> mantener equilibrio entre música y efectos.</li>
+    <li><strong>Cargar los archivos una sola vez:</strong> evitar cargar sonidos continuamente dentro del ciclo principal.</li>
+    <li><strong>Organizar los recursos:</strong> guardar los archivos en carpetas específicas.</li>
+    <li><strong>Respetar los estados del videojuego:</strong> pausar o cambiar la música cuando corresponda.</li>
+    <li><strong>Evitar repeticiones innecesarias:</strong> reproducir los efectos solo cuando ocurre el acontecimiento.</li>
+    <li><strong>Comprobar los archivos:</strong> verificar rutas y formatos.</li>
+  </ol>
+  <p>También es importante utilizar archivos de audio propios, de dominio público o con licencias que permitan su utilización en el videojuego.</p>
+
+  <h3>21.16 Proyecto integrador: videojuego de recolección con música y efectos</h3>
+  <p><strong>Características:</strong> ventana 800 × 500 · personaje con flechas · moneda que cambia de posición · puntuación · música repetitiva · efecto al recoger · tecla P para pausar/reanudar · tecla ESC para cerrar.</p>
+  <p><strong>Recursos:</strong></p>
+<pre><code>sonidos/
+├── musica.ogg
+└── moneda.wav</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Código completo del proyecto "Aventura sonora" <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+import random
+
+# Inicialización
+pygame.init()
+pygame.mixer.init()
+
+# Ventana
+ANCHO, ALTO = 800, 500
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura sonora")
+reloj = pygame.time.Clock()
+
+# Colores
+BLANCO   = (255, 255, 255)
+VERDE    = (40, 190, 90)
+AMARILLO = (255, 220, 0)
+AZUL     = (30, 70, 120)
+
+# Fuente
+fuente = pygame.font.Font(None, 36)
+
+# Carga de audio
+musica = "sonidos/musica.ogg"
+sonido_moneda = pygame.mixer.Sound("sonidos/moneda.wav")
+
+# Volúmenes
+pygame.mixer.music.set_volume(0.35)
+sonido_moneda.set_volume(0.8)
+
+# Reproducción de música
+pygame.mixer.music.load(musica)
+pygame.mixer.music.play(-1)
+
+# Personaje
+jugador = pygame.Rect(50, 220, 40, 40)
+velocidad = 5
+
+# Moneda
+moneda = pygame.Rect(
+    random.randint(100, ANCHO - 30),
+    random.randint(50, ALTO - 30),
+    25, 25
+)
+
+# Puntuación y estados
+puntos = 0
+ejecutando = True
+pausado = False
+
+# Ciclo principal
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            if evento.key == pygame.K_p:
+                pausado = not pausado
+                if pausado:
+                    pygame.mixer.music.pause()
+                else:
+                    pygame.mixer.music.unpause()
+
+    if not pausado:
+        teclas = pygame.key.get_pressed()
+        if teclas[pygame.K_RIGHT]: jugador.x += velocidad
+        if teclas[pygame.K_LEFT]:  jugador.x -= velocidad
+        if teclas[pygame.K_UP]:    jugador.y -= velocidad
+        if teclas[pygame.K_DOWN]:  jugador.y += velocidad
+        jugador.clamp_ip(ventana.get_rect())
+
+        if jugador.colliderect(moneda):
+            puntos += 1
+            sonido_moneda.play()
+            moneda.x = random.randint(30, ANCHO - 30)
+            moneda.y = random.randint(30, ALTO - 30)
+
+    # Dibujo
+    ventana.fill(AZUL)
+    pygame.draw.rect(ventana, VERDE, jugador)
+    pygame.draw.circle(ventana, AMARILLO, moneda.center, 13)
+
+    texto_puntos = fuente.render("Puntos: " + str(puntos), True, BLANCO)
+    ventana.blit(texto_puntos, (20, 20))
+
+    if pausado:
+        texto_pausa = fuente.render("JUEGO EN PAUSA - Presiona P", True, BLANCO)
+        ventana.blit(texto_pausa, (190, 230))
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+# Finalización
+pygame.mixer.music.stop()
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong></p>
+    <ol style="margin-left:20px">
+      <li><strong>Inicialización:</strong> <code>pygame.init()</code> + <code>pygame.mixer.init()</code>.</li>
+      <li><strong>Carga:</strong> el efecto se carga una sola vez con <code>Sound()</code>.</li>
+      <li><strong>Música:</strong> <code>music.load()</code> + <code>music.play(-1)</code>.</li>
+      <li><strong>Colisión:</strong> dentro del <code>if</code> se incrementa puntuación y se reproduce el efecto.</li>
+      <li><strong>Pausa:</strong> <code>pause()</code> y <code>unpause()</code> según el estado.</li>
+      <li><strong>Cierre:</strong> <code>music.stop()</code> + <code>pygame.quit()</code>.</li>
+    </ol>
+    <p><strong>Nota:</strong> la actualización del movimiento está protegida por <code>if not pausado</code>, por lo que el personaje permanece inmóvil durante la pausa.</p>
+    </div>
+  </div>
+
+  <h3>21.17 Actividades prácticas</h3>
+  <ol style="margin-left:20px">
+    <li>Incorporación de un efecto sonoro con la barra espaciadora.</li>
+    <li>Música de fondo con reproducción continua.</li>
+    <li>Control de volumen con dos efectos (uno bajo, uno alto).</li>
+    <li>Sonido de recompensa al recoger objetos.</li>
+    <li>Pausa musical con una tecla.</li>
+    <li>Sonidos de victoria y derrota.</li>
+  </ol>
+
+  <h3>21.18 Retos de programación</h3>
+  <ol style="margin-left:20px">
+    <li>Menú con música y cambio de canción al iniciar la partida.</li>
+    <li>Sonido de salto sin repetición mientras el personaje está en el aire.</li>
+    <li>Dos teclas para subir y bajar el volumen de la música.</li>
+    <li>Efectos ambientales repetidos en una zona determinada.</li>
+    <li>Sistema de audio completo: música de menú, música de partida y efectos de recoger, daño, ganar y perder.</li>
+  </ol>
+
+  <h3>21.20 Proyecto final: videojuego con ambiente sonoro completo</h3>
+  <p>Desarrolla un videojuego con menú principal, partida y pantalla de resultados que incluya: música de menú, música de partida, efecto al recoger objetos, efecto de impacto, sonido de victoria, sonido de derrota, control de volumen, opción para activar/desactivar música y opción para pausar/reanudar.</p>
+  <p><strong>Requisitos técnicos:</strong> usar <code>pygame.mixer</code>, guardar archivos en <code>sonidos/</code>, cargar recursos al iniciar, asociar efectos a acontecimientos, evitar repeticiones innecesarias, controles independientes para música y efectos, y comprobar que todos los archivos se cargan correctamente.</p>
+
+  <h3>21.21 Síntesis del capítulo</h3>
+  <table>
+    <tr><th>Elemento</th><th>Función</th></tr>
+    <tr><td><code>pygame.mixer.init()</code></td><td>Inicializa el sistema de audio</td></tr>
+    <tr><td><code>pygame.mixer.Sound()</code></td><td>Carga efectos sonoros</td></tr>
+    <tr><td><code>sonido.play()</code></td><td>Reproduce un efecto</td></tr>
+    <tr><td><code>sonido.stop()</code></td><td>Detiene un efecto</td></tr>
+    <tr><td><code>sonido.set_volume()</code></td><td>Controla el volumen de un efecto</td></tr>
+    <tr><td><code>pygame.mixer.music.load()</code></td><td>Carga una pista musical</td></tr>
+    <tr><td><code>pygame.mixer.music.play()</code></td><td>Reproduce música</td></tr>
+    <tr><td><code>pygame.mixer.music.pause()</code></td><td>Pausa la música</td></tr>
+    <tr><td><code>pygame.mixer.music.unpause()</code></td><td>Reanuda la música</td></tr>
+    <tr><td><code>pygame.mixer.music.stop()</code></td><td>Detiene la música</td></tr>
+    <tr><td><code>pygame.mixer.music.fadeout()</code></td><td>Detiene gradualmente la música</td></tr>
+    <tr><td><code>pygame.mixer.Channel()</code></td><td>Permite controlar un canal de audio</td></tr>
+  </table>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Diseña en papel el sistema de audio de tu propio juego: una lista de sonidos (música + efectos) y a qué acontecimiento se asocia cada uno. Después escribe la lista de instrucciones de Pygame que los cargarían.
+  </div>
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Si un sonido no suena, no es un fracaso: es una pista. Revisa la ruta, el formato, el volumen, el estado de pausa y si el mezclador se inicializó. El audio enseña a depurar con paciencia.
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con los sistemas de audio del documento. Las simulaciones usan la Web Audio API del navegador para generar efectos y música de forma segura, reproduciendo la lógica de <code>pygame.mixer</code>.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Consola de efectos sonoros</h4>
+    <div class="controls">
+      <button class="btn primary" id="btnMoneda">🪙 Moneda (recompensa)</button>
+      <button class="btn primary" id="btnSalto">🦘 Salto</button>
+      <button class="btn primary" id="btnGolpe">💥 Golpe</button>
+      <button class="btn primary" id="btnVictoria">🏆 Victoria</button>
+      <button class="btn primary" id="btnDerrota">💀 Derrota</button>
+      <button class="btn" id="btnStopAll">⏹ Detener</button>
+    </div>
+    <div class="controls">
+      <label>Volumen efectos <input type="range" id="volEfectos" min="0" max="100" value="80"></label>
+      <span id="volEfectosVal" style="color:var(--accent);font-weight:700">0.80</span>
+    </div>
+    <p id="infoA" class="save-msg">Cada botón reproduce un efecto generado con Web Audio API (equivalente a <code>pygame.mixer.Sound().play()</code>). Ajusta el volumen como lo harías con <code>set_volume()</code>.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Música de fondo con controles</h4>
+    <div class="controls">
+      <button class="btn primary" id="btnMusicPlay">▶ Reproducir música</button>
+      <button class="btn" id="btnMusicPause">⏸ Pausar</button>
+      <button class="btn" id="btnMusicUnpause">⏯ Reanudar</button>
+      <button class="btn" id="btnMusicStop">⏹ Detener</button>
+      <button class="btn" id="btnMusicFade">🔉 Fadeout 1.5 s</button>
+    </div>
+    <div class="controls">
+      <label>Volumen música <input type="range" id="volMusica" min="0" max="100" value="35"></label>
+      <span id="volMusicaVal" style="color:var(--accent);font-weight:700">0.35</span>
+      <span id="estadoMusica" class="badge off">Detenida</span>
+    </div>
+    <p id="infoB" class="save-msg">Esta simulación reproduce una melodía generada con osciladores (equivalente a <code>pygame.mixer.music</code>). Observa cómo <code>pause()</code>, <code>unpause()</code>, <code>stop()</code> y <code>fadeout()</code> cambian el estado.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Videojuego de recolección con audio</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnCleft">←</button>
+      <button class="btn primary" id="btnCright">→</button>
+      <button class="btn primary" id="btnCup">↑</button>
+      <button class="btn primary" id="btnCdown">↓</button>
+      <button class="btn" id="btnCpausa">P Pausa música</button>
+      <button class="btn" id="btnCreset">Reiniciar</button>
+    </div>
+    <p id="infoC" class="save-msg">Mueve al personaje y recoge monedas. Cada recolección reproduce un efecto y suma puntos. La tecla P pausa y reanuda la música.</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “La ruta del cacao”</h4>
+    <p><strong>Problema:</strong> Tu grupo quiere crear un videojuego educativo sobre el cacao ecuatoriano. El personaje recorre una hacienda, recoge mazorcas, evita espinas y completa la misión con una música suave de fondo y efectos claros para cada acción.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego con Pygame que integre al menos <strong>seis</strong> recursos del capítulo: música de fondo en loop, efecto de recolección, efecto de daño, sonido de victoria, control de volumen independiente, pausa/reanudación de la música y control de errores al cargar archivos.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>ruta_cacao.py</code> funcional con ventana 800 × 500, personaje controlable con flechas, al menos cinco mazorcas coleccionables, una espina como obstáculo, música de fondo en loop, efectos asociados a cada acontecimiento y tecla P para pausar la música.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Organiza los archivos: <code>sonidos/musica.ogg</code>, <code>sonidos/mazorca.wav</code>, <code>sonidos/espina.wav</code>, <code>sonidos/victoria.wav</code>.</li>
+      <li>Inicializa <code>pygame.init()</code> y <code>pygame.mixer.init()</code>.</li>
+      <li>Carga los efectos con <code>try/except</code> para manejar errores.</li>
+      <li>Reproduce la música con <code>music.play(-1)</code> y volumen 0.35.</li>
+      <li>Asocia cada efecto a su acontecimiento: recolección, daño, victoria.</li>
+      <li>Implementa pausa de música con la tecla P (y pausa del movimiento).</li>
+      <li>Al recoger todas las mazorcas, detén la música y reproduce el efecto de victoria.</li>
+      <li>Comenta cada bloque explicando su función.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.mixer.Sound()</code> para efectos y <code>pygame.mixer.music</code> para música.</li>
+      <li>Controlar volúmenes con <code>set_volume()</code> de manera independiente.</li>
+      <li>Asociar cada efecto a una condición específica (no reproducirlo en cada fotograma).</li>
+      <li>Usar <code>dt = reloj.tick(60)/1000</code> para el movimiento.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, carpeta <code>sonidos/</code> con los archivos, captura o video de 20 s del juego y una ficha que explique qué sonido se asocia a qué acontecimiento.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra seis o más recursos, audio equilibrado, control de errores y código limpio y comentado.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cinco recursos con música, efectos y pausa funcionales.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra tres o cuatro recursos con errores menores de asociación de sonidos.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra uno o dos recursos o presenta errores que impiden escuchar el audio.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Por qué el efecto de recolección no debe reproducirse en cada fotograma?</li>
+      <li>¿Qué ocurre si la música no se pausa cuando el jugador abre el menú?</li>
+      <li>¿Cómo equilibrarías música y efectos para que ambos se escuchen claramente?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre sonido y música en videojuegos?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que el audio..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estos recursos en un proyecto propio?</label>
+    <textarea id="d4" placeholder="Podría usarlos para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>El audio se gestiona con <code>pygame.mixer</code>: <code>Sound()</code> para efectos, <code>music</code> para música de fondo, <code>set_volume()</code> para volumen, <code>pause/unpause/stop/fadeout</code> para control y <code>Channel()</code> para efectos simultáneos.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Configuración de audio, carga de recursos, asociación de sonidos a eventos, control de volumen, pausa y transiciones, manejo de errores y organización de archivos.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Videojuegos educativos con identidad sonora, simuladores con retroalimentación auditiva, proyectos escolares con música original y efectos creados por los estudiantes.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el sistema a un juego de carreras: música de fondo con mayor intensidad, efecto de motor en loop, sonido de choque al colisionar y fanfarria al cruzar la meta.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    Un videojuego sin sonido es como una película sin banda sonora: funciona, pero no conmueve. El audio bien usado convierte una acción en una experiencia.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño sonoro mediante la integración de música y efectos en videojuegos con Pygame.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Importancia del sonido y módulo <code>pygame.mixer</code> (21.1–21.3).</li>
+      <li>Efectos sonoros y control de volumen (21.4–21.5).</li>
+      <li>Música de fondo, pausa y volumen (21.6–21.8).</li>
+      <li>Asociación a acontecimientos, canales y estados (21.9–21.13).</li>
+      <li>Errores, buenas prácticas y proyecto integrador (21.14–21.16).</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> generar efectos con la Web Audio API del navegador (como en este laboratorio) o usar sonidos grabados con el celular.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> comenzar con un solo efecto y añadir música después.</li>
+      <li><strong>Profundización:</strong> implementar canales dedicados para motor y ambiente, transiciones con <code>fadeout()</code> coordinadas y sistema de audio para menú, partida y resultados.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: videojuegos con música original creada por los estudiantes, efectos grabados con sonidos del entorno escolar o paisajes sonoros de la localidad.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué módulo de Pygame permite gestionar el audio?', o:['pygame.draw','pygame.mixer','pygame.display','pygame.font'], c:1,
+   e:'<code>pygame.mixer</code> es el módulo encargado de la reproducción de audio.'},
+  {q:'¿Qué instrucción carga un efecto sonoro?', o:['<code>pygame.mixer.Sound()</code>','<code>pygame.display.load()</code>','<code>pygame.sound.init()</code>','<code>pygame.mixer.music.load()</code>'], c:0,
+   e:'<code>pygame.mixer.Sound()</code> carga un efecto sonoro; <code>music.load()</code> carga una pista musical principal.'},
+  {q:'¿Qué valor permite repetir la música indefinidamente?', o:['0','1','-1','2'], c:2,
+   e:'<code>music.play(-1)</code> repite la música indefinidamente.'},
+  {q:'¿Cuándo debe reproducirse el sonido de recoger una moneda?', o:['En cada fotograma','Cuando se detecta la colisión','Al cerrar el videojuego','Al iniciar la partida'], c:1,
+   e:'El sonido se asocia al acontecimiento: se reproduce dentro de la condición que detecta la colisión, no en cada fotograma.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- AUDIO ENGINE (Web Audio API) ---------- */
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+/* Efectos generados con osciladores y envolventes */
+function playTone(freqs, duration, type='sine', volume=0.5){
+  const ctx = getCtx();
+  const now = ctx.currentTime;
+  freqs.forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f, now + i*0.05);
+    gain.gain.setValueAtTime(0, now + i*0.05);
+    gain.gain.linearRampToValueAtTime(volume, now + i*0.05 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i*0.05 + duration);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now + i*0.05);
+    osc.stop(now + i*0.05 + duration + 0.05);
+  });
+}
+
+const EFECTOS = {
+  moneda:   () => playTone([1200, 1600], 0.15, 'sine', 0.5),
+  salto:    () => playTone([400, 700, 900], 0.2, 'triangle', 0.5),
+  golpe:    () => playTone([150, 100], 0.25, 'sawtooth', 0.5),
+  victoria: () => playTone([523, 659, 784, 1046], 0.4, 'sine', 0.5),
+  derrota:  () => playTone([400, 300, 200, 100], 0.5, 'sawtooth', 0.5)
+};
+
+let volEfectosGlobal = 0.8;
+document.getElementById('volEfectos').addEventListener('input', e => {
+  volEfectosGlobal = e.target.value / 100;
+  document.getElementById('volEfectosVal').textContent = volEfectosGlobal.toFixed(2);
+});
+
+document.getElementById('btnMoneda').addEventListener('click', () => playTone([1200, 1600], 0.15, 'sine', volEfectosGlobal));
+document.getElementById('btnSalto').addEventListener('click', () => playTone([400, 700, 900], 0.2, 'triangle', volEfectosGlobal));
+document.getElementById('btnGolpe').addEventListener('click', () => playTone([150, 100], 0.25, 'sawtooth', volEfectosGlobal));
+document.getElementById('btnVictoria').addEventListener('click', () => playTone([523, 659, 784, 1046], 0.4, 'sine', volEfectosGlobal));
+document.getElementById('btnDerrota').addEventListener('click', () => playTone([400, 300, 200, 100], 0.5, 'sawtooth', volEfectosGlobal));
+document.getElementById('btnStopAll').addEventListener('click', () => {
+  document.getElementById('infoA').textContent = '⏹ En Pygame: sonido.stop() detiene un efecto; para todos los efectos se usan los canales.';
+});
+
+/* ---------- MÚSICA DE FONDO (oscilador con melodía en loop) ---------- */
+(function(){
+  let playing = false;
+  let paused = false;
+  let musicGain = null;
+  let musicOsc = null;
+  let musicTimer = null;
+  let currentVol = 0.35;
+  let melodyIdx = 0;
+
+  const melody = [
+    // Melodía simple en Do mayor
+    [523, 0.3], [587, 0.3], [659, 0.3], [698, 0.3],
+    [784, 0.3], [698, 0.3], [659, 0.3], [587, 0.3],
+    [523, 0.3], [659, 0.6], [587, 0.6], [523, 0.6]
+  ];
+
+  const estadoEl = document.getElementById('estadoMusica');
+  const info = document.getElementById('infoB');
+
+  function setEstado(txt, on){
+    estadoEl.textContent = txt;
+    estadoEl.className = 'badge ' + (on ? 'on' : 'off');
+  }
+
+  function playNote(freq, dur){
+    if(!playing) return;
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(currentVol * 0.5, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur + 0.05);
+  }
+
+  function scheduleNext(){
+    if(!playing || paused) return;
+    const [freq, dur] = melody[melodyIdx % melody.length];
+    playNote(freq, dur);
+    melodyIdx++;
+    musicTimer = setTimeout(scheduleNext, dur * 1000);
+  }
+
+  document.getElementById('btnMusicPlay').addEventListener('click', () => {
+    if(playing) return;
+    playing = true; paused = false;
+    melodyIdx = 0;
+    setEstado('Reproduciendo', true);
+    info.textContent = '🔊 Música en reproducción (play(-1)).';
+    scheduleNext();
+  });
+  document.getElementById('btnMusicPause').addEventListener('click', () => {
+    if(!playing || paused) return;
+    paused = true;
+    clearTimeout(musicTimer);
+    setEstado('Pausada', false);
+    info.textContent = '⏸ Música pausada con <code>music.pause()</code>.';
+  });
+  document.getElementById('btnMusicUnpause').addEventListener('click', () => {
+    if(!playing || !paused) return;
+    paused = false;
+    setEstado('Reproduciendo', true);
+    info.textContent = '⏯ Música reanudada con <code>music.unpause()</code>.';
+    scheduleNext();
+  });
+  document.getElementById('btnMusicStop').addEventListener('click', () => {
+    playing = false; paused = false;
+    clearTimeout(musicTimer);
+    setEstado('Detenida', false);
+    info.textContent = '⏹ Música detenida con <code>music.stop()</code>.';
+  });
+  document.getElementById('btnMusicFade').addEventListener('click', () => {
+    if(!playing){ info.textContent = 'Primero reproduce la música.'; return; }
+    // Fadeout simulado: reducir volumen gradualmente en 1.5 s
+    const startVol = currentVol;
+    const steps = 30;
+    let step = 0;
+    setEstado('Fadeout…', false);
+    info.textContent = '🔉 Simulando <code>fadeout(1500)</code>: el volumen baja gradualmente durante 1.5 s.';
+    const fade = setInterval(() => {
+      step++;
+      currentVol = startVol * (1 - step/steps);
+      if(step >= steps){
+        clearInterval(fade);
+        playing = false; paused = false;
+        clearTimeout(musicTimer);
+        currentVol = startVol;
+        setEstado('Detenida', false);
+        info.textContent = '⏹ Fadeout completado. La música se detuvo gradualmente.';
+      }
+    }, 1500/steps);
+  });
+  document.getElementById('volMusica').addEventListener('input', e => {
+    currentVol = e.target.value / 100;
+    document.getElementById('volMusicaVal').textContent = currentVol.toFixed(2);
+  });
+})();
+
+/* ---------- SIMULACIÓN C: juego de recolección con audio ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  let jugador = {x: 50, y: 160, w: 36, h: 36};
+  let monedas = [];
+  let puntos = 0;
+  let pausado = false;
+  let left=false, right=false, up=false, down=false;
+  let lastT = performance.now(), raf;
+  const info = document.getElementById('infoC');
+
+  function reset(){
+    jugador = {x: 50, y: 160, w: 36, h: 36};
+    monedas = [];
+    for(let i=0; i<5; i++){
+      monedas.push({
+        x: 120 + i*130,
+        y: 40 + (i%2)*180,
+        w: 24, h: 24,
+        visible: true
+      });
+    }
+    puntos = 0;
+    pausado = false;
+    info.textContent = 'Mueve al personaje y recoge monedas. Cada recolección reproduce un efecto y suma puntos. La tecla P pausa y reanuda la música.';
+    draw();
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    // Monedas
+    monedas.forEach(m => {
+      if(m.visible){
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(m.x + m.w/2, m.y + m.h/2, 12, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+    // Jugador
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(jugador.x, jugador.y, jugador.w, jugador.h);
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 220, 44);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`Puntos: ${puntos} / 5`, 20, 30);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8';
+    ctx.fillText(pausado ? '⏸ PAUSA (P)' : '🎵 Música sonando', 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t-lastT)/1000, 0.05); lastT = t;
+    if(!pausado){
+      const v = 280;
+      if(left)  jugador.x -= v * dt;
+      if(right) jugador.x += v * dt;
+      if(up)    jugador.y -= v * dt;
+      if(down)  jugador.y += v * dt;
+      jugador.x = Math.max(0, Math.min(w - jugador.w, jugador.x));
+      jugador.y = Math.max(0, Math.min(h - jugador.h, jugador.y));
+      monedas.forEach(m => {
+        if(m.visible && rectsCollide(jugador, m)){
+          m.visible = false;
+          puntos++;
+          // Efecto de recolección (solo cuando ocurre el acontecimiento)
+          playTone([1200, 1600], 0.15, 'sine', volEfectosGlobal);
+          if(puntos === 5){
+            playTone([523, 659, 784, 1046], 0.4, 'sine', volEfectosGlobal);
+            info.textContent = '🏆 ¡Recogiste todas las monedas! Sonido de victoria reproducido.';
+          }
+        }
+      });
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnCleft').addEventListener('mousedown', () => left = true);
+  document.getElementById('btnCleft').addEventListener('mouseup', () => left = false);
+  document.getElementById('btnCleft').addEventListener('mouseleave', () => left = false);
+  document.getElementById('btnCright').addEventListener('mousedown', () => right = true);
+  document.getElementById('btnCright').addEventListener('mouseup', () => right = false);
+  document.getElementById('btnCright').addEventListener('mouseleave', () => right = false);
+  document.getElementById('btnCup').addEventListener('mousedown', () => up = true);
+  document.getElementById('btnCup').addEventListener('mouseup', () => up = false);
+  document.getElementById('btnCup').addEventListener('mouseleave', () => up = false);
+  document.getElementById('btnCdown').addEventListener('mousedown', () => down = true);
+  document.getElementById('btnCdown').addEventListener('mouseup', () => down = false);
+  document.getElementById('btnCdown').addEventListener('mouseleave', () => down = false);
+  document.getElementById('btnCpausa').addEventListener('click', () => {
+    pausado = !pausado;
+    info.textContent = pausado ? '⏸ Juego en pausa: música pausada y movimiento detenido.' : '▶ Juego reanudado.';
+  });
+  document.getElementById('btnCreset').addEventListener('click', reset);
+
+  // Teclado
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    if(e.key === 'ArrowLeft'  || e.key === 'a') left = true;
+    if(e.key === 'ArrowRight' || e.key === 'd') right = true;
+    if(e.key === 'ArrowUp'    || e.key === 'w') up = true;
+    if(e.key === 'ArrowDown'  || e.key === 's') down = true;
+    if(e.key === 'p' || e.key === 'P'){
+      pausado = !pausado;
+      info.textContent = pausado ? '⏸ Juego en pausa (tecla P).' : '▶ Juego reanudado.';
+    }
+  });
+  document.addEventListener('keyup', e => {
+    if(e.key === 'ArrowLeft'  || e.key === 'a') left = false;
+    if(e.key === 'ArrowRight' || e.key === 'd') right = false;
+    if(e.key === 'ArrowUp'    || e.key === 'w') up = false;
+    if(e.key === 'ArrowDown'  || e.key === 's') down = false;
+  });
+
+  reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Qué módulo de Pygame permite gestionar el audio?',
+   o:['pygame.draw','pygame.mixer','pygame.display','pygame.font'],
+   c:1,
+   e:'<code>pygame.mixer</code> es el módulo encargado de la reproducción de audio en Pygame.'},
+  {q:'¿Qué instrucción carga un efecto sonoro?',
+   o:['<code>pygame.mixer.Sound()</code>','<code>pygame.display.load()</code>','<code>pygame.sound.init()</code>','<code>pygame.mixer.music.load()</code>'],
+   c:0,
+   e:'<code>pygame.mixer.Sound()</code> carga un efecto; <code>music.load()</code> carga la pista musical principal.'},
+  {q:'¿Qué valor permite repetir la música indefinidamente?',
+   o:['0','1','-1','2'],
+   c:2,
+   e:'<code>music.play(-1)</code> repite la música indefinidamente.'},
+  {q:'¿Cuándo debe reproducirse el sonido de recoger una moneda?',
+   o:['En cada fotograma','Cuando se detecta la colisión','Al cerrar el videojuego','Al iniciar la partida'],
+   c:1,
+   e:'El sonido se asocia al acontecimiento: se reproduce dentro de la condición que detecta la colisión, no en cada fotograma.'},
+  {q:'¿Qué instrucción pausa la música de fondo?',
+   o:['<code>pygame.mixer.music.stop()</code>','<code>pygame.mixer.music.pause()</code>','<code>pygame.mixer.music.load()</code>','<code>pygame.mixer.music.play()</code>'],
+   c:1,
+   e:'<code>music.pause()</code> pausa la música; <code>unpause()</code> la reanuda y <code>stop()</code> la detiene.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas el audio en Pygame. ¡Ahora dale voz a tu propio videojuego!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_21', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_21'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

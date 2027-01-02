@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Creación de Menús e Interfaces Gráficas con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(251,191,36,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:6000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* State flow */
+.states{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}
+.state{
+  background:var(--surface2);border:1px solid #2a3a5f;
+  padding:8px 14px;border-radius:10px;font-size:.85rem;font-weight:600;
+}
+.state.active{border-color:var(--accent);color:var(--accent);background:rgba(74,222,128,.12)}
+.arrow{color:var(--muted);font-size:1.2rem}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 22 · PYGAME</span>
+  <h1>Creación de Menús e Interfaces Gráficas</h1>
+  <p class="sub">Un videojuego necesita más que personajes y escenarios: requiere pantallas que permitan iniciar, pausar, configurar y consultar resultados. Aprende a crear menús, botones interactivos, pantallas de opciones y sistemas de navegación con Python y Pygame.</p>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Diseñar mi interfaz 🎛️</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Diseñar e implementar menús e interfaces gráficas en videojuegos 2D con Python y Pygame —comprendiendo la función de los menús y los elementos de una interfaz; creando botones interactivos con <code>pygame.Rect</code>, detección de clics con <code>MOUSEBUTTONDOWN</code>, efecto hover con <code>collidepoint()</code> y clases reutilizables; organizando pantallas mediante la variable de estado del juego; construyendo menú principal, pantalla de instrucciones, menú de pausa, pantalla de opciones y HUD; y programando la navegación entre pantallas— mediante el análisis de sus funciones, la experimentación con un laboratorio interactivo y la integración de todos los recursos en un videojuego funcional, desarrollando pensamiento crítico, creatividad y autonomía.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye sistemas de menús e interfaces funcionales para videojuegos con Pygame</strong> aplicando <code>pygame.Rect</code> para botones, <code>collidepoint()</code> para detectar puntero y clics, <code>MOUSEBUTTONDOWN</code> para acciones, clases reutilizables (<code>Boton</code>), variable de estado (<code>estado</code>) para navegar entre pantallas, paneles para agrupar elementos y HUD para mostrar información durante la partida, evaluando la usabilidad desde la perspectiva del jugador, con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Menús y sus tipos. Elementos de interfaz. Estados del videojuego. Navegación. HUD.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>pygame.Rect</code>, <code>collidepoint()</code>, <code>MOUSEBUTTONDOWN</code>, <code>evento.button</code>, <code>evento.pos</code>, clase <code>Boton</code>, <code>estado</code>.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Diseño centrado en el jugador, coherencia visual, perseverancia, creatividad.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu grupo quiere presentar su videojuego <strong>“Quito, mi ciudad segura”</strong> en la feria de ciencias del colegio. Al iniciarlo, aparece una pantalla con el título y cuatro botones: <em>Jugar</em>, <em>Instrucciones</em>, <em>Opciones</em> y <em>Salir</em>. Durante la partida, el jugador puede pulsar la tecla <em>P</em> para pausar, y al final ve una pantalla con su puntuación.</p>
+  <p>Pero… ¿cómo sabe el juego qué pantalla mostrar? ¿Cómo detecta que el ratón está sobre el botón <em>Jugar</em>? ¿Cómo evita que el personaje siga moviéndose cuando está en pausa? ¿Qué diferencia hay entre una pantalla de menú y una pantalla de juego?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe en tu cuaderno las pantallas que necesitaría tu videojuego ideal y qué botones tendría cada una.
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Cómo harías para que una sola variable controle qué pantalla se muestra en tu videojuego?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>22.1 ¿Qué son los menús en un videojuego?</h3>
+  <p>Un <strong>menú</strong> es una pantalla que presenta diferentes opciones para que el jugador seleccione una acción. Por ejemplo, al iniciar un videojuego aparecen opciones como: Jugar, Seleccionar nivel, Instrucciones, Opciones, Salir.</p>
+  <p><strong>Funciones de los menús:</strong></p>
+  <ol style="margin-left:20px">
+    <li>Facilitan la navegación entre secciones.</li>
+    <li>Organizan las opciones disponibles.</li>
+    <li>Mejoran la experiencia del jugador.</li>
+    <li>Controlan la partida (pausar, reanudar, reiniciar).</li>
+    <li>Proporcionan información (instrucciones, controles, configuración).</li>
+  </ol>
+
+  <h4>Tipos de menús</h4>
+  <table>
+    <tr><th>Tipo</th><th>Función</th></tr>
+    <tr><td>Menú principal</td><td>Presenta las opciones iniciales</td></tr>
+    <tr><td>Menú de pausa</td><td>Permite detener temporalmente la partida</td></tr>
+    <tr><td>Menú de opciones</td><td>Permite modificar configuraciones</td></tr>
+    <tr><td>Menú de selección de nivel</td><td>Permite elegir una fase</td></tr>
+    <tr><td>Menú de instrucciones</td><td>Explica cómo jugar</td></tr>
+    <tr><td>Menú de resultados</td><td>Muestra la información de la partida terminada</td></tr>
+  </table>
+  <p>Cada menú debe tener una finalidad clara y presentar únicamente las opciones necesarias.</p>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    Un menú bien diseñado es invisible: el jugador encuentra lo que necesita sin pensarlo dos veces. Un menú confuso arruina la mejor partida.
+  </div>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Los menús de tu celular, de Netflix o de WhatsApp son interfaces gráficas con la misma lógica: botones, paneles y estados. Aprender a diseñarlos en Pygame te prepara para crear aplicaciones reales.
+  </div>
+
+  <h3>22.2 Elementos de una interfaz gráfica</h3>
+  <p>Una interfaz gráfica está formada por componentes que presentan información y reciben instrucciones del jugador: títulos, textos informativos, botones, paneles, iconos, indicadores, barras de progreso, fondos y elementos decorativos.</p>
+
+  <h4>22.2.1 Títulos y textos</h4>
+  <pre><code>fuente = pygame.font.Font(None, 60)
+titulo = fuente.render("AVENTURA PIXEL", True, (255, 255, 255))
+ventana.blit(titulo, (220, 80))</code></pre>
+
+  <h4>22.2.2 Paneles</h4>
+  <pre><code>pygame.draw.rect(
+    ventana,
+    (40, 40, 70),
+    (200, 120, 400, 300),
+    border_radius=15
+)</code></pre>
+  <p>El panel se ubica en X=200, Y=120, con ancho 400 y alto 300. Sirve para agrupar elementos relacionados (por ejemplo, los botones de pausa).</p>
+
+  <h4>22.2.3 Botones</h4>
+  <p>Un botón normalmente contiene: forma geométrica, texto descriptivo, color de fondo, área interactiva y acción asociada. En Pygame se construyen con rectángulos, textos y eventos del ratón.</p>
+
+  <h3>22.3 Organización de las pantallas mediante estados</h3>
+  <p>Para controlar qué pantalla está activa se usa una variable de estado:</p>
+  <pre><code>estado = "MENU"
+
+# Cuando el jugador selecciona Jugar
+estado = "JUGANDO"
+
+# Cuando presiona P
+estado = "PAUSA"
+
+# Cuando gana
+estado = "VICTORIA"</code></pre>
+
+  <table>
+    <tr><th>Estado</th><th>Descripción</th></tr>
+    <tr><td>MENU</td><td>Menú principal</td></tr>
+    <tr><td>INSTRUCCIONES</td><td>Pantalla de ayuda</td></tr>
+    <tr><td>OPCIONES</td><td>Configuración del videojuego</td></tr>
+    <tr><td>JUGANDO</td><td>Partida en ejecución</td></tr>
+    <tr><td>PAUSA</td><td>Partida detenida temporalmente</td></tr>
+    <tr><td>VICTORIA</td><td>El jugador ha ganado</td></tr>
+    <tr><td>DERROTA</td><td>El jugador ha perdido</td></tr>
+  </table>
+
+  <p><strong>Diferencia importante:</strong> los estados del <em>videojuego</em> (menú, pausa, partida) no son los estados del <em>personaje</em> (caminar, saltar, atacar).</p>
+
+  <div class="states">
+    <span class="state active">MENU</span>
+    <span class="arrow">→</span>
+    <span class="state">JUGANDO</span>
+    <span class="arrow">→</span>
+    <span class="state">PAUSA</span>
+    <span class="arrow">↺</span>
+    <span class="state">JUGANDO</span>
+    <span class="arrow">→</span>
+    <span class="state">VICTORIA</span>
+  </div>
+
+  <h3>22.4 Creación de un botón con pygame.Rect</h3>
+  <pre><code>boton_jugar = pygame.Rect(250, 180, 300, 60)
+
+pygame.draw.rect(
+    ventana,
+    (50, 180, 90),
+    boton_jugar,
+    border_radius=10
+)
+
+# Detectar si el ratón está sobre el botón
+if boton_jugar.collidepoint(pygame.mouse.get_pos()):
+    print("El ratón está sobre el botón")</code></pre>
+
+  <h3>22.5 Detección de clics del ratón</h3>
+  <p>El evento <code>pygame.MOUSEBUTTONDOWN</code> se genera al presionar un botón del ratón. La posición se obtiene con <code>evento.pos</code> y el botón presionado con <code>evento.button</code> (1: izquierdo, 2: central, 3: derecho).</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 1 · Detectar un clic sobre un botón <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+pygame.display.set_caption("Botón interactivo")
+reloj = pygame.time.Clock()
+
+boton = pygame.Rect(200, 150, 200, 70)
+fuente = pygame.font.Font(None, 40)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                if boton.collidepoint(evento.pos):
+                    print("¡Botón presionado!")
+
+    ventana.fill((30, 40, 70))
+    pygame.draw.rect(ventana, (50, 180, 90), boton, border_radius=10)
+    texto = fuente.render("JUGAR", True, (255, 255, 255))
+    ventana.blit(texto, texto.get_rect(center=boton.center))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> se crea el rectángulo del botón, se detecta el evento, se comprueba el botón izquierdo (<code>evento.button == 1</code>) y se verifica si la posición del clic está dentro del rectángulo (<code>collidepoint(evento.pos)</code>). Esta es la base de los botones interactivos.</p>
+    </div>
+  </div>
+
+  <h3>22.6 Efecto visual al pasar el ratón sobre un botón (hover)</h3>
+  <pre><code>posicion_raton = pygame.mouse.get_pos()
+if boton.collidepoint(posicion_raton):
+    color = (80, 220, 120)
+else:
+    color = (40, 150, 80)
+
+pygame.draw.rect(ventana, color, boton, border_radius=10)</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 2 · Botón con cambio de color <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+reloj = pygame.time.Clock()
+boton = pygame.Rect(180, 150, 240, 80)
+fuente = pygame.font.Font(None, 42)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    posicion = pygame.mouse.get_pos()
+    if boton.collidepoint(posicion):
+        color = (60, 210, 120)
+    else:
+        color = (40, 120, 80)
+
+    ventana.fill((25, 30, 55))
+    pygame.draw.rect(ventana, color, boton, border_radius=12)
+    texto = fuente.render("JUGAR", True, (255, 255, 255))
+    ventana.blit(texto, texto.get_rect(center=boton.center))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>El botón cambia de color según la posición del ratón. Este efecto ayuda al jugador a identificar qué opción está seleccionando.</p>
+    </div>
+  </div>
+
+  <h3>22.7 Creación de una clase reutilizable para botones</h3>
+  <p>Cuando hay muchos botones, escribir el mismo código para cada uno es poco práctico. Una clase <code>Boton</code> encapsula rectángulo, texto, colores, método de dibujo y detección.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 3 · Clase Boton <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+class Boton:
+    def __init__(self, x, y, ancho, alto, texto):
+        self.rect = pygame.Rect(x, y, ancho, alto)
+        self.texto = texto
+        self.color_normal = (40, 120, 80)
+        self.color_hover = (60, 210, 120)
+        self.fuente = pygame.font.Font(None, 36)
+
+    def dibujar(self, ventana):
+        posicion = pygame.mouse.get_pos()
+        if self.rect.collidepoint(posicion):
+            color = self.color_hover
+        else:
+            color = self.color_normal
+        pygame.draw.rect(ventana, color, self.rect, border_radius=10)
+        imagen_texto = self.fuente.render(self.texto, True, (255, 255, 255))
+        ventana.blit(imagen_texto,
+                     imagen_texto.get_rect(center=self.rect.center))
+
+    def contiene(self, posicion):
+        return self.rect.collidepoint(posicion)
+
+# Crear varios botones reutilizando la clase
+boton_jugar     = Boton(200, 150, 200, 55, "JUGAR")
+boton_opciones  = Boton(200, 220, 200, 55, "OPCIONES")
+boton_salir     = Boton(200, 290, 200, 55, "SALIR")
+
+# Dibujarlos
+boton_jugar.dibujar(ventana)
+boton_opciones.dibujar(ventana)
+boton_salir.dibujar(ventana)</code></pre>
+    <p>La clase permite reutilizar el mismo diseño y comportamiento para diferentes opciones.</p>
+    </div>
+  </div>
+
+  <h3>22.8 Diseño del menú principal</h3>
+  <p>El menú principal es la primera pantalla que encuentra el jugador. Debe presentar el nombre del videojuego y las principales opciones. Distribución sugerida:</p>
+  <table>
+    <tr><th>Elemento</th><th>Posición vertical</th></tr>
+    <tr><td>Título</td><td>70</td></tr>
+    <tr><td>Jugar</td><td>170</td></tr>
+    <tr><td>Instrucciones</td><td>240</td></tr>
+    <tr><td>Opciones</td><td>310</td></tr>
+    <tr><td>Salir</td><td>380</td></tr>
+  </table>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4 · Menú principal funcional <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 700, 500
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Menú principal")
+reloj = pygame.time.Clock()
+
+fuente_titulo = pygame.font.Font(None, 65)
+fuente_boton  = pygame.font.Font(None, 38)
+
+botones = {
+    "JUGAR":         pygame.Rect(250, 170, 200, 55),
+    "INSTRUCCIONES": pygame.Rect(250, 240, 200, 55),
+    "OPCIONES":      pygame.Rect(250, 310, 200, 55),
+    "SALIR":         pygame.Rect(250, 380, 200, 55)
+}
+
+estado = "MENU"
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.MOUSEBUTTONDOWN:
+            if evento.button == 1:
+                for nombre, rect in botones.items():
+                    if rect.collidepoint(evento.pos):
+                        if nombre == "JUGAR":         estado = "JUGANDO"
+                        elif nombre == "INSTRUCCIONES": estado = "INSTRUCCIONES"
+                        elif nombre == "OPCIONES":    estado = "OPCIONES"
+                        elif nombre == "SALIR":       ejecutando = False
+
+    ventana.fill((25, 35, 75))
+
+    if estado == "MENU":
+        titulo = fuente_titulo.render("AVENTURA PIXEL", True, (255,255,255))
+        ventana.blit(titulo, titulo.get_rect(center=(350, 90)))
+
+        for nombre, rect in botones.items():
+            color = (60, 170, 100)
+            if rect.collidepoint(pygame.mouse.get_pos()):
+                color = (90, 220, 130)
+            pygame.draw.rect(ventana, color, rect, border_radius=10)
+            texto = fuente_boton.render(nombre, True, (255,255,255))
+            ventana.blit(texto, texto.get_rect(center=rect.center))
+
+    elif estado == "JUGANDO":
+        texto = fuente_titulo.render("PARTIDA EN CURSO", True, (255,255,255))
+        ventana.blit(texto, (150, 200))
+
+    elif estado == "INSTRUCCIONES":
+        texto = fuente_titulo.render("INSTRUCCIONES", True, (255,255,255))
+        ventana.blit(texto, (170, 100))
+        detalle = fuente_boton.render("Usa las flechas para moverte", True, (255,255,255))
+        ventana.blit(detalle, (130, 220))
+
+    elif estado == "OPCIONES":
+        texto = fuente_titulo.render("OPCIONES", True, (255,255,255))
+        ventana.blit(texto, (240, 180))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Observación:</strong> este ejemplo permite cambiar entre pantallas, pero todavía no incluye botones para regresar desde instrucciones u opciones. En un proyecto completo todas las pantallas deben ofrecer una forma de navegación para evitar que el jugador quede atrapado.</p>
+    </div>
+  </div>
+
+  <h3>22.9 Navegación entre pantallas</h3>
+  <p>Un menú funcional necesita permitir que el jugador se desplace entre pantallas: del menú a instrucciones y de vuelta, de instrucciones a opciones, de la partida a pausa, etc. La variable <code>estado</code> controla qué pantalla está activa y qué transiciones son posibles.</p>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si una pantalla no ofrece botón de "Volver" o "Salir", el jugador queda atrapado. Toda pantalla debe tener al menos una forma de regresar al menú o a la pantalla anterior.
+  </div>
+
+  <h3>22.10 Creación de una pantalla de instrucciones</h3>
+  <p>La pantalla de instrucciones explica controles y reglas principales: teclas para mover, saltar, objetivo, acciones a evitar, condiciones de victoria/derrota.</p>
+  <pre><code>instrucciones = [
+    "CONTROLES",
+    "Flechas: mover al personaje",
+    "Espacio: saltar",
+    "P: pausar la partida",
+    "Objetivo: recoger todas las monedas"
+]
+
+for i, linea in enumerate(instrucciones):
+    imagen = fuente.render(linea, True, (255, 255, 255))
+    ventana.blit(imagen, (100, 100 + i * 45))
+
+boton_volver = pygame.Rect(250, 400, 200, 50)</code></pre>
+
+  <h3>22.11 Creación del menú de pausa</h3>
+  <p>El menú de pausa permite detener temporalmente la partida sin cerrar el videojuego. Opciones habituales: Continuar, Reiniciar, Volver al menú principal.</p>
+  <pre><code>if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_p:
+        if estado == "JUGANDO":
+            estado = "PAUSA"
+        elif estado == "PAUSA":
+            estado = "JUGANDO"</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 5 · Pantalla de pausa <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((700, 450))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 55)
+
+estado = "JUGANDO"
+jugador = pygame.Rect(100, 200, 40, 40)
+velocidad = 4
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_p:
+                if estado == "JUGANDO":
+                    estado = "PAUSA"
+                else:
+                    estado = "JUGANDO"
+
+    if estado == "JUGANDO":
+        teclas = pygame.key.get_pressed()
+        if teclas[pygame.K_RIGHT]: jugador.x += velocidad
+        if teclas[pygame.K_LEFT]:  jugador.x -= velocidad
+
+    ventana.fill((30, 50, 90))
+
+    if estado == "JUGANDO":
+        pygame.draw.rect(ventana, (50, 220, 100), jugador)
+    elif estado == "PAUSA":
+        panel = pygame.Rect(150, 100, 400, 250)
+        pygame.draw.rect(ventana, (50, 50, 70), panel, border_radius=15)
+        texto = fuente.render("JUEGO EN PAUSA", True, (255,255,255))
+        ventana.blit(texto, texto.get_rect(center=(350, 200)))
+        texto2 = pygame.font.Font(None, 32).render(
+            "Presiona P para continuar", True, (255,255,255))
+        ventana.blit(texto2, texto2.get_rect(center=(350, 270)))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Importante:</strong> el menú de pausa debe detener las actualizaciones de la partida, pero <em>no</em> el procesamiento de eventos. De lo contrario, el jugador no podría reanudar.</p>
+    </div>
+  </div>
+
+  <h3>22.12 Creación de una pantalla de opciones</h3>
+  <p>La pantalla de opciones permite modificar configuraciones: volumen, dificultad, música activa, controles, resolución.</p>
+
+  <h4>22.12.1 Control del volumen</h4>
+  <pre><code>volumen = 0.5
+if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_UP:
+        volumen = min(1.0, volumen + 0.1)
+    if evento.key == pygame.K_DOWN:
+        volumen = max(0.0, volumen - 0.1)
+
+pygame.mixer.music.set_volume(volumen)</code></pre>
+
+  <h4>22.12.2 Control de dificultad</h4>
+  <pre><code>dificultad = "NORMAL"
+if evento.key == pygame.K_1: dificultad = "FACIL"
+if evento.key == pygame.K_2: dificultad = "NORMAL"
+if evento.key == pygame.K_3: dificultad = "DIFICIL"</code></pre>
+  <p>Esta variable puede modificar velocidad de enemigos, cantidad de obstáculos o tiempo disponible.</p>
+
+  <h4>22.12.3 Activar y desactivar la música</h4>
+  <pre><code>musica_activa = True
+if evento.type == pygame.KEYDOWN:
+    if evento.key == pygame.K_m:
+        musica_activa = not musica_activa
+        if musica_activa:
+            pygame.mixer.music.unpause()
+        else:
+            pygame.mixer.music.pause()</code></pre>
+
+  <h3>22.13 Interfaces gráficas para mostrar información (HUD)</h3>
+  <p>El <strong>HUD (Heads-Up Display)</strong> muestra información durante la partida: puntuación, vidas, energía, tiempo restante, nivel actual, objetos recogidos.</p>
+  <pre><code>pygame.draw.rect(ventana, (20, 20, 40), (10, 10, 250, 80), border_radius=8)
+texto_puntos = fuente.render("Puntos: 150", True, (255, 255, 255))
+ventana.blit(texto_puntos, (25, 25))
+
+# Barra de progreso (energía 70 sobre 100)
+energia = 70
+pygame.draw.rect(ventana, (70, 70, 70), (20, 100, 200, 20))
+pygame.draw.rect(ventana, (50, 220, 90), (20, 100, energia * 2, 20))</code></pre>
+
+  <h3>22.14 Navegación mediante teclado</h3>
+  <p>Aunque los botones suelen usar el ratón, también es recomendable permitir la navegación con teclado (flechas, Enter, Escape). Esto mejora la accesibilidad y permite jugar sin ratón.</p>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Diseña en papel las pantallas de tu propio videojuego: menú principal, instrucciones, opciones, pausa y resultados. Anota para cada una: título, botones y acción de cada botón.
+  </div>
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Si un botón no responde, revisa tres cosas: ¿el rectángulo está bien definido?, ¿el evento <code>MOUSEBUTTONDOWN</code> se está capturando?, ¿la condición <code>collidepoint(evento.pos)</code> se cumple? Depurar interfaces es un ejercicio de paciencia.
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con los sistemas de menús e interfaces del documento. Cada simulación reproduce la lógica de los ejemplos en Python usando Canvas 2D.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Botón interactivo con hover y clic</h4>
+    <canvas id="cvA" width="760" height="380"></canvas>
+    <div class="controls">
+      <span style="color:var(--muted);font-size:.85rem">Mueve el ratón sobre el botón y haz clic para ver el efecto hover y el registro de clics.</span>
+    </div>
+    <p id="infoA" class="save-msg">El botón cambia de color al pasar el ratón (<code>collidepoint</code>) y registra clics con <code>MOUSEBUTTONDOWN</code> + <code>evento.button == 1</code>.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Menú principal con navegación entre estados</h4>
+    <canvas id="cvB" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnBreset">🔄 Reiniciar simulación</button>
+      <span id="estadoB" class="state active">estado = "MENU"</span>
+    </div>
+    <p id="infoB" class="save-msg">Haz clic en los botones para navegar entre MENU → INSTRUCCIONES / OPCIONES / JUGANDO. Observa cómo cambia la variable <code>estado</code>.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Menú de pausa, opciones y HUD integrados</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnCpausa">⏸ Pausar (P)</button>
+      <button class="btn" id="btnCreset">🔄 Reiniciar</button>
+      <span style="color:var(--muted);font-size:.85rem">Flechas para mover al personaje · P para pausar · M para música</span>
+    </div>
+    <p id="infoC" class="save-msg">Mueve al personaje y recoge monedas. Presiona P para ver el menú de pausa y M para activar/desactivar la música.</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “Quito, mi ciudad segura”</h4>
+    <p><strong>Problema:</strong> Tu grupo quiere crear un videojuego educativo sobre seguridad ciudadana en Quito. El jugador debe recorrer la ciudad, recoger señales de tránsito y evitar zonas peligrosas. El juego necesita un menú principal, pantalla de instrucciones, opciones, pausa y pantalla de resultados.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego con Pygame que integre al menos <strong>seis</strong> recursos del capítulo: menú principal con botones interactivos, detección de clics con <code>collidepoint</code>, efecto hover, clase <code>Boton</code> reutilizable, navegación entre estados, menú de pausa y HUD con puntuación y energía.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>quito_ciudad_segura.py</code> funcional con ventana 800 × 500, clase <code>Boton</code>, variable <code>estado</code> con al menos 6 valores (MENU, INSTRUCCIONES, OPCIONES, JUGANDO, PAUSA, RESULTADOS), botones con hover y clic, y HUD con puntuación y barra de energía.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Define la clase <code>Boton</code> con método <code>dibujar()</code> y <code>contiene()</code>.</li>
+      <li>Crea el menú principal con título y cuatro botones: Jugar, Instrucciones, Opciones, Salir.</li>
+      <li>Implementa la pantalla de instrucciones con lista de textos y botón "Volver".</li>
+      <li>Crea la pantalla de opciones con control de volumen (flechas) y dificultad (teclas 1, 2, 3).</li>
+      <li>Implementa la pausa con tecla P y panel central con tres botones: Continuar, Reiniciar, Salir al menú.</li>
+      <li>Añade HUD con puntuación, barra de energía y nivel actual.</li>
+      <li>Al terminar la partida, muestra pantalla de resultados con puntuación y botón "Volver al menú".</li>
+      <li>Comenta cada bloque explicando su función.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.Rect</code> y <code>collidepoint()</code> para botones.</li>
+      <li>Detectar clics con <code>MOUSEBUTTONDOWN</code> y <code>evento.button == 1</code>.</li>
+      <li>Usar variable <code>estado</code> para controlar la pantalla activa.</li>
+      <li>Mantener la navegación bidireccional: toda pantalla debe ofrecer una forma de volver.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 20 s navegando entre pantallas, y una ficha con el diagrama de estados y la lista de botones por pantalla.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra seis o más recursos, navegación bidireccional, HUD funcional, código limpio y comentado.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cinco recursos con menú, pausa y navegación funcionales.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra tres o cuatro recursos con errores menores de navegación.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra uno o dos recursos o presenta errores que impiden navegar.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Qué ocurre si olvidas ofrecer un botón "Volver" en la pantalla de instrucciones?</li>
+      <li>¿Por qué el menú de pausa debe seguir procesando eventos aunque detenga la partida?</li>
+      <li>¿Cómo mejorarías la accesibilidad de tu menú para jugadores que no usan ratón?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre menús e interfaces?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que una interfaz..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estos recursos en un proyecto propio?</label>
+    <textarea id="d4" placeholder="Podría usarlos para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>Los menús e interfaces se construyen con <code>Rect</code>, textos, paneles y eventos del ratón; se organizan con la variable <code>estado</code>; se reutilizan con clases como <code>Boton</code>; y se integran con HUD para mostrar información durante la partida.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Diseño de interfaces gráficas, detección de clics y hover, creación de clases reutilizables, navegación entre pantallas, control de estados del juego y diseño de HUD.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Menús de videojuegos educativos, aplicaciones escolares con navegación, simuladores con pantallas de configuración, proyectos comunitarios con HUD informativo.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el sistema a una aplicación de trivia: menú principal, pantalla de preguntas, pantalla de resultados y pantalla de configuración de dificultad.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    Los menús son la puerta de entrada a tu videojuego. Si esa puerta se abre con claridad, el jugador confía; si se atasca, abandona. Diseñar interfaces es diseñar la primera impresión.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño de interfaces mediante la construcción de menús y pantallas interactivas en Pygame.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Menús, tipos y elementos de interfaz (22.1–22.2).</li>
+      <li>Estados del juego y botones con <code>Rect</code> (22.3–22.5).</li>
+      <li>Hover, clase <code>Boton</code> y menú principal (22.6–22.8).</li>
+      <li>Navegación, instrucciones, pausa y opciones (22.9–22.12).</li>
+      <li>HUD, navegación por teclado y desafío integrador (22.13–22.14).</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> los ejemplos no necesitan recursos externos; todo se dibuja con figuras y textos.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> comenzar con un solo botón y ampliar progresivamente.</li>
+      <li><strong>Profundización:</strong> añadir navegación completa por teclado, animaciones de transición entre estados y guardado de configuración.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: menús de videojuegos educativos con identidad local, aplicaciones escolares con navegación, simuladores de trámites o juegos de trivia con pantalla de configuración.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué función cumple un menú en un videojuego?', o:['Solo decorar','Presentar opciones para que el jugador seleccione una acción','Aumentar la puntuación','Reemplazar al personaje'], c:1,
+   e:'Un menú presenta opciones para que el jugador seleccione una acción: jugar, pausar, consultar instrucciones, salir, etc.'},
+  {q:'¿Qué método de <code>pygame.Rect</code> detecta si el ratón está sobre un botón?', o:['<code>colliderect()</code>','<code>collidepoint()</code>','<code>normalize()</code>','<code>clamp_ip()</code>'], c:1,
+   e:'<code>collidepoint(posicion)</code> comprueba si una coordenada está dentro del rectángulo. Se usa para hover y para clics.'},
+  {q:'¿Qué evento de Pygame se genera al presionar un botón del ratón?', o:['<code>pygame.KEYDOWN</code>','<code>pygame.MOUSEBUTTONDOWN</code>','<code>pygame.QUIT</code>','<code>pygame.VIDEORESIZE</code>'], c:1,
+   e:'<code>MOUSEBUTTONDOWN</code> se genera al presionar un botón del ratón. Se verifica con <code>evento.button == 1</code> para el botón izquierdo.'},
+  {q:'¿Para qué sirve la variable <code>estado</code> en un videojuego?', o:['Para guardar la puntuación','Para controlar qué pantalla está activa y qué transiciones son posibles','Para mover al personaje','Para cargar imágenes'], c:1,
+   e:'La variable <code>estado</code> (MENU, JUGANDO, PAUSA, VICTORIA, DERROTA, etc.) determina qué pantalla se dibuja y qué acciones se permiten.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- SIMULACIÓN A: botón con hover y clic ---------- */
+(function(){
+  const c = document.getElementById('cvA');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const boton = {x: w/2 - 140, y: h/2 - 40, w: 280, h: 80};
+  let hover = false;
+  let clics = 0;
+  let ultimoClic = '—';
+  const info = document.getElementById('infoA');
+
+  function collide(px, py, r){
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    // Título
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Botón interactivo (hover + clic)', w/2, 50);
+    ctx.textAlign = 'left';
+    // Botón
+    ctx.fillStyle = hover ? '#3cd278' : '#287850';
+    ctx.beginPath();
+    const r = 12;
+    ctx.moveTo(boton.x + r, boton.y);
+    ctx.lineTo(boton.x + boton.w - r, boton.y);
+    ctx.quadraticCurveTo(boton.x + boton.w, boton.y, boton.x + boton.w, boton.y + r);
+    ctx.lineTo(boton.x + boton.w, boton.y + boton.h - r);
+    ctx.quadraticCurveTo(boton.x + boton.w, boton.y + boton.h, boton.x + boton.w - r, boton.y + boton.h);
+    ctx.lineTo(boton.x + r, boton.y + boton.h);
+    ctx.quadraticCurveTo(boton.x, boton.y + boton.h, boton.x, boton.y + boton.h - r);
+    ctx.lineTo(boton.x, boton.y + r);
+    ctx.quadraticCurveTo(boton.x, boton.y, boton.x + r, boton.y);
+    ctx.closePath();
+    ctx.fill();
+    // Texto del botón
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('JUGAR', w/2, boton.y + boton.h/2 + 8);
+    ctx.textAlign = 'left';
+    // Panel de información
+    ctx.fillStyle = '#16213e';
+    ctx.fillRect(20, h - 130, w - 40, 110);
+    ctx.strokeStyle = '#24304d'; ctx.strokeRect(20, h - 130, w - 40, 110);
+    ctx.fillStyle = '#4ade80'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('REGISTRO', 40, h - 105);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '14px Consolas, monospace';
+    ctx.fillText(`hover: ${hover ? 'True' : 'False'}`, 40, h - 80);
+    ctx.fillText(`clics: ${clics}`, 40, h - 58);
+    ctx.fillText(`último clic: ${ultimoClic}`, 40, h - 36);
+  }
+
+  c.addEventListener('mousemove', e => {
+    const rect = c.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (w / rect.width);
+    const sy = (e.clientY - rect.top) * (h / rect.height);
+    hover = collide(sx, sy, boton);
+    draw();
+  });
+  c.addEventListener('mouseleave', () => { hover = false; draw(); });
+  c.addEventListener('click', e => {
+    const rect = c.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (w / rect.width);
+    const sy = (e.clientY - rect.top) * (h / rect.height);
+    if(collide(sx, sy, boton)){
+      clics++;
+      ultimoClic = `(${Math.round(sx)}, ${Math.round(sy)})`;
+      info.textContent = '¡Botón presionado! En Pygame: MOUSEBUTTONDOWN + evento.button == 1 + collidepoint(evento.pos).';
+    }
+    draw();
+  });
+
+  draw();
+})();
+
+/* ---------- SIMULACIÓN B: menú con navegación de estados ---------- */
+(function(){
+  const c = document.getElementById('cvB');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  let estado = 'MENU';
+  let hoverBtn = null;
+  let botonesActuales = [];
+  const estadoEl = document.getElementById('estadoB');
+  const info = document.getElementById('infoB');
+
+  function setBotones(list){
+    botonesActuales = list;
+  }
+
+  function collide(px, py, r){
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
+
+  function drawBoton(b, hover){
+    ctx.fillStyle = hover ? '#3cd278' : '#287850';
+    const r = 10;
+    ctx.beginPath();
+    ctx.moveTo(b.x + r, b.y);
+    ctx.lineTo(b.x + b.w - r, b.y);
+    ctx.quadraticCurveTo(b.x + b.w, b.y, b.x + b.w, b.y + r);
+    ctx.lineTo(b.x + b.w, b.y + b.h - r);
+    ctx.quadraticCurveTo(b.x + b.w, b.y + b.h, b.x + b.w - r, b.y + b.h);
+    ctx.lineTo(b.x + r, b.y + b.h);
+    ctx.quadraticCurveTo(b.x, b.y + b.h, b.x, b.y + b.h - r);
+    ctx.lineTo(b.x, b.y + r);
+    ctx.quadraticCurveTo(b.x, b.y, b.x + r, b.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, b.x + b.w/2, b.y + b.h/2 + 6);
+    ctx.textAlign = 'left';
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    estadoEl.textContent = `estado = "${estado}"`;
+    estadoEl.className = 'state active';
+
+    if(estado === 'MENU'){
+      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AVENTURA PIXEL', w/2, 70);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('Menú principal', 20, 30);
+
+      const btns = [
+        {label:'JUGAR',         x: w/2-130, y:110, w:260, h:55, accion:'JUGANDO'},
+        {label:'INSTRUCCIONES', x: w/2-130, y:180, w:260, h:55, accion:'INSTRUCCIONES'},
+        {label:'OPCIONES',      x: w/2-130, y:250, w:260, h:55, accion:'OPCIONES'},
+        {label:'SALIR',         x: w/2-130, y:320, w:260, h:55, accion:'SALIR'}
+      ];
+      setBotones(btns);
+      btns.forEach(b => drawBoton(b, hoverBtn === b.label));
+
+    } else if(estado === 'INSTRUCCIONES'){
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('INSTRUCCIONES', 40, 60);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '16px sans-serif';
+      const lineas = [
+        'Flechas: mover al personaje',
+        'Espacio: saltar',
+        'P: pausar la partida',
+        'M: activar/desactivar música',
+        'Objetivo: recoger todas las monedas'
+      ];
+      lineas.forEach((l, i) => ctx.fillText('• ' + l, 60, 110 + i*36));
+      const btns = [{label:'← Volver al menú', x: w/2-130, y:h-100, w:260, h:55, accion:'MENU'}];
+      setBotones(btns);
+      btns.forEach(b => drawBoton(b, hoverBtn === b.label));
+
+    } else if(estado === 'OPCIONES'){
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('OPCIONES', 40, 60);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '16px sans-serif';
+      ctx.fillText('Volumen de música: 50 %', 60, 120);
+      ctx.fillText('Dificultad: NORMAL', 60, 160);
+      ctx.fillText('Música: ACTIVADA', 60, 200);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('(En Pygame: teclas ↑ ↓ para volumen, 1/2/3 para dificultad, M para música)', 60, 240);
+      const btns = [{label:'← Volver al menú', x: w/2-130, y:h-100, w:260, h:55, accion:'MENU'}];
+      setBotones(btns);
+      btns.forEach(b => drawBoton(b, hoverBtn === b.label));
+
+    } else if(estado === 'JUGANDO'){
+      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PARTIDA EN CURSO', w/2, h/2 - 20);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '14px sans-serif';
+      ctx.fillText('(Aquí se dibujaría el videojuego)', w/2, h/2 + 15);
+      ctx.textAlign = 'left';
+      const btns = [
+        {label:'⏸ Pausar', x: 40, y:40, w:130, h:45, accion:'PAUSA'},
+        {label:'← Volver al menú', x: w-200, y:40, w:170, h:45, accion:'MENU'}
+      ];
+      setBotones(btns);
+      btns.forEach(b => drawBoton(b, hoverBtn === b.label));
+
+    } else if(estado === 'PAUSA'){
+      // Panel central
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#32324a';
+      ctx.fillRect(w/2-180, 60, 360, 260);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+      ctx.strokeRect(w/2-180, 60, 360, 260);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JUEGO EN PAUSA', w/2, 100);
+      ctx.textAlign = 'left';
+      const btns = [
+        {label:'▶ Continuar',      x: w/2-130, y:130, w:260, h:50, accion:'JUGANDO'},
+        {label:'🔄 Reiniciar',     x: w/2-130, y:190, w:260, h:50, accion:'JUGANDO'},
+        {label:'⌂ Volver al menú', x: w/2-130, y:250, w:260, h:50, accion:'MENU'}
+      ];
+      setBotones(btns);
+      btns.forEach(b => drawBoton(b, hoverBtn === b.label));
+    }
+  }
+
+  c.addEventListener('mousemove', e => {
+    const rect = c.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (w / rect.width);
+    const sy = (e.clientY - rect.top) * (h / rect.height);
+    hoverBtn = null;
+    for(const b of botonesActuales){
+      if(collide(sx, sy, b)){ hoverBtn = b.label; break; }
+    }
+    draw();
+  });
+  c.addEventListener('mouseleave', () => { hoverBtn = null; draw(); });
+  c.addEventListener('click', e => {
+    const rect = c.getBoundingClientRect();
+    const sx = (e.clientX - rect.left) * (w / rect.width);
+    const sy = (e.clientY - rect.top) * (h / rect.height);
+    for(const b of botonesActuales){
+      if(collide(sx, sy, b)){
+        if(b.accion === 'SALIR'){
+          info.textContent = '👋 En Pygame: ejecutando = False. Cerrando el juego…';
+          estado = 'MENU';
+        } else {
+          estado = b.accion;
+          info.textContent = `Botón "${b.label}" presionado → estado = "${b.accion}".`;
+        }
+        draw();
+        return;
+      }
+    }
+  });
+  document.getElementById('btnBreset').addEventListener('click', () => {
+    estado = 'MENU';
+    hoverBtn = null;
+    info.textContent = 'Haz clic en los botones para navegar entre MENU → INSTRUCCIONES / OPCIONES / JUGANDO. Observa cómo cambia la variable estado.';
+    draw();
+  });
+
+  draw();
+})();
+
+/* ---------- SIMULACIÓN C: pausa + opciones + HUD integrados ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  let jugador = {x: 60, y: h-100, w: 36, h: 36};
+  let monedas = [];
+  let puntos = 0;
+  let energia = 100;
+  let nivel = 1;
+  let estado = 'JUGANDO';
+  let musicaActiva = true;
+  let keys = {};
+  let lastT = performance.now(), raf;
+  const info = document.getElementById('infoC');
+
+  function reset(){
+    jugador = {x: 60, y: h-100, w: 36, h: 36};
+    monedas = [];
+    for(let i=0; i<5; i++){
+      monedas.push({
+        x: 100 + i*130,
+        y: 60 + (i%2)*120,
+        w: 22, h: 22, visible: true
+      });
+    }
+    puntos = 0; energia = 100; nivel = 1;
+    estado = 'JUGANDO'; musicaActiva = true;
+    info.textContent = 'Mueve al personaje y recoge monedas. Presiona P para ver el menú de pausa y M para activar/desactivar la música.';
+    draw();
+  }
+
+  function collide(px, py, r){
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function drawHUD(){
+    // Panel superior
+    ctx.fillStyle = 'rgba(20,20,40,.75)';
+    ctx.fillRect(10, 10, 300, 70);
+    ctx.strokeStyle = '#24304d'; ctx.strokeRect(10, 10, 300, 70);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`Puntos: ${puntos}`, 22, 30);
+    ctx.fillText(`Nivel: ${nivel}`, 22, 50);
+    // Barra de energía
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(120, 40, 170, 14);
+    ctx.fillStyle = energia > 50 ? '#4ade80' : energia > 25 ? '#fbbf24' : '#f87171';
+    ctx.fillRect(120, 40, 170 * energia / 100, 14);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+    ctx.fillText(`Energía ${energia}%`, 120, 30);
+    // Estado música
+    ctx.fillStyle = musicaActiva ? '#4ade80' : '#94a3b8';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(musicaActiva ? '🎵 Música: ON' : '🔇 Música: OFF', 22, 72);
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    // Suelo
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+
+    // Monedas
+    monedas.forEach(m => {
+      if(m.visible){
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(m.x + m.w/2, m.y + m.h/2, 11, 0, Math.PI*2);
+        ctx.fill();
+      }
+    });
+    // Jugador
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(jugador.x, jugador.y, jugador.w, jugador.h);
+    drawHUD();
+
+    // Overlay de pausa
+    if(estado === 'PAUSA'){
+      ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#32324a';
+      ctx.fillRect(w/2-180, 70, 360, 240);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+      ctx.strokeRect(w/2-180, 70, 360, 240);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('JUEGO EN PAUSA', w/2, 115);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('P: continuar · R: reiniciar · M: música', w/2, 145);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '14px sans-serif';
+      ctx.fillText(`Puntos: ${puntos} · Nivel: ${nivel} · Energía: ${energia}%`, w/2, 180);
+      ctx.fillStyle = musicaActiva ? '#4ade80' : '#f87171';
+      ctx.fillText(musicaActiva ? '🎵 Música activada' : '🔇 Música desactivada', w/2, 210);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+      ctx.fillText('(En Pygame: panel con botones Continuar / Reiniciar / Salir)', w/2, 250);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function step(t){
+    const dt = Math.min((t-lastT)/1000, 0.05); lastT = t;
+    if(estado === 'JUGANDO'){
+      const v = 280;
+      if(keys['ArrowLeft']  || keys['a']) jugador.x -= v * dt;
+      if(keys['ArrowRight'] || keys['d']) jugador.x += v * dt;
+      if(keys['ArrowUp']    || keys['w']) jugador.y -= v * dt;
+      if(keys['ArrowDown']  || keys['s']) jugador.y += v * dt;
+      jugador.x = Math.max(0, Math.min(w - jugador.w, jugador.x));
+      jugador.y = Math.max(30, Math.min(h - 30 - jugador.h, jugador.y));
+
+      monedas.forEach(m => {
+        if(m.visible && rectsCollide(jugador, m)){
+          m.visible = false;
+          puntos += 10;
+          if(puntos % 30 === 0) nivel++;
+        }
+      });
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+    if(e.key === 'p' || e.key === 'P'){
+      if(estado === 'JUGANDO') estado = 'PAUSA';
+      else if(estado === 'PAUSA') estado = 'JUGANDO';
+      info.textContent = estado === 'PAUSA' ? '⏸ Juego en pausa: la partida se detiene pero los eventos siguen activos.' : '▶ Juego reanudado.';
+    }
+    if(e.key === 'm' || e.key === 'M'){
+      musicaActiva = !musicaActiva;
+      info.textContent = musicaActiva ? '🎵 Música activada (pygame.mixer.music.unpause()).' : '🔇 Música desactivada (pygame.mixer.music.pause()).';
+    }
+    if(e.key === 'r' || e.key === 'R'){
+      reset();
+    }
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.getElementById('btnCpausa').addEventListener('click', () => {
+    if(estado === 'JUGANDO') estado = 'PAUSA';
+    else estado = 'JUGANDO';
+    info.textContent = estado === 'PAUSA' ? '⏸ Juego en pausa.' : '▶ Juego reanudado.';
+  });
+  document.getElementById('btnCreset').addEventListener('click', reset);
+
+  reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Qué función cumple un menú en un videojuego?',
+   o:['Solo decorar','Presentar opciones para que el jugador seleccione una acción','Aumentar la puntuación','Reemplazar al personaje'],
+   c:1,
+   e:'Un menú presenta opciones para que el jugador seleccione una acción: jugar, pausar, consultar instrucciones, salir, etc.'},
+  {q:'¿Qué método de <code>pygame.Rect</code> detecta si el ratón está sobre un botón?',
+   o:['<code>colliderect()</code>','<code>collidepoint()</code>','<code>normalize()</code>','<code>clamp_ip()</code>'],
+   c:1,
+   e:'<code>collidepoint(posicion)</code> comprueba si una coordenada está dentro del rectángulo. Se usa para hover y para clics.'},
+  {q:'¿Qué evento de Pygame se genera al presionar un botón del ratón?',
+   o:['<code>pygame.KEYDOWN</code>','<code>pygame.MOUSEBUTTONDOWN</code>','<code>pygame.QUIT</code>','<code>pygame.VIDEORESIZE</code>'],
+   c:1,
+   e:'<code>MOUSEBUTTONDOWN</code> se genera al presionar un botón del ratón. Se verifica con <code>evento.button == 1</code> para el botón izquierdo.'},
+  {q:'¿Para qué sirve la variable <code>estado</code> en un videojuego?',
+   o:['Para guardar la puntuación','Para controlar qué pantalla está activa y qué transiciones son posibles','Para mover al personaje','Para cargar imágenes'],
+   c:1,
+   e:'La variable <code>estado</code> (MENU, JUGANDO, PAUSA, VICTORIA, DERROTA, etc.) determina qué pantalla se dibuja y qué acciones se permiten.'},
+  {q:'¿Por qué el menú de pausa debe seguir procesando eventos aunque detenga la partida?',
+   o:['Porque Pygame lo exige','Porque si no se procesan eventos, el jugador no podría reanudar con la tecla P o hacer clic en Continuar','Para aumentar la dificultad','Para reproducir música'],
+   c:1,
+   e:'El menú de pausa detiene las actualizaciones de la partida pero debe seguir procesando eventos para permitir reanudar, reiniciar o volver al menú.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas menús e interfaces gráficas. ¡Ahora diseña tu propio videojuego completo!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_22', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_22'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

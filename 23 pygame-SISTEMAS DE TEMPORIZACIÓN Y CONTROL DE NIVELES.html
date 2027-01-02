@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Sistemas de Temporización y Control de Niveles con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(251,191,36,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:8000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Formula box */
+.formula{
+  background:var(--surface2);border:1px solid #2a3a5f;border-radius:10px;
+  padding:14px 18px;margin:12px 0;font-family:'Consolas',monospace;
+  font-size:.95rem;color:var(--accent2);text-align:center;
+}
+
+/* Level config cards */
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.level-card{
+  background:var(--surface2);border:1px solid #2a3a5f;border-radius:12px;
+  padding:14px;text-align:center;
+}
+.level-card .num{font-size:1.8rem;font-weight:800;color:var(--accent)}
+.level-card .name{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+.level-card .stat{font-size:.8rem;color:var(--text);margin:2px 0}
+
+/* Timer display */
+.timer-display{
+  font-family:'Consolas',monospace;font-size:2rem;font-weight:800;
+  color:var(--accent);text-align:center;padding:12px;
+  background:var(--surface2);border-radius:12px;margin:12px 0;
+  border:1px solid #2a3a5f;
+}
+.timer-display.warn{color:var(--accent3)}
+.timer-display.danger{color:var(--danger)}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 23 · PYGAME</span>
+  <h1>Sistemas de Temporización y Control de Niveles</h1>
+  <p class="sub">El tiempo organiza la experiencia y los niveles construyen la progresión. Aprende a medir el tiempo con <code>pygame.time.get_ticks()</code>, crear contadores regresivos, programar eventos con <code>set_timer()</code>, gestionar bonificaciones temporales, pausar temporizadores y diseñar sistemas de niveles con dificultad creciente usando Python y Pygame.</p>
+  <div class="timer-display" aria-hidden="true">00:30</div>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Iniciar el cronómetro ⏱️</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Diseñar e implementar sistemas de temporización y control de niveles en videojuegos 2D con Python y Pygame —midiendo el tiempo transcurrido con <code>pygame.time.get_ticks()</code>, creando contadores regresivos, programando eventos con <code>pygame.time.set_timer()</code>, gestionando bonificaciones temporales, pausando temporizadores mediante acumuladores, estructurando sistemas de niveles con diccionarios, estableciendo condiciones de victoria y derrota, incrementando la dificultad progresivamente y controlando oleadas y eventos programados— mediante el análisis de sus funciones, la experimentación con un laboratorio interactivo y la integración de todos los recursos en un videojuego funcional con tres niveles, desarrollando pensamiento crítico, creatividad y autonomía.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye sistemas de temporización y progresión de niveles para videojuegos con Pygame</strong> aplicando <code>pygame.time.get_ticks()</code> para medir tiempo, contadores regresivos con <code>tiempo_restante = tiempo_limite - transcurrido</code>, eventos periódicos con <code>set_timer()</code>, bonificaciones temporales con marcas de tiempo, acumuladores de tiempo para pausa, diccionarios de configuración de niveles, condiciones de victoria/derrota, incremento de dificultad, oleadas de enemigos y eventos programados con <code>set</code>, evaluando la experiencia de juego desde la perspectiva del jugador, con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Temporización, contadores, intervalos, eventos, bonificaciones, sistemas de niveles, dificultad progresiva.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>get_ticks()</code>, <code>set_timer()</code>, <code>USEREVENT</code>, diccionarios de niveles, <code>cargar_nivel()</code>, acumuladores.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Diseño centrado en el jugador, perseverancia, organización del código, creatividad.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu grupo quiere crear <strong>“Aventura contrarreloj por el Ecuador”</strong>, un videojuego con tres niveles: la Costa (30 segundos para recoger 3 monedas), la Sierra (25 segundos para 5 monedas) y la Amazonía (20 segundos para 7 monedas). En cada nivel, el tiempo corre y, si se agota, el jugador pierde. Si recoge todas las monedas antes de que termine el contador, avanza al siguiente nivel.</p>
+  <p>Pero… ¿cómo sabe el juego cuántos segundos quedan? ¿Cómo se reinicia el temporizador al cambiar de nivel? ¿Qué ocurre si el jugador pausa la partida? ¿Cómo se hace que cada nivel sea más difícil que el anterior?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe en tu cuaderno tres situaciones de tu juego ideal que necesiten un temporizador (contador, bonificación, aparición de enemigos).
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Qué función de Pygame usarías para medir el tiempo y cómo calcularías el tiempo restante?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>23.1 Importancia del tiempo en los videojuegos</h3>
+  <p>El tiempo permite establecer límites, organizar acontecimientos y controlar el desarrollo de una partida. Un videojuego puede durar 60 segundos, una puerta abrirse durante 5 s, un enemigo aparecer cada 3 s o una bonificación durar 10 s.</p>
+  <table>
+    <tr><th>Sistema</th><th>Aplicación</th></tr>
+    <tr><td>Contador regresivo</td><td>Limitar la duración de una partida</td></tr>
+    <tr><td>Cronómetro</td><td>Medir cuánto tarda el jugador en completar un nivel</td></tr>
+    <tr><td>Aparición de enemigos</td><td>Crear enemigos después de determinados intervalos</td></tr>
+    <tr><td>Bonificaciones</td><td>Activar recompensas temporales</td></tr>
+    <tr><td>Puertas temporizadas</td><td>Abrir o cerrar accesos</td></tr>
+    <tr><td>Protección temporal</td><td>Evitar que el personaje reciba daño durante un intervalo</td></tr>
+    <tr><td>Cambios de escenario</td><td>Activar acontecimientos en momentos determinados</td></tr>
+  </table>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    La temporización permite crear desafíos variados y evita que todos los acontecimientos dependan únicamente de las acciones del jugador.
+  </div>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Los juegos de trivia, las carreras o los simulacros de examen usan temporizadores para añadir emoción. Cuando diseñas un juego educativo, el tiempo puede convertir una actividad en un reto memorable.
+  </div>
+
+  <h3>23.2 Medición del tiempo transcurrido</h3>
+  <p><code>pygame.time.get_ticks()</code> devuelve el tiempo en milisegundos desde la inicialización de Pygame.</p>
+  <pre><code>tiempo = pygame.time.get_ticks()
+print(tiempo)           # 5000 → ~5 segundos
+
+segundos = pygame.time.get_ticks() / 1000</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 1 · Mostrar el tiempo transcurrido <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+pygame.display.set_caption("Tiempo transcurrido")
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 50)
+
+ejecutando = True
+inicio = pygame.time.get_ticks()
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    tiempo_actual = pygame.time.get_ticks()
+    segundos = (tiempo_actual - inicio) // 1000
+
+    ventana.fill((25, 40, 80))
+    texto = fuente.render("Tiempo: " + str(segundos) + " s", True, (255,255,255))
+    ventana.blit(texto, (180, 170))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> se registra el tiempo inicial, se obtiene el tiempo actual en cada fotograma y se calcula la diferencia. El operador <code>//</code> obtiene una cantidad entera de segundos.</p>
+    </div>
+  </div>
+
+  <h3>23.3 Creación de un contador regresivo</h3>
+  <div class="formula">T_restante = T_inicial − T_transcurrido</div>
+  <p>Pasos: definir el tiempo inicial, registrar el momento de inicio, calcular el tiempo transcurrido, restarlo al límite y detectar cuándo llega a cero.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 2 · Contador regresivo de 30 segundos <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 60)
+
+tiempo_limite = 30
+inicio = pygame.time.get_ticks()
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    transcurrido = (pygame.time.get_ticks() - inicio) // 1000
+    restante = tiempo_limite - transcurrido
+    if restante < 0:
+        restante = 0
+
+    ventana.fill((30, 60, 100))
+    texto = fuente.render("Tiempo: " + str(restante), True, (255,255,255))
+    ventana.blit(texto, (180, 160))
+
+    if restante == 0:
+        mensaje = fuente.render("TIEMPO TERMINADO", True, (255, 80, 80))
+        ventana.blit(mensaje, (100, 240))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Importante:</strong> el programa continúa ejecutándose después de que el contador llega a cero. En un videojuego completo, esa condición debe cambiar el estado a derrota, mostrar resultados o finalizar la partida.</p>
+    </div>
+  </div>
+
+  <h3>23.4 Control del tiempo mediante intervalos</h3>
+  <p>Para acciones periódicas (crear un enemigo cada 4 s, activar una trampa tras 5 s) se guarda el momento de la última ejecución y se compara con el tiempo actual.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 3 · Ejecutar una acción cada tres segundos <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 60)
+
+intervalo = 3000
+ultimo_evento = pygame.time.get_ticks()
+contador = 0
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ahora = pygame.time.get_ticks()
+    if ahora - ultimo_evento >= intervalo:
+        contador += 1
+        ultimo_evento = ahora
+
+    ventana.fill((30, 40, 80))
+    texto = fuente.render("Eventos: " + str(contador), True, (255,255,255))
+    ventana.blit(texto, (170, 170))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>La condición <code>if ahora - ultimo_evento >= intervalo</code> comprueba si ha transcurrido el intervalo. Después se actualiza la marca de tiempo con <code>ultimo_evento = ahora</code>.</p>
+    </div>
+  </div>
+
+  <h3>23.5 Utilización de eventos temporizados</h3>
+  <p><code>pygame.time.set_timer()</code> envía un evento a la cola de Pygame cada cierto intervalo:</p>
+  <pre><code>EVENTO_ENEMIGO = pygame.USEREVENT + 1
+pygame.time.set_timer(EVENTO_ENEMIGO, 3000)   # cada 3 segundos
+
+for evento in pygame.event.get():
+    if evento.type == EVENTO_ENEMIGO:
+        print("Aparece un enemigo")</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4 · Generación automática de enemigos <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((700, 450))
+reloj = pygame.time.Clock()
+
+EVENTO_ENEMIGO = pygame.USEREVENT + 1
+pygame.time.set_timer(EVENTO_ENEMIGO, 2000)
+
+enemigos = []
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == EVENTO_ENEMIGO:
+            enemigo = pygame.Rect(650, 100 + len(enemigos)*40, 30, 30)
+            enemigos.append(enemigo)
+
+    ventana.fill((30, 40, 80))
+    for enemigo in enemigos:
+        pygame.draw.rect(ventana, (220, 60, 60), enemigo)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.time.set_timer(EVENTO_ENEMIGO, 0)   # desactivar antes de salir
+pygame.quit()</code></pre>
+    <p>Cada dos segundos aparece un nuevo rectángulo rojo. La última instrucción desactiva el temporizador antes de finalizar. <strong>Ventaja:</strong> permite programar acontecimientos periódicos sin comparar manualmente el tiempo en cada parte de la lógica.</p>
+    </div>
+  </div>
+
+  <h3>23.6 Temporizadores para controlar acciones del jugador</h3>
+  <p>Los temporizadores permiten limitar la duración de efectos: protección temporal tras recibir daño, bonificación de velocidad durante 5 s, invulnerabilidad, etc.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 5 · Bonificación temporal de velocidad <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((700, 400))
+reloj = pygame.time.Clock()
+
+jugador = pygame.Rect(50, 180, 40, 40)
+velocidad_normal = 4
+velocidad_actual = velocidad_normal
+
+bonificacion_activa = False
+inicio_bonificacion = 0
+duracion_bonificacion = 5000   # 5 segundos
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                bonificacion_activa = True
+                inicio_bonificacion = pygame.time.get_ticks()
+                velocidad_actual = 9
+
+    ahora = pygame.time.get_ticks()
+    if bonificacion_activa:
+        transcurrido = ahora - inicio_bonificacion
+        if transcurrido >= duracion_bonificacion:
+            bonificacion_activa = False
+            velocidad_actual = velocidad_normal
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]: jugador.x += velocidad_actual
+    if teclas[pygame.K_LEFT]:  jugador.x -= velocidad_actual
+    jugador.clamp_ip(ventana.get_rect())
+
+    ventana.fill((25, 50, 90))
+    pygame.draw.rect(ventana, (50, 220, 100), jugador)
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>Al presionar la barra espaciadora se activa una bonificación de velocidad durante 5 s. Después, la velocidad vuelve a su valor normal. Este sistema se aplica a escudos, velocidad adicional, invulnerabilidad, aumentos de puntuación, armas especiales y poderes temporales.</p>
+    </div>
+  </div>
+
+  <h3>23.7 Pausa y reanudación de los temporizadores</h3>
+  <p>Cuando el jugador pausa, los temporizadores del juego deben detenerse. La solución es un <strong>acumulador de tiempo</strong>: sumar el tiempo transcurrido solo cuando la partida está activa.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 6 · Temporizador que se detiene durante la pausa <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 55)
+
+tiempo_limite = 20
+tiempo_transcurrido = 0
+pausado = False
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_p:
+                pausado = not pausado
+
+    if not pausado:
+        tiempo_transcurrido += dt
+
+    restante = max(0, tiempo_limite - int(tiempo_transcurrido))
+
+    ventana.fill((30, 45, 90))
+    texto = fuente.render("Tiempo: " + str(restante), True, (255,255,255))
+    ventana.blit(texto, (180, 150))
+
+    if pausado:
+        mensaje = fuente.render("PAUSA", True, (255, 220, 0))
+        ventana.blit(mensaje, (220, 230))
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El tiempo se acumula únicamente cuando <code>pausado</code> es falso. De esta manera, la pausa no consume el tiempo disponible para completar el nivel.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    En un juego con menú de pausa también se debe conservar el procesamiento de eventos para permitir reanudar o abandonar la partida. Si dejas de procesar eventos, el jugador queda atrapado.
+  </div>
+
+  <h3>23.8 ¿Qué es un sistema de niveles?</h3>
+  <p>Un <strong>sistema de niveles</strong> organiza el avance del jugador. Cada nivel tiene sus propios escenarios, objetivos, enemigos, obstáculos y condiciones de finalización.</p>
+  <table>
+    <tr><th>Característica</th><th>Ejemplo</th></tr>
+    <tr><td>Nombre</td><td>Bosque encantado</td></tr>
+    <tr><td>Número</td><td>Nivel 1</td></tr>
+    <tr><td>Escenario</td><td>Bosque</td></tr>
+    <tr><td>Enemigos</td><td>Dos criaturas</td></tr>
+    <tr><td>Objetivo</td><td>Recoger cinco monedas</td></tr>
+    <tr><td>Tiempo límite</td><td>60 segundos</td></tr>
+    <tr><td>Dificultad</td><td>Fácil</td></tr>
+    <tr><td>Recompensa</td><td>100 puntos</td></tr>
+  </table>
+
+  <h3>23.9 Control del nivel actual</h3>
+  <pre><code>nivel_actual = 1
+
+# Al completar una fase:
+nivel_actual += 1
+
+if nivel_actual <= 4:
+    print("Cargando nivel", nivel_actual)
+else:
+    print("Juego completado")</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 7 · Avance entre niveles <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((600, 400))
+reloj = pygame.time.Clock()
+fuente = pygame.font.Font(None, 55)
+
+nivel_actual = 1
+total_niveles = 3
+ejecutando = True
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                if nivel_actual < total_niveles:
+                    nivel_actual += 1
+
+    ventana.fill((30, 70, 100))
+    texto = fuente.render("NIVEL " + str(nivel_actual), True, (255,255,255))
+    ventana.blit(texto, (200, 150))
+
+    if nivel_actual == total_niveles:
+        mensaje = pygame.font.Font(None, 32).render("ULTIMO NIVEL", True, (255,220,0))
+        ventana.blit(mensaje, (220, 240))
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>En un videojuego completo, el cambio de nivel también debe cargar el escenario correspondiente, restablecer las posiciones de los objetos y preparar los nuevos desafíos.</p>
+    </div>
+  </div>
+
+  <h3>23.10 Condiciones para completar un nivel</h3>
+  <ul style="margin-left:20px">
+    <li>Recoger todos los objetos.</li>
+    <li>Derrotar a todos los enemigos.</li>
+    <li>Llegar a una puerta de salida.</li>
+    <li>Sobrevivir durante determinado tiempo.</li>
+    <li>Conseguir una puntuación mínima.</li>
+    <li>Completar una combinación de objetivos.</li>
+  </ul>
+  <pre><code>if monedas_recogidas >= 10:
+    nivel_completado = True
+
+if jugador.colliderect(meta):
+    nivel_completado = True
+
+# Combinar condiciones:
+if monedas_recogidas >= 10 and jugador.colliderect(meta):
+    nivel_completado = True</code></pre>
+  <pre><code>if monedas_recogidas >= 10:
+    estado = "VICTORIA"
+elif tiempo_restante <= 0:
+    estado = "DERROTA"</code></pre>
+
+  <h3>23.11 Incremento progresivo de la dificultad</h3>
+  <table>
+    <tr><th>Nivel</th><th>Enemigos</th><th>Tiempo disponible</th><th>Velocidad enemiga</th></tr>
+    <tr><td>1</td><td>2</td><td>90 s</td><td>2</td></tr>
+    <tr><td>2</td><td>3</td><td>75 s</td><td>3</td></tr>
+    <tr><td>3</td><td>4</td><td>60 s</td><td>4</td></tr>
+    <tr><td>4</td><td>5</td><td>50 s</td><td>5</td></tr>
+  </table>
+  <p>La dificultad puede incrementarse mediante más enemigos, mayor velocidad, menor tiempo, mapas más extensos, plataformas más difíciles, más objetos necesarios o nuevos comportamientos de enemigos.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 8 · Ajustar la dificultad según el nivel <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>nivel_actual = 1
+
+if nivel_actual == 1:
+    velocidad_enemigo = 2
+    cantidad_enemigos = 2
+    tiempo_limite = 90
+elif nivel_actual == 2:
+    velocidad_enemigo = 3
+    cantidad_enemigos = 3
+    tiempo_limite = 75
+elif nivel_actual == 3:
+    velocidad_enemigo = 4
+    cantidad_enemigos = 4
+    tiempo_limite = 60</code></pre>
+    <p>Para proyectos más grandes conviene almacenar las configuraciones en una estructura de datos.</p>
+    </div>
+  </div>
+
+  <h3>23.12 Configuración de varios niveles mediante diccionarios</h3>
+  <div class="levels-grid">
+    <div class="level-card"><div class="num">1</div><div class="name">Bosque</div><div class="stat">👾 2 enemigos</div><div class="stat">⏱ 90 s</div><div class="stat">⚡ vel. 2</div></div>
+    <div class="level-card"><div class="num">2</div><div class="name">Cueva</div><div class="stat">👾 3 enemigos</div><div class="stat">⏱ 75 s</div><div class="stat">⚡ vel. 3</div></div>
+    <div class="level-card"><div class="num">3</div><div class="name">Castillo</div><div class="stat">👾 5 enemigos</div><div class="stat">⏱ 60 s</div><div class="stat">⚡ vel. 4</div></div>
+  </div>
+
+  <pre><code>niveles = {
+    1: {"nombre": "Bosque",   "enemigos": 2, "tiempo": 90, "velocidad": 2},
+    2: {"nombre": "Cueva",    "enemigos": 3, "tiempo": 75, "velocidad": 3},
+    3: {"nombre": "Castillo", "enemigos": 5, "tiempo": 60, "velocidad": 4}
+}
+
+nivel_actual = 2
+configuracion = niveles[nivel_actual]
+print(configuracion["nombre"])
+print(configuracion["enemigos"])
+print(configuracion["tiempo"])
+
+cantidad_enemigos = configuracion["enemigos"]
+tiempo_limite = configuracion["tiempo"]
+velocidad_enemigo = configuracion["velocidad"]</code></pre>
+
+  <h3>23.13 Carga y reinicio de niveles</h3>
+  <p>Para cargar un nivel: incrementar el número, cargar la configuración, preparar el escenario, restablecer la posición del personaje, crear enemigos y objetos, reiniciar temporizadores y establecer los objetivos.</p>
+  <pre><code>def cargar_nivel(numero):
+    configuracion = niveles[numero]
+    tiempo_limite = configuracion["tiempo"]
+    velocidad_enemigo = configuracion["velocidad"]
+    cantidad_enemigos = configuracion["enemigos"]
+    return (tiempo_limite, velocidad_enemigo, cantidad_enemigos)
+
+tiempo_limite, velocidad_enemigo, cantidad_enemigos = cargar_nivel(2)</code></pre>
+  <p><strong>Reiniciar un nivel</strong> restablece puntuación de la fase, posición del personaje, posiciones de los enemigos, objetos, temporizador y objetivos. Es distinto de reiniciar toda la partida (que devuelve al nivel 1).</p>
+
+  <h3>23.14 Desbloqueo de niveles</h3>
+  <pre><code>nivel_desbloqueado = 1
+
+if nivel_actual == nivel_desbloqueado:
+    nivel_desbloqueado += 1
+
+if nivel_seleccionado <= nivel_desbloqueado:
+    print("Nivel disponible")
+else:
+    print("Nivel bloqueado")</code></pre>
+  <p>Este mecanismo permite construir una pantalla de selección de niveles integrada con los menús del capítulo anterior.</p>
+
+  <h3>23.15 Temporizadores asociados a cada nivel</h3>
+  <pre><code>inicio_nivel = pygame.time.get_ticks()
+transcurrido = (pygame.time.get_ticks() - inicio_nivel) // 1000
+tiempo_restante = tiempo_limite - transcurrido</code></pre>
+  <p>Cada vez que se carga un nivel, se debe establecer un nuevo valor para <code>inicio_nivel</code>. De esta manera, el temporizador no continúa contando el tiempo del nivel anterior. En pausa, el tiempo debe detenerse si las reglas lo establecen.</p>
+
+  <h3>23.16 Control de oleadas de enemigos</h3>
+  <pre><code>oleada_actual = 1
+total_oleadas = 3
+
+if len(enemigos) == 0:
+    oleada_actual += 1
+
+if oleada_actual <= total_oleadas:
+    generar_enemigos(oleada_actual)
+
+def cantidad_por_oleada(numero):
+    return numero + 1     # oleada 1 → 2 enemigos · oleada 2 → 3 enemigos</code></pre>
+
+  <h3>23.17 Control de acontecimientos programados dentro de un nivel</h3>
+  <pre><code>eventos_programados = [
+    (5000,  "ENEMIGO"),
+    (10000, "PUERTA"),
+    (15000, "RECOMPENSA"),
+    (25000, "OLEADA")
+]
+
+eventos_ejecutados = set()
+ahora = pygame.time.get_ticks() - inicio_nivel
+
+for tiempo, nombre in eventos_programados:
+    if ahora >= tiempo and nombre not in eventos_ejecutados:
+        print("Acontecimiento:", nombre)
+        eventos_ejecutados.add(nombre)</code></pre>
+  <p>Sin el conjunto <code>eventos_ejecutados</code>, el mensaje se repetiría en todos los fotogramas después de alcanzar el tiempo programado. Con él, cada acontecimiento se ejecuta una sola vez.</p>
+
+  <h3>23.18 Proyecto integrador: aventura contrarreloj con tres niveles</h3>
+  <p><strong>Características:</strong></p>
+  <table>
+    <tr><th>Elemento</th><th>Nivel 1</th><th>Nivel 2</th><th>Nivel 3</th></tr>
+    <tr><td>Monedas necesarias</td><td>3</td><td>5</td><td>7</td></tr>
+    <tr><td>Tiempo disponible</td><td>30 s</td><td>25 s</td><td>20 s</td></tr>
+    <tr><td>Velocidad del jugador</td><td>4</td><td>4</td><td>4</td></tr>
+    <tr><td>Enemigos</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>Objetivo</td><td>Recoger monedas</td><td>Recoger monedas</td><td>Recoger monedas</td></tr>
+  </table>
+
+  <div class="acc">
+    <button class="acc-btn">Código del proyecto "Aventura contrarreloj" <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+import random
+
+pygame.init()
+ANCHO, ALTO = 800, 500
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura contrarreloj")
+reloj = pygame.time.Clock()
+
+BLANCO   = (255, 255, 255)
+AZUL     = (30, 60, 110)
+VERDE    = (50, 200, 100)
+AMARILLO = (255, 220, 0)
+ROJO     = (220, 60, 60)
+NEGRO    = (20, 20, 20)
+
+fuente = pygame.font.Font(None, 40)
+titulo = pygame.font.Font(None, 65)
+
+niveles = {
+    1: {"objetivo": 3, "tiempo": 30},
+    2: {"objetivo": 5, "tiempo": 25},
+    3: {"objetivo": 7, "tiempo": 20}
+}
+TOTAL_NIVELES = len(niveles)
+
+estado = "MENU"
+nivel_actual = 1
+ejecutando = True
+
+jugador = pygame.Rect(50, 220, 40, 40)
+velocidad = 4
+moneda = pygame.Rect(400, 200, 25, 25)
+
+puntos = 0
+tiempo_inicio = 0
+tiempo_restante = 0
+pausado = False
+
+def colocar_moneda():
+    moneda.x = random.randint(30, ANCHO - 50)
+    moneda.y = random.randint(60, ALTO - 50)
+
+def cargar_nivel(numero):
+    global puntos, tiempo_inicio, tiempo_restante, jugador
+    configuracion = niveles[numero]
+    puntos = 0
+    tiempo_restante = configuracion["tiempo"]
+    tiempo_inicio = pygame.time.get_ticks()
+    jugador = pygame.Rect(50, 220, 40, 40)
+    colocar_moneda()
+
+def dibujar_texto(texto, y):
+    imagen = titulo.render(texto, True, BLANCO)
+    ventana.blit(imagen, imagen.get_rect(center=(ANCHO // 2, y)))
+
+def dibujar_menu():
+    ventana.fill(AZUL)
+    dibujar_texto("AVENTURA CONTRARRELOJ", 150)
+    imagen = fuente.render("Presiona ESPACIO para empezar", True, BLANCO)
+    ventana.blit(imagen, imagen.get_rect(center=(ANCHO // 2, 300)))
+
+cargar_nivel(1)
+estado = "MENU"
+
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if estado == "MENU" and evento.key == pygame.K_SPACE:
+                estado = "JUGANDO"
+                cargar_nivel(1)
+            elif estado == "JUGANDO" and evento.key == pygame.K_p:
+                pausado = not pausado
+
+    if estado == "MENU":
+        dibujar_menu()
+    elif estado == "JUGANDO":
+        if not pausado:
+            transcurrido = (pygame.time.get_ticks() - tiempo_inicio) // 1000
+            tiempo_restante = max(0, niveles[nivel_actual]["tiempo"] - transcurrido)
+
+            teclas = pygame.key.get_pressed()
+            if teclas[pygame.K_RIGHT]: jugador.x += velocidad
+            if teclas[pygame.K_LEFT]:  jugador.x -= velocidad
+            if teclas[pygame.K_UP]:    jugador.y -= velocidad
+            if teclas[pygame.K_DOWN]:  jugador.y += velocidad
+            jugador.clamp_ip(ventana.get_rect())
+
+            if jugador.colliderect(moneda):
+                puntos += 1
+                colocar_moneda()
+
+            if puntos >= niveles[nivel_actual]["objetivo"]:
+                nivel_actual += 1
+                if nivel_actual > TOTAL_NIVELES:
+                    estado = "VICTORIA"
+                else:
+                    cargar_nivel(nivel_actual)
+
+            if tiempo_restante <= 0:
+                estado = "DERROTA"
+
+        ventana.fill(AZUL)
+        pygame.draw.rect(ventana, VERDE, jugador)
+        pygame.draw.circle(ventana, AMARILLO, moneda.center, 13)
+
+        info = fuente.render(
+            f"Nivel {nivel_actual} · {puntos}/{niveles[nivel_actual]['objetivo']} · ⏱ {tiempo_restante} s",
+            True, BLANCO)
+        ventana.blit(info, (20, 20))
+
+        if pausado:
+            imagen = fuente.render("PAUSA — P para continuar", True, AMARILLO)
+            ventana.blit(imagen, imagen.get_rect(center=(ANCHO//2, ALTO//2)))
+
+    elif estado == "VICTORIA":
+        ventana.fill(AZUL)
+        dibujar_texto("¡VICTORIA!", 200)
+        imagen = fuente.render("Presiona ESC para salir", True, BLANCO)
+        ventana.blit(imagen, imagen.get_rect(center=(ANCHO//2, 300)))
+
+    elif estado == "DERROTA":
+        ventana.fill(AZUL)
+        dibujar_texto("TIEMPO AGOTADO", 200)
+        imagen = fuente.render("Presiona ESC para salir", True, BLANCO)
+        ventana.blit(imagen, imagen.get_rect(center=(ANCHO//2, 300)))
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> <code>cargar_nivel()</code> reinicia puntos, tiempo, jugador y moneda; el temporizador se reinicia con <code>pygame.time.get_ticks()</code>; el avance de nivel ocurre al alcanzar el objetivo de monedas; la pausa detiene la actualización del tiempo y del movimiento; y los estados VICTORIA/DERROTA cierran el ciclo de juego.</p>
+    </div>
+  </div>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Diseña en papel tu propio sistema de niveles: escribe un diccionario con tres niveles que incluyan nombre, objetivo (monedas), tiempo y velocidad del enemigo. Después calcula cuánto tiempo tendría el jugador para recoger todas las monedas.
+  </div>
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Si el temporizador no se detiene en pausa o el tiempo no se reinicia al cambiar de nivel, revisa: ¿dónde llamas a <code>get_ticks()</code>?, ¿estás guardando el acumulador en pausa?, ¿reinicializaste <code>inicio_nivel</code> en <code>cargar_nivel()</code>?
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con los sistemas del documento. Cada simulación reproduce la lógica de los ejemplos en Python usando Canvas 2D.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Contador regresivo con pausa y acumulador</h4>
+    <div class="timer-display" id="timerA">30</div>
+    <div class="controls">
+      <button class="btn primary" id="btnA_start">▶ Iniciar</button>
+      <button class="btn" id="btnA_pause">⏸ Pausar / Reanudar</button>
+      <button class="btn" id="btnA_reset">🔄 Reiniciar</button>
+      <label>Límite (s) <input type="range" id="limA" min="10" max="60" value="30"></label>
+    </div>
+    <p id="infoA" class="save-msg">El contador se detiene durante la pausa gracias al acumulador de tiempo (Ejemplo 6 del documento).</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Eventos temporizados con set_timer</h4>
+    <canvas id="cvB" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnB_start">▶ Iniciar eventos</button>
+      <button class="btn" id="btnB_stop">⏹ Detener</button>
+      <label>Intervalo (s) <input type="range" id="intB" min="1" max="5" value="2"></label>
+    </div>
+    <p id="infoB" class="save-msg">Cada cierto tiempo aparece un nuevo "enemigo" (rectángulo rojo). Equivale a <code>pygame.time.set_timer(EVENTO_ENEMIGO, 2000)</code>.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Aventura contrarreloj con tres niveles</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnC_start">▶ Iniciar juego</button>
+      <button class="btn" id="btnC_pause">⏸ Pausar (P)</button>
+      <button class="btn" id="btnC_reset">🔄 Reiniciar</button>
+      <span id="nivelC" class="badge">Nivel 1</span>
+      <span id="tiempoC" class="badge">⏱ 30 s</span>
+    </div>
+    <p id="infoC" class="save-msg">Mueve al personaje con las flechas para recoger monedas. Cada nivel tiene su tiempo y objetivo propios (Ejemplo del proyecto integrador).</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “Aventura contrarreloj por el Ecuador”</h4>
+    <p><strong>Problema:</strong> Tu grupo quiere crear un videojuego educativo con tres niveles: Costa (30 s para 3 monedas), Sierra (25 s para 5 monedas) y Amazonía (20 s para 7 monedas). El jugador debe recoger monedas antes de que se agote el tiempo. Si lo logra, avanza al siguiente nivel; si no, pierde.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego con Pygame que integre al menos <strong>seis</strong> recursos del capítulo: contador regresivo con <code>get_ticks()</code>, diccionario de configuración de niveles, función <code>cargar_nivel()</code>, pausa que detiene el temporizador, eventos temporizados con <code>set_timer()</code>, condiciones de victoria y derrota, y aumento progresivo de dificultad.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>aventura_ecuador.py</code> funcional con ventana 800 × 500, tres niveles en un diccionario, personaje controlable con flechas, moneda que cambia de posición, contador visible, pausa con tecla P, mensaje de victoria/derrota y reinicio con tecla R.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Define el diccionario <code>niveles</code> con objetivo, tiempo y nombre de cada nivel.</li>
+      <li>Implementa <code>cargar_nivel(numero)</code> que reinicie puntos, tiempo y posiciones.</li>
+      <li>Usa <code>pygame.time.get_ticks()</code> para el contador regresivo.</li>
+      <li>Implementa pausa con la tecla P: el tiempo debe detenerse (acumulador).</li>
+      <li>Añade un evento temporizado con <code>set_timer</code> que genere un obstáculo cada 3 s.</li>
+      <li>Al completar el objetivo del nivel, avanza al siguiente. Si se agota el tiempo, pasa a DERROTA.</li>
+      <li>Muestra HUD con nivel, monedas y tiempo restante.</li>
+      <li>Comenta cada bloque explicando su función.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.time.get_ticks()</code>, <code>set_timer()</code> y <code>USEREVENT</code>.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+      <li>Usar diccionarios para configuración de niveles.</li>
+      <li>Mantener la pausa con acumulador de tiempo.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 30 s jugando los tres niveles, y una ficha con la tabla de niveles (objetivo, tiempo) y explicación de cómo se reinicia el temporizador.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra seis o más recursos, temporizador correcto, pausa que detiene el tiempo, diccionario de niveles, código limpio y comentado.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cinco recursos con contador, niveles y pausa funcionales.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra tres o cuatro recursos con errores menores de temporización.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra uno o dos recursos o presenta errores que impiden jugar.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Qué ocurre si el temporizador no se reinicia al cambiar de nivel?</li>
+      <li>¿Por qué se usa un acumulador de tiempo para la pausa en lugar de seguir contando?</li>
+      <li>¿Cómo ajustarías la dificultad del nivel 3 para que no sea imposible de superar?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre temporización y niveles?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que el tiempo..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estos recursos en un proyecto propio?</label>
+    <textarea id="d4" placeholder="Podría usarlos para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>El tiempo se mide con <code>get_ticks()</code>, los contadores regresivos usan <code>T_restante = T_limite − T_transcurrido</code>, los eventos periódicos usan <code>set_timer()</code>, las bonificaciones usan marcas de tiempo, la pausa usa acumuladores y los niveles se organizan con diccionarios.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Programación con Pygame, control de tiempo, diseño de niveles, condiciones de victoria/derrota, dificultad progresiva y organización de configuración mediante diccionarios.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Videojuegos educativos contrarreloj, simulacros de examen con temporizador, retos por niveles, experiencias de gamificación escolar con dificultad creciente.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el sistema a un juego de trivia: 10 s por pregunta, bonificación de tiempo al responder correctamente, eventos programados y niveles de dificultad creciente.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    El tiempo da forma al reto. Un temporizador bien calibrado transforma una actividad en una aventura; un nivel bien diseñado convierte cada avance en una conquista.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño de sistemas temporizados mediante la construcción de videojuegos con niveles y contadores en Pygame.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Importancia del tiempo, medición y contadores regresivos (23.1–23.3).</li>
+      <li>Intervalos, eventos temporizados y bonificaciones (23.4–23.6).</li>
+      <li>Pausa con acumulador y sistemas de niveles (23.7–23.9).</li>
+      <li>Condiciones, dificultad y diccionarios (23.10–23.13).</li>
+      <li>Desbloqueo, oleadas, eventos programados y proyecto integrador (23.14–23.18).</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> los ejemplos no necesitan recursos externos.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> iniciar con un contador regresivo simple y añadir niveles después.</li>
+      <li><strong>Profundización:</strong> implementar oleadas con dificultad progresiva, eventos programados con conjunto <code>set</code> y desbloqueo de niveles con pantalla de selección.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: juegos de trivia con temporizador, retos de matemática contrarreloj, simuladores de exámenes con bonificaciones de tiempo y aventuras por regiones del Ecuador.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué función de Pygame devuelve el tiempo en milisegundos desde su inicialización?', o:['pygame.time.Clock()','pygame.time.get_ticks()','pygame.time.delay()','pygame.time.wait()'], c:1,
+   e:'<code>pygame.time.get_ticks()</code> devuelve el tiempo en milisegundos desde la inicialización de Pygame.'},
+  {q:'¿Cuál es la fórmula del contador regresivo?', o:['T_restante = T_limite + T_transcurrido','T_restante = T_limite − T_transcurrido','T_restante = T_transcurrido − T_limite','T_restante = T_limite × T_transcurrido'], c:1,
+   e:'El tiempo restante se obtiene restando el tiempo transcurrido al límite establecido.'},
+  {q:'¿Qué instrucción programa un evento periódico cada N milisegundos?', o:['<code>pygame.event.post()</code>','<code>pygame.time.set_timer(EVENTO, ms)</code>','<code>pygame.time.get_ticks()</code>','<code>pygame.time.Clock()</code>'], c:1,
+   e:'<code>pygame.time.set_timer()</code> envía un evento a la cola de Pygame cada intervalo especificado en milisegundos.'},
+  {q:'¿Por qué se usa un acumulador de tiempo durante la pausa?', o:['Para acelerar el temporizador','Para que el tiempo transcurrido solo se sume cuando la partida está activa','Para eliminar el temporizador','Para cambiar el color de la pantalla'], c:1,
+   e:'El acumulador suma <code>dt</code> solo cuando la partida está activa, de modo que la pausa no consume el tiempo disponible.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- SIMULACIÓN A: contador regresivo con pausa ---------- */
+(function(){
+  const timerEl = document.getElementById('timerA');
+  const limEl = document.getElementById('limA');
+  const info = document.getElementById('infoA');
+  let limite = 30;
+  let transcurrido = 0;
+  let activo = false;
+  let pausado = false;
+  let lastT = performance.now();
+
+  function draw(){
+    const restante = Math.max(0, limite - Math.floor(transcurrido));
+    timerEl.textContent = restante;
+    timerEl.className = 'timer-display' +
+      (restante <= 5 ? ' danger' : restante <= 10 ? ' warn' : '');
+    if(restante === 0 && activo){
+      activo = false;
+      info.textContent = '⏰ Tiempo terminado. En Pygame: estado = "DERROTA".';
+    }
+  }
+
+  function tick(t){
+    const dt = (t - lastT) / 1000;
+    lastT = t;
+    if(activo && !pausado) transcurrido += dt;
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  document.getElementById('btnA_start').addEventListener('click', () => {
+    if(!activo){ activo = true; pausado = false; transcurrido = 0; info.textContent = '▶ Contador en marcha…'; }
+  });
+  document.getElementById('btnA_pause').addEventListener('click', () => {
+    if(!activo) return;
+    pausado = !pausado;
+    info.textContent = pausado ? '⏸ Pausado: el tiempo NO avanza (acumulador).' : '▶ Reanudado: el tiempo vuelve a correr.';
+  });
+  document.getElementById('btnA_reset').addEventListener('click', () => {
+    activo = false; pausado = false; transcurrido = 0; draw();
+    info.textContent = '🔄 Reiniciado.';
+  });
+  limEl.addEventListener('input', e => {
+    limite = parseInt(e.target.value);
+    draw();
+  });
+  draw();
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- SIMULACIÓN B: eventos temporizados ---------- */
+(function(){
+  const c = document.getElementById('cvB');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const intEl = document.getElementById('intB');
+  const info = document.getElementById('infoB');
+  let enemigos = [];
+  let timer = null;
+  let corriendo = false;
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+    enemigos.forEach((e, i) => {
+      ctx.fillStyle = '#dc3c3c';
+      ctx.fillRect(e.x, e.y, e.w, e.h);
+    });
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 220, 44);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`Enemigos: ${enemigos.length}`, 20, 30);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`Intervalo: ${intEl.value} s`, 20, 48);
+  }
+
+  function spawn(){
+    const fila = enemigos.length % 7;
+    enemigos.push({x: w - 50, y: 60 + fila*40, w: 30, h: 30});
+    draw();
+  }
+
+  document.getElementById('btnB_start').addEventListener('click', () => {
+    if(corriendo) return;
+    corriendo = true;
+    spawn();
+    timer = setInterval(spawn, parseInt(intEl.value) * 1000);
+    info.textContent = '▶ Eventos temporizados activos (equivalente a set_timer).';
+  });
+  document.getElementById('btnB_stop').addEventListener('click', () => {
+    corriendo = false;
+    clearInterval(timer);
+    info.textContent = '⏹ Eventos detenidos (set_timer(EVENTO, 0)).';
+  });
+  intEl.addEventListener('input', () => {
+    if(corriendo){
+      clearInterval(timer);
+      timer = setInterval(spawn, parseInt(intEl.value) * 1000);
+    }
+    draw();
+  });
+
+  draw();
+})();
+
+/* ---------- SIMULACIÓN C: aventura contrarreloj ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const nivelEl = document.getElementById('nivelC');
+  const tiempoEl = document.getElementById('tiempoC');
+  const info = document.getElementById('infoC');
+
+  const niveles = {
+    1: {nombre:'Costa',   objetivo: 3, tiempo: 30},
+    2: {nombre:'Sierra',  objetivo: 5, tiempo: 25},
+    3: {nombre:'Amazonía',objetivo: 7, tiempo: 20}
+  };
+  const TOTAL = 3;
+
+  let jugador = {x: 50, y: 160, w: 36, h: 36};
+  let moneda = {x: 400, y: 180, w: 24, h: 24};
+  let nivelActual = 1;
+  let puntos = 0;
+  let tiempoInicio = performance.now();
+  let tiempoRestante = 30;
+  let estado = 'MENU';
+  let pausado = false;
+  let pausaAcumulada = 0;
+  let pauseStart = 0;
+  let keys = {};
+  let lastT = performance.now();
+
+  function colocarMoneda(){
+    moneda.x = 60 + Math.random() * (w - 140);
+    moneda.y = 60 + Math.random() * (h - 140);
+  }
+
+  function cargarNivel(n){
+    nivelActual = n;
+    puntos = 0;
+    tiempoRestante = niveles[n].tiempo;
+    tiempoInicio = performance.now();
+    pausaAcumulada = 0;
+    pausado = false;
+    jugador.x = 50; jugador.y = 160;
+    colocarMoneda();
+    estado = 'JUGANDO';
+    info.textContent = `Nivel ${n}: ${niveles[n].nombre} — recoge ${niveles[n].objetivo} monedas en ${niveles[n].tiempo} s.`;
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+
+    if(estado === 'MENU'){
+      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AVENTURA CONTRARRELOJ', w/2, h/2 - 30);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '15px sans-serif';
+      ctx.fillText('Presiona "Iniciar juego" para comenzar', w/2, h/2 + 10);
+      ctx.textAlign = 'left';
+      nivelEl.textContent = 'Menú';
+      tiempoEl.textContent = '—';
+      return;
+    }
+
+    if(estado === 'VICTORIA' || estado === 'DERROTA'){
+      ctx.fillStyle = estado === 'VICTORIA' ? '#4ade80' : '#f87171';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(estado === 'VICTORIA' ? '¡VICTORIA!' : 'TIEMPO AGOTADO', w/2, h/2 - 20);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '15px sans-serif';
+      ctx.fillText('Presiona "Reiniciar" para volver a jugar', w/2, h/2 + 25);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    // Moneda
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(moneda.x + moneda.w/2, moneda.y + moneda.h/2, 12, 0, Math.PI*2); ctx.fill();
+    // Jugador
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(jugador.x, jugador.y, jugador.w, jugador.h);
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 300, 44);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Nivel ${nivelActual}: ${niveles[nivelActual].nombre}`, 20, 30);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+    ctx.fillText(`Monedas: ${puntos}/${niveles[nivelActual].objetivo}`, 20, 48);
+    // Temporizador en esquina
+    ctx.fillStyle = tiempoRestante <= 5 ? '#f87171' : tiempoRestante <= 10 ? '#fbbf24' : '#4ade80';
+    ctx.font = 'bold 20px Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`⏱ ${tiempoRestante} s`, w - 15, 30);
+    ctx.textAlign = 'left';
+    // Pausa
+    if(pausado){
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAUSA', w/2, h/2);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '14px sans-serif';
+      ctx.fillText('El tiempo está detenido (acumulador)', w/2, h/2 + 30);
+      ctx.textAlign = 'left';
+    }
+    // Badges
+    nivelEl.textContent = `Nivel ${nivelActual}`;
+    tiempoEl.textContent = `⏱ ${tiempoRestante} s`;
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    if(estado === 'JUGANDO' && !pausado){
+      // Movimiento
+      const v = 320;
+      if(keys['ArrowLeft']  || keys['a']) jugador.x -= v * dt;
+      if(keys['ArrowRight'] || keys['d']) jugador.x += v * dt;
+      if(keys['ArrowUp']    || keys['w']) jugador.y -= v * dt;
+      if(keys['ArrowDown']  || keys['s']) jugador.y += v * dt;
+      jugador.x = Math.max(0, Math.min(w - jugador.w, jugador.x));
+      jugador.y = Math.max(30, Math.min(h - 30 - jugador.h, jugador.y));
+
+      // Colisión
+      if(rectsCollide(jugador, moneda)){
+        puntos++;
+        colocarMoneda();
+        if(puntos >= niveles[nivelActual].objetivo){
+          if(nivelActual < TOTAL){
+            cargarNivel(nivelActual + 1);
+          } else {
+            estado = 'VICTORIA';
+            info.textContent = '🏆 ¡Completaste los tres niveles!';
+          }
+        }
+      }
+
+      // Temporizador
+      const elapsed = (performance.now() - tiempoInicio - pausaAcumulada) / 1000;
+      tiempoRestante = Math.max(0, Math.ceil(niveles[nivelActual].tiempo - elapsed));
+      if(tiempoRestante <= 0){
+        estado = 'DERROTA';
+        info.textContent = '⏰ Tiempo agotado. Presiona "Reiniciar" para intentarlo de nuevo.';
+      }
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnC_start').addEventListener('click', () => cargarNivel(1));
+  document.getElementById('btnC_pause').addEventListener('click', () => {
+    if(estado !== 'JUGANDO') return;
+    pausado = !pausado;
+    if(pausado) pauseStart = performance.now();
+    else pausaAcumulada += performance.now() - pauseStart;
+    info.textContent = pausado ? '⏸ Juego en pausa: el tiempo se detuvo.' : '▶ Juego reanudado.';
+  });
+  document.getElementById('btnC_reset').addEventListener('click', () => {
+    estado = 'MENU';
+    puntos = 0; tiempoRestante = 0;
+    info.textContent = 'Presiona "Iniciar juego" para comenzar.';
+  });
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+    if(e.key === 'p' || e.key === 'P'){
+      document.getElementById('btnC_pause').click();
+    }
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+  draw();
+  lastT = performance.now();
+  requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Qué función de Pygame devuelve el tiempo en milisegundos desde su inicialización?',
+   o:['<code>pygame.time.Clock()</code>','<code>pygame.time.get_ticks()</code>','<code>pygame.time.delay()</code>','<code>pygame.time.wait()</code>'],
+   c:1,
+   e:'<code>pygame.time.get_ticks()</code> devuelve el tiempo en milisegundos desde la inicialización de Pygame.'},
+  {q:'¿Cuál es la fórmula del contador regresivo?',
+   o:['T_restante = T_limite + T_transcurrido','T_restante = T_limite − T_transcurrido','T_restante = T_transcurrido − T_limite','T_restante = T_limite × T_transcurrido'],
+   c:1,
+   e:'El tiempo restante se obtiene restando el tiempo transcurrido al límite establecido.'},
+  {q:'¿Qué instrucción programa un evento periódico cada N milisegundos?',
+   o:['<code>pygame.event.post()</code>','<code>pygame.time.set_timer(EVENTO, ms)</code>','<code>pygame.time.get_ticks()</code>','<code>pygame.time.Clock()</code>'],
+   c:1,
+   e:'<code>pygame.time.set_timer()</code> envía un evento a la cola de Pygame cada intervalo especificado en milisegundos.'},
+  {q:'¿Por qué se usa un acumulador de tiempo durante la pausa?',
+   o:['Para acelerar el temporizador','Para que el tiempo transcurrido solo se sume cuando la partida está activa','Para eliminar el temporizador','Para cambiar el color de la pantalla'],
+   c:1,
+   e:'El acumulador suma <code>dt</code> solo cuando la partida está activa, de modo que la pausa no consume el tiempo disponible.'},
+  {q:'¿Cuál es la ventaja de almacenar la configuración de niveles en un diccionario?',
+   o:['Ocupa más memoria','Facilita ampliar el videojuego sin modificar la estructura principal, porque cada nivel tiene sus propios parámetros','Hace más lento el juego','Evita programar'],
+   c:1,
+   e:'Los diccionarios permiten consultar la configuración de cada nivel con <code>niveles[nivel_actual]</code> y añadir nuevos niveles sin reescribir la lógica.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas la temporización y el control de niveles. ¡Ahora construye tu propia aventura contrarreloj!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_23', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_23'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Almacenamiento de datos y progreso en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:880px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.6;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+.lab-shell{display:grid;grid-template-columns:1.1fr .9fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.lab-shell{grid-template-columns:1fr;}}
+.lab-display{
+  border-radius:16px;border:1px solid rgba(56,189,248,.25);
+  background:linear-gradient(180deg,#0a1022,#0d1830);
+  padding:1rem;min-height:280px;
+  display:flex;flex-direction:column;gap:.6rem;
+}
+.lab-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;}
+.hud-item{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);
+  border-radius:12px;padding:.6rem;text-align:center;}
+.hud-item .label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.hud-item .value{font-size:1.4rem;font-weight:900;color:var(--accent);}
+.lab-json{
+  background:#0a1022;border:1px solid rgba(56,189,248,.18);border-radius:12px;
+  padding:.8rem;font-family:'Consolas',monospace;font-size:.78rem;color:#c9d8f5;
+  white-space:pre-wrap;word-break:break-word;
+}
+.lab-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-controls .row{display:flex;gap:.6rem;flex-wrap:wrap;}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+.file-tree{
+  background:#0a1022;border:1px solid rgba(56,189,248,.18);border-radius:12px;
+  padding:1rem;font-family:'Consolas',monospace;font-size:.82rem;color:#c9d8f5;
+  white-space:pre;overflow-x:auto;
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 27 · Pygame</div>
+      <h1>Almacenamiento de datos y <span>progreso</span></h1>
+      <p class="sub">Aprende a que tus videojuegos recuerden al jugador: guarda y recupera puntuaciones, récords, monedas, niveles desbloqueados, configuraciones y partidas completas con archivos JSON.</p>
+      <div class="frase">💾 «Un videojuego que no recuerda es un videojuego que olvida a su jugador.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🧪 Ir al laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">Archivos JSON</span>
+        <span class="tag">Persistencia</span><span class="tag">Simulador interactivo</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar e implementar un sistema de almacenamiento persistente en Pygame utilizando archivos JSON, que permita guardar y recuperar puntuaciones, récords, monedas, niveles desbloqueados, configuraciones y partidas completas, aplicando validación y gestión de errores para proteger los datos, integrando el sistema dentro del ciclo principal del videojuego y valorando la responsabilidad ética que implica almacenar información del jugador, para lograr experiencias donde las acciones del usuario tengan consecuencias duraderas y significativas.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir un sistema de guardado y carga de datos para un videojuego.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Usando <code>json</code>, <code>os</code>, <code>open()</code> y funciones reutilizables que manejen errores.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Que el jugador no pierda su avance y que el videojuego se sienta coherente y significativo.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un sistema de persistencia de datos funcional para un videojuego en Pygame, <strong>aplicando</strong> archivos JSON y funciones de guardado/carga con validación, <strong>resolviendo</strong> problemas derivados de archivos inexistentes, corruptos o incompletos, y <strong>actuando</strong> con responsabilidad digital al reconocer las limitaciones de seguridad de los archivos locales y la importancia de proteger la información del jugador.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende qué es el almacenamiento, qué datos conviene guardar y cómo funciona JSON.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa funciones de guardado/carga con validación, valores por defecto y escritura segura.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Reconoce que el archivo local no es fuente confiable de competición y que los datos deben validarse.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>La partida que desaparecía cada tarde</h2>
+    <p>
+      Imagina que eres parte de un equipo de estudiantes de <strong>Quito</strong> que desarrolla un videojuego de plataformas para el concurso interescolar de innovación educativa. El juego funciona de maravilla: el personaje salta, esquiva obstáculos y recoge monedas. Pero hay un problema: <strong>cada vez que se cierra el juego, todo el progreso desaparece</strong>.
+    </p>
+    <p>
+      Un estudiante llegó a los 450 puntos y desbloqueó el segundo nivel. Al día siguiente, al volver a abrir el juego, todo estaba en cero. <em>«¿Para qué juego entonces?»</em>, dijo con frustración. Otro compañero comentó: <em>«Necesitamos que el juego recuerde.»</em>
+    </p>
+    <p>
+      La pregunta es: <strong>¿cómo puede un programa recordar algo después de cerrarse?</strong> La respuesta está en los archivos. En este taller aprenderás a usar archivos JSON para que tu videojuego conserve la información importante del jugador.
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué información de un videojuego te gustaría que se conservara entre sesiones? ¿Qué datos no tiene sentido guardar?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tu videojuego favorito olvidara todo al cerrarse, ¿seguirías jugándolo? ¿Qué cambiaría en tu experiencia?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tres datos que tu videojuego debería guardar y tres que no. Al final del taller podrás decidirlo con criterio técnico.</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Almacenamiento de datos y progreso en videojuegos</h2>
+
+    <h3>27.1 ¿Por qué es necesario almacenar información?</h3>
+    <p>
+      Durante una partida, un videojuego genera información importante para el jugador:
+    </p>
+    <ul>
+      <li>Puntuación obtenida.</li>
+      <li>Nivel actual.</li>
+      <li>Cantidad de monedas recogidas.</li>
+      <li>Número de vidas.</li>
+      <li>Objetos desbloqueados.</li>
+      <li>Récord de puntuación.</li>
+      <li>Configuración del sonido.</li>
+      <li>Preferencias de control.</li>
+      <li>Tiempo acumulado de juego.</li>
+    </ul>
+    <p>
+      Mientras el videojuego se ejecuta, estos datos permanecen en la <strong>memoria del programa</strong>. Pero cuando se cierra, esa información desaparece si no se ha guardado en algún lugar permanente. Para solucionarlo usamos <strong>archivos</strong>.
+    </p>
+    <p>
+      <strong>Almacenar datos</strong> significa escribir información en un archivo o sistema de almacenamiento para poder recuperarla posteriormente. La diferencia entre mantener información temporal y conservarla es fundamental:
+    </p>
+    <table>
+      <thead><tr><th>Información</th><th>Durante la partida</th><th>Después de cerrar el juego</th></tr></thead>
+      <tbody>
+        <tr><td>Posición del personaje</td><td>Se mantiene en memoria</td><td>Desaparece si no se guarda</td></tr>
+        <tr><td>Puntuación actual</td><td>Se mantiene en memoria</td><td>Desaparece si no se guarda</td></tr>
+        <tr><td>Récord máximo</td><td>Puede mantenerse</td><td>Puede conservarse en un archivo</td></tr>
+        <tr><td>Niveles desbloqueados</td><td>Se mantienen en memoria</td><td>Pueden conservarse</td></tr>
+        <tr><td>Volumen de música</td><td>Se mantiene en memoria</td><td>Puede recuperarse al iniciar</td></tr>
+      </tbody>
+    </table>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      No todos los datos deben guardarse. Normalmente no es necesario conservar la posición exacta de cada partícula de una explosión. En cambio, sí puede ser importante conservar el récord de puntuación.
+    </div>
+
+    <h4>Tipos de almacenamiento</h4>
+    <ol>
+      <li><strong>Archivos de texto:</strong> permiten guardar información sencilla.</li>
+      <li><strong>Archivos JSON:</strong> organizan los datos mediante estructuras de claves y valores.</li>
+      <li><strong>Archivos CSV:</strong> permiten almacenar información en forma de tablas.</li>
+      <li><strong>Bases de datos:</strong> permiten gestionar grandes cantidades de información.</li>
+    </ol>
+    <p>En este capítulo utilizaremos principalmente <strong>archivos JSON</strong>, porque son sencillos de manejar y adecuados para proyectos educativos.</p>
+
+    <h3>27.2 Organización de los archivos de almacenamiento</h3>
+    <p>Antes de programar el sistema de guardado, debemos organizar correctamente los archivos del videojuego. Una estructura posible es:</p>
+    <div class="file-tree">MiVideojuego/
+│
+├── main.py
+├── datos/
+│   ├── progreso.json
+│   ├── configuracion.json
+│   └── puntuaciones.json
+│
+└── recursos/
+    ├── imagenes/
+    └── sonidos/</div>
+    <ul>
+      <li><code>main.py</code> contiene el programa principal.</li>
+      <li><code>progreso.json</code> almacena el avance del jugador.</li>
+      <li><code>configuracion.json</code> conserva preferencias del videojuego.</li>
+      <li><code>puntuaciones.json</code> registra los resultados.</li>
+      <li><code>recursos/</code> contiene los elementos multimedia.</li>
+    </ul>
+    <p>
+      La carpeta <code>datos</code> puede crearse automáticamente desde el programa cuando todavía no existe. Es recomendable separar los archivos de almacenamiento de los archivos que contienen imágenes, sonidos y otros recursos.
+    </p>
+
+    <h4>¿Qué información podemos guardar?</h4>
+    <p>Imaginemos que un videojuego tiene tres niveles. El jugador ha conseguido 250 puntos, ha desbloqueado el segundo nivel y tiene 15 monedas. Podemos representar esa información así:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Estructura JSON de progreso</span><button class="copy" data-code="json-prog">Copiar</button></div>
+      <pre id="json-prog"><code>{
+    "jugador": "Aventurero",
+    "puntuacion_maxima": 250,
+    "nivel_desbloqueado": 2,
+    "monedas": 15
+}</code></pre>
+    </div>
+    <p>El formato JSON permite almacenar números, textos, valores booleanos, listas y objetos organizados.</p>
+
+    <h3>27.3 Guardar información mediante archivos JSON</h3>
+    <p>
+      <strong>JSON</strong> es un formato utilizado para almacenar e intercambiar información estructurada. En Python podemos trabajar con este formato mediante el módulo <code>json</code>:
+    </p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Importar módulo</span><button class="copy" data-code="import-json">Copiar</button></div>
+      <pre id="import-json"><code>import json</code></pre>
+    </div>
+    <p>Las dos operaciones principales son:</p>
+    <ul>
+      <li><code>json.dump()</code>: escribe información en un archivo.</li>
+      <li><code>json.load()</code>: recupera información desde un archivo.</li>
+    </ul>
+
+    <h4>Primer ejemplo: guardar una puntuación</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardar puntuación</span><button class="copy" data-code="guardar-punt">Copiar</button></div>
+      <pre id="guardar-punt"><code>import json
+
+datos = {
+    "jugador": "Jugador 1",
+    "puntuacion": 350
+}
+
+with open("puntuacion.json", "w", encoding="utf-8") as archivo:
+    json.dump(datos, archivo, indent=4)
+
+print("Puntuación guardada correctamente.")</code></pre>
+    </div>
+    <p>Analicemos las partes más importantes:</p>
+    <ul>
+      <li><code>datos</code> contiene la información que queremos guardar.</li>
+      <li><code>open()</code> abre el archivo.</li>
+      <li><code>"w"</code> indica que se escribirá información.</li>
+      <li><code>json.dump()</code> convierte los datos y los almacena.</li>
+      <li><code>indent=4</code> organiza el contenido para que sea fácil de leer.</li>
+      <li><code>encoding="utf-8"</code> permite trabajar correctamente con caracteres especiales.</li>
+    </ul>
+    <p>Al ejecutar el programa se crea un archivo llamado <code>puntuacion.json</code> cuyo contenido es el diccionario escrito en formato JSON.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      El modo <code>"w"</code> reemplaza el contenido anterior del archivo. Por eso, cuando guardamos el progreso, debemos asegurarnos de incluir <em>todos</em> los datos que deseamos conservar.
+    </div>
+
+    <h4>Recuperar información guardada</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer puntuación</span><button class="copy" data-code="leer-punt">Copiar</button></div>
+      <pre id="leer-punt"><code>import json
+
+with open("puntuacion.json", "r", encoding="utf-8") as archivo:
+    datos = json.load(archivo)
+
+print("Jugador:", datos["jugador"])
+print("Puntuación:", datos["puntuacion"])
+
+# Asignar a una variable del videojuego
+puntuacion = datos["puntuacion"]</code></pre>
+    </div>
+    <p>El modo <code>"r"</code> indica que el archivo se abrirá para lectura. El programa recupera los datos y permite utilizarlos nuevamente.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      JSON convierte un diccionario de Python en texto legible y viceversa. Esa es la magia que permite que los datos sobrevivan al cierre del programa.
+    </div>
+
+    <h3>27.4 Crear un sistema de guardado y carga para Pygame</h3>
+    <p>Vamos a trasladar lo aprendido a un videojuego. Imaginemos que el jugador recoge monedas y acumula puntos. Queremos que conserve su puntuación entre sesiones. Crearemos dos funciones: <code>guardar_partida()</code> y <code>cargar_partida()</code>.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Sistema de guardado y carga</span><button class="copy" data-code="sist-guard">Copiar</button></div>
+      <pre id="sist-guard"><code>import pygame
+import json
+import os
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Sistema de guardado")
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont("Arial", 30)
+
+CARPETA_DATOS = "datos"
+ARCHIVO_PARTIDA = os.path.join(CARPETA_DATOS, "progreso.json")
+
+# Crear la carpeta si no existe
+os.makedirs(CARPETA_DATOS, exist_ok=True)
+
+def guardar_partida(puntuacion, monedas):
+    datos = {
+        "puntuacion": puntuacion,
+        "monedas": monedas
+    }
+    with open(ARCHIVO_PARTIDA, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=4)
+
+def cargar_partida():
+    try:
+        with open(ARCHIVO_PARTIDA, "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+        return (
+            int(datos.get("puntuacion", 0)),
+            int(datos.get("monedas", 0))
+        )
+    except (FileNotFoundError, json.JSONDecodeError, ValueError, TypeError):
+        return 0, 0
+
+# Recuperar los datos anteriores
+puntuacion, monedas = cargar_partida()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            guardar_partida(puntuacion, monedas)
+            ejecutando = False
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_SPACE:
+                monedas += 1
+                puntuacion += 10
+                guardar_partida(puntuacion, monedas)
+
+    pantalla.fill((30, 30, 60))
+
+    texto1 = fuente.render(f"Puntuación: {puntuacion}", True, (255, 255, 255))
+    texto2 = fuente.render(f"Monedas: {monedas}", True, (255, 220, 0))
+    texto3 = fuente.render("Presiona ESPACIO para conseguir monedas", True, (180, 220, 255))
+
+    pantalla.blit(texto1, (50, 100))
+    pantalla.blit(texto2, (50, 160))
+    pantalla.blit(texto3, (50, 250))
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>¿Cómo funciona?</strong></p>
+    <ul>
+      <li>Al iniciar el videojuego se ejecuta <code>puntuacion, monedas = cargar_partida()</code>: recupera los valores almacenados.</li>
+      <li>Cuando el jugador presiona la barra espaciadora, actualiza los datos y llama a <code>guardar_partida()</code>.</li>
+      <li>También se guarda cuando el jugador cierra la ventana.</li>
+      <li>Si el archivo no existe o contiene información incorrecta, la función devuelve <code>0, 0</code> para evitar que el videojuego se cierre inesperadamente.</li>
+    </ul>
+
+    <div class="micro reto">
+      <strong>Reto rápido</strong>
+      Ejecuta el juego, consigue varias monedas, ciérralo y vuelve a iniciarlo. ¿Se conservan la puntuación y las monedas? ¿Por qué?
+    </div>
+
+    <h3>27.5 Sistema de puntuaciones máximas</h3>
+    <p>
+      Muchos videojuegos incluyen una tabla de récords. Si un jugador consigue 300 puntos en una partida y 450 en otra, el videojuego debe conservar el valor más alto: la <strong>puntuación máxima</strong> o <strong>récord</strong>.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Sistema de récord</span><button class="copy" data-code="record">Copiar</button></div>
+      <pre id="record"><code>import json
+import os
+
+ARCHIVO = "record.json"
+
+def cargar_record():
+    try:
+        with open(ARCHIVO, "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+        return int(datos.get("record", 0))
+    except (FileNotFoundError, json.JSONDecodeError, ValueError, TypeError):
+        return 0
+
+def guardar_record(record):
+    datos = {
+        "record": record
+    }
+    with open(ARCHIVO, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=4)
+
+record = cargar_record()
+puntuacion_actual = 450
+
+if puntuacion_actual > record:
+    record = puntuacion_actual
+    guardar_record(record)
+    print("¡Nuevo récord!")
+else:
+    print("No se ha superado el récord.")
+
+print("Récord actual:", record)</code></pre>
+    </div>
+
+    <p>Si el récord anterior era de 300 puntos, el nuevo resultado de 450 lo reemplaza. Si posteriormente el jugador consigue solamente 200 puntos, el récord seguirá siendo 450.</p>
+
+    <h4>Mostrar el récord en la interfaz</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mostrar récord</span><button class="copy" data-code="mostrar-rec">Copiar</button></div>
+      <pre id="mostrar-rec"><code>texto_record = fuente.render(
+    f"Récord: {record}",
+    True,
+    (255, 215, 0)
+)
+pantalla.blit(texto_record, (20, 20))</code></pre>
+    </div>
+
+    <h4>Ampliación: registrar varios resultados</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Lista de puntuaciones</span><button class="copy" data-code="lista-punt">Copiar</button></div>
+      <pre id="lista-punt"><code>import json
+
+puntuaciones = [450, 380, 300, 250, 180]
+
+with open("puntuaciones.json", "w", encoding="utf-8") as archivo:
+    json.dump(puntuaciones, archivo, indent=4)
+
+# Recuperar
+with open("puntuaciones.json", "r", encoding="utf-8") as archivo:
+    puntuaciones = json.load(archivo)
+
+print(puntuaciones)</code></pre>
+    </div>
+    <p>Este mecanismo puede servir para crear una clasificación de los mejores resultados.</p>
+
+    <h3>27.6 Guardar niveles desbloqueados y progreso</h3>
+    <p>En los videojuegos con varios niveles es importante conservar los avances. Por ejemplo:</p>
+    <ul>
+      <li>El nivel 1 está disponible desde el comienzo.</li>
+      <li>Al superar el nivel 1, se desbloquea el nivel 2.</li>
+      <li>Al superar el nivel 2, se desbloquea el nivel 3.</li>
+      <li>El nivel 3 permite acceder al nivel final.</li>
+    </ul>
+    <p>Podemos almacenar el nivel máximo desbloqueado:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardar nivel desbloqueado</span><button class="copy" data-code="nivel">Copiar</button></div>
+      <pre id="nivel"><code>import json
+
+progreso = {
+    "nivel_desbloqueado": 2
+}
+
+with open("niveles.json", "w", encoding="utf-8") as archivo:
+    json.dump(progreso, archivo, indent=4)
+
+# Recuperar
+with open("niveles.json", "r", encoding="utf-8") as archivo:
+    progreso = json.load(archivo)
+
+nivel_desbloqueado = progreso["nivel_desbloqueado"]</code></pre>
+    </div>
+
+    <h4>Desbloquear un nuevo nivel</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Desbloquear nuevo nivel</span><button class="copy" data-code="desbloq">Copiar</button></div>
+      <pre id="desbloq"><code>if nivel_actual >= nivel_desbloqueado:
+    nivel_desbloqueado = nivel_actual + 1
+
+progreso = {
+    "nivel_desbloqueado": nivel_desbloqueado
+}
+with open("niveles.json", "w", encoding="utf-8") as archivo:
+    json.dump(progreso, archivo, indent=4)
+
+# Evitar que el nivel desbloqueado disminuya:
+nivel_desbloqueado = max(nivel_desbloqueado, nivel_actual + 1)</code></pre>
+    </div>
+
+    <h4>Guardar varios datos de progreso</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Progreso completo</span><button class="copy" data-code="prog-comp">Copiar</button></div>
+      <pre id="prog-comp"><code>progreso = {
+    "nivel_desbloqueado": 3,
+    "monedas_totales": 45,
+    "vidas_maximas": 5,
+    "objetos_encontrados": 12,
+    "misiones_completadas": 4
+}</code></pre>
+    </div>
+    <p>Estos datos permiten crear videojuegos en los que el jugador siente que sus acciones tienen consecuencias duraderas.</p>
+
+    <h3>27.7 Guardar y recuperar configuraciones</h3>
+    <p>Además del progreso, los videojuegos pueden recordar las preferencias del jugador: volumen de música, volumen de efectos, pantalla completa, dificultad y preferencias de visualización.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardar configuración</span><button class="copy" data-code="config">Copiar</button></div>
+      <pre id="config"><code>import json
+
+configuracion = {
+    "volumen_musica": 0.5,
+    "volumen_efectos": 0.8,
+    "pantalla_completa": False,
+    "dificultad": "normal"
+}
+
+with open("configuracion.json", "w", encoding="utf-8") as archivo:
+    json.dump(configuracion, archivo, indent=4)
+
+# Al iniciar el videojuego:
+with open("configuracion.json", "r", encoding="utf-8") as archivo:
+    configuracion = json.load(archivo)
+
+volumen_musica = configuracion["volumen_musica"]
+volumen_efectos = configuracion["volumen_efectos"]
+pantalla_completa = configuracion["pantalla_completa"]
+dificultad = configuracion["dificultad"]</code></pre>
+    </div>
+
+    <h4>Aplicar el volumen almacenado</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Aplicar volumen</span><button class="copy" data-code="vol">Copiar</button></div>
+      <pre id="vol"><code>pygame.mixer.music.set_volume(volumen_musica)
+
+# Para un efecto de sonido:
+sonido.set_volume(volumen_efectos)</code></pre>
+    </div>
+
+    <h4>Evitar errores al recuperar configuraciones</h4>
+    <p>El archivo podría no existir la primera vez, o contener datos incorrectos. Conviene establecer <strong>valores predeterminados</strong>:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Cargar configuración segura</span><button class="copy" data-code="config-seg">Copiar</button></div>
+      <pre id="config-seg"><code>import json
+
+def cargar_configuracion():
+    valores_iniciales = {
+        "volumen_musica": 0.7,
+        "volumen_efectos": 0.7,
+        "dificultad": "normal"
+    }
+    try:
+        with open("configuracion.json", "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+        if not isinstance(datos, dict):
+            return valores_iniciales
+        configuracion = valores_iniciales.copy()
+        configuracion.update(datos)
+        return configuracion
+    except (FileNotFoundError, json.JSONDecodeError):
+        return valores_iniciales</code></pre>
+    </div>
+    <p>Esta función comienza con una configuración predeterminada y sustituye los valores que encuentre en el archivo.</p>
+
+    <h3>27.8 Guardar una partida completa</h3>
+    <p>Podemos reunir los datos relacionados con una partida en un único archivo. Imaginemos un videojuego de plataformas que necesita conservar nivel actual, posición del personaje, puntuación, monedas recogidas y vidas disponibles:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Estructura de partida</span><button class="copy" data-code="partida">Copiar</button></div>
+      <pre id="partida"><code>partida = {
+    "nivel": 2,
+    "jugador": {
+        "x": 350,
+        "y": 420,
+        "vidas": 3
+    },
+    "puntuacion": 500,
+    "monedas": 8
+}</code></pre>
+    </div>
+    <p>El archivo JSON tendrá una estructura similar.</p>
+
+    <h4>Funciones para guardar y cargar la partida</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardar / cargar partida</span><button class="copy" data-code="partida-fn">Copiar</button></div>
+      <pre id="partida-fn"><code>import json
+
+def guardar_partida(partida):
+    with open("partida.json", "w", encoding="utf-8") as archivo:
+        json.dump(partida, archivo, indent=4)
+
+def cargar_partida():
+    try:
+        with open("partida.json", "r", encoding="utf-8") as archivo:
+            partida = json.load(archivo)
+        return partida
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+partida = cargar_partida()
+
+if partida is not None:
+    nivel_actual = partida["nivel"]
+    jugador_x = partida["jugador"]["x"]
+    jugador_y = partida["jugador"]["y"]
+    vidas = partida["jugador"]["vidas"]
+    puntuacion = partida["puntuacion"]
+    monedas = partida["monedas"]
+else:
+    nivel_actual = 1
+    jugador_x = 100
+    jugador_y = 400
+    vidas = 3
+    puntuacion = 0
+    monedas = 0</code></pre>
+    </div>
+    <p>De esta forma, el videojuego puede recuperar una partida anterior o comenzar una nueva si todavía no existe información almacenada.</p>
+
+    <h4>¿Cuándo conviene guardar?</h4>
+    <p>No siempre es necesario guardar los datos en cada fotograma. Podemos guardar:</p>
+    <ul>
+      <li>Al completar un nivel.</li>
+      <li>Al conseguir un objeto importante.</li>
+      <li>Al alcanzar un punto de control.</li>
+      <li>Al seleccionar la opción de guardar.</li>
+      <li>Al cerrar el videojuego.</li>
+      <li>Después de modificar una configuración.</li>
+    </ul>
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Guardar continuamente en archivos puede generar operaciones innecesarias. Es preferible guardar cuando se produce un acontecimiento importante o en intervalos razonables. Y cuidado: guardar solo al cerrar la ventana no garantiza que los datos se conserven si el programa falla inesperadamente.
+    </div>
+
+    <h3>27.9 Puntos de control y recuperación del jugador</h3>
+    <p>Los <strong>puntos de control</strong> (checkpoints) permiten guardar el avance en lugares específicos. Si el jugador pierde una vida, reaparece en ese lugar en lugar de regresar al comienzo del nivel.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Punto de control</span><button class="copy" data-code="checkpoint">Copiar</button></div>
+      <pre id="checkpoint"><code>checkpoint = {
+    "x": 600,
+    "y": 400
+}
+
+# Cuando el jugador activa el punto de control:
+partida["checkpoint"] = checkpoint
+guardar_partida(partida)
+
+# Al reaccionar a una pérdida de vidas:
+checkpoint = partida["checkpoint"]
+jugador_x = checkpoint["x"]
+jugador_y = checkpoint["y"]</code></pre>
+    </div>
+
+    <h4>Varios puntos de control</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Lista de checkpoints</span><button class="copy" data-code="checkpoints">Copiar</button></div>
+      <pre id="checkpoints"><code>checkpoints = [
+    {"x": 100, "y": 400},
+    {"x": 450, "y": 350},
+    {"x": 800, "y": 300}
+]
+
+# Registrar el último punto de control activado:
+checkpoint_actual = 1</code></pre>
+    </div>
+    <p>Este sistema es útil en videojuegos de plataformas, aventuras y exploración.</p>
+
+    <h3>27.10 Gestión de errores y protección de los datos</h3>
+    <p>El almacenamiento también puede presentar problemas. Algunos de los errores más frecuentes:</p>
+    <table>
+      <thead><tr><th>Problema</th><th>Posible causa</th><th>Solución</th></tr></thead>
+      <tbody>
+        <tr><td>No se encuentra el archivo</td><td>Es la primera ejecución</td><td>Crear valores iniciales</td></tr>
+        <tr><td>El archivo está vacío</td><td>Se interrumpió el guardado</td><td>Recuperar valores predeterminados</td></tr>
+        <tr><td>JSON incorrecto</td><td>El archivo fue modificado</td><td>Capturar <code>json.JSONDecodeError</code></td></tr>
+        <tr><td>Falta una clave</td><td>El archivo contiene datos incompletos</td><td>Utilizar <code>dict.get()</code></td></tr>
+        <tr><td>Valor inesperado</td><td>Se guardó un tipo de dato diferente</td><td>Validar los datos recuperados</td></tr>
+      </tbody>
+    </table>
+
+    <p>Cuando recuperamos información, podemos usar <code>get()</code> para evitar errores si una clave no existe:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Usar dict.get()</span><button class="copy" data-code="get">Copiar</button></div>
+      <pre id="get"><code>puntuacion = datos.get("puntuacion", 0)
+vidas = datos.get("vidas", 3)
+nivel = datos.get("nivel", 1)</code></pre>
+    </div>
+
+    <h4>Comprobar los datos recuperados</h4>
+    <p>No debemos asumir que toda la información almacenada es correcta. Una puntuación no debería ser negativa y el nivel debería estar dentro de los límites del videojuego.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Validar datos</span><button class="copy" data-code="validar">Copiar</button></div>
+      <pre id="validar"><code>puntuacion = datos.get("puntuacion", 0)
+nivel = datos.get("nivel", 1)
+
+if not isinstance(puntuacion, int) or puntuacion < 0:
+    puntuacion = 0
+if not isinstance(nivel, int) or nivel < 1:
+    nivel = 1
+
+nivel = min(nivel, 5)   # El videojuego admite hasta cinco niveles</code></pre>
+    </div>
+
+    <h4>Evitar perder el archivo anterior durante un guardado</h4>
+    <p>Una técnica sencilla consiste en escribir primero en un archivo temporal y después reemplazar el archivo de progreso:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Guardado seguro</span><button class="copy" data-code="guardado-seg">Copiar</button></div>
+      <pre id="guardado-seg"><code>import json
+import os
+
+def guardar_seguro(datos, archivo_final):
+    archivo_temporal = archivo_final + ".tmp"
+    with open(archivo_temporal, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=4)
+    os.replace(archivo_temporal, archivo_final)</code></pre>
+    </div>
+    <p>La operación <code>os.replace()</code> reemplaza el archivo anterior por el nuevo. Esto reduce el riesgo de dejar el archivo principal incompleto si ocurre un problema durante la escritura, aunque no sustituye un sistema de copias de seguridad ni protege frente a todos los fallos posibles.</p>
+
+    <div class="micro digital">
+      <strong>Conexión digital</strong>
+      En un videojuego educativo, los archivos JSON son suficientes para conservar el progreso local. Sin embargo, el jugador puede abrirlos y modificarlos: podría cambiar una puntuación de 500 a 500 000.
+    </div>
+
+    <h4>Consideraciones de seguridad</h4>
+    <ul>
+      <li>No debemos confiar en los archivos locales para verificar resultados de competiciones en línea.</li>
+      <li>No debemos almacenar contraseñas en archivos de progreso.</li>
+      <li>Debemos validar los datos recuperados.</li>
+      <li>Es conveniente mantener copias de seguridad cuando el progreso sea importante.</li>
+    </ul>
+
+    <h3>27.11 Proyecto integrador: videojuego con progreso persistente</h3>
+    <p>En este proyecto construiremos un pequeño videojuego en Pygame que permitirá:</p>
+    <ol>
+      <li>Mover un personaje por la pantalla.</li>
+      <li>Recoger monedas.</li>
+      <li>Acumular puntos.</li>
+      <li>Conservar el récord.</li>
+      <li>Guardar las monedas y la puntuación.</li>
+      <li>Recuperar los datos cuando se vuelva a ejecutar.</li>
+      <li>Reiniciar una partida sin borrar el récord.</li>
+    </ol>
+    <p>
+      El personaje será un rectángulo verde y las monedas serán círculos amarillos. Los controles serán: flechas del teclado (mover), barra espaciadora (recoger moneda cuando esté cerca), R (reiniciar partida actual) y Escape (cerrar el videojuego). El sistema conservará automáticamente la puntuación y las monedas cuando se recoja una moneda.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Proyecto integrador completo · main.py</span><button class="copy" data-code="proyecto">Copiar</button></div>
+      <pre id="proyecto"><code>import pygame
+import json
+import os
+import random
+
+pygame.init()
+
+# ----------------------------------
+# CONFIGURACIÓN GENERAL
+# ----------------------------------
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura con progreso guardado")
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont("Arial", 25)
+fuente_grande = pygame.font.SysFont("Arial", 38)
+
+# ----------------------------------
+# ARCHIVO DE PROGRESO
+# ----------------------------------
+CARPETA_DATOS = "datos"
+ARCHIVO = os.path.join(CARPETA_DATOS, "progreso.json")
+os.makedirs(CARPETA_DATOS, exist_ok=True)
+
+def cargar_datos():
+    try:
+        with open(ARCHIVO, "r", encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+
+        if not isinstance(datos, dict):
+            raise ValueError("Formato de datos incorrecto")
+
+        puntuacion = datos.get("puntuacion", 0)
+        record = datos.get("record", 0)
+        monedas = datos.get("monedas", 0)
+
+        if type(puntuacion) is not int or puntuacion < 0:
+            puntuacion = 0
+        if type(record) is not int or record < 0:
+            record = 0
+        if type(monedas) is not int or monedas < 0:
+            monedas = 0
+
+        return puntuacion, record, monedas
+
+    except (FileNotFoundError, json.JSONDecodeError, ValueError, TypeError):
+        return 0, 0, 0
+
+def guardar_datos(puntuacion, record, monedas):
+    datos = {
+        "puntuacion": puntuacion,
+        "record": record,
+        "monedas": monedas
+    }
+    temporal = ARCHIVO + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump(datos, archivo, indent=4)
+    os.replace(temporal, ARCHIVO)
+
+# ----------------------------------
+# RECUPERAR PROGRESO
+# ----------------------------------
+puntuacion, record, monedas_totales = cargar_datos()
+
+# ----------------------------------
+# PERSONAJE
+# ----------------------------------
+jugador = pygame.Rect(100, 250, 45, 45)
+velocidad = 5
+
+# ----------------------------------
+# MONEDA
+# ----------------------------------
+def crear_moneda():
+    x = random.randint(60, ANCHO - 60)
+    y = random.randint(100, ALTO - 60)
+    return pygame.Rect(x, y, 25, 25)
+
+moneda = crear_moneda()
+
+# ----------------------------------
+# BUCLE PRINCIPAL
+# ----------------------------------
+ejecutando = True
+while ejecutando:
+
+    # EVENTOS
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            guardar_datos(puntuacion, record, monedas_totales)
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                guardar_datos(puntuacion, record, monedas_totales)
+                ejecutando = False
+            if evento.key == pygame.K_r:
+                puntuacion = 0
+                jugador.x = 100
+                jugador.y = 250
+
+    # MOVIMIENTO
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:
+        jugador.x -= velocidad
+    if teclas[pygame.K_RIGHT]:
+        jugador.x += velocidad
+    if teclas[pygame.K_UP]:
+        jugador.y -= velocidad
+    if teclas[pygame.K_DOWN]:
+        jugador.y += velocidad
+
+    # LÍMITES DE LA PANTALLA
+    jugador.clamp_ip(pantalla.get_rect())
+
+    # RECOGER MONEDA
+    # (La línea original «if evento.type == pygame.NOEVENT: pass»
+    #  del documento es un residuo del autor; no afecta la lógica.)
+    if teclas[pygame.K_SPACE] and jugador.colliderect(moneda):
+        puntuacion += 10
+        monedas_totales += 1
+        if puntuacion > record:
+            record = puntuacion
+        guardar_datos(puntuacion, record, monedas_totales)
+        moneda = crear_moneda()
+
+    # DIBUJO
+    pantalla.fill((25, 35, 65))
+    pygame.draw.rect(pantalla, (50, 220, 100), jugador)
+    pygame.draw.ellipse(pantalla, (255, 220, 0), moneda)
+
+    # INFORMACIÓN
+    texto_puntuacion = fuente.render(
+        f"Puntuación: {puntuacion}", True, (255, 255, 255)
+    )
+    texto_record = fuente.render(
+        f"Récord: {record}", True, (255, 220, 0)
+    )
+    texto_monedas = fuente.render(
+        f"Monedas totales: {monedas_totales}", True, (100, 220, 255)
+    )
+    instrucciones = fuente.render(
+        "Flechas: mover | ESPACIO: recoger | R: reiniciar",
+        True, (220, 220, 220)
+    )
+
+    pantalla.blit(texto_puntuacion, (20, 20))
+    pantalla.blit(texto_record, (20, 60))
+    pantalla.blit(texto_monedas, (20, 100))
+    pantalla.blit(instrucciones, (20, 550))
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>Explicación del proyecto:</strong></p>
+    <ul>
+      <li><code>puntuacion</code>: puntos conseguidos en la partida actual.</li>
+      <li><code>record</code>: puntuación más alta alcanzada.</li>
+      <li><code>monedas_totales</code>: cantidad acumulada de monedas recogidas.</li>
+    </ul>
+    <p>
+      Al iniciar el videojuego, <code>cargar_datos()</code> intenta recuperar los valores del archivo JSON. Cuando el jugador recoge una moneda se ejecutan <code>puntuacion += 10</code> y <code>monedas_totales += 1</code>; después se comprueba si ha superado el récord y se guardan los datos. El archivo <code>progreso.json</code> tendrá una estructura parecida a:
+    </p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo de progreso.json</span><button class="copy" data-code="prog-ej">Copiar</button></div>
+      <pre id="prog-ej"><code>{
+    "puntuacion": 40,
+    "record": 70,
+    "monedas": 15
+}</code></pre>
+    </div>
+
+    <div class="micro idea">
+      <strong>Nota de implementación</strong>
+      En este proyecto, la moneda se recoge cuando el jugador mantiene presionada la barra espaciadora mientras está en contacto con ella. Para evitar que se recoja una moneda nueva inmediatamente, el programa la coloca en una posición aleatoria.
+    </div>
+
+    <h4>Pruebas del proyecto</h4>
+    <ol>
+      <li>Ejecuta el videojuego.</li>
+      <li>Recoge varias monedas.</li>
+      <li>Cierra la ventana.</li>
+      <li>Vuelve a ejecutar el programa.</li>
+      <li>Comprueba que los datos se conservan.</li>
+      <li>Consigue una puntuación inferior al récord.</li>
+      <li>Comprueba que el récord anterior no desaparece.</li>
+      <li>Presiona R y observa que se reinicia la puntuación de la partida, pero no el récord ni las monedas acumuladas.</li>
+    </ol>
+
+    <h3>27.12 Actividades prácticas</h3>
+    <details class="acc">
+      <summary>Actividad 1 · Guardar puntuaciones</summary>
+      <div class="acc-body">
+        <p>Modifica el proyecto integrador para que cada moneda recogida proporcione 20 puntos en lugar de 10. Guarda los nuevos resultados en el archivo JSON.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 2 · Crear un registro de récords</summary>
+      <div class="acc-body">
+        <p>Amplía el sistema para almacenar las cinco mejores puntuaciones. Cada vez que termine una partida, agrega el resultado y ordena la lista de mayor a menor.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 3 · Guardar niveles desbloqueados</summary>
+      <div class="acc-body">
+        <p>Crea un videojuego con tres niveles. El jugador comenzará en el nivel 1. Cuando complete un nivel, el siguiente deberá quedar desbloqueado permanentemente.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 4 · Conservar configuraciones</summary>
+      <div class="acc-body">
+        <p>Añade una opción para modificar el volumen de la música.</p>
+      </div>
+    </details>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué diferencia hay entre guardar «cada fotograma» y guardar «en momentos importantes»? ¿Qué pasaría si tu videojuego guardara sesenta veces por segundo?
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>Simulador de guardado y carga</h2>
+    <p>
+      Esta es una versión web del sistema del capítulo. El navegador actúa como «archivo JSON» usando <code>localStorage</code>: lo que guardas aquí persiste entre sesiones en este mismo dispositivo. <strong>Experimenta, cierra la página, vuelve a abrirla y observa.</strong>
+    </p>
+
+    <div class="lab-shell">
+      <div class="lab-display">
+        <div class="lab-hud">
+          <div class="hud-item"><div class="label">Puntuación</div><div class="value" id="hud-punt">0</div></div>
+          <div class="hud-item"><div class="label">Récord</div><div class="value" id="hud-rec">0</div></div>
+          <div class="hud-item"><div class="label">Monedas</div><div class="value" id="hud-mon">0</div></div>
+        </div>
+        <div class="lab-json" id="lab-json">{
+  "puntuacion": 0,
+  "record": 0,
+  "monedas": 0
+}</div>
+        <div class="lab-info" id="lab-info">
+          Pulsa «Recoger moneda» para simular la acción del juego. Observa cómo el JSON se actualiza y se guarda automáticamente.
+        </div>
+      </div>
+      <div class="lab-controls">
+        <div class="row">
+          <button class="btn small ok" id="lab-recoger">🪙 Recoger moneda (+10)</button>
+          <button class="btn small secondary" id="lab-reiniciar">🔄 Reiniciar partida (R)</button>
+        </div>
+        <div class="row">
+          <button class="btn small" id="lab-guardar">💾 Guardar ahora</button>
+          <button class="btn small danger" id="lab-borrar">🗑️ Borrar archivo</button>
+        </div>
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> recoge varias monedas, cierra la pestaña, vuelve a abrirla y comprueba que la puntuación, el récord y las monedas se conservan.
+        </div>
+        <div class="lab-info">
+          <strong>Observa:</strong> «Reiniciar partida» pone la puntuación a 0 pero <em>no</em> borra el récord ni las monedas totales, igual que la tecla R del proyecto en Pygame.
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre si recoges monedas, pulsas «Reiniciar partida» y luego «Recoger moneda» de nuevo? ¿Qué pasa con el récord?</li>
+          <li>Si borras el archivo y recargas la página, ¿qué valores aparecen? ¿Qué función de Pygame equivale a ese comportamiento?</li>
+          <li>¿Por qué el récord nunca disminuye aunque reinicies la partida?</li>
+          <li>¿Qué diferencia hay entre el <code>localStorage</code> del navegador y un archivo JSON en Python? ¿Qué tienen en común?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «El juego que recuerda»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>El equipo de desarrollo de tu colegio necesita que su videojuego conserve el progreso del jugador: puntuación, récord, monedas, nivel desbloqueado y configuración. Sin esto, el juego no puede presentarse en el concurso interescolar.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Diseñar e implementar un <strong>sistema de persistencia completo</strong> en Pygame que guarde y recupere toda la información relevante del jugador, validando los datos y gestionando los errores.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un archivo <code>main.py</code> funcional con un videojuego sencillo y un módulo <code>almacenamiento.py</code> con funciones reutilizables: <code>cargar_datos</code>, <code>guardar_datos</code>, <code>cargar_configuracion</code> y <code>guardar_seguro</code>.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Usar <code>json</code> y <code>os</code>.</li>
+          <li>Crear la carpeta <code>datos/</code> automáticamente.</li>
+          <li>Valores predeterminados si el archivo no existe o falla.</li>
+          <li>Escritura segura con archivo temporal y <code>os.replace()</code>.</li>
+          <li>Validar los datos recuperados (tipos y rangos).</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Diseña la estructura de datos que quieres persistir (diccionario).</li>
+      <li>Programa las funciones de guardado y carga con validación.</li>
+      <li>Integra el sistema en el bucle principal del juego.</li>
+      <li>Define los momentos de guardado (recoger moneda, cerrar, subir de nivel).</li>
+      <li>Prueba: cierra, vuelve a abrir, rompe el archivo manualmente, comprueba cómo se comporta el juego.</li>
+      <li>Documenta con comentarios por qué elegiste esa estructura.</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego guarda y recupera datos correctamente entre sesiones.</li>
+      <li>El archivo JSON generado es legible e indentado.</li>
+      <li>Si el archivo no existe o está corrupto, el juego no se cierra.</li>
+      <li>El récord nunca disminuye al reiniciar la partida.</li>
+      <li>Los datos recuperados se validan antes de usarse.</li>
+      <li>Se usa escritura segura (archivo temporal + <code>os.replace</code>).</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué datos decidiste guardar y por qué? ¿Qué descartaste y por qué?</li>
+          <li>¿Cómo comprobaste que tu sistema sobrevive a un archivo corrupto?</li>
+          <li>¿Qué riesgo tiene guardar solo al cerrar el videojuego?</li>
+          <li>¿Por qué un archivo local no debería usarse para verificar competiciones en línea?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión qué es el almacenamiento, qué datos conviene guardar y cómo funciona JSON.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Programa un sistema de guardado/carga con validación, valores por defecto y escritura segura.</td>
+            <td>Programa un sistema funcional con pequeños errores corregibles.</td>
+            <td>Programa un sistema parcial que guarda o carga, pero no ambos con robustez.</td>
+            <td>No logra implementar guardado/carga.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Maneja archivos inexistentes, corruptos e incompletos sin que el juego se cierre.</td>
+            <td>Maneja errores comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para manejar errores.</td>
+            <td>No identifica ni maneja errores.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Diseña una estructura de datos propia, coherente con el juego, y añade mejoras (récords múltiples, checkpoints).</td>
+            <td>Adapta las estructuras del capítulo a su proyecto con ligeras mejoras.</td>
+            <td>Reproduce los ejemplos sin adaptación significativa.</td>
+            <td>No logra construir un sistema propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, con validación y consideraciones de seguridad explícitas.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda por qué es necesario persistir datos en un videojuego y construya un sistema de guardado/carga robusto con archivos JSON.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar manejo previo de archivos y JSON; usar el laboratorio web para visualizar el ciclo guardar/recuperar antes de programar; guiar la lectura de los ejemplos mostrando <em>por qué</em> cada función maneja errores; promover la experimentación con archivos corruptos para que comprendan la validación.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 27.1–27.3 (qué es y JSON básico)</td><td>35 min</td></tr>
+            <tr><td>3</td><td>Contenido 27.4–27.7 (guardado, récords, niveles, configuración)</td><td>45 min</td></tr>
+            <tr><td>4</td><td>Contenido 27.8–27.10 (partida, checkpoints, errores y seguridad)</td><td>35 min</td></tr>
+            <tr><td>5</td><td>Laboratorio interactivo y análisis</td><td>20 min</td></tr>
+            <tr><td>6</td><td>Proyecto integrador y desafío</td><td>70 min</td></tr>
+            <tr><td>7</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: archivo JSON legible, funciones con validación, manejo de archivo inexistente/corrupto, récord persistente al reiniciar partida y escritura segura.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> comenzar con el ejemplo 27.3 (guardar una puntuación) y avanzar añadiendo un solo campo a la vez.</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos pueden copiarse y ejecutarse localmente en Thonny.</li>
+          <li><strong>Ampliación:</strong> proponer registro de récords múltiples, checkpoints, configuración de sonido o sistema de niveles desbloqueados.</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 18, dentro de la Actividad 4 de la sección 27.12. Las actividades posteriores y un posible cierre del capítulo no están disponibles en el archivo. La página integra todo lo legible y señala esa limitación.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino del almacenamiento: desde guardar una simple puntuación hasta construir un sistema completo de persistencia con validación, manejo de errores y escritura segura. Has comprendido que <strong>un videojuego que recuerda</strong> transforma la experiencia del jugador y que la responsabilidad sobre los datos es parte del desarrollo profesional.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>JSON, guardado/carga, validación, escritura segura, consideraciones de seguridad.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con <code>json</code> y <code>os</code>, manejar excepciones, diseñar estructuras de datos persistentes.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Sistemas de progreso en videojuegos, aplicaciones de escritorio, formularios persistentes y configuraciones de usuario.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada archivo JSON que guardas es una memoria que tu videojuego le ofrece al jugador.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245,200,80,${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Por qué un videojuego necesita almacenar datos?',
+    opts: [
+      'Para que su archivo pese más.',
+      'Para conservar información entre sesiones y no perder el progreso del jugador.',
+      'Para que el juego sea más difícil.',
+      'Para poder dibujar mejor los gráficos.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué hace la función json.dump()?',
+    opts: [
+      'Lee un archivo JSON.',
+      'Borra un archivo JSON.',
+      'Escribe información de un objeto Python en un archivo en formato JSON.',
+      'Crea una carpeta automáticamente.'
+    ],
+    correct: 2
+  },
+  {
+    q: '¿Cuál es el efecto del modo "w" al abrir un archivo?',
+    opts: [
+      'Abre el archivo para lectura.',
+      'Reemplaza el contenido anterior del archivo.',
+      'Añade información al final del archivo.',
+      'Crea una copia de seguridad automática.'
+    ],
+    correct: 1
+  },
+  {
+    q: 'Si el archivo de progreso no existe, ¿qué debería hacer un buen sistema de carga?',
+    opts: [
+      'Cerrar el programa con un error.',
+      'Crear un archivo vacío sin más.',
+      'Devolver valores predeterminados para que el juego funcione.',
+      'Pedir al usuario que lo cree manualmente.'
+    ],
+    correct: 2
+  },
+  {
+    q: '¿Por qué es útil guardar datos usando un archivo temporal y os.replace()?',
+    opts: [
+      'Porque el archivo final pesa menos.',
+      'Porque reduce el riesgo de dejar el archivo principal incompleto si algo falla durante la escritura.',
+      'Porque permite guardar más datos a la vez.',
+      'Porque elimina la necesidad de validar los datos.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'Almacenar permite conservar información entre sesiones del videojuego.',
+      'json.dump() escribe un objeto Python en formato JSON en un archivo.',
+      'El modo "w" reemplaza el contenido anterior del archivo.',
+      'Devolver valores predeterminados evita que el juego se cierre.',
+      'La escritura segura protege la integridad del archivo principal.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: SIMULADOR DE GUARDADO ================= */
+(function() {
+  const KEY = 'bucle_c27_progreso';
+  const hudPunt = document.getElementById('hud-punt');
+  const hudRec = document.getElementById('hud-rec');
+  const hudMon = document.getElementById('hud-mon');
+  const labJson = document.getElementById('lab-json');
+  const info = document.getElementById('lab-info');
+
+  let data = { puntuacion: 0, record: 0, monedas: 0 };
+
+  function cargar() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return { puntuacion: 0, record: 0, monedas: 0 };
+      const parsed = JSON.parse(raw);
+      if (typeof parsed !== 'object' || parsed === null) return { puntuacion: 0, record: 0, monedas: 0 };
+      return {
+        puntuacion: (Number.isInteger(parsed.puntuacion) && parsed.puntuacion >= 0) ? parsed.puntuacion : 0,
+        record: (Number.isInteger(parsed.record) && parsed.record >= 0) ? parsed.record : 0,
+        monedas: (Number.isInteger(parsed.monedas) && parsed.monedas >= 0) ? parsed.monedas : 0
+      };
+    } catch (e) {
+      return { puntuacion: 0, record: 0, monedas: 0 };
+    }
+  }
+
+  function guardar() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      info.textContent = '💾 Guardado. Archivo actualizado en el navegador.';
+    } catch (e) {
+      info.textContent = '❌ No se pudo guardar (almacenamiento no disponible).';
+    }
+  }
+
+  function actualizarUI() {
+    hudPunt.textContent = data.puntuacion;
+    hudRec.textContent = data.record;
+    hudMon.textContent = data.monedas;
+    labJson.textContent = JSON.stringify(data, null, 2);
+  }
+
+  function recogerMoneda() {
+    data.puntuacion += 10;
+    data.monedas += 1;
+    if (data.puntuacion > data.record) data.record = data.puntuacion;
+    guardar();
+    actualizarUI();
+  }
+
+  function reiniciarPartida() {
+    data.puntuacion = 0;
+    guardar();
+    actualizarUI();
+    info.textContent = '🔄 Partida reiniciada. El récord y las monedas totales se conservan.';
+  }
+
+  function borrarArchivo() {
+    try {
+      localStorage.removeItem(KEY);
+      data = { puntuacion: 0, record: 0, monedas: 0 };
+      actualizarUI();
+      info.textContent = '🗑️ Archivo borrado. Al recargar, el sistema volverá a los valores iniciales.';
+    } catch (e) {
+      info.textContent = '❌ No se pudo borrar.';
+    }
+  }
+
+  data = cargar();
+  actualizarUI();
+
+  document.getElementById('lab-recoger').addEventListener('click', recogerMoneda);
+  document.getElementById('lab-reiniciar').addEventListener('click', reiniciarPartida);
+  document.getElementById('lab-guardar').addEventListener('click', () => { guardar(); actualizarUI(); });
+  document.getElementById('lab-borrar').addEventListener('click', borrarArchivo);
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Cuál es la función principal de almacenar datos en un videojuego?',
+      opts: [
+        'Hacer que el archivo del juego pese más.',
+        'Conservar información del jugador entre sesiones, como puntuaciones, récords o niveles desbloqueados.',
+        'Aumentar la velocidad de ejecución del juego.',
+        'Reemplazar la lógica del juego.'
+      ],
+      correct: 1,
+      explanation: 'Almacenar permite conservar información importante del jugador entre sesiones para que no se pierda el progreso.'
+    },
+    {
+      q: '¿Qué instrucción recupera datos desde un archivo JSON en Python?',
+      opts: [
+        'json.dump(archivo)',
+        'json.load(archivo)',
+        'json.write(archivo)',
+        'json.open(archivo)'
+      ],
+      correct: 1,
+      explanation: 'json.load() lee un archivo JSON y devuelve la estructura Python correspondiente. json.dump() hace lo contrario: escribe.'
+    },
+    {
+      q: 'Si el archivo de progreso no existe o está corrupto, ¿qué debería hacer una función de carga bien diseñada?',
+      opts: [
+        'Cerrar el programa con un error.',
+        'Devolver valores predeterminados para que el juego funcione.',
+        'Borrar automáticamente todos los archivos del proyecto.',
+        'Mostrar un mensaje de error y no continuar.'
+      ],
+      correct: 1,
+      explanation: 'Los bloques try/except capturan FileNotFoundError, json.JSONDecodeError y otros, devolviendo valores iniciales seguros.'
+    },
+    {
+      q: '¿Por qué es conveniente escribir primero en un archivo temporal y luego usar os.replace()?',
+      opts: [
+        'Para guardar más datos a la vez.',
+        'Para reducir el riesgo de dejar el archivo principal incompleto si algo falla durante la escritura.',
+        'Para encriptar el archivo.',
+        'Para que el archivo final pese menos.'
+      ],
+      correct: 1,
+      explanation: 'La escritura segura con archivo temporal y os.replace() protege la integridad del archivo principal ante fallos.'
+    },
+    {
+      q: '¿Cuál de estas prácticas es correcta al manejar datos recuperados de un archivo JSON?',
+      opts: [
+        'Usar los datos tal cual, sin validar.',
+        'Validar tipos y rangos, y usar dict.get() con valores predeterminados.',
+        'Confiar en los archivos locales para competiciones en línea.',
+        'Almacenar contraseñas dentro del archivo de progreso.'
+      ],
+      correct: 1,
+      explanation: 'Los datos recuperados deben validarse (tipo, rango) y usar dict.get() con valores predeterminados. Los archivos locales no son fuente confiable para competiciones en línea.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para construir sistemas de almacenamiento robustos.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

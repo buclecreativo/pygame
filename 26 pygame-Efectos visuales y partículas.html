@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Efectos Visuales y Partículas en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+/* ===== NAV ===== */
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:860px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+/* ===== PROGRESS ===== */
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+/* ===== LAYOUT ===== */
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.65;}
+
+/* ===== TARJETAS ===== */
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+/* ===== MICROAPRENDIZAJES ===== */
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+
+/* ===== CÓDIGO ===== */
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+/* ===== DIAGNÓSTICO ===== */
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+/* ===== LAB ===== */
+.lab-shell{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:1rem;margin-top:1rem;
+}
+@media(max-width:900px){.lab-shell{grid-template-columns:1fr;}}
+.lab-canvas-wrap{position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#080d1c;min-height:360px;}
+#lab-canvas{display:block;width:100%;height:auto;background:#080d1c;}
+.lab-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-controls .row{display:flex;gap:.6rem;flex-wrap:wrap;}
+.lab-controls label{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:.25rem;}
+.lab-controls select,.lab-controls input[type=range]{
+  background:var(--bg2);color:var(--txt);border:1px solid var(--surface2);
+  border-radius:8px;padding:.35rem .5rem;
+}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+
+/* ===== EVALUACIÓN ===== */
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* ===== TABLAS ===== */
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+/* ===== ACORDEONES ===== */
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+/* ===== DIARIO ===== */
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+/* ===== RÚBRICA ===== */
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+/* ===== FOOTER ===== */
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .7rem;border-radius:999px;
+  background:rgba(245,158,11,.15);color:var(--accent2);font-size:.78rem;font-weight:700;margin:.2rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 26 · Pygame</div>
+      <h1>Efectos visuales y <span>partículas</span></h1>
+      <p class="sub">Aprende a dar vida a tus videojuegos con explosiones, humo, fuego, destellos y estelas creados desde cero, sin depender de imágenes externas.</p>
+      <div class="frase">✨ «Un videojuego no se juega solo con reglas: también se siente con cada chispa.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🧪 Ir al laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">HTML5</span><span class="tag">Python · Pygame</span>
+        <span class="tag">Sistemas de partículas</span><span class="tag">Canvas interactivo</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar, implementar y optimizar sistemas de efectos visuales y partículas en Pygame —explosiones, humo, fuego, destellos, estelas y transparencias— mediante la creación de partículas programadas con figuras geométricas y superficies con canal alfa, controlando su posición, velocidad, tamaño, color y duración dentro del ciclo principal del videojuego, para comunicar acontecimientos de forma expresiva y comprensible, desarrollando pensamiento computacional, creatividad técnica y responsabilidad en el uso eficiente de los recursos, reconociendo que cada efecto debe tener una intención comunicativa clara y no ser un simple adorno.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir efectos visuales con partículas programables y controlables.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Programando con <code>pygame.Vector2</code>, listas de propiedades, <code>dt</code> y superficies con alfa.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Mejorar la comunicación visual de un videojuego y aplicar pensamiento crítico al optimizar.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un sistema de partículas reutilizable en Pygame que <strong>represente visualmente eventos del juego</strong> (impactos, destrucciones, energía, trayectorias), <strong>justificando</strong> técnicamente las decisiones sobre color, velocidad, duración y opacidad, <strong>resolviendo</strong> problemas de rendimiento y visibilidad, y <strong>actuando</strong> con responsabilidad digital al reconocer que la optimización y la intención comunicativa forman parte de la ética del desarrollo de software.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende qué es un efecto visual, un sistema de partículas y sus cinco etapas.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa partículas con propiedades dinámicas y controla su ciclo de vida.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Optimiza recursos, cuida la accesibilidad visual y evita efectos gratuitos.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>El taller que se apagó sin sus chispas</h2>
+    <p>
+      Imagina que eres parte del club de robótica de tu colegio en <strong>Cuenca</strong>. Están preparando un videojuego para la feria de ciencias: un pequeño personaje debe esquivar obstáculos y recoger monedas. Todo funciona… pero se ve <em>aburrido</em>. Cuando el personaje choca, simplemente desaparece. Cuando recoge una moneda, no pasa nada. Los jueces de la feria les dijeron: <em>«El juego funciona, pero no comunica nada al jugador.»</em>
+    </p>
+    <p>
+      Una compañera sugiere buscar imágenes de explosiones en internet, pero otro compañero propone algo mejor: <strong>programar las explosiones y las chispas con figuras geométricas</strong>, sin descargar nada. Así el juego pesará poco, se verá único y podrán ajustarlo a su gusto.
+    </p>
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Qué le falta al juego para que el jugador <em>sienta</em> lo que ocurre? ¿Qué información comunica una explosión que un simple borrado no comunica?
+    </div>
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tuvieras que representar visualmente un «impacto» usando solo círculos, ¿cómo lo harías? ¿Cuántos círculos? ¿Cómo se moverían? ¿Cuánto durarían?
+    </div>
+    <p><strong>Participa:</strong> escribe mentalmente tus respuestas y compáralas con lo que aprenderás en este taller. Al final podrás construir tu propia versión programada.</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Efectos visuales y sistemas de partículas</h2>
+
+    <h3>26.1 ¿Qué son los efectos visuales?</h3>
+    <p>
+      Los efectos visuales son <strong>elementos gráficos que representan acontecimientos o situaciones</strong> que ocurren durante una partida. Su función no es solo estética: <strong>comunican información</strong> al jugador y mejoran la presentación del videojuego.
+    </p>
+    <div class="grid2">
+      <div class="card"><h4>Explosión</h4><p>Indica que un enemigo ha sido eliminado.</p></div>
+      <div class="card"><h4>Destello</h4><p>Representa un impacto o una acción importante.</p></div>
+      <div class="card"><h4>Humo</h4><p>Señala que un objeto se ha destruido o está en combustión.</p></div>
+      <div class="card"><h4>Estela</h4><p>Permite observar la trayectoria de un proyectil.</p></div>
+      <div class="card"><h4>Resplandor</h4><p>Puede señalar un objeto especial o una recompensa.</p></div>
+      <div class="card"><h4>Partículas mágicas</h4><p>Representan magia, fuego o energía.</p></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Tipo de efecto</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td>Explosiones</td><td>Representar destrucciones o impactos.</td></tr>
+        <tr><td>Destellos</td><td>Destacar acciones y acontecimientos.</td></tr>
+        <tr><td>Humo</td><td>Representar combustión o destrucción.</td></tr>
+        <tr><td>Fuego</td><td>Simular llamas y energía térmica.</td></tr>
+        <tr><td>Estelas</td><td>Mostrar el recorrido de objetos.</td></tr>
+        <tr><td>Partículas mágicas</td><td>Representar hechizos y poderes.</td></tr>
+        <tr><td>Ondas</td><td>Comunicar impactos o expansiones de energía.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      En Pygame estos efectos pueden construirse con <em>dibujos, superficies, imágenes o combinaciones</em> de ellos. No necesitas una imagen distinta para cada acontecimiento.
+    </div>
+
+    <h3>26.2 ¿Qué es un sistema de partículas?</h3>
+    <p>
+      Un sistema de partículas es un <strong>conjunto de pequeños elementos gráficos</strong> que se crean para representar un efecto visual. Cada partícula tiene características propias:
+    </p>
+    <ul>
+      <li><strong>Posición</strong> — dónde está en cada instante.</li>
+      <li><strong>Velocidad</strong> — cuánto se desplaza por segundo en cada eje.</li>
+      <li><strong>Tamaño</strong> — el radio del círculo que la representa.</li>
+      <li><strong>Color</strong> — su tono (puede variar entre partículas).</li>
+      <li><strong>Duración</strong> — cuántos segundos permanece visible.</li>
+      <li><strong>Dirección</strong> — hacia dónde se mueve.</li>
+      <li><strong>Aceleración</strong> — si su velocidad cambia con el tiempo.</li>
+      <li><strong>Transparencia</strong> — su nivel de opacidad (canal alfa).</li>
+    </ul>
+    <p>
+      Por ejemplo, en una explosión aparecen muchas partículas que se desplazan en diferentes direcciones. Al principio son visibles y tienen un tamaño determinado. Después se alejan del punto de origen, reducen su tamaño y desaparecen.
+    </p>
+
+    <h4>Funcionamiento general: las cinco etapas</h4>
+    <div class="grid3">
+      <div class="card"><h4>1. Creación</h4><p>Se generan partículas en una posición determinada.</p></div>
+      <div class="card"><h4>2. Inicialización</h4><p>Se asignan sus propiedades (velocidad, radio, vida…).</p></div>
+      <div class="card"><h4>3. Actualización</h4><p>Se modifican posiciones, tamaños y otras características según <code>dt</code>.</p></div>
+      <div class="card"><h4>4. Dibujo</h4><p>Se representan en la pantalla.</p></div>
+      <div class="card"><h4>5. Eliminación</h4><p>Desaparecen cuando termina su duración.</p></div>
+    </div>
+    <p>Este proceso se repite durante el ciclo principal del videojuego.</p>
+
+    <div class="micro vida">
+      <strong>En la vida real</strong>
+      Piensa en las chispas de una soldadura o en el vapor de una olla. No son «objetos fijos»: aparecen, se mueven, cambian y desaparecen. Un sistema de partículas imita exactamente eso.
+    </div>
+
+    <h3>26.3 Creación de una partícula básica</h3>
+    <p>
+      El primer paso es crear una partícula que pueda desplazarse. La representaremos con un círculo y controlaremos su movimiento con <code>pygame.Vector2</code>, que almacena posición y velocidad.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 1 · Una partícula en movimiento</span><button class="copy" data-code="ej1">Copiar</button></div>
+      <pre id="ej1"><code>import pygame
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 500
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Primera partícula")
+
+reloj = pygame.time.Clock()
+
+# Propiedades de la partícula
+posicion = pygame.Vector2(400, 250)
+velocidad = pygame.Vector2(150, -100)
+radio = 8
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Actualizar posición
+    posicion += velocidad * dt
+
+    # Dibujar escenario
+    pantalla.fill((25, 30, 50))
+
+    pygame.draw.circle(
+        pantalla,
+        (255, 180, 50),
+        (round(posicion.x), round(posicion.y)),
+        radio
+    )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>Análisis del programa:</strong></p>
+    <ul>
+      <li><code>posicion</code> representa el lugar donde se encuentra la partícula.</li>
+      <li><code>velocidad</code> indica cuánto se desplaza por segundo en cada eje.</li>
+      <li><code>posicion += velocidad * dt</code> actualiza su posición teniendo en cuenta el tiempo transcurrido.</li>
+      <li>Como la velocidad vertical es negativa, la partícula se desplaza hacia arriba.</li>
+      <li>En este ejemplo la partícula <strong>no desaparece</strong> cuando abandona la pantalla; en los siguientes apartados incorporaremos un sistema para controlar su duración.</li>
+    </ul>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Multiplicar por <code>dt</code> es clave. Si no lo haces, la partícula se moverá más rápido en equipos potentes y más lento en equipos lentos. <code>dt</code> es el «reloj» que iguala a todos.
+    </div>
+
+    <details class="acc">
+      <summary>Actividad práctica 1 · Experimenta</summary>
+      <div class="acc-body">
+        <p>Modifica el programa para conseguir lo siguiente:</p>
+        <ol>
+          <li>Cambia el color de la partícula.</li>
+          <li>Aumenta su velocidad.</li>
+          <li>Haz que se desplace hacia abajo.</li>
+          <li>Modifica su radio.</li>
+          <li>Incorpora una segunda partícula con una dirección diferente.</li>
+        </ol>
+        <p><em>Pista:</em> para la segunda partícula, crea otro <code>Vector2</code> de posición y velocidad, actualízalo y dibújalo dentro del mismo bucle.</p>
+      </div>
+    </details>
+
+    <h3>26.4 Creación de varias partículas</h3>
+    <p>
+      Un efecto visual suele necesitar <strong>muchas partículas simultáneas</strong>. Para conseguirlo, almacenamos sus propiedades en una <strong>lista</strong>. Cada elemento representa una partícula independiente. Una partícula puede almacenarse como diccionario:
+    </p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Estructura de una partícula</span><button class="copy" data-code="ej2a">Copiar</button></div>
+      <pre id="ej2a"><code>particula = {
+    "posicion": pygame.Vector2(400, 250),
+    "velocidad": pygame.Vector2(100, -150),
+    "radio": 6,
+    "color": (255, 180, 50)
+}</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 2 · Grupo de partículas</span><button class="copy" data-code="ej2b">Copiar</button></div>
+      <pre id="ej2b"><code>import pygame
+import random
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 500
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Grupo de partículas")
+
+reloj = pygame.time.Clock()
+
+particulas = []
+
+# Crear partículas
+for i in range(40):
+    particula = {
+        "posicion": pygame.Vector2(400, 250),
+        "velocidad": pygame.Vector2(
+            random.uniform(-200, 200),
+            random.uniform(-200, 200)
+        ),
+        "radio": random.randint(3, 7),
+        "color": (
+            random.randint(200, 255),
+            random.randint(100, 220),
+            30
+        )
+    }
+    particulas.append(particula)
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Actualizar partículas
+    for p in particulas:
+        p["posicion"] += p["velocidad"] * dt
+
+    # Dibujar
+    pantalla.fill((20, 25, 45))
+    for p in particulas:
+        pygame.draw.circle(
+            pantalla,
+            p["color"],
+            (round(p["posicion"].x), round(p["posicion"].y)),
+            p["radio"]
+        )
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>Análisis:</strong> el programa crea 40 partículas en el mismo punto de origen. <code>random.uniform()</code> genera velocidades diferentes y <code>random.randint()</code> varía el tamaño y los componentes del color. Como cada partícula tiene una velocidad independiente, se desplazan en direcciones diferentes: el resultado es una expansión desde el centro de la pantalla. Este comportamiento es la base de una explosión.</p>
+
+    <h3>26.5 Control de la duración de las partículas</h3>
+    <p>
+      Las partículas <strong>no deberían permanecer visibles indefinidamente</strong>. Para representar efectos naturales se establece una duración limitada:
+    </p>
+    <ul>
+      <li>Una chispa puede durar medio segundo.</li>
+      <li>Una explosión puede durar un segundo.</li>
+      <li>Una nube de humo puede permanecer varios segundos.</li>
+      <li>Una partícula mágica puede desaparecer después de un breve destello.</li>
+    </ul>
+    <p>
+      Para controlar la duración, almacenamos el tiempo de creación de cada partícula con <code>pygame.time.get_ticks()</code>. Cada partícula tendrá una propiedad llamada <strong>vida</strong>. Cuando su vida llegue a cero, será eliminada.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 3 · Partículas con duración limitada</span><button class="copy" data-code="ej3">Copiar</button></div>
+      <pre id="ej3"><code>import pygame
+import random
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Partículas con duración")
+
+reloj = pygame.time.Clock()
+
+particulas = []
+
+for i in range(40):
+    particulas.append({
+        "posicion": pygame.Vector2(400, 250),
+        "velocidad": pygame.Vector2(
+            random.uniform(-180, 180),
+            random.uniform(-180, 180)
+        ),
+        "vida": 1.5,
+        "radio": random.randint(3, 7)
+    })
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Actualizar
+    for p in particulas:
+        p["posicion"] += p["velocidad"] * dt
+        p["vida"] -= dt
+
+    # Eliminar partículas agotadas
+    particulas = [p for p in particulas if p["vida"] > 0]
+
+    # Dibujar
+    pantalla.fill((20, 25, 45))
+    for p in particulas:
+        pygame.draw.circle(
+            pantalla,
+            (255, 180, 50),
+            (round(p["posicion"].x), round(p["posicion"].y)),
+            p["radio"]
+        )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>¿Cómo funciona?</strong> La variable <code>vida</code> representa los segundos que le quedan a cada partícula. Durante cada actualización se reduce con <code>p["vida"] -= dt</code>. Cuando llega a cero, la partícula deja de formar parte de la lista mediante la comprensión de listas:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Eliminación de partículas agotadas</span><button class="copy" data-code="ej3b">Copiar</button></div>
+      <pre id="ej3b"><code>particulas = [p for p in particulas if p["vida"] > 0]</code></pre>
+    </div>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      La duración debe ajustarse al tipo de efecto. Una explosión necesita duración corta; el humo puede permanecer más tiempo. Si todas las partículas duran lo mismo, el efecto se siente «falso».
+    </div>
+
+    <h3>26.6 Creación de explosiones</h3>
+    <p>
+      Las explosiones son uno de los efectos más utilizados. Pueden representar la destrucción de un enemigo, la detonación de un proyectil, la apertura de una puerta, la destrucción de un obstáculo o la activación de una habilidad especial.
+    </p>
+    <p>
+      Una explosión sencilla se construye con partículas que <strong>salen disparadas desde un punto central</strong>. Para un efecto más interesante se usan diferentes colores, tamaños y velocidades.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 4 · Sistema de explosiones</span><button class="copy" data-code="ej4">Copiar</button></div>
+      <pre id="ej4"><code>import pygame
+import random
+
+pygame.init()
+
+ANCHO = 800
+ALTO = 500
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Sistema de explosiones")
+
+reloj = pygame.time.Clock()
+
+particulas = []
+
+def crear_explosion(x, y):
+    colores = [
+        (255, 230, 80),
+        (255, 150, 30),
+        (240, 70, 30),
+        (180, 40, 20)
+    ]
+
+    for i in range(50):
+        angulo = random.uniform(0, 6.283)
+        velocidad = random.uniform(80, 300)
+
+        direccion = pygame.Vector2(
+            pygame.math.Vector2(1, 0).rotate(angulo * 180 / 3.14159)
+        )
+
+        particula = {
+            "posicion": pygame.Vector2(x, y),
+            "velocidad": direccion * velocidad,
+            "vida": random.uniform(0.4, 1.2),
+            "vida_maxima": 1.2,
+            "radio": random.randint(3, 7),
+            "color": random.choice(colores)
+        }
+        particulas.append(particula)
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        if evento.type == pygame.MOUSEBUTTONDOWN:
+            crear_explosion(*evento.pos)
+
+    # Actualizar partículas
+    for p in particulas:
+        p["posicion"] += p["velocidad"] * dt
+        p["vida"] -= dt
+
+    # Eliminar partículas
+    particulas = [p for p in particulas if p["vida"] > 0]
+
+    # Dibujar
+    pantalla.fill((20, 20, 35))
+    for p in particulas:
+        pygame.draw.circle(
+            pantalla,
+            p["color"],
+            (round(p["posicion"].x), round(p["posicion"].y)),
+            p["radio"]
+        )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>Funcionamiento:</strong> <code>crear_explosion(x, y)</code> genera 50 partículas en una posición determinada. Cada una recibe una posición inicial común, una dirección aleatoria, una velocidad diferente, un color seleccionado al azar y una duración limitada. Al presionar el botón izquierdo del ratón se crea una explosión en la posición del cursor.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Las partículas se crean <em>fuera</em> del ciclo principal mediante una función. Esto permite reutilizar el efecto en cualquier parte del videojuego.
+    </div>
+
+    <h3>26.7 Efectos de humo</h3>
+    <p>
+      El humo tiene características diferentes a las explosiones: generalmente se desplaza lentamente hacia arriba, aumenta de tamaño y pierde intensidad visual. Para crear humo, las partículas pueden tener:
+    </p>
+    <ul>
+      <li>Velocidad vertical negativa (hacia arriba).</li>
+      <li>Velocidad horizontal pequeña.</li>
+      <li>Tamaño creciente.</li>
+      <li>Duración de varios segundos.</li>
+      <li>Color gris.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 5 · Efecto de humo</span><button class="copy" data-code="ej5">Copiar</button></div>
+      <pre id="ej5"><code>import pygame
+import random
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Efecto de humo")
+
+reloj = pygame.time.Clock()
+
+particulas = []
+
+def crear_humo(x, y):
+    particulas.append({
+        "posicion": pygame.Vector2(x, y),
+        "velocidad": pygame.Vector2(
+            random.uniform(-20, 20),
+            random.uniform(-70, -30)
+        ),
+        "radio": random.randint(5, 10),
+        "vida": 2.5
+    })
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Crear humo continuamente
+    if random.random() < 0.15:
+        crear_humo(400, 400)
+
+    # Actualizar
+    for p in particulas:
+        p["posicion"] += p["velocidad"] * dt
+        p["vida"] -= dt
+        p["radio"] += 8 * dt
+
+    particulas = [p for p in particulas if p["vida"] > 0]
+
+    # Dibujar
+    pantalla.fill((25, 30, 50))
+
+    for p in particulas:
+        intensidad = int(120 * p["vida"] / 2.5)
+        intensidad = max(0, min(120, intensidad))
+
+        pygame.draw.circle(
+            pantalla,
+            (intensidad, intensidad, intensidad),
+            (round(p["posicion"].x), round(p["posicion"].y)),
+            int(p["radio"])
+        )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p>En este ejemplo se crean partículas de humo continuamente. Cada una asciende lentamente, aumenta su radio y pierde intensidad visual a medida que disminuye su duración. El resultado es una columna de humo que se renueva constantemente.</p>
+
+    <h3>26.8 Efectos de fuego</h3>
+    <p>
+      El fuego puede representarse con pequeñas partículas que aparecen cerca de una fuente, ascienden y desaparecen. Para un efecto más convincente se usan tonos amarillos, naranjas y rojos.
+    </p>
+    <p>El comportamiento básico del fuego consiste en:</p>
+    <ol>
+      <li>Crear partículas cerca de la fuente.</li>
+      <li>Asignarles una velocidad vertical hacia arriba.</li>
+      <li>Variar ligeramente su dirección horizontal.</li>
+      <li>Reducir su duración.</li>
+      <li>Eliminar las partículas que desaparecen.</li>
+    </ol>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 6 · Fuego mediante partículas</span><button class="copy" data-code="ej6">Copiar</button></div>
+      <pre id="ej6"><code>import pygame
+import random
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Fuego con partículas")
+
+reloj = pygame.time.Clock()
+
+particulas = []
+
+colores_fuego = [
+    (255, 230, 50),
+    (255, 150, 20),
+    (255, 80, 20),
+    (200, 30, 10)
+]
+
+def crear_fuego(x, y):
+    particulas.append({
+        "posicion": pygame.Vector2(
+            x + random.uniform(-15, 15),
+            y
+        ),
+        "velocidad": pygame.Vector2(
+            random.uniform(-35, 35),
+            random.uniform(-160, -80)
+        ),
+        "vida": random.uniform(0.4, 1.0),
+        "radio": random.randint(4, 9),
+        "color": random.choice(colores_fuego)
+    })
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Crear partículas
+    for i in range(3):
+        crear_fuego(400, 400)
+
+    # Actualizar partículas
+    for p in particulas:
+        p["posicion"] += p["velocidad"] * dt
+        p["vida"] -= dt
+        p["radio"] -= 5 * dt
+
+    particulas = [
+        p for p in particulas
+        if p["vida"] > 0 and p["radio"] > 0
+    ]
+
+    # Dibujar
+    pantalla.fill((20, 20, 30))
+
+    pygame.draw.rect(
+        pantalla,
+        (100, 70, 50),
+        (350, 400, 100, 50)
+    )
+
+    for p in particulas:
+        pygame.draw.circle(
+            pantalla,
+            p["color"],
+            (round(p["posicion"].x), round(p["posicion"].y)),
+            max(1, int(p["radio"]))
+        )
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p>El programa genera partículas de fuego en la parte superior de una base rectangular. Las partículas ascienden, reducen su tamaño y desaparecen cuando su duración termina. Puedes experimentar con diferentes colores, velocidades y cantidades para crear llamas más grandes o pequeñas.</p>
+
+    <h3>26.9 Destellos y efectos de energía</h3>
+    <p>
+      Los destellos se utilizan para destacar acontecimientos importantes: cuando el jugador recoge un objeto, cuando un enemigo recibe un impacto, cuando se activa una habilidad, cuando aparece una recompensa o cuando se completa un nivel. Un destello sencillo puede representarse mediante <strong>círculos que se expanden desde un punto central</strong>. También se pueden usar estrellas, líneas y polígonos.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 7 · Destello de energía</span><button class="copy" data-code="ej7">Copiar</button></div>
+      <pre id="ej7"><code>import pygame
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Destello de energía")
+
+reloj = pygame.time.Clock()
+
+radio = 5
+tiempo = 0
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    tiempo += dt
+    radio = 5 + int((tiempo % 1) * 60)
+
+    pantalla.fill((20, 25, 50))
+
+    # Círculo exterior
+    pygame.draw.circle(
+        pantalla,
+        (50, 180, 255),
+        (400, 250),
+        radio,
+        3
+    )
+
+    # Círculo interior
+    pygame.draw.circle(
+        pantalla,
+        (150, 230, 255),
+        (400, 250),
+        max(2, radio // 2)
+    )
+
+    pygame.display.flip()</code></pre>
+    </div>
+
+    <p>El radio del círculo aumenta progresivamente y vuelve a su tamaño inicial cada segundo. Este efecto puede utilizarse como base para representar un objeto mágico o una fuente de energía.</p>
+
+    <h3>26.10 Transparencias y superficies especiales</h3>
+    <p>
+      Algunos efectos necesitan <strong>transparencias</strong>: una nube de humo con bordes poco definidos, un resplandor o un escudo de energía. Pygame permite trabajar con superficies que incluyen un <strong>canal alfa</strong>, que representa el nivel de opacidad:
+    </p>
+    <ul>
+      <li><strong>255</strong>: completamente opaco.</li>
+      <li><strong>128</strong>: semitransparente.</li>
+      <li><strong>0</strong>: completamente transparente.</li>
+    </ul>
+    <div class="code-wrap">
+      <div class="code-head"><span>Crear superficie con transparencia</span><button class="copy" data-code="ej8a">Copiar</button></div>
+      <pre id="ej8a"><code>superficie = pygame.Surface((100, 100), pygame.SRCALPHA)
+
+pygame.draw.circle(
+    superficie,
+    (50, 180, 255, 120),   # último valor = transparencia
+    (50, 50),
+    40
+)
+
+pantalla.blit(superficie, (300, 200))</code></pre>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 8 · Círculo semitransparente</span><button class="copy" data-code="ej8b">Copiar</button></div>
+      <pre id="ej8b"><code>import pygame
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Transparencias")
+
+reloj = pygame.time.Clock()
+
+# Crear superficie transparente
+efecto = pygame.Surface((200, 200), pygame.SRCALPHA)
+
+pygame.draw.circle(
+    efecto,
+    (50, 180, 255, 100),
+    (100, 100),
+    80
+)
+
+ejecutando = True
+
+while ejecutando:
+    reloj.tick(60)
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    pantalla.fill((30, 35, 60))
+
+    # Dibujar figuras de fondo
+    pygame.draw.rect(
+        pantalla,
+        (220, 70, 70),
+        (280, 180, 150, 150)
+    )
+
+    # Dibujar superficie transparente
+    pantalla.blit(efecto, (320, 150))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p>En este ejemplo, el círculo azul semitransparente se superpone a un rectángulo rojo. Como el círculo utiliza un canal alfa, el color del fondo puede apreciarse parcialmente a través de él.</p>
+
+    <div class="micro vida">
+      <strong>En la vida real</strong>
+      Las transparencias son útiles para crear humo, resplandores, escudos de energía, ondas mágicas y efectos de iluminación.
+    </div>
+
+    <h3>26.11 Estelas de proyectiles y personajes</h3>
+    <p>
+      Una estela es un conjunto de elementos visuales que aparece <strong>detrás de un objeto en movimiento</strong>. Se utiliza para representar velocidad, desplazamiento o energía. Por ejemplo, un proyectil láser puede dejar pequeñas partículas luminosas detrás de su trayectoria.
+    </p>
+    <p>
+      Para construir una estela podemos <strong>almacenar las posiciones anteriores</strong> de un objeto y después dibujar pequeños círculos en esas posiciones. A medida que el objeto avanza, las posiciones antiguas se eliminan.
+    </p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Ejemplo 9 · Estela de un proyectil (fragmento legible en el documento)</span><button class="copy" data-code="ej9">Copiar</button></div>
+      <pre id="ej9"><code>import pygame
+
+pygame.init()
+
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Estela de proyectil")
+
+reloj = pygame.time.Clock()
+
+posicion = pygame.Vector2(100, 250)
+velocidad = pygame.Vector2(300, 0)
+
+estela = []
+
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Actualizar posición
+    posicion += velocidad * dt
+
+    if posicion.x > 820:
+        posicion.x = -20
+        estela.clear()
+
+    # (El documento fuente se interrumpe aquí; la lógica de estela
+    #  continúa con: agregar posicion a estela, dibujar círculos
+    #  pequeños en las posiciones guardadas y eliminar las más antiguas.)</code></pre>
+    </div>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      Si tuvieras que completar el código de la estela, ¿qué harías con la lista <code>estela</code>? ¿Cómo evitarías que la estela crezca sin límite?
+    </div>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Optimizar también es pedagogía. Si no limitas la cantidad de partículas o su tiempo de vida, el juego puede volverse lento. Un buen efecto es el que se ve bien <em>y</em> no malgasta recursos.
+    </div>
+
+    <details class="acc">
+      <summary>♻️ Reflexión metacognitiva del bloque</summary>
+      <div class="acc-body">
+        <p>¿Qué concepto te resultó más claro y cuál más confuso? ¿Qué relación encuentras entre <code>dt</code>, la vida de una partícula y la sensación de «naturalidad» del efecto? Escribe tu respuesta en el diario de aprendizaje, más abajo.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>Simulador de partículas</h2>
+    <p>
+      Esta es una versión web del sistema de partículas del capítulo. Haz clic en el lienzo para lanzar explosiones y ajusta los parámetros para observar cómo cambian el efecto. <strong>Experimenta, compara y analiza.</strong>
+    </p>
+
+    <div class="lab-shell">
+      <div class="lab-canvas-wrap">
+        <canvas id="lab-canvas" width="700" height="420" aria-label="Simulador de partículas interactivo"></canvas>
+      </div>
+      <div class="lab-controls">
+        <div class="row">
+          <button class="btn small" id="lab-explosion">💥 Explosión</button>
+          <button class="btn small secondary" id="lab-humo">💨 Humo</button>
+          <button class="btn small secondary" id="lab-fuego">🔥 Fuego</button>
+          <button class="btn small secondary" id="lab-destello">✨ Destello</button>
+        </div>
+        <label>Número de partículas
+          <input type="range" id="lab-cantidad" min="10" max="120" value="50">
+          <span id="lab-cantidad-val">50</span>
+        </label>
+        <label>Gravedad (aceleración vertical)
+          <input type="range" id="lab-gravedad" min="-300" max="600" value="200">
+          <span id="lab-gravedad-val">200</span>
+        </label>
+        <label>Duración base (segundos)
+          <input type="range" id="lab-duracion" min="0.3" max="3" step="0.1" value="1">
+          <span id="lab-duracion-val">1.0</span>
+        </label>
+        <div class="lab-info" id="lab-info">
+          Haz clic en el lienzo o pulsa un botón para lanzar un efecto. Observa cómo las partículas aparecen, se mueven, cambian de tamaño y desaparecen.
+        </div>
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> ¿Puedes conseguir que una explosión parezca «humo» cambiando solo la gravedad y la duración?
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre si pones la gravedad en negativo? ¿A qué tipo de efecto se parece?</li>
+          <li>Si aumentas la duración a 3 segundos, ¿cómo cambia la sensación del efecto? ¿Sigue pareciendo una explosión?</li>
+          <li>¿Por qué desaparecen las partículas? ¿Qué instrucción del código original equivale a ese comportamiento?</li>
+          <li>¿Qué relación hay entre el número de partículas y el rendimiento visual?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO INTEGRADOR ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «El taller de efectos del club de robótica»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>El videojuego del club de robótica de tu colegio funciona, pero no comunica visualmente lo que ocurre: choques, recogidas, disparos y recompensas pasan desapercibidos.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Diseñar e implementar un <strong>módulo de efectos visuales reutilizable</strong> en Pygame que integre al menos tres tipos de efectos (explosión, humo/fuego, destello o estela) y los aplique a eventos del juego.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un archivo <code>efectos.py</code> con funciones reutilizables (<code>crear_explosion</code>, <code>crear_humo</code>, <code>crear_destello</code>…) y un programa principal que los invoque ante eventos concretos.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Usar <code>pygame.Vector2</code> y <code>dt</code>.</li>
+          <li>Eliminar partículas con vida ≤ 0.</li>
+          <li>Al menos un efecto con transparencia (canal alfa).</li>
+          <li>Optimizar: máximo de partículas controlado.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Analiza qué eventos de tu juego necesitan comunicación visual.</li>
+      <li>Diseña cada efecto: propiedades de las partículas (velocidad, radio, vida, color).</li>
+      <li>Programa las funciones en un módulo separado.</li>
+      <li>Intégralas en el ciclo principal y pruébalas.</li>
+      <li>Documenta con comentarios qué hace cada función y por qué elegiste esos valores.</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El código ejecuta sin errores y los efectos son visibles.</li>
+      <li>Las partículas tienen duración limitada y se eliminan correctamente.</li>
+      <li>Se aplica al menos una transparencia con <code>pygame.SRCALPHA</code>.</li>
+      <li>Existe una justificación técnica de los parámetros elegidos.</li>
+      <li>El efecto comunica claramente el evento del juego (no es decorativo).</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Por qué elegiste esos colores y duraciones para cada efecto?</li>
+          <li>¿Cómo comprobaste que tu sistema no consume recursos innecesariamente?</li>
+          <li>¿Qué modificarías si el juego se ejecutara en un computador más lento?</li>
+          <li>¿Qué relación tiene tu trabajo con la idea de «comunicar» y no solo «adornar»?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN LÚDICA ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión qué es un efecto visual, un sistema de partículas y sus cinco etapas.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Programa partículas con Vector2, dt, vida limitada y transparencias correctamente.</td>
+            <td>Programa partículas funcionales con pequeños errores corregibles.</td>
+            <td>Programa partículas pero con errores que afectan el funcionamiento.</td>
+            <td>No logra implementar partículas funcionales.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Identifica y corrige problemas de rendimiento y visibilidad con justificación.</td>
+            <td>Corrige problemas evidentes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver problemas.</td>
+            <td>No identifica ni corrige problemas.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone efectos originales y coherentes con la intención comunicativa.</td>
+            <td>Reutiliza efectos del capítulo adaptándolos creativamente.</td>
+            <td>Reproduce los ejemplos sin adaptación significativa.</td>
+            <td>No logra construir un efecto propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, optimizado y con uso responsable de recursos.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda los efectos visuales como forma de comunicación en videojuegos y construya sistemas de partículas funcionales y optimizados.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> comenzar con el diagnóstico para identificar conocimientos previos de Python y Pygame; usar el laboratorio web para visualizar conceptos antes de programar; guiar la lectura de los ejemplos con preguntas de análisis; promover la experimentación con parámetros antes de pedir el desafío integrador.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido: efectos visuales y sistemas de partículas</td><td>40 min</td></tr>
+            <tr><td>3</td><td>Laboratorio interactivo y análisis</td><td>25 min</td></tr>
+            <tr><td>4</td><td>Desafío integrador (trabajo en parejas)</td><td>60 min</td></tr>
+            <tr><td>5</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: código funcional, justificación de parámetros, eliminación correcta de partículas, uso de transparencias y optimización.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> partir del Ejemplo 1 y avanzar con cambios mínimos (color, velocidad, dirección).</li>
+          <li><strong>Conectividad limitada:</strong> el laboratorio web funciona sin internet; los ejemplos de código pueden copiarse y ejecutarse localmente.</li>
+          <li><strong>Ampliación:</strong> proponer estelas, ondas expansivas o sistemas con aceleración.</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 18, dentro del Ejemplo 9 (estela de proyectil). El contenido posterior no está disponible en el archivo proporcionado; la página integra todo lo legible y señala esa limitación.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino de los efectos visuales: desde una sola partícula hasta sistemas completos de explosiones, humo, fuego, destellos, transparencias y estelas. Has comprendido que <strong>cada efecto comunica algo</strong> y que la optimización también forma parte del buen desarrollo.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>Sistemas de partículas, ciclo de vida, transparencias, estelas.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con <code>Vector2</code>, <code>dt</code>, listas de diccionarios y comprensión de listas.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Integrar efectos en videojuegos, simulaciones y aplicaciones interactivas.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Sigue experimentando: cada chispa que programas es una idea que cobra vida.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS (fondo de partículas) ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 30,
+      vy: (Math.random() - 0.5) * 30,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(120,200,255,${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Qué es un efecto visual en un videojuego?',
+    opts: [
+      'Un elemento gráfico que representa acontecimientos y comunica información al jugador.',
+      'Un adorno que solo sirve para que el juego se vea bonito.',
+      'Una imagen descargada de internet que se pega en la pantalla.',
+      'Un sonido que acompaña las acciones del jugador.'
+    ],
+    correct: 0
+  },
+  {
+    q: 'En un sistema de partículas, ¿qué representa la propiedad «vida»?',
+    opts: [
+      'El número de partículas que hay en pantalla.',
+      'El color de la partícula.',
+      'Los segundos que le quedan a cada partícula antes de desaparecer.',
+      'La velocidad con la que se mueve la partícula.'
+    ],
+    correct: 2
+  },
+  {
+    q: '¿Para qué se multiplica la velocidad por dt al actualizar la posición?',
+    opts: [
+      'Para que la partícula se mueva más rápido.',
+      'Para que el movimiento sea independiente de la velocidad del equipo.',
+      'Para que la partícula cambie de color.',
+      'Para eliminar la partícula cuando sale de pantalla.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué significa un valor alfa de 0 en una superficie?',
+    opts: [
+      'Que es completamente opaca.',
+      'Que es semitransparente.',
+      'Que es completamente transparente.',
+      'Que tiene color rojo.'
+    ],
+    correct: 2
+  },
+  {
+    q: '¿Cuál de estos efectos se caracteriza por partículas que ascienden lentamente, aumentan de tamaño y pierden intensidad?',
+    opts: [
+      'Explosión',
+      'Destello',
+      'Humo',
+      'Estela'
+    ],
+    correct: 2
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+
+        // bloquear cambios
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+
+        // registrar
+        if (!results[qi]) {
+          results[qi] = isCorrect;
+          answered++;
+        }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'Los efectos visuales comunican acontecimientos al jugador.',
+      'La vida mide el tiempo restante antes de eliminar la partícula.',
+      'Multiplicar por dt hace que el movimiento sea independiente del equipo.',
+      'Alfa 0 significa completamente transparente; 255 es opaco.',
+      'El humo asciende, crece y pierde intensidad.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO DE PARTÍCULAS ================= */
+(function() {
+  const canvas = document.getElementById('lab-canvas');
+  const ctx = canvas.getContext('2d');
+  const cantidadInput = document.getElementById('lab-cantidad');
+  const cantidadVal = document.getElementById('lab-cantidad-val');
+  const gravedadInput = document.getElementById('lab-gravedad');
+  const gravedadVal = document.getElementById('lab-gravedad-val');
+  const duracionInput = document.getElementById('lab-duracion');
+  const duracionVal = document.getElementById('lab-duracion-val');
+  const info = document.getElementById('lab-info');
+
+  let particles = [];
+  let lastTime = performance.now();
+
+  cantidadInput.addEventListener('input', () => cantidadVal.textContent = cantidadInput.value);
+  gravedadInput.addEventListener('input', () => gravedadVal.textContent = gravedadInput.value);
+  duracionInput.addEventListener('input', () => duracionVal.textContent = duracionInput.value);
+
+  function getConfig() {
+    return {
+      count: parseInt(cantidadInput.value, 10),
+      gravity: parseInt(gravedadInput.value, 10),
+      duration: parseFloat(duracionInput.value)
+    };
+  }
+
+  function addParticles(type, x, y) {
+    const cfg = getConfig();
+    const colors = type === 'fuego'
+      ? ['#ffe24a', '#ff961f', '#ff5014', '#c81e0a']
+      : type === 'humo'
+        ? ['rgba(180,190,200,0.55)', 'rgba(130,140,150,0.45)', 'rgba(90,100,110,0.35)']
+        : type === 'destello'
+          ? ['#8be9ff', '#38bdf8', '#a855f7', '#ffffff']
+          : ['#ffe24a', '#ff961f', '#f0461e', '#b42814'];
+
+    for (let i = 0; i < cfg.count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = type === 'humo'
+        ? Math.random() * 50
+        : type === 'destello'
+          ? Math.random() * 120 + 40
+          : Math.random() * 260 + 40;
+      const life = cfg.duration * (0.4 + Math.random() * 0.8);
+      particles.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 10,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed + (type === 'humo' ? -60 : 0),
+        life: life,
+        maxLife: life,
+        radius: type === 'humo' ? Math.random() * 10 + 5 : Math.random() * 5 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        type: type,
+        gravity: type === 'humo' ? 0 : cfg.gravity
+      });
+    }
+    if (particles.length > 1500) particles.splice(0, particles.length - 1500);
+    info.textContent = `Efecto: ${type} · Partículas activas: ${particles.length}`;
+  }
+
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    // Fondo con estela
+    ctx.fillStyle = 'rgba(8,13,28,0.35)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy += p.gravity * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      if (p.type === 'humo') {
+        p.radius += 8 * dt;
+      } else if (p.type === 'fuego') {
+        p.radius = Math.max(1, p.radius - 5 * dt);
+      }
+
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, p.radius), 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    addParticles('explosion', x, y);
+  });
+
+  document.getElementById('lab-explosion').addEventListener('click', () => addParticles('explosion', canvas.width / 2, canvas.height / 2));
+  document.getElementById('lab-humo').addEventListener('click', () => addParticles('humo', canvas.width / 2, canvas.height - 50));
+  document.getElementById('lab-fuego').addEventListener('click', () => addParticles('fuego', canvas.width / 2, canvas.height - 50));
+  document.getElementById('lab-destello').addEventListener('click', () => addParticles('destello', canvas.width / 2, canvas.height / 2));
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Cuál es la función principal de los efectos visuales en un videojuego?',
+      opts: [
+        'Solo hacer que el juego se vea más colorido.',
+        'Comunicar información al jugador sobre lo que ocurre y mejorar la presentación.',
+        'Aumentar el tamaño del archivo del juego.',
+        'Reemplazar las reglas del juego.'
+      ],
+      correct: 1,
+      explanation: 'Los efectos visuales comunican acontecimientos (impactos, destrucciones, recogidas) y mejoran la presentación del juego.'
+    },
+    {
+      q: 'En el ciclo de vida de una partícula, ¿qué etapa se encarga de modificar posiciones y tamaños según el tiempo transcurrido?',
+      opts: [
+        'Creación',
+        'Inicialización',
+        'Actualización',
+        'Eliminación'
+      ],
+      correct: 2,
+      explanation: 'La actualización modifica las propiedades de las partículas en cada iteración del ciclo principal, usando dt.'
+    },
+    {
+      q: '¿Qué instrucción elimina correctamente las partículas cuya vida ha llegado a cero?',
+      opts: [
+        'particulas = [p for p in particulas if p["vida"] > 0]',
+        'particulas.append(p)',
+        'p["vida"] += dt',
+        'pantalla.fill((20, 25, 45))'
+      ],
+      correct: 0,
+      explanation: 'La comprensión de listas filtra las partículas y conserva solo aquellas con vida mayor que cero.'
+    },
+    {
+      q: '¿Qué diferencia principal tienen las partículas de humo respecto a las de una explosión?',
+      opts: [
+        'El humo usa colores brillantes y velocidad alta.',
+        'El humo asciende lentamente, aumenta de tamaño y pierde intensidad.',
+        'El humo no tiene duración limitada.',
+        'El humo no necesita posición.'
+      ],
+      correct: 1,
+      explanation: 'El humo se caracteriza por velocidad vertical negativa, crecimiento del radio y pérdida progresiva de intensidad visual.'
+    },
+    {
+      q: '¿Qué permite el canal alfa en una superficie de Pygame?',
+      opts: [
+        'Cambiar el color de los bordes.',
+        'Controlar el nivel de opacidad para crear efectos semitransparentes.',
+        'Aumentar la velocidad de las partículas.',
+        'Eliminar automáticamente las partículas.'
+      ],
+      correct: 1,
+      explanation: 'El canal alfa controla la opacidad: 255 es opaco, 128 semitransparente y 0 completamente transparente.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) {
+      renderResult();
+      return;
+    }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = ((current) / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++;
+      render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) {
+      message = '¡Dominio total! Estás listo para crear efectos visuales impresionantes.';
+      emoji = '🏆';
+    } else if (score >= 3) {
+      message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.';
+      emoji = '🌟';
+    } else {
+      message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.';
+      emoji = '🌱';
+    }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0;
+      score = 0;
+      render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try {
+        localStorage.setItem('bucle_' + a.dataset.diary, a.value);
+      } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Control de mandos y dispositivos externos en Pygame</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --bg2:#111a33;
+  --surface:#151f3d;
+  --surface2:#1c2950;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --accent3:#a855f7;
+  --ok:#22c55e;
+  --err:#ef4444;
+  --txt:#e6eefc;
+  --muted:#9fb0d0;
+  --radius:18px;
+  --shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(56,189,248,.15), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(168,85,247,.15), transparent 60%),
+    linear-gradient(180deg,var(--bg),#070a14 70%);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:1.2rem;color:var(--accent);}
+p{margin:0 0 1em;}
+a{color:var(--accent);}
+code, pre{font-family:'Consolas','Fira Code',monospace;}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px;}
+
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid rgba(56,189,248,.18);
+}
+.nav-wrap{
+  max-width:1180px;margin:0 auto;padding:.7rem 1rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:.5px;}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:conic-gradient(from 0deg,var(--accent),var(--accent3),var(--accent2),var(--accent));
+  display:grid;place-items:center;font-size:1.2rem;
+  box-shadow:0 0 18px rgba(56,189,248,.5);
+  animation:spin 14s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.brand small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:0;}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap;}
+nav.menu a{
+  padding:.42rem .7rem;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:.86rem;transition:.2s;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface2);color:var(--txt);}
+.hamburger{display:none;background:none;border:1px solid var(--surface2);color:var(--txt);
+  padding:.5rem .8rem;border-radius:10px;font-size:1rem;cursor:pointer;}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:.5rem;}
+  nav.menu.open{display:flex;}
+  .hamburger{display:block;margin-left:auto;}
+}
+
+#progress-bar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  z-index:200;transition:width .1s linear;
+}
+
+main{max-width:1180px;margin:0 auto;padding:0 1rem 4rem;}
+section.block{
+  margin:3rem 0;
+  background:linear-gradient(180deg,var(--surface),var(--bg2));
+  border:1px solid rgba(56,189,248,.12);
+  border-radius:var(--radius);
+  padding:clamp(1.2rem,3vw,2.2rem);
+  box-shadow:var(--shadow);
+  scroll-margin-top:80px;
+}
+section.block > .kicker{
+  display:inline-block;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent2);font-weight:700;margin-bottom:.4rem;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.hero{
+  position:relative;overflow:hidden;
+  border-radius:26px;margin-top:1.4rem;
+  padding:clamp(2rem,6vw,4.2rem) clamp(1.2rem,4vw,3rem);
+  background:
+    radial-gradient(600px 300px at 80% 20%,rgba(168,85,247,.35),transparent 70%),
+    radial-gradient(600px 300px at 10% 80%,rgba(56,189,248,.3),transparent 70%),
+    linear-gradient(135deg,#0e1630,#141d3d);
+  border:1px solid rgba(56,189,248,.25);
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1px;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--muted);font-size:clamp(1rem,2vw,1.25rem);max-width:760px;margin:0 auto 1.4rem;}
+.hero .frase{
+  display:inline-block;margin:1rem auto;padding:.55rem 1.1rem;border-radius:999px;
+  background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);
+  font-style:italic;color:var(--txt);font-size:.95rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  padding:.85rem 1.6rem;border-radius:14px;border:none;font-size:1rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));color:#04121f;
+  box-shadow:0 8px 24px rgba(56,189,248,.35);
+  transition:transform .15s,box-shadow .15s;text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(168,85,247,.45);}
+.btn.secondary{background:linear-gradient(135deg,#26345e,#1b2547);color:var(--txt);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.25);}
+.btn.small{padding:.55rem 1rem;font-size:.85rem;border-radius:10px;}
+.btn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;}
+.btn.ok{background:linear-gradient(135deg,#22c55e,#15803d);color:#04121f;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.65;}
+
+.card{
+  background:var(--surface2);border:1px solid rgba(56,189,248,.12);
+  border-radius:16px;padding:1.1rem 1.2rem;
+}
+.card h4{color:var(--accent);margin-bottom:.3rem;}
+.card .icon{font-size:1.6rem;margin-bottom:.3rem;display:block;}
+
+.micro{
+  border-left:4px solid var(--accent);border-radius:12px;
+  padding:.8rem 1rem;margin:1rem 0;background:rgba(56,189,248,.08);
+  font-size:.93rem;
+}
+.micro strong{display:block;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem;}
+.micro.idea{border-color:var(--accent);background:rgba(56,189,248,.09);}
+.micro.vida{border-color:var(--ok);background:rgba(34,197,94,.08);}
+.micro.ojo{border-color:var(--accent2);background:rgba(245,158,11,.09);}
+.micro.piensa{border-color:var(--accent3);background:rgba(168,85,247,.09);}
+.micro.reto{border-color:#ec4899;background:rgba(236,72,153,.09);}
+.micro.digital{border-color:#06b6d4;background:rgba(6,182,212,.08);}
+
+.code-wrap{position:relative;margin:1rem 0;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.18);background:#0a1022;}
+.code-wrap .code-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .9rem;background:#0d1630;font-size:.78rem;color:var(--muted);
+  border-bottom:1px solid rgba(56,189,248,.12);
+}
+.code-wrap pre{
+  margin:0;padding:1rem;overflow-x:auto;font-size:.82rem;color:#c9d8f5;
+  line-height:1.55;
+}
+.code-wrap .copy{background:var(--surface2);color:var(--txt);border:none;cursor:pointer;
+  padding:.3rem .7rem;border-radius:8px;font-size:.75rem;transition:.2s;}
+.code-wrap .copy:hover{background:var(--accent);color:#04121f;}
+
+.qdiag{background:var(--surface2);border-radius:14px;padding:1rem 1.1rem;margin:.8rem 0;
+  border:1px solid rgba(56,189,248,.12);}
+.qdiag .opts{display:flex;flex-direction:column;gap:.5rem;margin-top:.6rem;}
+.qdiag label{
+  display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .8rem;border-radius:10px;
+  background:rgba(11,16,32,.6);cursor:pointer;border:1px solid transparent;transition:.15s;
+}
+.qdiag label:hover{border-color:var(--accent);}
+.qdiag input{margin-top:.3rem;accent-color:var(--accent);}
+.fb{margin-top:.6rem;font-size:.88rem;padding:.6rem .8rem;border-radius:10px;display:none;}
+.fb.show{display:block;}
+.fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+.lab-shell{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;margin-top:1rem;}
+@media(max-width:900px){.lab-shell{grid-template-columns:1fr;}}
+.lab-stage{
+  position:relative;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.25);background:#080d1c;min-height:340px;
+}
+#lab-canvas{display:block;width:100%;height:auto;background:#080d1c;}
+.lab-badge{
+  position:absolute;top:.7rem;left:.7rem;font-size:.72rem;padding:.25rem .7rem;
+  background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.5);
+  border-radius:999px;color:#22c55e;font-weight:700;
+}
+.lab-badge.off{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5);color:#ef4444;}
+.lab-badge.keyboard{background:rgba(56,189,248,.2);border-color:rgba(56,189,248,.5);color:#38bdf8;}
+.lab-controls{display:flex;flex-direction:column;gap:.6rem;}
+.lab-controls .row{display:flex;gap:.6rem;flex-wrap:wrap;}
+.lab-info{font-size:.85rem;color:var(--muted);background:rgba(11,16,32,.55);
+  border-radius:10px;padding:.6rem .8rem;border:1px solid rgba(56,189,248,.12);}
+.lab-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;max-width:220px;}
+.lab-pad button{
+  padding:.7rem .4rem;border-radius:10px;border:1px solid var(--surface2);
+  background:var(--surface2);color:var(--txt);cursor:pointer;font-size:.75rem;
+  transition:.15s;user-select:none;
+}
+.lab-pad button:hover{background:var(--accent);color:#04121f;}
+.lab-pad button:active{transform:scale(.95);}
+.lab-pad .empty{visibility:hidden;}
+.lab-hud{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem;}
+.pill{font-size:.75rem;padding:.3rem .7rem;border-radius:999px;
+  background:rgba(56,189,248,.15);color:var(--accent);}
+.pill.ok{background:rgba(34,197,94,.15);color:var(--ok);}
+
+.quiz-box{background:var(--surface2);border-radius:16px;padding:1.2rem;
+  border:1px solid rgba(56,189,248,.15);}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;
+  font-size:.85rem;color:var(--muted);}
+.quiz-progress{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:1rem;}
+.quiz-progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));
+  transition:width .3s;}
+.quiz-q{font-weight:700;margin-bottom:.8rem;font-size:1.05rem;}
+.quiz-opts{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-opts button{
+  text-align:left;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--surface2);
+  background:rgba(11,16,32,.6);color:var(--txt);cursor:pointer;font-size:.93rem;transition:.15s;
+}
+.quiz-opts button:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px);}
+.quiz-opts button.correct{background:rgba(34,197,94,.18);border-color:var(--ok);}
+.quiz-opts button.wrong{background:rgba(239,68,68,.18);border-color:var(--err);}
+.quiz-opts button:disabled{cursor:default;opacity:.85;}
+.quiz-fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:10px;font-size:.9rem;display:none;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);}
+.quiz-fb.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+.quiz-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap;}
+.quiz-result{text-align:center;padding:1rem;}
+.quiz-result h3{font-size:1.4rem;}
+.quiz-result .score{font-size:2.4rem;font-weight:900;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th,td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid rgba(56,189,248,.12);}
+th{background:rgba(56,189,248,.1);color:var(--accent);font-weight:700;}
+tr:hover td{background:rgba(56,189,248,.04);}
+
+details.acc{
+  background:var(--surface2);border-radius:12px;margin:.6rem 0;
+  border:1px solid rgba(56,189,248,.12);overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.85rem 1rem;font-weight:700;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+}
+details.acc summary::-webkit-details-marker{display:none;}
+details.acc summary::after{content:'+';font-size:1.2rem;color:var(--accent);
+  transition:transform .2s;}
+details.acc[open] summary::after{transform:rotate(45deg);}
+details.acc .acc-body{padding:0 1rem 1rem;}
+
+.diary textarea{
+  width:100%;min-height:70px;background:var(--bg2);color:var(--txt);
+  border:1px solid var(--surface2);border-radius:10px;padding:.7rem;font-family:inherit;
+  font-size:.9rem;resize:vertical;
+}
+.diary label{font-size:.88rem;color:var(--muted);display:block;margin:.8rem 0 .3rem;}
+#diary-status{font-size:.8rem;color:var(--ok);margin-top:.5rem;display:none;}
+
+.rubric td:first-child{font-weight:700;color:var(--accent);}
+
+footer{
+  text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.85rem;
+  border-top:1px solid rgba(56,189,248,.12);margin-top:3rem;
+}
+footer .brand-mini{font-weight:700;color:var(--txt);}
+.tag{display:inline-block;padding:.15rem .6rem;border-radius:999px;font-size:.72rem;
+  background:rgba(56,189,248,.15);color:var(--accent);margin:.15rem;}
+.checklist{list-style:none;padding:0;}
+.checklist li{padding:.4rem 0 .4rem 1.8rem;position:relative;}
+.checklist li::before{content:'✓';position:absolute;left:0;color:var(--ok);font-weight:900;}
+.flow{
+  display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap;margin:1rem 0;
+}
+.flow .step{
+  flex:1;min-width:140px;background:var(--surface2);border:1px solid rgba(56,189,248,.2);
+  border-radius:12px;padding:.8rem;text-align:center;font-size:.85rem;
+}
+.flow .step .n{font-size:.7rem;color:var(--accent2);font-weight:700;letter-spacing:1px;}
+.flow .step strong{display:block;color:var(--accent);margin:.2rem 0;}
+.flow .arrow{align-self:center;color:var(--accent);font-size:1.3rem;}
+</style>
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌀</div>
+      <div>Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#docente">Docente</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PORTADA ============ -->
+  <section class="hero" id="inicio">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div style="position:relative;z-index:2;">
+      <div class="kicker" style="color:var(--accent2);letter-spacing:3px;">Capítulo 28 · Pygame</div>
+      <h1>Control de mandos y <span>dispositivos externos</span></h1>
+      <p class="sub">Aprende a detectar mandos, leer botones, ejes analógicos y crucetas, gestionar conexiones y desconexiones, y construir sistemas de control configurables que combinen teclado y mando.</p>
+      <div class="frase">🎮 «Un buen juego se siente en las manos: el mando es la extensión del jugador.»</div>
+      <div style="margin-top:1.4rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+        <a href="#objetivo" class="btn">🚀 Comenzar el taller</a>
+        <a href="#laboratorio" class="btn secondary">🧪 Ir al laboratorio</a>
+      </div>
+      <div style="margin-top:1.6rem;">
+        <span class="tag">Python · Pygame</span><span class="tag">pygame.joystick</span>
+        <span class="tag">Ejes analógicos</span><span class="tag">Zona muerta</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OBJETIVO ============ -->
+  <section class="block" id="objetivo">
+    <span class="kicker">Objetivo de aprendizaje</span>
+    <h2>¿Hacia dónde caminamos?</h2>
+    <p style="font-size:1.05rem;">
+      Diseñar e implementar un sistema de control de videojuego en Pygame que integre teclado y dispositivos externos mediante <code>pygame.joystick</code>, leyendo botones, ejes analógicos y crucetas, aplicando técnicas como la zona muerta y la normalización del vector de movimiento, gestionando dinámicamente la conexión y desconexión de mandos, y ofreciendo controles alternativos y personalizables, para lograr experiencias de juego accesibles, inclusivas y funcionales, reconociendo que la variedad de dispositivos y la comodidad del jugador son parte de la responsabilidad del desarrollador.
+    </p>
+
+    <div class="grid3" style="margin-top:1.2rem;">
+      <div class="card"><span class="icon">🎯</span><h4>¿Qué?</h4><p>Construir un sistema de entrada que soporte teclado y mandos de forma combinada y robusta.</p></div>
+      <div class="card"><span class="icon">🛠️</span><h4>¿Cómo?</h4><p>Usando <code>pygame.joystick</code>, eventos de botones, ejes analógicos, hats y eventos de conexión.</p></div>
+      <div class="card"><span class="icon">🌱</span><h4>¿Para qué?</h4><p>Ofrecer experiencias accesibles donde cada jugador elija cómo jugar y el juego no se detenga ante fallos.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETENCIA ============ -->
+  <section class="block" id="competencia">
+    <span class="kicker">Competencia a desarrollar</span>
+    <h2>Lo que serás capaz de demostrar</h2>
+    <p>
+      <strong>Construir</strong> un sistema de control configurable en Pygame que detecte y gestione mandos y dispositivos externos, <strong>aplicando</strong> eventos, ejes analógicos, crucetas y zonas muertas, <strong>resolviendo</strong> problemas derivados de la variabilidad entre dispositivos, de la conexión/desconexión en caliente y de la normalización del movimiento, y <strong>actuando</strong> con responsabilidad al diseñar controles accesibles, alternativos y personalizables que respeten las preferencias del jugador.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>Conocimiento conceptual</h4><p>Comprende cómo se comunican los dispositivos externos con el videojuego y qué ofrece <code>pygame.joystick</code>.</p></div>
+      <div class="card"><h4>Habilidad técnica</h4><p>Programa eventos de botones, lecturas de ejes y hats, y gestiona conexión/desconexión dinámica.</p></div>
+      <div class="card"><h4>Actitud y ética</h4><p>Diseña con accesibilidad, ofreciendo alternativas por teclado y configuraciones personalizables.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVACIÓN ============ -->
+  <section class="block" id="activacion">
+    <span class="kicker">Activación de conocimientos previos</span>
+    <h2>La feria de videojuegos de Guayaquil</h2>
+    <p>
+      Imagina que participas en la feria de videojuegos de tu colegio en <strong>Guayaquil</strong>. Has programado un juego de plataformas en Pygame y lo presentas al público con teclado. Un grupo de estudiantes se acerca y comenta: <em>«¿No se puede jugar con mando? Así es más divertido.»</em>
+    </p>
+    <p>
+      Tú intentas conectar un mando inalámbrico y… el juego no responde. En la consola aparece <em>«Mandos detectados: 0»</em>. La feria no espera. Los jueces quieren ver que el juego funcione sin importar el dispositivo. Un compañero te dice: <em>«Necesitas aprender a detectar el mando, leer sus botones y sus palancas, y manejar la conexión y la desconexión mientras el juego corre.»</em>
+    </p>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      ¿Alguna vez has jugado con un mando en un computador? ¿Qué diferencia notas entre mover un personaje con flechas y hacerlo con una palanca analógica?
+    </div>
+
+    <div class="micro reto">
+      <strong>Pregunta detonante</strong>
+      Si tu juego tuviera que funcionar con teclado y con mando al mismo tiempo, ¿cómo organizarías la lógica del movimiento para no tener que escribir dos veces el mismo código?
+    </div>
+
+    <p><strong>Participa:</strong> anota mentalmente tres acciones de tu juego que te gustaría poder ejecutar desde un mando. Al final del taller podrás programarlas.</p>
+  </section>
+
+  <!-- ============ DIAGNÓSTICO ============ -->
+  <section class="block" id="diagnostico">
+    <span class="kicker">Diagnóstico inicial</span>
+    <h2>¿Desde dónde partimos?</h2>
+    <p>Responde con sinceridad. Esta actividad <strong>no tiene nota</strong>: solo nos ayuda a saber desde dónde comenzar.</p>
+    <div id="diag-container"></div>
+    <div id="diag-summary" class="fb" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ CONTENIDO ============ -->
+  <section class="block" id="contenido">
+    <span class="kicker">Contenido y construcción del conocimiento</span>
+    <h2>Control de mandos y dispositivos externos</h2>
+
+    <h3>28.1 ¿Qué son los dispositivos externos de entrada?</h3>
+    <p>
+      Los <strong>dispositivos externos de entrada</strong> son componentes físicos que permiten al jugador enviar instrucciones al videojuego. A diferencia del teclado y el ratón, algunos están diseñados específicamente para controlar videojuegos. Entre los más utilizados encontramos:
+    </p>
+    <div class="grid2">
+      <div class="card"><h4>1. Mandos de videojuegos</h4><p>Incorporan botones, palancas analógicas y, en algunos modelos, gatillos y vibración. Se utilizan en juegos de aventuras, plataformas, carreras y acción.</p></div>
+      <div class="card"><h4>2. Joysticks</h4><p>Utilizan una palanca que puede desplazarse en diferentes direcciones. Son habituales en simuladores, juegos de vuelo y videojuegos de estilo arcade.</p></div>
+      <div class="card"><h4>3. Controles arcade</h4><p>Combinan una palanca y varios botones grandes. Permiten controlar juegos de lucha, plataformas y recreativas.</p></div>
+      <div class="card"><h4>4. Volantes y pedales</h4><p>Permiten controlar la dirección, la aceleración y el frenado. Se utilizan principalmente en videojuegos de conducción.</p></div>
+    </div>
+    <p>
+      Pygame puede comunicarse con muchos dispositivos que el sistema operativo reconoce como mandos o joysticks. Sin embargo, <strong>la compatibilidad concreta depende del dispositivo, del sistema operativo y de los controladores instalados</strong>.
+    </p>
+
+    <h4>¿Cómo se comunica un mando con el videojuego?</h4>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><strong>Mando o joystick</strong>El jugador presiona botones o mueve las palancas.</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">2</div><strong>Sistema operativo</strong>Reconoce el dispositivo y comunica sus entradas.</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">3</div><strong>Pygame</strong>Detecta eventos y consulta botones y ejes.</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">4</div><strong>Videojuego</strong>Actualiza el movimiento y las acciones del personaje.</div>
+    </div>
+    <p>El videojuego no necesita conocer todos los detalles electrónicos del mando. Pygame proporciona herramientas para consultar las entradas y utilizarlas en las mecánicas del juego.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      El teclado y el ratón son entradas «digitales» (pulsado/no pulsado). Los mandos añaden entradas «analógicas» (grados de intensidad) que enriquecen el control.
+    </div>
+
+    <h3>28.2 El módulo pygame.joystick</h3>
+    <p>Para trabajar con mandos y joysticks utilizaremos el módulo <code>pygame.joystick</code>. Este módulo permite:</p>
+    <ul>
+      <li>Detectar dispositivos conectados.</li>
+      <li>Obtener información de cada dispositivo.</li>
+      <li>Consultar botones.</li>
+      <li>Leer ejes analógicos.</li>
+      <li>Acceder a las características del joystick.</li>
+      <li>Gestionar conexiones y desconexiones.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Inicializar el sistema de joysticks</span><button class="copy" data-code="joy-init">Copiar</button></div>
+      <pre id="joy-init"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+cantidad = pygame.joystick.get_count()
+print("Mandos detectados:", cantidad)</code></pre>
+    </div>
+    <p>Si el resultado es <strong>0</strong>, Pygame no ha detectado ningún dispositivo de este tipo. Si el resultado es <strong>1</strong>, se ha detectado un mando. Si aparecen varios dispositivos, podemos seleccionarlos según su índice.</p>
+
+    <h4>Detectar los dispositivos conectados</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mostrar mandos detectados</span><button class="copy" data-code="joy-detect">Copiar</button></div>
+      <pre id="joy-detect"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+cantidad = pygame.joystick.get_count()
+print("Dispositivos encontrados:", cantidad)
+
+for i in range(cantidad):
+    mando = pygame.joystick.Joystick(i)
+    mando.init()
+    print("Dispositivo:", i)
+    print("Nombre:", mando.get_name())
+    print("Botones:", mando.get_numbuttons())
+    print("Ejes:", mando.get_numaxes())
+    print("Palancas:", mando.get_numhats())
+
+pygame.quit()</code></pre>
+    </div>
+
+    <table>
+      <thead><tr><th>Método</th><th>Función</th></tr></thead>
+      <tbody>
+        <tr><td><code>pygame.joystick.get_count()</code></td><td>Obtiene la cantidad de dispositivos detectados.</td></tr>
+        <tr><td><code>pygame.joystick.Joystick(i)</code></td><td>Crea un objeto para acceder al dispositivo indicado.</td></tr>
+        <tr><td><code>mando.init()</code></td><td>Inicializa el dispositivo.</td></tr>
+        <tr><td><code>mando.get_name()</code></td><td>Obtiene su nombre.</td></tr>
+        <tr><td><code>mando.get_numbuttons()</code></td><td>Devuelve el número de botones.</td></tr>
+        <tr><td><code>mando.get_numaxes()</code></td><td>Devuelve el número de ejes.</td></tr>
+        <tr><td><code>mando.get_numhats()</code></td><td>Devuelve el número de controles tipo cruceta.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Los resultados dependen del mando utilizado. Dos dispositivos diferentes pueden presentar cantidades y distribuciones de botones y ejes distintas. Nunca asumas que todos los mandos son iguales.
+    </div>
+
+    <h3>28.3 Lectura de los botones del mando</h3>
+    <p>Los mandos incluyen botones que permiten ejecutar acciones específicas: saltar, disparar, atacar, aceptar opciones, pausar, reiniciar una partida. Pygame permite consultar el estado de cada botón mediante:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer un botón</span><button class="copy" data-code="btn-leer">Copiar</button></div>
+      <pre id="btn-leer"><code>boton = mando.get_button(0)</code></pre>
+    </div>
+    <p>Si el resultado es <strong>1</strong>, el botón está presionado. Si es <strong>0</strong>, no está presionado.</p>
+
+    <h4>Identificar los botones disponibles</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mostrar botones presionados</span><button class="copy" data-code="btn-det">Copiar</button></div>
+      <pre id="btn-det"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+if pygame.joystick.get_count() > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+
+    ejecutando = True
+    while ejecutando:
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                ejecutando = False
+
+        mando = pygame.joystick.Joystick(0)
+        for i in range(mando.get_numbuttons()):
+            if mando.get_button(i):
+                print("Botón presionado:", i)
+
+        pygame.time.wait(100)
+
+pygame.quit()</code></pre>
+    </div>
+    <p>Cuando presionemos un botón, el programa mostrará su índice en la consola de Thonny. Por ejemplo: <code>Botón presionado: 0</code>, <code>Botón presionado: 2</code>, <code>Botón presionado: 5</code>. Estos valores permiten identificar qué botón corresponde a cada acción en nuestro dispositivo.</p>
+
+    <h4>Detectar pulsaciones mediante eventos</h4>
+    <p>También podemos detectar cambios de estado de los botones con el sistema de eventos:</p>
+    <ul>
+      <li><code>pygame.JOYBUTTONDOWN</code>: se presiona un botón.</li>
+      <li><code>pygame.JOYBUTTONUP</code>: se libera un botón.</li>
+    </ul>
+    <div class="code-wrap">
+      <div class="code-head"><span>Eventos de botones</span><button class="copy" data-code="btn-ev">Copiar</button></div>
+      <pre id="btn-ev"><code>for evento in pygame.event.get():
+    if evento.type == pygame.JOYBUTTONDOWN:
+        print("Botón presionado:", evento.button)
+    if evento.type == pygame.JOYBUTTONUP:
+        print("Botón liberado:", evento.button)</code></pre>
+    </div>
+    <p>Esta técnica resulta especialmente útil para acciones que deben ejecutarse <strong>una sola vez por pulsación</strong>. Por ejemplo, si queremos que el personaje salte cuando se presiona un botón, podemos utilizar <code>JOYBUTTONDOWN</code>.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      <code>get_button()</code> se consulta en cada fotograma (estado continuo). Los eventos <code>JOYBUTTONDOWN/UP</code> se disparan una vez (cambios). Usa cada uno según lo que necesites.
+    </div>
+
+    <h3>28.4 Control mediante ejes analógicos</h3>
+    <p>Los mandos modernos incorporan palancas analógicas que permiten indicar direcciones y diferentes intensidades de movimiento. A diferencia de los botones, los ejes analógicos pueden presentar valores intermedios. Pygame permite obtenerlos mediante:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer un eje</span><button class="copy" data-code="eje-leer">Copiar</button></div>
+      <pre id="eje-leer"><code>mando.get_axis(numero)</code></pre>
+    </div>
+    <p>Generalmente, los valores de un eje se encuentran entre <strong>-1 y 1</strong>:</p>
+    <table>
+      <thead><tr><th>Valor aproximado</th><th>Interpretación</th></tr></thead>
+      <tbody>
+        <tr><td>-1.0</td><td>Desplazamiento máximo hacia un extremo</td></tr>
+        <tr><td>-0.5</td><td>Desplazamiento parcial hacia un extremo</td></tr>
+        <tr><td>0.0</td><td>Posición central</td></tr>
+        <tr><td>0.5</td><td>Desplazamiento parcial hacia el otro extremo</td></tr>
+        <tr><td>1.0</td><td>Desplazamiento máximo hacia el otro extremo</td></tr>
+      </tbody>
+    </table>
+    <p>Por ejemplo, un mando puede utilizar:</p>
+    <ul>
+      <li><strong>Eje 0</strong>: movimiento horizontal.</li>
+      <li><strong>Eje 1</strong>: movimiento vertical.</li>
+    </ul>
+    <p>Esta distribución es frecuente, pero no universal.</p>
+
+    <h4>Leer los valores de los ejes</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer ejes en consola</span><button class="copy" data-code="eje-consola">Copiar</button></div>
+      <pre id="eje-consola"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+if pygame.joystick.get_count() > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+
+    ejecutando = True
+    while ejecutando:
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                ejecutando = False
+
+        if mando.get_numaxes() >= 2:
+            horizontal = mando.get_axis(0)
+            vertical = mando.get_axis(1)
+            print("Horizontal:", horizontal)
+            print("Vertical:", vertical)
+
+        pygame.time.wait(100)
+
+pygame.quit()</code></pre>
+    </div>
+    <p>Cuando movamos la palanca, observaremos cómo cambian los valores.</p>
+
+    <h4>Utilizar los ejes para mover un personaje</h4>
+    <div class="code-wrap">
+      <div class="code-head"><span>Mover con ejes</span><button class="copy" data-code="eje-mover">Copiar</button></div>
+      <pre id="eje-mover"><code>horizontal = mando.get_axis(0)
+vertical = mando.get_axis(1)
+
+jugador_x += horizontal * velocidad
+jugador_y += vertical * velocidad</code></pre>
+    </div>
+    <p>Si la palanca se encuentra en el centro, el personaje no se desplazará. Si se mueve hacia la derecha, el valor horizontal cambiará y el personaje avanzará en esa dirección.</p>
+
+    <h4>¿Qué es la zona muerta?</h4>
+    <p>Las palancas analógicas pueden producir pequeñas variaciones incluso cuando parecen estar en reposo. Esto puede provocar que el personaje se mueva sin que el jugador toque el mando. Para evitarlo utilizamos una técnica denominada <strong>zona muerta</strong>: ignorar los valores pequeños cercanos a cero.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Zona muerta</span><button class="copy" data-code="zona-muerta">Copiar</button></div>
+      <pre id="zona-muerta"><code>if abs(horizontal) < 0.15:
+    horizontal = 0
+
+if abs(vertical) < 0.15:
+    vertical = 0</code></pre>
+    </div>
+    <p>En este ejemplo, cualquier valor comprendido aproximadamente entre -0.15 y 0.15 se considera una posición central. La zona muerta puede ajustarse según las características del mando y las necesidades del videojuego.</p>
+
+    <div class="micro vida">
+      <strong>En la vida real</strong>
+      La zona muerta es como cuando sostienes una brújula en reposo: la aguja tiembla un poco aunque no te muevas. La zona muerta «perdona» esos temblores para que no afecten el resultado.
+    </div>
+
+    <h3>28.5 Controles tipo cruceta o hat</h3>
+    <p>Algunos mandos incorporan una <strong>cruceta digital</strong> que permite indicar direcciones. En Pygame, este tipo de control se conoce como <strong>hat</strong>.</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Cruceta o hat</span><button class="copy" data-code="hat">Copiar</button></div>
+      <pre id="hat"><code>mando.get_numhats()
+mando.get_hat(numero)   # devuelve (horizontal, vertical)</code></pre>
+    </div>
+    <p>Un control tipo hat suele devolver dos valores: <code>(horizontal, vertical)</code>.</p>
+    <table>
+      <thead><tr><th>Resultado</th><th>Dirección</th></tr></thead>
+      <tbody>
+        <tr><td>(0, 0)</td><td>Sin dirección</td></tr>
+        <tr><td>(-1, 0)</td><td>Izquierda</td></tr>
+        <tr><td>(1, 0)</td><td>Derecha</td></tr>
+        <tr><td>(0, 1)</td><td>Arriba</td></tr>
+        <tr><td>(0, -1)</td><td>Abajo</td></tr>
+      </tbody>
+    </table>
+    <p>Esta orientación puede diferir de la utilizada por otros controles, por lo que conviene comprobar el comportamiento del dispositivo.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Leer cruceta</span><button class="copy" data-code="hat-leer">Copiar</button></div>
+      <pre id="hat-leer"><code>if mando.get_numhats() > 0:
+    direccion = mando.get_hat(0)
+    horizontal = direccion[0]
+    vertical = direccion[1]
+    print("Dirección:", direccion)
+
+# También existe un evento específico:
+if evento.type == pygame.JOYHATMOTION:
+    print("Cruceta:", evento.value)</code></pre>
+    </div>
+    <p>Los hats son útiles para seleccionar opciones de menús, cambiar armas o desplazarse por interfaces de videojuegos.</p>
+
+    <h3>28.6 Detección de conexión y desconexión de mandos</h3>
+    <p>Un videojuego debe estar preparado para situaciones en las que el jugador conecte o desconecte un mando mientras el programa está funcionando. Pygame dispone de eventos para detectar estos cambios:</p>
+    <ul>
+      <li><code>pygame.JOYDEVICEADDED</code>: se conecta un dispositivo.</li>
+      <li><code>pygame.JOYDEVICEREMOVED</code>: se desconecta un dispositivo.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Detectar conexión y desconexión</span><button class="copy" data-code="conex">Copiar</button></div>
+      <pre id="conex"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+        elif evento.type == pygame.JOYDEVICEADDED:
+            print("Se ha conectado un mando.")
+        elif evento.type == pygame.JOYDEVICEREMOVED:
+            print("Se ha desconectado un mando.")
+
+pygame.quit()</code></pre>
+    </div>
+    <p>Esta característica es importante porque un dispositivo puede dejar de estar disponible durante una partida.</p>
+
+    <h4>Índice del dispositivo e instancia</h4>
+    <p>Cuando trabajamos con varios mandos, debemos distinguir entre el <strong>índice</strong> utilizado para abrir un dispositivo y el <strong>identificador de instancia</strong> utilizado para reconocerlo durante la ejecución:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Instance ID</span><button class="copy" data-code="instance">Copiar</button></div>
+      <pre id="instance"><code>mando = pygame.joystick.Joystick(0)
+mando.init()
+identificador = mando.get_instance_id()
+print("Identificador:", identificador)</code></pre>
+    </div>
+    <p>En versiones actuales de Pygame, el evento <code>JOYDEVICEADDED</code> proporciona un índice de dispositivo en <code>evento.device_index</code>, mientras que <code>JOYDEVICEREMOVED</code> identifica el dispositivo mediante <code>evento.instance_id</code>. Esta diferencia es importante para gestionar correctamente varios mandos.</p>
+
+    <div class="micro ojo">
+      <strong>Ojo con esto</strong>
+      Un índice de dispositivo (0, 1, 2…) puede cambiar cuando conectas o desconectas mandos. El <em>instance_id</em> es más estable para reconocer el mismo mando durante la partida.
+    </div>
+
+    <h3>28.7 Controlar un videojuego mediante teclado y mando</h3>
+    <p>Un buen videojuego no debería obligar al jugador a utilizar un único dispositivo de entrada. Podemos ofrecer controles alternativos para que el jugador elija entre teclado y mando:</p>
+    <table>
+      <thead><tr><th>Acción</th><th>Teclado</th><th>Mando</th></tr></thead>
+      <tbody>
+        <tr><td>Mover a la izquierda</td><td>Flecha izquierda</td><td>Eje horizontal</td></tr>
+        <tr><td>Mover a la derecha</td><td>Flecha derecha</td><td>Eje horizontal</td></tr>
+        <tr><td>Saltar</td><td>Espacio</td><td>Botón configurado</td></tr>
+        <tr><td>Atacar</td><td>X</td><td>Botón configurado</td></tr>
+        <tr><td>Pausar</td><td>P</td><td>Botón configurado</td></tr>
+      </tbody>
+    </table>
+    <p>La idea consiste en <strong>convertir las entradas de diferentes dispositivos en una misma información de control</strong>. Por ejemplo, tanto el teclado como el mando pueden generar un valor horizontal:</p>
+    <ul>
+      <li><strong>-1</strong>: izquierda.</li>
+      <li><strong>0</strong>: sin movimiento.</li>
+      <li><strong>1</strong>: derecha.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Control combinado</span><button class="copy" data-code="combinado">Copiar</button></div>
+      <pre id="combinado"><code>import pygame
+
+pygame.init()
+pygame.joystick.init()
+
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Control combinado")
+
+reloj = pygame.time.Clock()
+
+jugador = pygame.Rect(350, 250, 50, 50)
+velocidad = 5
+
+mando = None
+if pygame.joystick.get_count() > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    # Control del teclado
+    teclas = pygame.key.get_pressed()
+    horizontal = 0
+    vertical = 0
+    if teclas[pygame.K_LEFT]:
+        horizontal -= 1
+    if teclas[pygame.K_RIGHT]:
+        horizontal += 1
+    if teclas[pygame.K_UP]:
+        vertical -= 1
+    if teclas[pygame.K_DOWN]:
+        vertical += 1
+
+    # Control del mando
+    if mando is not None:
+        if mando.get_numaxes() >= 2:
+            eje_x = mando.get_axis(0)
+            eje_y = mando.get_axis(1)
+            if abs(eje_x) > 0.15:
+                horizontal = eje_x
+            if abs(eje_y) > 0.15:
+                vertical = eje_y
+
+    # Movimiento
+    jugador.x += int(horizontal * velocidad)
+    jugador.y += int(vertical * velocidad)
+    jugador.clamp_ip(pantalla.get_rect())
+
+    # Dibujo
+    pantalla.fill((30, 40, 70))
+    pygame.draw.rect(pantalla, (50, 220, 100), jugador)
+
+    pygame.display.flip()
+    reloj.tick(60)
+
+pygame.quit()</code></pre>
+    </div>
+    <p>Este ejemplo permite mover el personaje con las flechas o con una palanca analógica. Si se utiliza un mando, sus valores pueden reemplazar los del teclado cuando la palanca se desplaza suficientemente.</p>
+    <p>Para un videojuego comercial o más avanzado, conviene establecer un sistema de prioridades o modos de entrada para evitar que dos dispositivos controlen simultáneamente al mismo jugador de forma inesperada.</p>
+
+    <h3>28.8 Mandos con múltiples botones y ejes</h3>
+    <p>Los mandos pueden presentar diferentes distribuciones de controles:</p>
+    <ul>
+      <li>Dos palancas analógicas.</li>
+      <li>Una cruceta.</li>
+      <li>Cuatro botones principales.</li>
+      <li>Dos gatillos.</li>
+      <li>Dos botones superiores.</li>
+      <li>Botones de inicio y selección.</li>
+    </ul>
+    <p>El número y la posición de estos elementos dependen del modelo. Para conocer las características de un mando podemos utilizar:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Consultar características</span><button class="copy" data-code="carac">Copiar</button></div>
+      <pre id="carac"><code>print("Botones:", mando.get_numbuttons())
+print("Ejes:", mando.get_numaxes())
+print("Hats:", mando.get_numhats())
+
+# Recorrer todos sus botones:
+for i in range(mando.get_numbuttons()):
+    estado = mando.get_button(i)
+    if estado:
+        print("Botón activo:", i)
+
+# Consultar todos sus ejes:
+for i in range(mando.get_numaxes()):
+    valor = mando.get_axis(i)
+    print("Eje", i, ":", valor)</code></pre>
+    </div>
+    <p>Esto permite identificar la distribución de los controles antes de diseñar el sistema de entrada.</p>
+
+    <h4>Diferencias entre botones y gatillos</h4>
+    <p>Algunos mandos presentan gatillos analógicos que pueden funcionar como ejes, mientras que otros pueden presentarlos de otra manera. Por eso no debemos asumir que todos los mandos tienen el mismo número de botones ni que los gatillos ocupan siempre los mismos índices. <strong>La mejor práctica consiste en probar el dispositivo y documentar su distribución.</strong></p>
+
+    <h3>28.9 Utilizar pygame._sdl2.controller para mandos compatibles</h3>
+    <p>Además del módulo <code>pygame.joystick</code>, Pygame dispone de una interfaz para mandos compatibles basada en el sistema de control de SDL:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>pygame._sdl2.controller</span><button class="copy" data-code="sdl2">Copiar</button></div>
+      <pre id="sdl2"><code>from pygame._sdl2 import controller</code></pre>
+    </div>
+    <p>Este sistema permite trabajar con nombres de controles más reconocibles: <code>A</code>, <code>B</code>, <code>X</code>, <code>Y</code>, <code>START</code>, <code>BACK</code>, <code>D-PAD</code>. En lugar de depender exclusivamente de números de botones, se pueden consultar controles mediante constantes específicas.</p>
+    <p>La disponibilidad y los detalles de esta interfaz dependen de la versión y compilación de Pygame. Además, se trata de una interfaz dentro de un módulo interno (<code>_sdl2</code>), por lo que para un proyecto inicial es recomendable comenzar con <code>pygame.joystick</code>.</p>
+
+    <div class="micro idea">
+      <strong>Idea clave</strong>
+      Usa <code>pygame.joystick</code> para aprender a detectar y controlar dispositivos. Cuando el proyecto necesite compatibilidad más estandarizada con mandos conocidos, puedes investigar las posibilidades de la interfaz de controladores de SDL.
+    </div>
+
+    <h3>28.10 Vibración y retroalimentación del mando</h3>
+    <p>Algunos mandos disponen de motores internos que generan vibraciones: <strong>force feedback</strong> o <strong>retroalimentación háptica</strong>. Un videojuego puede hacer vibrar el mando cuando:</p>
+    <ul>
+      <li>El personaje recibe un golpe.</li>
+      <li>Un vehículo choca.</li>
+      <li>Se produce una explosión.</li>
+      <li>El jugador recibe daño.</li>
+      <li>Se activa una habilidad especial.</li>
+    </ul>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Vibración del mando</span><button class="copy" data-code="rumble">Copiar</button></div>
+      <pre id="rumble"><code>mando.rumble(0.5, 0.5, 1000)
+
+# Parámetros:
+# 1. Intensidad de vibración de baja frecuencia
+# 2. Intensidad de vibración de alta frecuencia
+# 3. Duración en milisegundos
+
+# Detenerla antes de que finalice el tiempo:
+mando.stop_rumble()
+
+# Comprobar si admite vibración:
+if mando.get_rumble():
+    print("El mando admite vibración.")</code></pre>
+    </div>
+    <p>La disponibilidad de vibración depende del dispositivo, sus controladores y el sistema operativo.</p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Vibración al recibir daño</span><button class="copy" data-code="rumble-dano">Copiar</button></div>
+      <pre id="rumble-dano"><code>if jugador_recibe_dano:
+    if mando is not None and mando.get_rumble():
+        mando.rumble(0.7, 0.7, 300)</code></pre>
+    </div>
+
+    <h3>28.11 Configuración de controles personalizados</h3>
+    <p>Cada jugador puede preferir una distribución diferente de botones. Para permitir estas preferencias podemos crear un sistema de configuración:</p>
+    <div class="code-wrap">
+      <div class="code-head"><span>Controles personalizados</span><button class="copy" data-code="controles">Copiar</button></div>
+      <pre id="controles"><code>controles = {
+    "saltar": 0,
+    "atacar": 1,
+    "pausar": 7
+}
+
+# Consultar el botón asociado a cada acción:
+if mando.get_button(controles["saltar"]):
+    saltar = True
+
+# Guardar la configuración en JSON:
+import json
+
+with open("controles.json", "w", encoding="utf-8") as archivo:
+    json.dump(controles, archivo, indent=4)
+
+# Recuperar al iniciar el videojuego:
+with open("controles.json", "r", encoding="utf-8") as archivo:
+    controles = json.load(archivo)</code></pre>
+    </div>
+    <p>De esta manera, podemos combinar los conocimientos de este capítulo con los sistemas de almacenamiento estudiados anteriormente.</p>
+
+    <h4>¿Qué ventajas ofrece la configuración personalizada?</h4>
+    <ul>
+      <li>Mejora la accesibilidad.</li>
+      <li>Permite adaptarse a diferentes mandos.</li>
+      <li>Facilita que cada jugador elija sus controles.</li>
+      <li>Permite conservar las preferencias entre partidas.</li>
+      <li>Evita que el sistema dependa de una única distribución.</li>
+    </ul>
+    <p>Para un videojuego más avanzado, también conviene validar los índices de los botones y ofrecer valores predeterminados cuando una configuración no sea válida.</p>
+
+    <h3>28.12 Proyecto integrador: aventura controlada con mando</h3>
+    <p>En este proyecto construiremos un videojuego en el que el jugador podrá controlar un personaje mediante un mando o mediante el teclado. El personaje deberá desplazarse por la pantalla y recoger monedas. El proyecto incluirá:</p>
+    <ul>
+      <li>Detección de un mando.</li>
+      <li>Movimiento con ejes analógicos.</li>
+      <li>Movimiento con teclado.</li>
+      <li>Salto mediante un botón del mando o la barra espaciadora.</li>
+      <li>Recogida de monedas.</li>
+      <li>Puntuación.</li>
+      <li>Indicador del dispositivo detectado.</li>
+    </ul>
+
+    <table>
+      <thead><tr><th>Acción</th><th>Teclado</th><th>Mando</th></tr></thead>
+      <tbody>
+        <tr><td>Izquierda</td><td>Flecha izquierda</td><td>Eje horizontal</td></tr>
+        <tr><td>Derecha</td><td>Flecha derecha</td><td>Eje horizontal</td></tr>
+        <tr><td>Arriba</td><td>Flecha arriba</td><td>Eje vertical</td></tr>
+        <tr><td>Abajo</td><td>Flecha abajo</td><td>Eje vertical</td></tr>
+        <tr><td>Salto</td><td>Espacio</td><td>Botón 0</td></tr>
+        <tr><td>Salir</td><td>Escape</td><td>Botón 7</td></tr>
+      </tbody>
+    </table>
+    <p><em>Los índices de los botones son orientativos y pueden variar según el dispositivo.</em></p>
+
+    <div class="code-wrap">
+      <div class="code-head"><span>Proyecto integrador completo · main.py</span><button class="copy" data-code="proyecto">Copiar</button></div>
+      <pre id="proyecto"><code>import pygame
+import random
+
+pygame.init()
+pygame.joystick.init()
+
+# ----------------------------------
+# CONFIGURACIÓN
+# ----------------------------------
+ANCHO = 800
+ALTO = 600
+
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Aventura con mando")
+
+reloj = pygame.time.Clock()
+fuente = pygame.font.SysFont("Arial", 25)
+
+# ----------------------------------
+# COLORES
+# ----------------------------------
+FONDO = (25, 35, 65)
+VERDE = (50, 220, 100)
+AMARILLO = (255, 220, 0)
+BLANCO = (255, 255, 255)
+AZUL = (100, 190, 255)
+
+# ----------------------------------
+# PERSONAJE
+# ----------------------------------
+jugador = pygame.Rect(100, 250, 45, 45)
+velocidad = 250
+
+# ----------------------------------
+# MONEDA
+# ----------------------------------
+def crear_moneda():
+    x = random.randint(50, ANCHO - 50)
+    y = random.randint(120, ALTO - 50)
+    return pygame.Rect(x, y, 25, 25)
+
+moneda = crear_moneda()
+puntuacion = 0
+
+# ----------------------------------
+# DETECTAR MANDO
+# ----------------------------------
+mando = None
+if pygame.joystick.get_count() > 0:
+    mando = pygame.joystick.Joystick(0)
+    mando.init()
+
+# ----------------------------------
+# BUCLE PRINCIPAL
+# ----------------------------------
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+
+    # ----------------------------------
+    # EVENTOS
+    # ----------------------------------
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                ejecutando = False
+            if evento.key == pygame.K_SPACE:
+                print("¡Salto!")
+
+        if evento.type == pygame.JOYBUTTONDOWN:
+            if evento.button == 0:
+                print("¡Salto con mando!")
+            if evento.button == 7:
+                ejecutando = False
+
+        if evento.type == pygame.JOYDEVICEADDED:
+            if mando is None:
+                mando = pygame.joystick.Joystick(evento.device_index)
+                mando.init()
+
+        if evento.type == pygame.JOYDEVICEREMOVED:
+            if mando is not None:
+                if evento.instance_id == mando.get_instance_id():
+                    mando = None
+
+    # ----------------------------------
+    # CONTROL DEL TECLADO
+    # ----------------------------------
+    teclas = pygame.key.get_pressed()
+    horizontal = 0
+    vertical = 0
+
+    if teclas[pygame.K_LEFT]:
+        horizontal -= 1
+    if teclas[pygame.K_RIGHT]:
+        horizontal += 1
+    if teclas[pygame.K_UP]:
+        vertical -= 1
+    if teclas[pygame.K_DOWN]:
+        vertical += 1
+
+    # ----------------------------------
+    # CONTROL DEL MANDO
+    # ----------------------------------
+    if mando is not None:
+        if mando.get_numaxes() >= 2:
+            eje_x = mando.get_axis(0)
+            eje_y = mando.get_axis(1)
+            if abs(eje_x) > 0.15:
+                horizontal = eje_x
+            if abs(eje_y) > 0.15:
+                vertical = eje_y
+
+    # ----------------------------------
+    # NORMALIZAR MOVIMIENTO
+    # ----------------------------------
+    direccion = pygame.Vector2(horizontal, vertical)
+    if direccion.length() > 1:
+        direccion = direccion.normalize()
+
+    jugador.x += int(direccion.x * velocidad * dt)
+    jugador.y += int(direccion.y * velocidad * dt)
+    jugador.clamp_ip(pantalla.get_rect())
+
+    # ----------------------------------
+    # RECOGER MONEDAS
+    # ----------------------------------
+    if jugador.colliderect(moneda):
+        puntuacion += 10
+        moneda = crear_moneda()
+
+    # ----------------------------------
+    # DIBUJO
+    # ----------------------------------
+    pantalla.fill(FONDO)
+    pygame.draw.rect(pantalla, VERDE, jugador)
+    pygame.draw.ellipse(pantalla, AMARILLO, moneda)
+
+    # ----------------------------------
+    # INTERFAZ
+    # ----------------------------------
+    texto_puntos = fuente.render(f"Puntuación: {puntuacion}", True, BLANCO)
+    pantalla.blit(texto_puntos, (20, 20))
+
+    if mando is None:
+        texto_mando = fuente.render("Control: teclado", True, AZUL)
+    else:
+        texto_mando = fuente.render("Control: mando conectado", True, AZUL)
+    pantalla.blit(texto_mando, (20, 60))
+
+    texto_instrucciones = fuente.render(
+        "Flechas o palanca para mover | ESC para salir",
+        True,
+        BLANCO
+    )
+    pantalla.blit(texto_instrucciones, (20, ALTO - 40))
+
+    pygame.display.flip()
+
+pygame.quit()</code></pre>
+    </div>
+
+    <p><strong>Explicación del proyecto:</strong></p>
+    <ol>
+      <li><strong>Detección del mando:</strong> el programa comprueba si existe algún dispositivo conectado con <code>pygame.joystick.get_count() &gt; 0</code>; si lo encuentra, lo inicializa.</li>
+      <li><strong>Lectura de los ejes:</strong> obtiene <code>eje_x = mando.get_axis(0)</code> y <code>eje_y = mando.get_axis(1)</code>, valores que se usan para calcular el desplazamiento.</li>
+      <li><strong>Zona muerta:</strong> se ignoran los pequeños movimientos involuntarios (<code>if abs(eje_x) &gt; 0.15</code>).</li>
+      <li><strong>Movimiento uniforme:</strong> se utiliza <code>dt</code> para que la velocidad dependa del tiempo transcurrido y no exclusivamente de los FPS. Además, se normaliza el vector para evitar que el movimiento diagonal sea más rápido.</li>
+      <li><strong>Conexión y desconexión:</strong> los eventos <code>JOYDEVICEADDED</code> y <code>JOYDEVICEREMOVED</code> permiten actualizar el dispositivo disponible mientras el juego está funcionando.</li>
+    </ol>
+
+    <div class="micro piensa">
+      <strong>Piensa un momento</strong>
+      En el proyecto, el «salto» solo imprime un mensaje en consola. ¿Cómo lo convertirías en un salto real con gravedad? ¿Qué relación tiene esto con lo que aprendiste en el capítulo de partículas y movimiento?
+    </div>
+
+    <h4>Pruebas del proyecto</h4>
+    <ol>
+      <li>Ejecuta el videojuego sin conectar un mando.</li>
+      <li>Mueve el personaje con las flechas.</li>
+      <li>Conecta un mando compatible.</li>
+      <li>Comprueba que el programa reconoce el dispositivo.</li>
+      <li>Mueve la palanca analógica.</li>
+      <li>Desplaza el personaje en diferentes direcciones.</li>
+      <li>Recoge algunas monedas.</li>
+      <li>Desconecta el mando y comprueba que el teclado continúa funcionando.</li>
+    </ol>
+
+    <h3>28.13 Buenas prácticas al trabajar con mandos</h3>
+    <ol>
+      <li><strong>No asumir que todos los mandos son iguales.</strong> El número de botones, ejes y crucetas puede cambiar entre dispositivos.</li>
+      <li><strong>Comprobar la disponibilidad del mando.</strong> Antes de consultar sus botones o ejes, debemos comprobar que el dispositivo está inicializado y disponible.</li>
+      <li><strong>Utilizar zonas muertas.</strong> Esto evita que el personaje se desplace por pequeñas variaciones de los ejes.</li>
+      <li><strong>Normalizar el movimiento diagonal.</strong> Si el personaje se mueve mediante dos ejes, debemos evitar que la velocidad diagonal sea superior a la horizontal o vertical.</li>
+      <li><strong>Gestionar las desconexiones.</strong> El videojuego debe seguir funcionando aunque el jugador desconecte el mando.</li>
+      <li><strong>Permitir controles alternativos.</strong> El teclado puede servir como alternativa cuando no hay un mando disponible.</li>
+      <li><strong>Facilitar la personalización.</strong> Permitir cambiar los botones mejora la comodidad y accesibilidad del videojuego.</li>
+      <li><strong>Probar los controles antes de publicar.</strong> Es importante verificar que las acciones funcionan correctamente en los dispositivos que se pretende admitir.</li>
+    </ol>
+
+    <h3>28.14 Actividades prácticas</h3>
+    <details class="acc">
+      <summary>Actividad 1 · Identificación del mando</summary>
+      <div class="acc-body">
+        <p>Conecta un mando al ordenador y utiliza Pygame para mostrar: nombre del dispositivo, número de botones, número de ejes y número de controles tipo hat.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 2 · Detector de botones</summary>
+      <div class="acc-body">
+        <p>Crea un programa que muestre en la consola el número del botón que se está presionando.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 3 · Movimiento analógico</summary>
+      <div class="acc-body">
+        <p>Diseña una ventana en la que un círculo pueda desplazarse mediante una palanca analógica.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 4 · Zona muerta</summary>
+      <div class="acc-body">
+        <p>Modifica el programa anterior para que el personaje permanezca inmóvil cuando los valores de los ejes sean pequeños.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 5 · Control combinado</summary>
+      <div class="acc-body">
+        <p>Crea un videojuego que permita mover un personaje tanto con las flechas del teclado como con un mando.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 6 · Control mediante cruceta</summary>
+      <div class="acc-body">
+        <p>Utiliza <code>get_hat()</code> para desplazar un personaje en cuatro direcciones.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Actividad 7 · Personalización de botones</summary>
+      <div class="acc-body">
+        <p>Crea una configuración en la que el jugador pueda seleccionar qué botón desea utilizar para saltar y atacar.</p>
+      </div>
+    </details>
+
+    <h3>28.15 Retos de programación</h3>
+    <details class="acc">
+      <summary>Reto 1 · Juego de carreras</summary>
+      <div class="acc-body">
+        <p>Crea un videojuego de carreras en el que el jugador controle un vehículo mediante los ejes analógicos. El eje horizontal deberá controlar la dirección y un botón deberá permitir acelerar.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Reto 2 · Juego de plataformas</summary>
+      <div class="acc-body">
+        <p>Diseña un personaje que pueda caminar, saltar y atacar utilizando los botones del mando.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Reto 3 · Varios jugadores</summary>
+      <div class="acc-body">
+        <p>Conecta dos mandos y permite que dos personajes se muevan simultáneamente. Cada mando deberá controlar un personaje diferente.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Reto 4 · Configuración de controles</summary>
+      <div class="acc-body">
+        <p>Crea un menú que permita modificar los botones asociados a las acciones del videojuego. Guarda las preferencias en un archivo JSON.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Reto 5 · Retroalimentación mediante vibración</summary>
+      <div class="acc-body">
+        <p>Integra una vibración cuando el personaje reciba daño, siempre que el mando sea compatible.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>Reto 6 · Reconexión de dispositivos</summary>
+      <div class="acc-body">
+        <p>Modifica un videojuego para que pueda detectar un mando que se conecta después de iniciar la partida y continuar funcionando cuando se desconecta.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="block" id="laboratorio">
+    <span class="kicker">Laboratorio práctico interactivo</span>
+    <h2>Simulador de mando y control combinado</h2>
+    <p>
+      Esta es una versión web del sistema del capítulo. Puedes experimentar con <strong>teclado (flechas)</strong>, con un <strong>mando virtual en pantalla</strong> y —si tu navegador lo permite— con un <strong>mando real conectado</strong> mediante la API Gamepad. Observa cómo se leen los ejes, cómo actúa la zona muerta y cómo se normaliza el movimiento diagonal.
+    </p>
+
+    <div class="lab-shell">
+      <div class="lab-stage">
+        <canvas id="lab-canvas" width="760" height="420" aria-label="Simulador de control con mando y teclado"></canvas>
+        <div class="lab-badge keyboard" id="lab-badge">🎮 Control: teclado</div>
+      </div>
+      <div class="lab-controls">
+        <div class="lab-hud">
+          <span class="pill">Eje X: <strong id="hud-x">0.00</strong></span>
+          <span class="pill">Eje Y: <strong id="hud-y">0.00</strong></span>
+          <span class="pill ok" id="hud-conn">Mando real: sin detectar</span>
+        </div>
+
+        <div class="lab-info">
+          <strong>Mando virtual:</strong> mantén pulsado un botón para mover al personaje en esa dirección.
+        </div>
+        <div class="lab-pad" id="lab-pad">
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="up" aria-label="Arriba">▲</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="left" aria-label="Izquierda">◀</button>
+          <button data-dir="center" aria-label="Centro">●</button>
+          <button data-dir="right" aria-label="Derecha">▶</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+          <button data-dir="down" aria-label="Abajo">▼</button>
+          <button class="empty" tabindex="-1" aria-hidden="true"></button>
+        </div>
+
+        <div class="lab-info">
+          <strong>Reto rápido:</strong> activa la zona muerta y mueve lentamente el mando real (o mantén pulsado un botón del pad). Observa cómo el personaje no se mueve hasta superar el umbral.
+        </div>
+
+        <div class="row">
+          <button class="btn small" id="lab-deadzone-toggle">Zona muerta: ON</button>
+          <button class="btn small secondary" id="lab-reset">Reiniciar posición</button>
+        </div>
+
+        <div class="lab-info">
+          <strong>Nota:</strong> la API Gamepad solo funciona en navegadores compatibles (Chrome, Edge, Firefox) y requiere que el mando esté conectado y que el usuario lo active con una pulsación. Si no tienes mando real, el pad virtual y el teclado funcionan perfectamente.
+        </div>
+      </div>
+    </div>
+
+    <details class="acc" style="margin-top:1rem;">
+      <summary>🔍 Preguntas de análisis del laboratorio</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué ocurre cuando mueves el pad virtual en diagonal (por ejemplo, mantienes ▲ y ▶)? ¿La velocidad diagonal es mayor que la horizontal?</li>
+          <li>¿Por qué el personaje no se mueve cuando la zona muerta está activa y pulsas suavemente el mando real?</li>
+          <li>¿Qué diferencia hay entre el estado «teclado» y el estado «mando conectado» en el indicador?</li>
+          <li>Si mantienes una flecha pulsada y luego pulsas un botón del pad virtual, ¿qué entrada «gana»? ¿Cómo lo resolverías en Pygame?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ DESAFÍO ============ -->
+  <section class="block" id="desafio">
+    <span class="kicker">Desafío integrador</span>
+    <h2>Proyecto: «La aventura que se juega con cualquier mando»</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>🔎 Problema</h4>
+        <p>El equipo de desarrollo de tu colegio va a presentar su videojuego en la feria interescolar. Los visitantes traerán mandos de diferentes marcas (Xbox, PlayStation, genéricos). El juego debe funcionar con todos ellos y también con teclado.</p>
+      </div>
+      <div class="card">
+        <h4>🎯 Objetivo</h4>
+        <p>Construir un <strong>sistema de control configurable y robusto</strong> en Pygame que detecte mandos, lea botones, ejes y hats, aplique zona muerta y normalización, gestione conexiones/desconexiones y permita personalizar los controles.</p>
+      </div>
+      <div class="card">
+        <h4>📦 Producto esperado</h4>
+        <p>Un archivo <code>main.py</code> funcional con el videojuego y un módulo <code>controles.py</code> con funciones reutilizables: detección de mando, lectura unificada de entradas, carga/guardado de configuración en JSON.</p>
+      </div>
+      <div class="card">
+        <h4>⚙️ Requisitos técnicos</h4>
+        <ul style="margin:0;padding-left:1.1rem;font-size:.9rem;">
+          <li>Usar <code>pygame.joystick</code>.</li>
+          <li>Aplicar zona muerta configurable.</li>
+          <li>Normalizar el vector de movimiento.</li>
+          <li>Manejar <code>JOYDEVICEADDED</code> y <code>JOYDEVICEREMOVED</code>.</li>
+          <li>Guardar la configuración de botones en JSON.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Instrucciones</h3>
+    <ol>
+      <li>Detecta mandos al iniciar y muestra un indicador en pantalla (teclado / mando conectado).</li>
+      <li>Unifica las entradas de teclado y mando en variables <code>horizontal</code> y <code>vertical</code>.</li>
+      <li>Aplica zona muerta (<code>abs(valor) &lt; 0.15 → 0</code>) y normaliza el vector.</li>
+      <li>Implementa la lógica de conexión/desconexión en caliente.</li>
+      <li>Ofrece un menú (o atajo) para cambiar los botones asociados a acciones.</li>
+      <li>Guarda la configuración en <code>controles.json</code> y recupérala al inicio.</li>
+      <li>Prueba con al menos dos mandos distintos y con teclado.</li>
+    </ol>
+
+    <h3>Evidencias y criterios de evaluación</h3>
+    <ul class="checklist">
+      <li>El juego funciona con teclado y con mando sin errores.</li>
+      <li>La zona muerta está implementada y es configurable.</li>
+      <li>El movimiento diagonal no es más rápido que el horizontal/vertical.</li>
+      <li>Si el mando se desconecta, el teclado sigue funcionando sin cerrar el juego.</li>
+      <li>Si el mando se conecta después de iniciar, el juego lo detecta y lo usa.</li>
+      <li>La configuración de botones se guarda y recupera correctamente desde JSON.</li>
+      <li>El código está comentado y es legible.</li>
+    </ul>
+
+    <details class="acc">
+      <summary>🤔 Preguntas de reflexión del desafío</summary>
+      <div class="acc-body">
+        <ol>
+          <li>¿Qué diferencias encontraste entre los mandos que probaste? ¿Cómo lo resolviste?</li>
+          <li>¿Por qué es importante normalizar el vector de movimiento?</li>
+          <li>¿Qué pasa si el archivo <code>controles.json</code> no existe? ¿Cómo lo manejas?</li>
+          <li>¿Cómo mejorarías la accesibilidad del sistema de control para un jugador con dificultades motrices?</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ EVALUACIÓN ============ -->
+  <section class="block" id="evaluacion">
+    <span class="kicker">Evaluación lúdica final</span>
+    <h2>Pon a prueba tu comprensión</h2>
+    <p>Cinco preguntas. Cuatro alternativas. Una sola correcta. No podrás avanzar sin responder y la respuesta quedará bloqueada tras la retroalimentación.</p>
+    <div class="quiz-box" id="quiz-box">
+      <div class="quiz-head">
+        <span id="quiz-progress-text">Pregunta 1 de 5</span>
+        <span id="quiz-score-text">Puntuación: 0</span>
+      </div>
+      <div class="quiz-progress"><div id="quiz-progress-fill"></div></div>
+      <div id="quiz-content"></div>
+    </div>
+  </section>
+
+  <!-- ============ RÚBRICA ============ -->
+  <section class="block" id="rubrica">
+    <span class="kicker">Rúbrica de evaluación por competencias</span>
+    <h2>Cómo se valora tu trabajo</h2>
+    <div style="overflow-x:auto;">
+      <table class="rubric">
+        <thead>
+          <tr>
+            <th>Criterio (peso)</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Comprensión conceptual (20%)</td>
+            <td>Explica con precisión cómo se comunican los dispositivos externos con Pygame, qué es un eje analógico, una zona muerta y una cruceta.</td>
+            <td>Explica correctamente los conceptos principales con algún detalle faltante.</td>
+            <td>Reconoce los conceptos pero los confunde o los describe superficialmente.</td>
+            <td>No logra definir los conceptos básicos.</td>
+          </tr>
+          <tr>
+            <td>Aplicación técnica (30%)</td>
+            <td>Programa detección de mando, lectura de botones, ejes y hats, zona muerta, normalización y conexión/desconexión en caliente.</td>
+            <td>Programa la mayoría de los elementos con pequeños errores corregibles.</td>
+            <td>Programa algunos elementos, pero el control combinado falla o es inestable.</td>
+            <td>No logra implementar el control con mando.</td>
+          </tr>
+          <tr>
+            <td>Resolución de problemas (20%)</td>
+            <td>Maneja la variabilidad entre dispositivos, la desconexión en caliente y la normalización del movimiento diagonal de forma autónoma.</td>
+            <td>Maneja los problemas comunes con orientación mínima.</td>
+            <td>Requiere apoyo constante para resolver problemas de control.</td>
+            <td>No identifica ni resuelve los problemas de entrada.</td>
+          </tr>
+          <tr>
+            <td>Creatividad e innovación (15%)</td>
+            <td>Propone un sistema de control propio, configurable y bien documentado, con mejoras como vibración o múltiples mandos.</td>
+            <td>Adapta los ejemplos del capítulo con ligeras mejoras.</td>
+            <td>Reproduce los ejemplos sin adaptación significativa.</td>
+            <td>No logra construir un sistema propio.</td>
+          </tr>
+          <tr>
+            <td>Responsabilidad y presentación (15%)</td>
+            <td>Código ordenado, comentado, con accesibilidad y configuración personalizable explícitas.</td>
+            <td>Código legible y funcional con comentarios básicos.</td>
+            <td>Código funcional pero desordenado o poco comentado.</td>
+            <td>Código incompleto o sin estructura clara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);">La rúbrica orienta la mejora: cada nivel indica qué hacer para avanzar al siguiente.</p>
+  </section>
+
+  <!-- ============ DIARIO ============ -->
+  <section class="block diary" id="diario">
+    <span class="kicker">Diario de aprendizaje</span>
+    <h2>Reflexiona sobre tu proceso</h2>
+    <p>Este espacio es voluntario. Tus respuestas se guardan solo en este navegador y no se envían a ninguna parte.</p>
+    <label for="d1">¿Qué aprendí?</label>
+    <textarea id="d1" data-diary="d1" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d2">¿Qué fue lo más difícil?</label>
+    <textarea id="d2" data-diary="d2" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" data-diary="d3" placeholder="Escribe tu reflexión…"></textarea>
+    <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+    <textarea id="d4" data-diary="d4" placeholder="Escribe tu reflexión…"></textarea>
+    <div style="margin-top:.8rem;"><button class="btn small" id="diary-save">💾 Guardar reflexiones</button></div>
+    <p id="diary-status" role="status">Reflexiones guardadas en este dispositivo.</p>
+  </section>
+
+  <!-- ============ PANEL DOCENTE ============ -->
+  <section class="block" id="docente">
+    <span class="kicker">Recursos de apoyo para el docente</span>
+    <h2>Panel docente</h2>
+    <details class="acc" open>
+      <summary>🧭 Orientaciones metodológicas</summary>
+      <div class="acc-body">
+        <p><strong>Propósito:</strong> que el estudiante comprenda cómo se comunican los dispositivos externos con Pygame y construya un sistema de control robusto, configurable y accesible que integre teclado y mando.</p>
+        <p><strong>Estrategias de acompañamiento:</strong> iniciar con el diagnóstico para identificar el manejo previo de eventos y vectores; usar el laboratorio web para visualizar los ejes, la zona muerta y la normalización antes de programar; guiar la lectura de los ejemplos mostrando <em>por qué</em> cada técnica (zona muerta, normalización, eventos de conexión) es necesaria; promover que los estudiantes conecten distintos mandos y comparen sus capacidades.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🗓️ Planificación sugerida</summary>
+      <div class="acc-body">
+        <table>
+          <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Activación y diagnóstico</td><td>15 min</td></tr>
+            <tr><td>2</td><td>Contenido 28.1–28.4 (introducción, módulo, botones, ejes)</td><td>45 min</td></tr>
+            <tr><td>3</td><td>Contenido 28.5–28.8 (hats, conexión/desconexión, control combinado)</td><td>40 min</td></tr>
+            <tr><td>4</td><td>Contenido 28.9–28.11 (SDL2, vibración, configuración personalizada)</td><td>25 min</td></tr>
+            <tr><td>5</td><td>Laboratorio interactivo y análisis</td><td>20 min</td></tr>
+            <tr><td>6</td><td>Proyecto integrador y desafío</td><td>70 min</td></tr>
+            <tr><td>7</td><td>Evaluación lúdica y cierre</td><td>20 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>📊 Evaluación y evidencias</summary>
+      <div class="acc-body">
+        <p>Use la rúbrica de esta página para valorar el desafío integrador. Evidencias clave: detección de mando, control combinado teclado/mando, zona muerta aplicada, normalización de movimiento diagonal, gestión de conexión/desconexión en caliente y configuración personalizable guardada en JSON.</p>
+      </div>
+    </details>
+    <details class="acc">
+      <summary>🧩 Adaptaciones</summary>
+      <div class="acc-body">
+        <ul>
+          <li><strong>Mayor acompañamiento:</strong> comenzar con el ejemplo 28.3 (detector de botones) y avanzar añadiendo un solo tipo de lectura a la vez: botones → ejes → hats.</li>
+          <li><strong>Conectividad limitada o sin mando:</strong> el laboratorio web funciona con teclado y pad virtual; los ejemplos pueden copiarse y ejecutarse localmente en Thonny sin mando conectado (el código debe seguir funcionando con <code>mando = None</code>).</li>
+          <li><strong>Ampliación:</strong> proponer vibración con <code>rumble()</code>, varios jugadores con dos mandos, o un menú de reconfiguración de botones con persistencia JSON.</li>
+          <li><strong>Accesibilidad:</strong> insistir en que el sistema de control debe ofrecer alternativas (teclado siempre disponible) y personalización de botones, como parte de la responsabilidad del desarrollador.</li>
+        </ul>
+        <p style="color:var(--accent2);font-size:.85rem;"><strong>Nota de integridad documental:</strong> el documento fuente se interrumpe en la página 18, en el encabezado de la sección 28.16 «Autoevaluación» («Comprueba lo aprendido respondiendo las siguientes preguntas»), sin que las preguntas estén legibles. La página integra todo lo disponible (secciones 28.1 a 28.15) y señala esta limitación.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CIERRE ============ -->
+  <section class="block" id="cierre">
+    <span class="kicker">Cierre pedagógico</span>
+    <h2>Lo que construiste</h2>
+    <p>
+      Has recorrido el camino de los dispositivos externos: desde detectar un mando y leer sus botones hasta construir un sistema de control combinado, configurable y robusto que integra teclado y mando, con zona muerta, normalización de movimiento y gestión de conexiones. Has comprendido que <strong>el control es parte de la experiencia del jugador</strong> y que la accesibilidad y la personalización son responsabilidades del desarrollador.
+    </p>
+    <div class="grid3">
+      <div class="card"><h4>🧠 Aprendizajes</h4><p>Módulo <code>pygame.joystick</code>, eventos de botones, ejes analógicos, hats, zona muerta, normalización, conexión/desconexión.</p></div>
+      <div class="card"><h4>💪 Habilidades</h4><p>Programar con <code>pygame.Vector2</code>, eventos de mando, unificación de entradas y configuración persistente.</p></div>
+      <div class="card"><h4>🚀 Aplicación</h4><p>Videojuegos con mandos, simuladores con joysticks, volantes y pedales, aplicaciones interactivas accesibles.</p></div>
+    </div>
+    <div class="micro idea" style="margin-top:1.2rem;">
+      <strong>Mensaje final</strong>
+      La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades. Cada mando que conectas es una puerta que abres a un jugador distinto.
+    </div>
+    <p style="text-align:center;font-size:1.1rem;color:var(--accent);font-weight:700;margin-top:1.5rem;">
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="brand-mini">Bucle creativo</div>
+  <p>Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ================= PROGRESO DE LECTURA ================= */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+/* ================= MENÚ MÓVIL ================= */
+const hamburger = document.getElementById('hamburger');
+const menu = document.getElementById('menu');
+hamburger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded', open);
+});
+menu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ================= COPIAR CÓDIGO ================= */
+document.querySelectorAll('.copy').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const codeEl = document.getElementById(btn.dataset.code);
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.innerText);
+      const original = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = original, 1500);
+    } catch (e) {
+      btn.textContent = 'Selecciona y copia';
+    }
+  });
+});
+
+/* ================= HERO CANVAS ================= */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 50; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 25,
+      vy: (Math.random() - 0.5) * 25,
+      r: Math.random() * 2.5 + 0.5,
+      alpha: Math.random() * 0.5 + 0.2
+    });
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(168,220,255,${p.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ================= DIAGNÓSTICO ================= */
+const diagQuestions = [
+  {
+    q: '¿Cuál es el módulo de Pygame que permite trabajar con mandos y joysticks?',
+    opts: [
+      'pygame.mouse',
+      'pygame.joystick',
+      'pygame.key',
+      'pygame.mixer'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué valores devuelve normalmente un eje analógico de un mando?',
+    opts: [
+      'Solo 0 o 1.',
+      'Valores entre -1 y 1.',
+      'Solo -1, 0 o 1.',
+      'Cualquier número entero positivo.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Para qué sirve la «zona muerta» en un mando?',
+    opts: [
+      'Para apagar el mando cuando no se usa.',
+      'Para ignorar pequeños valores cercanos a cero y evitar movimientos involuntarios.',
+      'Para acelerar el movimiento del personaje.',
+      'Para que el mando vibre.'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Qué evento de Pygame se dispara cuando se conecta un mando?',
+    opts: [
+      'pygame.JOYBUTTONDOWN',
+      'pygame.JOYDEVICEADDED',
+      'pygame.KEYDOWN',
+      'pygame.JOYHATMOTION'
+    ],
+    correct: 1
+  },
+  {
+    q: '¿Por qué es conveniente normalizar el vector de movimiento cuando se usan dos ejes?',
+    opts: [
+      'Para que el personaje se mueva más rápido en diagonal.',
+      'Para que el movimiento diagonal no sea más rápido que el horizontal o vertical.',
+      'Para que el personaje cambie de color.',
+      'Para que el mando vibre.'
+    ],
+    correct: 1
+  }
+];
+
+(function renderDiag() {
+  const container = document.getElementById('diag-container');
+  const summary = document.getElementById('diag-summary');
+  let answered = 0;
+  const results = [];
+
+  diagQuestions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'qdiag';
+    const p = document.createElement('p');
+    p.innerHTML = `<strong>${qi + 1}. ${q.q}</strong>`;
+    div.appendChild(p);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.opts.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + qi;
+      input.value = oi;
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      opts.appendChild(label);
+    });
+    div.appendChild(opts);
+
+    const fb = document.createElement('div');
+    fb.className = 'fb';
+    div.appendChild(fb);
+
+    opts.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = parseInt(inp.value, 10);
+        const isCorrect = val === q.correct;
+        fb.classList.add('show');
+        fb.classList.toggle('ok', isCorrect);
+        fb.classList.toggle('bad', !isCorrect);
+        fb.textContent = isCorrect
+          ? '✅ ¡Correcto! ' + getDiagFeedback(qi)
+          : '❌ Todavía no. ' + getDiagFeedback(qi);
+        opts.querySelectorAll('input').forEach(i => i.disabled = true);
+        if (!results[qi]) { results[qi] = isCorrect; answered++; }
+        if (answered === diagQuestions.length) {
+          const total = results.filter(Boolean).length;
+          summary.classList.add('show');
+          if (total >= 4) {
+            summary.style.background = 'rgba(34,197,94,.12)';
+            summary.style.border = '1px solid rgba(34,197,94,.4)';
+            summary.textContent = `🌱 ¡Excelente! Tienes ${total} de 5 respuestas correctas. Ya manejas bases importantes; profundiza en los ejemplos.`;
+          } else if (total >= 2) {
+            summary.style.background = 'rgba(245,158,11,.12)';
+            summary.style.border = '1px solid rgba(245,158,11,.4)';
+            summary.textContent = `🌤️ Tienes ${total} de 5 respuestas correctas. Vas por buen camino: revisa con calma el contenido antes de programar.`;
+          } else {
+            summary.style.background = 'rgba(56,189,248,.12)';
+            summary.style.border = '1px solid rgba(56,189,248,.4)';
+            summary.textContent = `🌱 Tienes ${total} de 5 respuestas correctas. Este taller te acompañará paso a paso: comienza por el contenido y experimenta en el laboratorio.`;
+          }
+        }
+      });
+    });
+    container.appendChild(div);
+  });
+
+  function getDiagFeedback(i) {
+    const fb = [
+      'pygame.joystick es el módulo para mandos y joysticks.',
+      'Los ejes analógicos suelen devolver valores entre -1 y 1.',
+      'La zona muerta ignora valores pequeños cercanos a cero.',
+      'JOYDEVICEADDED se dispara cuando se conecta un mando.',
+      'Normalizar evita que el movimiento diagonal sea más rápido.'
+    ];
+    return fb[i];
+  }
+})();
+
+/* ================= LABORATORIO: SIMULADOR DE MANDO ================= */
+(function() {
+  const canvas = document.getElementById('lab-canvas');
+  const ctx = canvas.getContext('2d');
+  const hudX = document.getElementById('hud-x');
+  const hudY = document.getElementById('hud-y');
+  const hudConn = document.getElementById('hud-conn');
+  const badge = document.getElementById('lab-badge');
+  const deadzoneBtn = document.getElementById('lab-deadzone-toggle');
+
+  // Estado del personaje
+  let player = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    r: 22
+  };
+
+  // Entradas
+  const keys = { left: false, right: false, up: false, down: false };
+  const padDir = { left: false, right: false, up: false, down: false };
+  let padX = 0, padY = 0;
+  let deadzoneOn = true;
+  const DEADZONE = 0.15;
+
+  // Teclado
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'ArrowRight') keys.right = true;
+      if (e.key === 'ArrowUp') keys.up = true;
+      if (e.key === 'ArrowDown') keys.down = true;
+      updateBadge();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+    if (e.key === 'ArrowUp') keys.up = false;
+    if (e.key === 'ArrowDown') keys.down = false;
+    updateBadge();
+  });
+
+  // Pad virtual
+  const padButtons = document.querySelectorAll('#lab-pad button[data-dir]');
+  padButtons.forEach(btn => {
+    const dir = btn.dataset.dir;
+    const down = (e) => {
+      e.preventDefault();
+      if (dir === 'left') padDir.left = true;
+      if (dir === 'right') padDir.right = true;
+      if (dir === 'up') padDir.up = true;
+      if (dir === 'down') padDir.down = true;
+      updateBadge();
+    };
+    const up = (e) => {
+      e.preventDefault();
+      if (dir === 'left') padDir.left = false;
+      if (dir === 'right') padDir.right = false;
+      if (dir === 'up') padDir.up = false;
+      if (dir === 'down') padDir.down = false;
+      updateBadge();
+    };
+    btn.addEventListener('mousedown', down);
+    btn.addEventListener('mouseup', up);
+    btn.addEventListener('mouseleave', up);
+    btn.addEventListener('touchstart', down, {passive:false});
+    btn.addEventListener('touchend', up, {passive:false});
+  });
+
+  // Mando real (Gamepad API)
+  let gamepadIndex = null;
+  window.addEventListener('gamepadconnected', (e) => {
+    gamepadIndex = e.gamepad.index;
+    hudConn.textContent = `Mando real: ${e.gamepad.id.slice(0, 24)}…`;
+    hudConn.classList.add('ok');
+    updateBadge();
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    gamepadIndex = null;
+    hudConn.textContent = 'Mando real: sin detectar';
+    hudConn.classList.remove('ok');
+    updateBadge();
+  });
+
+  function readGamepad() {
+    if (gamepadIndex === null) { padX = 0; padY = 0; return; }
+    const gp = navigator.getGamepads()[gamepadIndex];
+    if (!gp) { padX = 0; padY = 0; return; }
+    // Eje 0: horizontal, Eje 1: vertical
+    padX = gp.axes[0] || 0;
+    padY = gp.axes[1] || 0;
+    // Invertir Y para que "arriba" sea -1 (consistente con teclado)
+    // En la Gamepad API, hacia arriba suele ser -1 (ya consistente)
+  }
+
+  function updateBadge() {
+    const usingPad = padDir.left || padDir.right || padDir.up || padDir.down
+      || Math.abs(padX) > DEADZONE || Math.abs(padY) > DEADZONE;
+    const usingKeys = keys.left || keys.right || keys.up || keys.down;
+    badge.classList.remove('keyboard', 'off');
+    if (usingPad) {
+      badge.textContent = gamepadIndex !== null ? '🎮 Control: mando real' : '🕹️ Control: mando virtual';
+    } else if (usingKeys) {
+      badge.textContent = '⌨️ Control: teclado';
+      badge.classList.add('keyboard');
+    } else {
+      badge.textContent = '🎮 Control: teclado';
+      badge.classList.add('keyboard');
+    }
+  }
+
+  function getInput() {
+    let h = 0, v = 0;
+    if (keys.left) h -= 1;
+    if (keys.right) h += 1;
+    if (keys.up) v -= 1;
+    if (keys.down) v += 1;
+
+    if (padDir.left) h -= 1;
+    if (padDir.right) h += 1;
+    if (padDir.up) v -= 1;
+    if (padDir.down) v += 1;
+
+    // Mando real (con zona muerta)
+    let gx = padX, gy = padY;
+    if (deadzoneOn) {
+      if (Math.abs(gx) < DEADZONE) gx = 0;
+      if (Math.abs(gy) < DEADZONE) gy = 0;
+    }
+    if (Math.abs(gx) > 0 || Math.abs(gy) > 0) {
+      h = gx;
+      v = gy;
+    }
+
+    return { h, v };
+  }
+
+  function updatePlayer(dt) {
+    readGamepad();
+    const { h, v } = getInput();
+    hudX.textContent = h.toFixed(2);
+    hudY.textContent = v.toFixed(2);
+
+    // Normalizar el vector (como en el proyecto Pygame)
+    const len = Math.hypot(h, v);
+    let nx = h, ny = v;
+    if (len > 1) { nx = h / len; ny = v / len; }
+
+    const speed = 250;
+    player.x += nx * speed * dt;
+    player.y += ny * speed * dt;
+
+    // Límites
+    player.x = Math.max(player.r, Math.min(canvas.width - player.r, player.x));
+    player.y = Math.max(player.r, Math.min(canvas.height - player.r, player.y));
+  }
+
+  function draw() {
+    ctx.fillStyle = '#080d1c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Rejilla sutil
+    ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // Centro
+    ctx.strokeStyle = 'rgba(56,189,248,0.15)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+    ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Personaje
+    const gradient = ctx.createRadialGradient(player.x - 5, player.y - 5, 5, player.x, player.y, player.r);
+    gradient.addColorStop(0, '#7ee8a2');
+    gradient.addColorStop(1, '#22c55e');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Texto
+    ctx.fillStyle = 'rgba(230,238,252,0.7)';
+    ctx.font = '14px "Segoe UI", sans-serif';
+    ctx.fillText('Mueve con flechas, pad virtual o mando real', 16, canvas.height - 16);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    updatePlayer(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Zona muerta toggle
+  deadzoneBtn.addEventListener('click', () => {
+    deadzoneOn = !deadzoneOn;
+    deadzoneBtn.textContent = `Zona muerta: ${deadzoneOn ? 'ON' : 'OFF'}`;
+    deadzoneBtn.classList.toggle('secondary', !deadzoneOn);
+  });
+
+  // Reiniciar posición
+  document.getElementById('lab-reset').addEventListener('click', () => {
+    player.x = canvas.width / 2;
+    player.y = canvas.height / 2;
+  });
+})();
+
+/* ================= QUIZ FINAL ================= */
+(function() {
+  const questions = [
+    {
+      q: '¿Cuál es la función principal de pygame.joystick.get_count()?',
+      opts: [
+        'Inicializar el módulo de joysticks.',
+        'Obtener la cantidad de dispositivos detectados.',
+        'Leer los ejes del mando.',
+        'Cerrar el módulo de joysticks.'
+      ],
+      correct: 1,
+      explanation: 'get_count() devuelve el número de mandos o joysticks que Pygame ha detectado.'
+    },
+    {
+      q: '¿Qué diferencia hay entre consultar mando.get_button(0) y usar el evento pygame.JOYBUTTONDOWN?',
+      opts: [
+        'No hay diferencia: son lo mismo.',
+        'get_button() devuelve el estado continuo (0 o 1) en el momento de la consulta; JOYBUTTONDOWN se dispara una vez cuando se presiona.',
+        'JOYBUTTONDOWN devuelve un valor entre -1 y 1.',
+        'get_button() solo funciona con teclado.'
+      ],
+      correct: 1,
+      explanation: 'get_button() consulta el estado en cada fotograma. JOYBUTTONDOWN es un evento de cambio que se dispara una sola vez por pulsación.'
+    },
+    {
+      q: '¿Qué son los valores de un eje analógico que devuelve mando.get_axis(0)?',
+      opts: [
+        'Siempre 0 o 1.',
+        'Normalmente entre -1 y 1, representando la posición de la palanca.',
+        'Números enteros entre 0 y 255.',
+        'Solo -1, 0 o 1.'
+      ],
+      correct: 1,
+      explanation: 'Los ejes analógicos devuelven valores continuos entre -1 y 1: 0 es el centro; -1 y 1 son los extremos.'
+    },
+    {
+      q: '¿Para qué sirve la zona muerta en un mando?',
+      opts: [
+        'Para apagar el mando cuando no se usa.',
+        'Para ignorar valores pequeños cercanos a cero y evitar que el personaje se mueva por variaciones involuntarias.',
+        'Para que el mando vibre cuando el personaje recibe daño.',
+        'Para cambiar los botones del mando.'
+      ],
+      correct: 1,
+      explanation: 'La zona muerta se aplica con abs(valor) < umbral → 0. Evita movimientos parásitos cuando la palanca está en reposo.'
+    },
+    {
+      q: '¿Por qué es buena práctica normalizar el vector de movimiento (horizontal, vertical)?',
+      opts: [
+        'Para que el personaje se mueva más rápido en diagonal.',
+        'Para que el movimiento diagonal no sea más rápido que el horizontal o vertical.',
+        'Para que el mando vibre.',
+        'Para que el personaje cambie de color.'
+      ],
+      correct: 1,
+      explanation: 'Si mueves con dos ejes (por ejemplo, 1 y 1), la magnitud del vector es √2 ≈ 1.41. Normalizar lo reduce a 1 y mantiene velocidad uniforme.'
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const content = document.getElementById('quiz-content');
+  const progressText = document.getElementById('quiz-progress-text');
+  const scoreText = document.getElementById('quiz-score-text');
+  const progressFill = document.getElementById('quiz-progress-fill');
+
+  function render() {
+    if (current >= questions.length) { renderResult(); return; }
+    answered = false;
+    const q = questions[current];
+    progressText.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+    scoreText.textContent = `Puntuación: ${score}`;
+    progressFill.style.width = (current / questions.length * 100) + '%';
+
+    content.innerHTML = `
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <div class="quiz-fb" id="quiz-fb"></div>
+      <div class="quiz-actions">
+        <button class="btn small" id="quiz-next" style="display:none;">Siguiente →</button>
+      </div>
+    `;
+
+    const optsContainer = document.getElementById('quiz-opts');
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(i, btn));
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next').addEventListener('click', () => {
+      current++; render();
+    });
+  }
+
+  function selectOption(index, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[current];
+    const opts = document.querySelectorAll('#quiz-opts button');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.correct) b.classList.add('correct');
+    });
+    const fb = document.getElementById('quiz-fb');
+    fb.classList.add('show');
+    if (index === q.correct) {
+      score++;
+      btn.classList.add('correct');
+      fb.classList.add('ok');
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.explanation}`;
+    } else {
+      btn.classList.add('wrong');
+      fb.classList.add('bad');
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.explanation}`;
+    }
+    scoreText.textContent = `Puntuación: ${score}`;
+    document.getElementById('quiz-next').style.display = 'inline-flex';
+  }
+
+  function renderResult() {
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Evaluación completada';
+    let message, emoji;
+    if (score === 5) { message = '¡Dominio total! Estás listo para construir sistemas de control accesibles y robustos.'; emoji = '🏆'; }
+    else if (score >= 3) { message = '¡Buen trabajo! Comprendiste los conceptos clave. Repasa los ejemplos para consolidar.'; emoji = '🌟'; }
+    else { message = 'Vas comenzando. Vuelve al contenido y al laboratorio, y prueba de nuevo: aprender es un proceso.'; emoji = '🌱'; }
+    content.innerHTML = `
+      <div class="quiz-result">
+        <div style="font-size:3rem;">${emoji}</div>
+        <h3>Resultado final</h3>
+        <div class="score">${score} / ${questions.length}</div>
+        <p>${message}</p>
+        <button class="btn" id="quiz-restart">🔄 Reiniciar evaluación</button>
+      </div>
+    `;
+    document.getElementById('quiz-restart').addEventListener('click', () => {
+      current = 0; score = 0; render();
+    });
+  }
+
+  render();
+})();
+
+/* ================= DIARIO (localStorage) ================= */
+(function() {
+  const areas = document.querySelectorAll('[data-diary]');
+  const status = document.getElementById('diary-status');
+  const saveBtn = document.getElementById('diary-save');
+
+  areas.forEach(a => {
+    try {
+      const saved = localStorage.getItem('bucle_' + a.dataset.diary);
+      if (saved) a.value = saved;
+    } catch (e) {}
+  });
+
+  saveBtn.addEventListener('click', () => {
+    areas.forEach(a => {
+      try { localStorage.setItem('bucle_' + a.dataset.diary, a.value); } catch (e) {}
+    });
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 2500);
+  });
+})();
+</script>
+
+</body>
+</html>

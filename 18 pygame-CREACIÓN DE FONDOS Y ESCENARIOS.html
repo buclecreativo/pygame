@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Creación de Fondos y Escenarios con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(251,191,36,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:3000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Layer stack visual */
+.layers{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.layer{
+  background:var(--surface2);border:1px solid #2a3a5f;border-radius:10px;
+  padding:10px 14px;display:flex;align-items:center;gap:12px;
+  font-size:.9rem;
+}
+.layer .n{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1f;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.8rem;flex-shrink:0;
+}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 18 · PYGAME</span>
+  <h1>Creación de Fondos y Escenarios</h1>
+  <p class="sub">Un videojuego no es solo su personaje: es el mundo que lo rodea. Aprende a construir cielos, montañas, plataformas, capas visuales, fondos con imágenes y escenarios con desplazamiento y paralaje usando Python y Pygame.</p>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Construir mi mundo 🌄</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Diseñar e implementar fondos y escenarios para videojuegos 2D con Python y Pygame —diferenciando fondo de escenario, organizando elementos en capas, creando fondos con colores y figuras geométricas, incorporando imágenes externas, añadiendo elementos decorativos, programando desplazamiento horizontal con cámara, aplicando paralaje y construyendo escenarios repetitivos infinitos— mediante el análisis de su lógica, la experimentación con simulaciones visuales y la integración de todos los recursos en un escenario jugable, desarrollando pensamiento crítico, creatividad y autonomía.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye escenarios visuales completos para videojuegos con Pygame</strong> aplicando la clasificación fondo/escenario/elementos interactivos, el orden de capas, la carga de imágenes, el uso de cámaras con desplazamiento horizontal, el paralaje y los fondos repetitivos, evaluando sus decisiones de diseño y documentando sus soluciones con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Fondo vs. escenario. Capas visuales. Cámara. Paralaje. Fondos infinitos.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>pygame.draw</code>, <code>pygame.image.load</code>, <code>blit</code>, <code>transform.scale</code>, <code>camara_x</code>, factor de paralaje.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Creatividad visual, coherencia estética, perseverancia, responsabilidad técnica.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu grupo quiere crear <strong>“Cóndor Andino: el viaje al sol”</strong>, un videojuego de plataformas ambientado en los Andes. El personaje avanza por un mundo más ancho que la pantalla: pasa por montañas lejanas que apenas se mueven, árboles que se desplazan más rápido y, finalmente, un suelo de piedra que pasa a toda velocidad.</p>
+  <p>Detrás del cóndor hay nubes que no lo tocan, montañas que no lo bloquean y una cordillera que parece muy lejana… pero todo está en una pantalla de 800 × 600 píxeles. ¿Cómo logra el juego esa sensación de profundidad y de viaje largo?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe tres ideas sobre cómo un videojuego puede mostrar un mundo enorme en una ventana pequeña. ¿Qué papel juega la cámara?
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Cómo harías para que el cóndor avance por un mundo de 2000 píxeles de ancho dentro de una ventana de solo 800 píxeles?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>18.1 Diferencia entre fondo y escenario</h3>
+  <p><strong>Fondo:</strong> la parte visual que se encuentra <em>detrás</em> de personajes y objetos principales. Generalmente representa el ambiente (cielo, montañas, nubes, árboles lejanos).</p>
+  <p><strong>Escenario:</strong> el espacio completo donde se desarrolla la partida. Incluye fondo, suelo, plataformas, paredes, obstáculos, decoraciones y objetos interactivos.</p>
+  <table>
+    <tr><th>Categoría</th><th>Elementos</th><th>Función</th></tr>
+    <tr><td>Fondo</td><td>Cielo, montañas, nubes, edificios lejanos</td><td>Crear el ambiente</td></tr>
+    <tr><td>Escenario</td><td>Suelo, paredes y plataformas</td><td>Definir el espacio de juego</td></tr>
+    <tr><td>Elementos interactivos</td><td>Monedas, puertas, enemigos, objetos</td><td>Permitir acciones del jugador</td></tr>
+  </table>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    Separar fondo de escenario permite cambiar la apariencia de un nivel sin modificar el comportamiento de los personajes. El código queda más ordenado y mantenible.
+  </div>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Cuando diseñes un juego sobre Quito, Cuenca o el Amazonas, podrás crear un fondo con fotografía real del lugar, un escenario con plataformas dibujadas y elementos interactivos (monedas, banderas, animales) que sumen puntos. Cada parte tiene su propia función.
+  </div>
+
+  <h3>18.2 Creación de fondos con colores y figuras geométricas</h3>
+  <p>Una forma sencilla de construir un fondo es combinar colores y figuras:</p>
+  <ul style="margin-left:20px">
+    <li>Un rectángulo para el cielo.</li>
+    <li>Un círculo para el sol.</li>
+    <li>Polígonos para las montañas.</li>
+    <li>Rectángulos y círculos para los árboles.</li>
+    <li>Un rectángulo para el suelo.</li>
+  </ul>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Fondo básico con figuras geométricas <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO = 800
+ALTO = 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Fondo de un videojuego")
+reloj = pygame.time.Clock()
+
+cielo   = (120, 190, 240)
+verde   = (50, 150, 70)
+marron  = (110, 70, 40)
+amarillo= (255, 220, 50)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill(cielo)                             # Cielo
+    pygame.draw.circle(ventana, amarillo, (680,100), 45)  # Sol
+
+    # Montañas
+    pygame.draw.polygon(ventana, (90,110,130), [(0,350),(180,120),(360,350)])
+    pygame.draw.polygon(ventana, (70,100,120), [(250,350),(500,150),(750,350)])
+
+    # Suelo
+    pygame.draw.rect(ventana, verde, (0, 400, ANCHO, 200))
+
+    # Troncos
+    pygame.draw.rect(ventana, marron, (120, 320, 30, 100))
+    pygame.draw.rect(ventana, marron, (550, 320, 30, 100))
+
+    # Copas
+    pygame.draw.circle(ventana, (20,110,40), (135, 300), 55)
+    pygame.draw.circle(ventana, (20,110,40), (565, 300), 55)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> <code>ventana.fill(cielo)</code> pinta toda la ventana. Los elementos dibujados <em>después</em> aparecen por encima. Por eso el suelo puede cubrir la parte inferior de las montañas. Los elementos decorativos deben dibujarse en cada fotograma, después de limpiar la pantalla, para evitar imágenes acumuladas.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si olvidas <code>ventana.fill()</code> al inicio del ciclo, los dibujos anteriores se quedan "pegados" y la pantalla se llena de trazos. El orden de las instrucciones define qué se ve encima y qué queda detrás.
+  </div>
+
+  <h3>18.3 Organización del escenario mediante capas</h3>
+  <p>Una <strong>capa</strong> es un conjunto de elementos visuales que se dibujan en una posición determinada respecto a las demás. Un bosque puede organizarse así:</p>
+  <div class="layers">
+    <div class="layer"><div class="n">1</div><span><strong>Capa del cielo</strong> — se dibuja primero, queda al fondo</span></div>
+    <div class="layer"><div class="n">2</div><span><strong>Montañas lejanas</strong> — detrás de los árboles</span></div>
+    <div class="layer"><div class="n">3</div><span><strong>Árboles del fondo</strong></span></div>
+    <div class="layer"><div class="n">4</div><span><strong>Suelo y plataformas</strong> — espacio de juego</span></div>
+    <div class="layer"><div class="n">5</div><span><strong>Personajes y objetos</strong> — se dibujan encima</span></div>
+    <div class="layer"><div class="n">6</div><span><strong>Interfaz (HUD)</strong> — puntuación, vidas, mensajes</span></div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Escenario por capas con funciones <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Escenario por capas")
+reloj = pygame.time.Clock()
+
+def dibujar_cielo():
+    ventana.fill((100, 180, 240))
+    pygame.draw.circle(ventana, (255,230,80), (680,100), 45)
+
+def dibujar_montanas():
+    pygame.draw.polygon(ventana, (100,120,150), [(0,350),(150,130),(300,350)])
+    pygame.draw.polygon(ventana, (80,110,140),  [(250,350),(500,100),(750,350)])
+
+def dibujar_suelo():
+    pygame.draw.rect(ventana, (50,150,60), (0, 420, ANCHO, 180))
+
+def dibujar_arboles():
+    for x in [100, 350, 620]:
+        pygame.draw.rect(ventana, (110,65,35), (x, 340, 25, 80))
+        pygame.draw.circle(ventana, (20,120,45), (x+12, 320), 45)
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    dibujar_cielo()
+    dibujar_montanas()
+    dibujar_arboles()
+    dibujar_suelo()
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>Separar el dibujo en funciones facilita modificar un diseño: si quieres cambiar la forma de los árboles, solo modificas <code>dibujar_arboles()</code>. El orden de llamada define el orden de las capas.</p>
+    </div>
+  </div>
+
+  <h4>Orden típico de capas</h4>
+  <pre><code>dibujar_cielo()
+dibujar_montanas()
+dibujar_suelo()
+dibujar_personaje()
+dibujar_interfaz()</code></pre>
+  <p>La interfaz se dibuja al final para que la puntuación y las vidas siempre sean visibles.</p>
+
+  <h3>18.4 Utilización de imágenes como fondos</h3>
+  <p>Los fondos también pueden crearse con imágenes externas para lograr mayor detalle y textura. Se cargan con:</p>
+  <pre><code>fondo = pygame.image.load("fondo.png")
+ventana.blit(fondo, (0, 0))</code></pre>
+
+  <h4>18.4.1 Ajustar una imagen al tamaño de la ventana</h4>
+  <pre><code>fondo = pygame.transform.scale(fondo, (800, 600))
+# o bien:
+fondo = pygame.transform.smoothscale(fondo, (800, 600))  # escalado suavizado</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Fondo con imagen externa <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Fondo con imagen")
+reloj = pygame.time.Clock()
+
+# Cargar imagen y ajustar
+fondo = pygame.image.load("fondo.png")
+fondo = pygame.transform.smoothscale(fondo, (ANCHO, ALTO))
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.blit(fondo, (0, 0))
+    pygame.draw.rect(ventana, (220,50,50), (350, 430, 45, 70))
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>Organiza los archivos así:</p>
+<pre><code>MiVideojuego/
+├── main.py
+└── fondo.png</code></pre>
+    <p>Recomendaciones: usar imágenes con dimensiones adecuadas, evitar imágenes excesivamente grandes, mantener archivos gráficos en carpetas organizadas, comprobar nombres y extensiones, usar transparencia cuando sea necesario y no cargar repetidamente la misma imagen dentro del ciclo principal: cárgala <strong>antes</strong> del bucle.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Cargar una imagen dentro del <code>while</code> principal hace que Pygame la lea del disco 60 veces por segundo. El juego se vuelve lento y consume más memoria. Cárgala una sola vez antes del bucle y reutilízala con <code>blit()</code>.
+  </div>
+
+  <h3>18.5 Escenarios con elementos decorativos</h3>
+  <p>El escenario puede contener elementos decorativos que transmitan identidad visual: nubes, árboles, arbustos, rocas, flores, edificios, estrellas, carteles, puentes.</p>
+  <table>
+    <tr><th>Elemento</th><th>Función</th></tr>
+    <tr><td>Nube</td><td>Decoración</td></tr>
+    <tr><td>Montaña lejana</td><td>Decoración</td></tr>
+    <tr><td>Árbol de fondo</td><td>Decoración</td></tr>
+    <tr><td>Plataforma</td><td>Superficie para el personaje</td></tr>
+    <tr><td>Moneda</td><td>Objeto coleccionable</td></tr>
+    <tr><td>Puerta</td><td>Puede permitir cambiar de nivel</td></tr>
+    <tr><td>Enemigo</td><td>Puede causar daño</td></tr>
+  </table>
+  <p>Una roca puede ser decorativa si solo se dibuja. Si el personaje no puede atravesarla, deberá tener colisión. Esta diferencia evita crear colisiones innecesarias.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Escenario de plataformas con decoración <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Escenario de plataformas")
+reloj = pygame.time.Clock()
+
+ejecutando = True
+while ejecutando:
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    ventana.fill((120, 190, 240))
+
+    # Sol
+    pygame.draw.circle(ventana, (255,220,50), (700,90), 45)
+
+    # Nubes decorativas
+    pygame.draw.circle(ventana, (255,255,255), (150,100), 25)
+    pygame.draw.circle(ventana, (255,255,255), (180, 90), 30)
+    pygame.draw.circle(ventana, (255,255,255), (210,105), 25)
+
+    # Montañas
+    pygame.draw.polygon(ventana, (90,110,130), [(0,370),(180,150),(360,370)])
+    pygame.draw.polygon(ventana, (70,100,120), [(300,370),(530,170),(760,370)])
+
+    # Suelo
+    pygame.draw.rect(ventana, (50,145,60), (0, 500, ANCHO, 100))
+
+    # Plataformas (superficies de juego)
+    pygame.draw.rect(ventana, (130,85,45), (130, 410, 160, 20))
+    pygame.draw.rect(ventana, (130,85,45), (400, 350, 150, 20))
+    pygame.draw.rect(ventana, (130,85,45), (620, 420, 120, 20))
+
+    # Arbustos decorativos
+    pygame.draw.circle(ventana, (20,110,40), ( 80, 480), 25)
+    pygame.draw.circle(ventana, (20,110,40), (110, 480), 25)
+
+    pygame.display.flip()
+    reloj.tick(60)
+pygame.quit()</code></pre>
+    <p>Las plataformas son superficies donde el personaje podría desplazarse; los arbustos y nubes son pura decoración. Esta distinción es clave para no crear colisiones innecesarias.</p>
+    </div>
+  </div>
+
+  <h3>18.6 Fondos con desplazamiento horizontal</h3>
+  <p>Cuando el personaje parece avanzar por un mundo más grande que la ventana, se usa <strong>scrolling</strong> o desplazamiento del escenario. Se introduce una variable de <strong>cámara</strong> que indica cuánto se ha desplazado el escenario:</p>
+  <pre><code>camara_x = 0
+camara_x += 5                       # la cámara se mueve
+posicion_pantalla = posicion_mundo - camara_x</code></pre>
+  <p>Un objeto en la coordenada 500 del mundo aparece en la coordenada 300 de la ventana si la cámara se ha desplazado 200 píxeles.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Escenario con cámara que sigue al jugador <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Escenario con desplazamiento")
+reloj = pygame.time.Clock()
+
+ANCHO_MUNDO = 2000
+
+jugador_x = 100.0
+jugador_y = 400
+jugador_ancho, jugador_alto = 40, 60
+velocidad = 250
+camara_x = 0.0
+
+plataformas = [
+    pygame.Rect(0,    500, 600, 100),
+    pygame.Rect(650,  450, 300,  30),
+    pygame.Rect(1050, 400, 350,  30),
+    pygame.Rect(1500, 500, 500, 100)
+]
+
+arboles = [200, 450, 800, 1200, 1650, 1850]
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]: jugador_x += velocidad * dt
+    if teclas[pygame.K_LEFT]:  jugador_x -= velocidad * dt
+
+    jugador_x = max(0, min(jugador_x, ANCHO_MUNDO - jugador_ancho))
+
+    # Cámara centrada en el jugador, sin salir del mundo
+    camara_x = jugador_x - ANCHO // 2
+    camara_x = max(0, min(camara_x, ANCHO_MUNDO - ANCHO))
+
+    ventana.fill((120, 190, 240))
+    pygame.draw.circle(ventana, (255,220,50), (700,90), 45)
+
+    for x in arboles:
+        pantalla_x = int(x - camara_x)
+        pygame.draw.rect(ventana, (110,65,35), (pantalla_x, 400, 25, 100))
+        pygame.draw.circle(ventana, (20,120,45), (pantalla_x+12, 380), 45)
+
+    for plataforma in plataformas:
+        rect_pantalla = pygame.Rect(
+            plataforma.x - int(camara_x),
+            plataforma.y,
+            plataforma.width,
+            plataforma.height
+        )
+        pygame.draw.rect(ventana, (100,70,40), rect_pantalla)
+
+    pygame.draw.rect(ventana, (220,50,50), (
+        int(jugador_x - camara_x), jugador_y,
+        jugador_ancho, jugador_alto
+    ))
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El mundo mide 2000 px, la ventana solo muestra 800. La cámara calcula qué parte se ve. Cada elemento se dibuja con su posición del mundo menos <code>camara_x</code>. Este ejemplo se centra en el desplazamiento visual: la resolución de colisiones y la gravedad se integrarían con los sistemas de los capítulos anteriores.</p>
+    </div>
+  </div>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    La cámara no es un objeto visual en Pygame: es una <em>variable numérica</em> que se resta a las coordenadas del mundo al dibujar. Esa resta es toda la magia del scrolling.
+  </div>
+
+  <h3>18.7 Desplazamiento de paralaje (parallax scrolling)</h3>
+  <p>El paralaje simula profundidad moviendo diferentes capas a distintas velocidades:</p>
+  <table>
+    <tr><th>Capa</th><th>Factor de desplazamiento</th></tr>
+    <tr><td>Montañas lejanas</td><td>0.2</td></tr>
+    <tr><td>Árboles del fondo</td><td>0.5</td></tr>
+    <tr><td>Elementos cercanos</td><td>1.0</td></tr>
+  </table>
+  <p>La posición visual de cada elemento se calcula con:</p>
+  <pre><code>x_pantalla = x_mundo - camara_x * factor</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Fondo con paralaje <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 600
+ventana = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Fondo con paralaje")
+reloj = pygame.time.Clock()
+
+camara_x = 0.0
+velocidad_camara = 150
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]: camara_x += velocidad_camara * dt
+    if teclas[pygame.K_LEFT]:  camara_x -= velocidad_camara * dt
+    camara_x = max(0, camara_x)
+
+    ventana.fill((120, 190, 240))
+
+    # Montañas lejanas: factor 0.2
+    for x in range(0, 2000, 400):
+        pantalla_x = int(x - camara_x * 0.2)
+        pygame.draw.polygon(ventana, (120,140,170), [
+            (pantalla_x, 400),
+            (pantalla_x + 200, 150),
+            (pantalla_x + 400, 400)
+        ])
+
+    # Árboles intermedios: factor 0.5
+    for x in range(0, 2000, 250):
+        pantalla_x = int(x - camara_x * 0.5)
+        pygame.draw.rect(ventana, (100,60,35), (pantalla_x, 350, 25, 100))
+        pygame.draw.circle(ventana, (30,120,50), (pantalla_x+12, 330), 45)
+
+    # Suelo cercano: factor 1.0
+    for x in range(0, 2400, 200):
+        pantalla_x = int(x - camara_x)
+        pygame.draw.rect(ventana, (60,145,60), (pantalla_x, 450, 200, 150))
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>Al presionar las flechas, cada capa se desplaza a velocidad distinta. El efecto produce sensación de profundidad y es ideal para plataformas, aventuras y juegos de desplazamiento lateral.</p>
+    </div>
+  </div>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    ¿Has notado que en Super Mario o en juegos de carreras las montañas casi no se mueven mientras el suelo pasa a toda velocidad? Ese es el paralaje. Aplicado a un juego sobre Ecuador, podrías hacer que el Chimborazo apenas se desplace mientras el páramo cercano pasa rápido bajo los pies del cóndor.
+  </div>
+
+  <h3>18.8 Fondos repetitivos y escenarios infinitos</h3>
+  <p>Algunos juegos (carreras, corredores, naves) necesitan escenarios que parezcan continuar indefinidamente. La técnica consiste en <strong>repetir una imagen de fondo</strong>: si la imagen mide 800 px, se dibujan dos copias consecutivas; cuando una sale de pantalla, se coloca delante de la otra. El documento muestra cómo construir una superficie repetible directamente en Pygame para no depender de imágenes externas.</p>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Piensa en un juego de carreras: ¿qué capas necesitarías? ¿Qué factor de paralaje asignarías a cada una: montañas, árboles, valla, asfalto?
+  </div>
+
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Si tu escenario se ve mal, no cambies todo a la vez. Modifica una capa, ejecuta, observa. Programar escenarios es un proceso visual e iterativo: prueba, compara, ajusta.
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con los recursos del documento. Cada simulación reproduce la lógica de los ejemplos en Python usando Canvas 2D.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Constructor de escenario por capas</h4>
+    <canvas id="cvA" width="760" height="380"></canvas>
+    <div class="controls">
+      <label><input type="checkbox" id="chkSky" checked> Cielo</label>
+      <label><input type="checkbox" id="chkSun" checked> Sol</label>
+      <label><input type="checkbox" id="chkMount" checked> Montañas</label>
+      <label><input type="checkbox" id="chkTrees" checked> Árboles</label>
+      <label><input type="checkbox" id="chkGround" checked> Suelo</label>
+      <label><input type="checkbox" id="chkPlat" checked> Plataformas</label>
+      <label><input type="checkbox" id="chkChar" checked> Personaje</label>
+    </div>
+    <p id="infoA" class="save-msg">Activa o desactiva capas para ver cómo cambia el escenario. Observa qué elementos van delante y cuáles detrás.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Cámara con desplazamiento horizontal</h4>
+    <canvas id="cvB" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnBleft">← Mover izq</button>
+      <button class="btn primary" id="btnBright">Mover der →</button>
+      <span style="color:var(--muted);font-size:.85rem">Ancho del mundo: 2000 px · Ventana: 760 px</span>
+    </div>
+    <p id="infoB" class="save-msg">Mueve al personaje y observa cómo la cámara lo sigue manteniéndolo cerca del centro.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Paralaje con tres capas</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnCleft">← Avanzar</button>
+      <button class="btn primary" id="btnCright">Avanzar →</button>
+      <label>Factor montañas <input type="range" id="fM" min="0" max="100" value="20"></label>
+      <label>Factor árboles <input type="range" id="fA" min="0" max="100" value="50"></label>
+      <label>Factor suelo <input type="range" id="fS" min="0" max="100" value="100"></label>
+    </div>
+    <p id="infoC" class="save-msg">Cambia los factores y observa cómo cambia la sensación de profundidad.</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “Cóndor Andino: el viaje al sol”</h4>
+    <p><strong>Problema:</strong> Tu grupo quiere crear un videojuego de plataformas ambientado en los Andes. El cóndor debe recorrer un mundo de 2000 píxeles de ancho, saltar entre plataformas, ver montañas lejanas que apenas se mueven y un suelo que pasa rápido bajo sus alas. La ventana del juego solo muestra 800 × 600 píxeles.</p>
+    <p><strong>Objetivo:</strong> Construir un escenario con Pygame que integre al menos <strong>cinco</strong> recursos del capítulo: fondo geométrico, capas organizadas, elementos decorativos, cámara con desplazamiento horizontal y paralaje con al menos dos factores distintos.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>condor_andino.py</code> funcional con ventana 800 × 600, mundo de 2000 px de ancho, personaje controlable con flechas que se mantiene centrado en la cámara, tres capas de fondo con paralaje (montañas lejanas 0.2, árboles intermedios 0.5, suelo 1.0), al menos tres plataformas y dos elementos decorativos.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Diseña el mundo: define <code>ANCHO_MUNDO = 2000</code> y una lista de plataformas con <code>pygame.Rect</code>.</li>
+      <li>Crea al menos cuatro funciones de dibujo (fondo, paralaje, suelo, personaje) para mantener el código ordenado.</li>
+      <li>Implementa la cámara con <code>camara_x = jugador_x - ANCHO // 2</code> limitada a los bordes del mundo.</li>
+      <li>Aplica los factores de paralaje: <code>x_pantalla = x - camara_x * factor</code>.</li>
+      <li>Dibuja cada capa en el orden correcto: cielo → montañas → árboles → suelo → plataformas → personaje → HUD.</li>
+      <li>Muestra en pantalla las coordenadas de la cámara y del jugador para visualizar el efecto.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.Rect</code> para plataformas y <code>pygame.draw</code> para figuras.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+      <li>Comentar cada función explicando qué capa dibuja.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 20 s del escenario en movimiento, y una ficha con la lista de capas, factores de paralaje usados y explicación de por qué se eligieron.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra cinco o más recursos, capas bien ordenadas, paralaje claro y código comentado y limpio.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cuatro recursos con cámara y paralaje funcionales.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra dos o tres recursos con errores menores de orden o desplazamiento.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra un recurso o presenta errores que impiden ejecutar el juego.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Qué ocurre si intercambias dos capas de orden? Describe un efecto concreto.</li>
+      <li>¿Por qué el factor de paralaje de las montañas debe ser menor que el del suelo?</li>
+      <li>¿Cómo reutilizarías tu escenario para un juego de carreras?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre fondos y escenarios?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que un escenario se organiza..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estos recursos en un proyecto propio?</label>
+    <textarea id="d4" placeholder="Podría usarlos para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>Un escenario se construye con fondo, capas, imágenes, decoración, cámara, paralaje y repetición. El orden de dibujo y los factores de desplazamiento definen la profundidad y la sensación de viaje.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Diseño visual con Pygame, organización por capas, carga de imágenes, control de cámara, aplicación de paralaje y pensamiento computacional para escenarios complejos.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Videojuegos educativos con paisajes locales, simuladores de recorridos, animaciones interactivas y proyectos escolares de identidad cultural.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el escenario a un juego de carreras: cambia el paralaje (asfalto 1.0, valla 0.7, árboles 0.4, montañas 0.15) y reemplaza las plataformas por obstáculos móviles.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    Un videojuego memorable se siente como un lugar al que quieres volver. Ese lugar nace de combinar capas con intención: el cielo, las montañas y el suelo no son decoración, son la memoria visual de la aventura.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño visual mediante la construcción de escenarios completos con Pygame.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Fondo vs. escenario y fondos geométricos (18.1–18.2).</li>
+      <li>Capas y organización del código (18.3).</li>
+      <li>Imágenes y elementos decorativos (18.4–18.5).</li>
+      <li>Cámara y desplazamiento horizontal (18.6).</li>
+      <li>Paralaje y fondos repetitivos (18.7–18.8) + desafío integrador.</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad visual 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> usar figuras geométricas en lugar de imágenes externas (los ejemplos de 18.2 y 18.6 no necesitan archivos).</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> iniciar con un solo fondo geométrico y añadir capas una por una.</li>
+      <li><strong>Profundización:</strong> implementar fondos repetitivos infinitos, parallax con imágenes panorámicas y cambio de escenario entre niveles.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: escenarios con paisajes del Ecuador (páramo, Amazonía, Galápagos), simuladores de recorridos turísticos o animaciones de cuentos locales.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué es el fondo de un videojuego?', o:['El personaje principal','La parte visual detrás de los personajes que representa el ambiente','La interfaz de usuario','Los sonidos del juego'], c:1,
+   e:'El fondo es la parte visual detrás de los objetos principales: cielo, montañas, nubes. El escenario es el espacio completo.'},
+  {q:'¿Cuál es el orden correcto de las capas en un escenario?', o:['Personaje → cielo → suelo → interfaz','Cielo → montañas → árboles → suelo → personaje → interfaz','Interfaz → personaje → cielo → suelo → montañas','Suelo → cielo → interfaz → personaje'], c:1,
+   e:'El cielo y las montañas van al fondo, luego los elementos cercanos, después el personaje, y finalmente la interfaz al frente.'},
+  {q:'¿Cómo se dibuja un objeto con cámara en Pygame?', o:['x_pantalla = x_mundo + camara_x','x_pantalla = x_mundo - camara_x','x_pantalla = camara_x - x_mundo','x_pantalla = x_mundo / camara_x'], c:1,
+   e:'Para simular que la cámara se ha movido, restamos el desplazamiento de la cámara a la coordenada del mundo.'},
+  {q:'En paralaje, ¿qué ocurre con un elemento con factor 0.2?', o:['Se mueve 0.2 veces más rápido que la cámara','Se mueve 0.2 veces lo que se mueve la cámara (más lento)','Se queda quieto','Se mueve al doble de la cámara'], c:1,
+   e:'Factor pequeño = capa lejana = desplazamiento lento. Factor 1.0 = capa cercana = desplazamiento igual que la cámara.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- SIMULACIÓN A: constructor de escenario por capas ---------- */
+(function(){
+  const c = document.getElementById('cvA');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const chk = {
+    sky: document.getElementById('chkSky'),
+    sun: document.getElementById('chkSun'),
+    mount: document.getElementById('chkMount'),
+    trees: document.getElementById('chkTrees'),
+    ground: document.getElementById('chkGround'),
+    plat: document.getElementById('chkPlat'),
+    char: document.getElementById('chkChar')
+  };
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    // Cielo
+    if(chk.sky.checked){
+      ctx.fillStyle = '#78bef0';
+      ctx.fillRect(0,0,w,h);
+    }
+    // Sol
+    if(chk.sun.checked){
+      ctx.fillStyle = '#ffdc32';
+      ctx.beginPath(); ctx.arc(w-80, 70, 38, 0, Math.PI*2); ctx.fill();
+    }
+    // Montañas
+    if(chk.mount.checked){
+      ctx.fillStyle = '#5a6e82';
+      ctx.beginPath();
+      ctx.moveTo(0, h*0.65); ctx.lineTo(w*0.22, h*0.2); ctx.lineTo(w*0.45, h*0.65);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#465a6c';
+      ctx.beginPath();
+      ctx.moveTo(w*0.35, h*0.65); ctx.lineTo(w*0.65, h*0.25); ctx.lineTo(w*0.95, h*0.65);
+      ctx.closePath(); ctx.fill();
+    }
+    // Árboles
+    if(chk.trees.checked){
+      [w*0.12, w*0.35, w*0.68].forEach(x => {
+        ctx.fillStyle = '#6e4123';
+        ctx.fillRect(x-6, h*0.55, 12, h*0.15);
+        ctx.fillStyle = '#146e2d';
+        ctx.beginPath(); ctx.arc(x, h*0.5, 26, 0, Math.PI*2); ctx.fill();
+      });
+    }
+    // Suelo
+    if(chk.ground.checked){
+      ctx.fillStyle = '#329636';
+      ctx.fillRect(0, h*0.72, w, h*0.28);
+    }
+    // Plataformas
+    if(chk.plat.checked){
+      ctx.fillStyle = '#82552d';
+      ctx.fillRect(w*0.15, h*0.62, w*0.2, 14);
+      ctx.fillRect(w*0.45, h*0.5,  w*0.2, 14);
+      ctx.fillRect(w*0.72, h*0.66, w*0.15, 14);
+    }
+    // Personaje
+    if(chk.char.checked){
+      ctx.fillStyle = '#dc3232';
+      ctx.fillRect(w*0.5-18, h*0.72-56, 36, 56);
+    }
+  }
+  Object.values(chk).forEach(el => el.addEventListener('change', draw));
+  draw();
+})();
+
+/* ---------- SIMULACIÓN B: cámara horizontal ---------- */
+(function(){
+  const c = document.getElementById('cvB');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const WORLD_W = 2000;
+  let playerX = 100;
+  const playerW = 36, playerH = 50;
+  let camX = 0;
+  let left = false, right = false;
+  let lastT = performance.now(), raf;
+  const info = document.getElementById('infoB');
+
+  const trees = [200, 450, 800, 1150, 1450, 1700, 1900];
+  const plats = [
+    {x:0,    y:h-80, w:600, h:60},
+    {x:650,  y:h-130, w:280, h:24},
+    {x:1050, y:h-180, w:320, h:24},
+    {x:1500, y:h-80, w:500, h:60}
+  ];
+
+  function draw(){
+    ctx.fillStyle = '#78bef0'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#ffdc32';
+    ctx.beginPath(); ctx.arc(w-80, 70, 38, 0, Math.PI*2); ctx.fill();
+
+    // árboles (sin paralaje en este ejemplo: factor 1.0)
+    trees.forEach(x => {
+      const sx = x - camX;
+      if(sx > -50 && sx < w+50){
+        ctx.fillStyle = '#6e4123';
+        ctx.fillRect(sx, h-180, 12, 100);
+        ctx.fillStyle = '#146e2d';
+        ctx.beginPath(); ctx.arc(sx+6, h-200, 36, 0, Math.PI*2); ctx.fill();
+      }
+    });
+    // plataformas
+    ctx.fillStyle = '#82552d';
+    plats.forEach(p => {
+      const sx = p.x - camX;
+      ctx.fillRect(sx, p.y, p.w, p.h);
+    });
+    // jugador
+    ctx.fillStyle = '#dc3232';
+    ctx.fillRect(playerX - camX, h-80 - playerH, playerW, playerH);
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 260, 48);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Jugador X: ${Math.round(playerX)}   Cámara X: ${Math.round(camX)}`, 20, 30);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`Mundo: ${WORLD_W}px · Ventana: ${w}px`, 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t-lastT)/1000, 0.05); lastT = t;
+    const v = 320;
+    if(right) playerX += v * dt;
+    if(left)  playerX -= v * dt;
+    playerX = Math.max(0, Math.min(WORLD_W - playerW, playerX));
+    camX = playerX - w/2;
+    camX = Math.max(0, Math.min(WORLD_W - w, camX));
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnBleft').addEventListener('mousedown', () => left = true);
+  document.getElementById('btnBleft').addEventListener('mouseup', () => left = false);
+  document.getElementById('btnBleft').addEventListener('mouseleave', () => left = false);
+  document.getElementById('btnBright').addEventListener('mousedown', () => right = true);
+  document.getElementById('btnBright').addEventListener('mouseup', () => right = false);
+  document.getElementById('btnBright').addEventListener('mouseleave', () => right = false);
+
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- SIMULACIÓN C: paralaje ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const fM = document.getElementById('fM');
+  const fA = document.getElementById('fA');
+  const fS = document.getElementById('fS');
+  let camX = 0;
+  let left = false, right = false;
+  let lastT = performance.now(), raf;
+  const info = document.getElementById('infoC');
+
+  function draw(){
+    // Cielo (fijo)
+    ctx.fillStyle = '#78bef0'; ctx.fillRect(0,0,w,h);
+
+    const fm = parseFloat(fM.value)/100;
+    const fa = parseFloat(fA.value)/100;
+    const fs = parseFloat(fS.value)/100;
+
+    // Montañas (factor fm)
+    for(let x = -200; x < 2400; x += 300){
+      const sx = x - camX * fm;
+      ctx.fillStyle = '#788caa';
+      ctx.beginPath();
+      ctx.moveTo(sx, h*0.7);
+      ctx.lineTo(sx + 150, h*0.3);
+      ctx.lineTo(sx + 300, h*0.7);
+      ctx.closePath(); ctx.fill();
+    }
+    // Árboles intermedios (factor fa)
+    for(let x = -100; x < 2400; x += 180){
+      const sx = x - camX * fa;
+      ctx.fillStyle = '#64401f';
+      ctx.fillRect(sx, h*0.62, 14, 70);
+      ctx.fillStyle = '#1e7832';
+      ctx.beginPath(); ctx.arc(sx+7, h*0.6, 32, 0, Math.PI*2); ctx.fill();
+    }
+    // Suelo cercano (factor fs)
+    for(let x = -200; x < 2400; x += 200){
+      const sx = x - camX * fs;
+      ctx.fillStyle = '#3c913c';
+      ctx.fillRect(sx, h*0.82, 200, h*0.18);
+      ctx.fillStyle = '#2f7a2f';
+      ctx.fillRect(sx, h*0.82, 200, 6);
+    }
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 290, 48);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Cámara: ${Math.round(camX)} px`, 20, 30);
+    ctx.font = '11px sans-serif'; ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`Factores  mont:${fm.toFixed(2)}  árbol:${fa.toFixed(2)}  suelo:${fs.toFixed(2)}`, 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t-lastT)/1000, 0.05); lastT = t;
+    const v = 260;
+    if(right) camX += v * dt;
+    if(left)  camX -= v * dt;
+    camX = Math.max(0, camX);
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.getElementById('btnCleft').addEventListener('mousedown', () => left = true);
+  document.getElementById('btnCleft').addEventListener('mouseup', () => left = false);
+  document.getElementById('btnCleft').addEventListener('mouseleave', () => left = false);
+  document.getElementById('btnCright').addEventListener('mousedown', () => right = true);
+  document.getElementById('btnCright').addEventListener('mouseup', () => right = false);
+  document.getElementById('btnCright').addEventListener('mouseleave', () => right = false);
+
+  [fM,fA,fS].forEach(el => el.addEventListener('input', draw));
+
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Cuál es la diferencia entre fondo y escenario?',
+   o:['Son sinónimos','El fondo es la parte visual detrás de los objetos; el escenario es todo el espacio de juego con sus elementos','El escenario es solo la interfaz','El fondo es el personaje principal'],
+   c:1,
+   e:'El fondo (cielo, montañas, nubes) queda detrás. El escenario incluye fondo, suelo, plataformas, paredes y elementos interactivos.'},
+  {q:'¿Por qué es importante el orden de las capas?',
+   o:['Porque cambia el color de los objetos','Porque define qué elementos aparecen encima y cuáles detrás','Porque modifica la velocidad del juego','Porque elimina la interfaz'],
+   c:1,
+   e:'Los elementos dibujados después aparecen por encima de los anteriores. Un orden incorrecto puede tapar al personaje o a la interfaz.'},
+  {q:'¿Cómo se calcula la posición en pantalla de un objeto cuando hay cámara?',
+   o:['x_pantalla = x_mundo + camara_x','x_pantalla = x_mundo - camara_x','x_pantalla = camara_x - x_mundo','x_pantalla = x_mundo * camara_x'],
+   c:1,
+   e:'Al desplazarse la cámara, restamos su valor a la coordenada del mundo: <code>x_pantalla = x_mundo - camara_x</code>.'},
+  {q:'¿Qué factor de paralaje usarías para montañas muy lejanas?',
+   o:['1.0','0.5','0.2','2.0'],
+   c:2,
+   e:'Cuanto menor sea el factor, más lentamente se desplaza la capa y más lejana parece. Las montañas lejanas suelen usar 0.2.'},
+  {q:'¿Por qué NO se debe cargar una imagen con <code>pygame.image.load()</code> dentro del bucle principal?',
+   o:['Porque cambia el color de la imagen','Porque la imagen se lee del disco 60 veces por segundo y consume recursos innecesarios','Porque provoca un error de sintaxis','Porque borra la pantalla'],
+   c:1,
+   e:'Se recomienda cargar la imagen una sola vez antes del bucle y reutilizarla con <code>blit()</code> en cada fotograma.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas la creación de fondos y escenarios. ¡Ahora construye tu propio mundo!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_18', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_18'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

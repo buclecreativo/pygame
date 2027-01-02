@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Enemigos y Comportamientos Inteligentes Sencillos con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(251,191,36,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:6000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Formula box */
+.formula{
+  background:var(--surface2);border:1px solid #2a3a5f;border-radius:10px;
+  padding:14px 18px;margin:12px 0;font-family:'Consolas',monospace;
+  font-size:.95rem;color:var(--accent2);text-align:center;
+}
+
+/* Enemy type cards */
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.type-card{
+  background:var(--surface2);border:1px solid #2a3a5f;
+  border-radius:12px;padding:14px;text-align:center;
+}
+.type-card .emoji{font-size:2rem;margin-bottom:6px}
+.type-card .name{font-weight:700;color:var(--accent);font-size:.95rem;margin-bottom:4px}
+.type-card .desc{font-size:.78rem;color:var(--muted)}
+
+/* State badges */
+.state-badge{
+  display:inline-block;padding:4px 12px;border-radius:999px;
+  font-size:.78rem;font-weight:700;letter-spacing:.5px;
+  font-family:'Consolas',monospace;
+}
+.state-badge.patrullar{background:rgba(74,222,128,.15);color:var(--accent);border:1px solid var(--accent)}
+.state-badge.perseguir{background:rgba(251,191,36,.15);color:var(--accent3);border:1px solid var(--accent3)}
+.state-badge.atacar{background:rgba(248,113,113,.15);color:var(--danger);border:1px solid var(--danger)}
+.state-badge.huir{background:rgba(56,189,248,.15);color:var(--accent2);border:1px solid var(--accent2)}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 24 · PYGAME</span>
+  <h1>Enemigos y Comportamientos Inteligentes Sencillos</h1>
+  <p class="sub">Un enemigo que patrulla, detecta, persigue, ataca o huye parece inteligente… pero solo sigue reglas programadas. Aprende a construir comportamientos autónomos con vectores, distancias, estados y condiciones usando Python y Pygame.</p>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Crear mis enemigos 👾</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Diseñar e implementar comportamientos inteligentes sencillos para enemigos en videojuegos 2D con Python y Pygame —comprendiendo qué es la IA en videojuegos y sus tipos de enemigos; creando enemigos patrulleros con límites y cambio de dirección; programando detección por distancia con <code>pygame.Vector2.distance_to()</code>; implementando persecución con vectores normalizados y huida invertida; organizando decisiones mediante estados (PATRULLAR, PERSEGUIR, ATACAR, HUIR); controlando ataques con tiempo de espera; y añadiendo campo de visión y manejo de obstáculos— mediante el análisis de sus reglas, la experimentación con un laboratorio interactivo y la integración de todos los recursos en un videojuego funcional con múltiples enemigos autónomos, desarrollando pensamiento crítico, creatividad y autonomía.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye enemigos con comportamientos autónomos en videojuegos con Pygame</strong> aplicando patrullaje entre límites, detección por distancia con <code>Vector2</code>, persecución con <code>direccion.normalize()</code>, huida con vector invertido, máquinas de estados simples (<code>estado</code>), ataques controlados por tiempo de espera, campo de visión direccional y manejo básico de obstáculos, evaluando la experiencia de juego desde la perspectiva del jugador, con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>IA en videojuegos, tipos de enemigos, detección por distancia, persecución, huida, estados, campo de visión.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>Vector2.distance_to()</code>, <code>normalize()</code>, <code>length()</code>, dirección con signo, estados, tiempo entre ataques.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Diseño centrado en el jugador, perseverancia, creatividad, ética de dificultad justa.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu grupo quiere crear <strong>“Guardián del Bosque Protector”</strong>, un videojuego educativo sobre el cuidado de los bosques del Ecuador. El jugador debe recoger semillas nativas mientras esquiva a los guardabosques enemigos. Algunos patrullan tranquilamente; otros lo detectan cuando se acerca; uno lo persigue; y una pequeña ardilla huye cuando el jugador se aproxima.</p>
+  <p>Pero… ¿cómo sabe el guardabosques que el jugador está cerca? ¿Cómo decide si patrullar, perseguir o atacar? ¿Por qué la ardilla se aleja en lugar de acercarse? ¿Qué reglas programarías para que cada enemigo se comporte de manera diferente?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe en tu cuaderno tres tipos de enemigos para tu juego ideal y describe qué haría cada uno cuando el jugador se acerca.
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Cómo harías para que un enemigo detecte al jugador usando solo la distancia entre ambos?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>24.1 ¿Qué es la inteligencia artificial en un videojuego?</h3>
+  <p>En los videojuegos, la <strong>inteligencia artificial (IA)</strong> permite que determinados personajes u objetos tomen decisiones de acuerdo con las situaciones que ocurren durante la partida. Un enemigo puede: patrullar una zona, detectar al jugador, perseguirlo, atacar a cierta distancia, alejarse con poca energía o regresar a su posición inicial.</p>
+  <p>Estas decisiones se representan mediante <strong>reglas programadas</strong>:</p>
+  <ol style="margin-left:20px">
+    <li>Si no detecta al jugador, patrulla.</li>
+    <li>Si detecta al jugador, comienza a perseguirlo.</li>
+    <li>Si se encuentra suficientemente cerca, ataca.</li>
+    <li>Si el jugador se aleja demasiado, regresa a su zona de vigilancia.</li>
+  </ol>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    La IA sencilla de los videojuegos no implica aprendizaje automático: son reglas programadas que simulan decisiones. Unas pocas condiciones bien escritas producen enemigos que parecen inteligentes.
+  </div>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Los enemigos de <em>Minecraft</em>, <em>Among Us</em> o <em>Super Mario</em> funcionan con reglas como estas: patrullan, detectan por distancia, persiguen si el jugador está cerca y atacan con tiempos de espera. Programar estos comportamientos te prepara para diseñar experiencias más interesantes.
+  </div>
+
+  <h3>24.2 Tipos de enemigos según su comportamiento</h3>
+  <div class="types">
+    <div class="type-card"><div class="emoji">🗿</div><div class="name">Estático</div><div class="desc">Permanece en una posición; peligro al aproximarse.</div></div>
+    <div class="type-card"><div class="emoji">🚶</div><div class="name">Patrullero</div><div class="desc">Se desplaza entre dos puntos o dentro de una zona.</div></div>
+    <div class="type-card"><div class="emoji">🏃</div><div class="name">Perseguidor</div><div class="desc">Detecta al jugador y se desplaza hacia su posición.</div></div>
+    <div class="type-card"><div class="emoji">🐰</div><div class="name">Que huye</div><div class="desc">Se aleja cuando detecta una situación peligrosa.</div></div>
+    <div class="type-card"><div class="emoji">🛡️</div><div class="name">Guardián</div><div class="desc">Protege un lugar y cambia de comportamiento si el jugador entra.</div></div>
+  </div>
+  <p>Un nivel puede combinar enemigos patrulleros con otros que persiguen al jugador.</p>
+
+  <h3>24.3 Creación de un enemigo patrullero</h3>
+  <p>Un enemigo patrullero se mueve dentro de una zona determinada. Cuando alcanza uno de los extremos, cambia de dirección y continúa desplazándose.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 1 · Enemigo que patrulla <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 500
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Enemigo patrullero")
+reloj = pygame.time.Clock()
+
+# Jugador
+jugador = pygame.Rect(100, 380, 40, 40)
+velocidad_jugador = 250
+
+# Enemigo
+enemigo = pygame.Rect(200, 380, 40, 40)
+velocidad_enemigo = 150
+limite_izquierdo = 200
+limite_derecho = 600
+direccion = 1
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_LEFT]:  jugador.x -= int(velocidad_jugador * dt)
+    if teclas[pygame.K_RIGHT]: jugador.x += int(velocidad_jugador * dt)
+
+    # Movimiento del enemigo
+    enemigo.x += int(velocidad_enemigo * direccion * dt)
+
+    # Cambio de dirección
+    if enemigo.right >= limite_derecho:
+        enemigo.right = limite_derecho
+        direccion = -1
+    if enemigo.left <= limite_izquierdo:
+        enemigo.left = limite_izquierdo
+        direccion = 1
+
+    pantalla.fill((35, 40, 65))
+    pygame.draw.rect(pantalla, (60, 180, 255), jugador)
+    pygame.draw.rect(pantalla, (240, 70, 70), enemigo)
+    pygame.draw.rect(pantalla, (80, 200, 100), (0, 420, ANCHO, 80))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> la variable <code>direccion</code> indica el sentido: 1 hacia la derecha, -1 hacia la izquierda. La velocidad se multiplica por la dirección y por <code>dt</code>: <code>enemigo.x += int(velocidad_enemigo * direccion * dt)</code>. Cuando el enemigo alcanza un límite, se modifica la dirección.</p>
+    </div>
+  </div>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Modifica el programa: aumenta la velocidad del enemigo, amplía la distancia que recorre, cambia su color cuando va hacia la izquierda e incorpora un segundo enemigo que patrulle en sentido contrario.
+  </div>
+
+  <h3>24.4 Detección del jugador</h3>
+  <p>Una de las soluciones más sencillas para detectar al jugador es calcular la <strong>distancia</strong> entre ambos personajes. Si la distancia es menor que un valor establecido, el enemigo considera que el jugador está dentro de su zona de detección.</p>
+  <div class="formula">d = √((x₂ − x₁)² + (y₂ − y₁)²)</div>
+  <pre><code>posicion_enemigo = pygame.Vector2(300, 250)
+posicion_jugador = pygame.Vector2(450, 250)
+
+distancia = posicion_enemigo.distance_to(posicion_jugador)
+
+if distancia < 200:
+    print("¡Jugador detectado!")</code></pre>
+  <p><strong>Zona de detección:</strong> menos de 100 px → detección cercana; 100 a 250 px → detección media; más de 250 px → fuera del alcance. Los valores pueden modificarse para crear enemigos con diferentes capacidades.</p>
+
+  <h3>24.5 Persecución del jugador</h3>
+  <p>Para perseguir, se calcula la dirección entre enemigo y jugador, se normaliza y el enemigo se desplaza siguiendo esa dirección.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 2 · Enemigo perseguidor <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ANCHO, ALTO = 800, 500
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
+pygame.display.set_caption("Enemigo perseguidor")
+reloj = pygame.time.Clock()
+
+# Jugador
+jugador = pygame.Rect(100, 200, 40, 40)
+pos_jugador = pygame.Vector2(jugador.center)
+velocidad_jugador = 250
+
+# Enemigo
+enemigo = pygame.Rect(600, 200, 40, 40)
+pos_enemigo = pygame.Vector2(enemigo.center)
+velocidad_enemigo = 130
+distancia_deteccion = 250
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    movimiento = pygame.Vector2(0, 0)
+
+    if teclas[pygame.K_LEFT]:  movimiento.x -= 1
+    if teclas[pygame.K_RIGHT]: movimiento.x += 1
+    if teclas[pygame.K_UP]:    movimiento.y -= 1
+    if teclas[pygame.K_DOWN]:  movimiento.y += 1
+
+    # Evitar mayor velocidad diagonal
+    if movimiento.length() > 0:
+        movimiento = movimiento.normalize()
+
+    pos_jugador += movimiento * velocidad_jugador * dt
+    pos_jugador.x = max(20, min(ANCHO - 20, pos_jugador.x))
+    pos_jugador.y = max(20, min(ALTO - 20, pos_jugador.y))
+    jugador.center = (round(pos_jugador.x), round(pos_jugador.y))
+
+    # Calcular distancia entre personajes
+    direccion = pos_jugador - pos_enemigo
+    distancia = direccion.length()
+
+    # Perseguir si el jugador está cerca
+    if distancia < distancia_deteccion and distancia > 0:
+        direccion = direccion.normalize()
+        pos_enemigo += direccion * velocidad_enemigo * dt
+        enemigo.center = (round(pos_enemigo.x), round(pos_enemigo.y))
+
+    pantalla.fill((30, 35, 55))
+    pygame.draw.circle(pantalla, (50, 170, 255), jugador.center, 20)
+    pygame.draw.circle(pantalla, (240, 70, 70), enemigo.center, 20)
+    # Mostrar zona de detección
+    pygame.draw.circle(pantalla, (100, 100, 130), enemigo.center, distancia_deteccion, 1)
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p><strong>Análisis:</strong> <code>direccion = pos_jugador - pos_enemigo</code> obtiene el vector desde el enemigo hacia el jugador. <code>direccion.length()</code> calcula la distancia. <code>direccion.normalize()</code> permite desplazarse a velocidad constante independientemente de la dirección. La condición <code>distancia > 0</code> evita normalizar un vector de longitud cero.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si olvidas <code>normalize()</code>, el enemigo se moverá más rápido cuando esté lejos del jugador (porque el vector tiene mayor longitud) y más lento cuando esté cerca. La normalización garantiza velocidad constante.
+  </div>
+
+  <h3>24.6 Enemigos que huyen del jugador</h3>
+  <p>La dirección de huida se calcula invirtiendo el vector que apunta desde el enemigo hacia el jugador:</p>
+  <pre><code>direccion = pos_enemigo - pos_jugador</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 3 · Enemigo que escapa <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Enemigo que huye")
+reloj = pygame.time.Clock()
+
+jugador = pygame.Vector2(100, 250)
+enemigo = pygame.Vector2(400, 250)
+velocidad_jugador = 220
+velocidad_enemigo = 180
+distancia_deteccion = 180
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    movimiento = pygame.Vector2(0, 0)
+
+    if teclas[pygame.K_LEFT]:  movimiento.x -= 1
+    if teclas[pygame.K_RIGHT]: movimiento.x += 1
+    if teclas[pygame.K_UP]:    movimiento.y -= 1
+    if teclas[pygame.K_DOWN]:  movimiento.y += 1
+
+    if movimiento.length() > 0:
+        movimiento = movimiento.normalize()
+
+    jugador += movimiento * velocidad_jugador * dt
+    jugador.x = max(20, min(780, jugador.x))
+    jugador.y = max(20, min(480, jugador.y))
+
+    # Calcular distancia
+    direccion = enemigo - jugador
+    distancia = direccion.length()
+
+    # Huir cuando el jugador está cerca
+    if 0 < distancia < distancia_deteccion:
+        direccion = direccion.normalize()
+        enemigo += direccion * velocidad_enemigo * dt
+
+    enemigo.x = max(20, min(780, enemigo.x))
+    enemigo.y = max(20, min(480, enemigo.y))
+
+    pantalla.fill((35, 40, 60))
+    pygame.draw.circle(pantalla, (50, 170, 255),
+                       (round(jugador.x), round(jugador.y)), 20)
+    pygame.draw.circle(pantalla, (240, 190, 50),
+                       (round(enemigo.x), round(enemigo.y)), 20)
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El enemigo se aleja cuando el jugador se aproxima a menos de 180 píxeles. Cuando la distancia aumenta, deja de huir.</p>
+    </div>
+  </div>
+
+  <h3>24.7 Comportamientos mediante estados</h3>
+  <p>Un <strong>estado</strong> representa el comportamiento que está ejecutando el enemigo en un momento determinado. Organizar las decisiones en estados permite separar la <em>selección</em> del estado de la <em>ejecución</em> de sus acciones.</p>
+  <table>
+    <tr><th>Estado</th><th>Comportamiento</th></tr>
+    <tr><td><span class="state-badge patrullar">PATRULLAR</span></td><td>Se desplaza por una zona.</td></tr>
+    <tr><td><span class="state-badge perseguir">PERSEGUIR</span></td><td>Sigue al jugador.</td></tr>
+    <tr><td><span class="state-badge atacar">ATACAR</span></td><td>Ejecuta una acción de ataque.</td></tr>
+    <tr><td><span class="state-badge huir">HUIR</span></td><td>Se aleja del jugador.</td></tr>
+    <tr><td>INACTIVO</td><td>Permanece sin realizar movimientos.</td></tr>
+  </table>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo 4 · Enemigo con varios estados <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+pantalla = pygame.display.set_mode((800, 500))
+pygame.display.set_caption("Estados de un enemigo")
+reloj = pygame.time.Clock()
+
+jugador = pygame.Vector2(100, 250)
+enemigo = pygame.Vector2(500, 250)
+velocidad_jugador = 220
+velocidad_enemigo = 120
+distancia_deteccion = 250
+distancia_ataque = 55
+
+estado = "PATRULLAR"
+direccion_patrulla = 1
+limite_izquierdo = 400
+limite_derecho = 700
+
+ejecutando = True
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    movimiento = pygame.Vector2(0, 0)
+
+    if teclas[pygame.K_LEFT]:  movimiento.x -= 1
+    if teclas[pygame.K_RIGHT]: movimiento.x += 1
+    if teclas[pygame.K_UP]:    movimiento.y -= 1
+    if teclas[pygame.K_DOWN]:  movimiento.y += 1
+
+    if movimiento.length() > 0:
+        movimiento = movimiento.normalize()
+
+    jugador += movimiento * velocidad_jugador * dt
+    jugador.x = max(20, min(780, jugador.x))
+    jugador.y = max(20, min(480, jugador.y))
+
+    # Calcular distancia
+    direccion = jugador - enemigo
+    distancia = direccion.length()
+
+    # Seleccionar estado
+    if distancia <= distancia_ataque:
+        estado = "ATACAR"
+    elif distancia <= distancia_deteccion:
+        estado = "PERSEGUIR"
+    else:
+        estado = "PATRULLAR"
+
+    # Ejecutar comportamiento
+    if estado == "PATRULLAR":
+        enemigo.x += velocidad_enemigo * direccion_patrulla * dt
+        if enemigo.x >= limite_derecho:
+            enemigo.x = limite_derecho
+            direccion_patrulla = -1
+        if enemigo.x <= limite_izquierdo:
+            enemigo.x = limite_izquierdo
+            direccion_patrulla = 1
+
+    elif estado == "PERSEGUIR":
+        if distancia > 0:
+            direccion = direccion.normalize()
+            enemigo += direccion * velocidad_enemigo * dt
+
+    elif estado == "ATACAR":
+        pass   # aquí podría ir una animación, un sonido o restar energía
+
+    pantalla.fill((30, 35, 55))
+    pygame.draw.circle(pantalla, (50, 170, 255),
+                       (round(jugador.x), round(jugador.y)), 20)
+    pygame.draw.circle(pantalla, (240, 70, 70),
+                       (round(enemigo.x), round(enemigo.y)), 20)
+
+    fuente = pygame.font.Font(None, 32)
+    texto = fuente.render("Estado: " + estado, True, (255, 255, 255))
+    pantalla.blit(texto, (20, 20))
+
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p><strong>¿Cómo funciona?</strong> Si el jugador está muy cerca → ATACAR. Si está a distancia intermedia → PERSEGUIR. Si está lejos → PATRULLAR. En este ejemplo, ATACAR todavía no ejecuta una acción: se usa para identificar el momento en el que se podría incorporar un ataque, una animación, un sonido o restar energía al jugador.</p>
+    </div>
+  </div>
+
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Cuando un enemigo tiene varios comportamientos, conviene separar la <em>selección</em> del estado de la <em>ejecución</em> de sus acciones. Así resulta más sencillo modificar y ampliar el código.
+  </div>
+
+  <h3>24.8 Ataques y distancia de seguridad</h3>
+  <p>Un enemigo perseguidor no siempre debe avanzar hasta ocupar la misma posición que el jugador. Se detiene cuando alcanza una <strong>distancia de seguridad o de ataque</strong>:</p>
+  <ul style="margin-left:20px">
+    <li>A más de 250 píxeles → patrullar.</li>
+    <li>Entre 55 y 250 píxeles → perseguir.</li>
+    <li>A menos de 55 píxeles → atacar.</li>
+  </ul>
+  <pre><code>tiempo_entre_ataques = 1000   # milisegundos
+ultimo_ataque = 0
+
+ahora = pygame.time.get_ticks()
+
+if estado == "ATACAR":
+    if ahora - ultimo_ataque >= tiempo_entre_ataques:
+        print("El enemigo ha atacado")
+        ultimo_ataque = ahora</code></pre>
+  <p>El código ejecuta un ataque cada segundo. Para convertirlo en una mecánica real, el <code>print()</code> puede sustituirse por una reducción de energía, una animación o la creación de un proyectil. Los ataques deben tener condiciones claras: distancia adecuada, tiempo de espera y dirección del objetivo.</p>
+
+  <h3>24.9 Campo de visión sencillo</h3>
+  <p>La distancia no es la única forma de detectar al jugador. Algunos enemigos solo pueden detectar lo que tienen delante. Para simularlo se necesitan dos condiciones: que el jugador esté dentro de la distancia determinada <strong>y</strong> que esté delante del enemigo.</p>
+  <pre><code>jugador_delante = jugador.x > enemigo.x
+distancia = enemigo.distance_to(jugador)
+
+if distancia < 200 and jugador_delante:
+    print("El enemigo ha detectado al jugador")</code></pre>
+  <p>Si el enemigo mira hacia la izquierda, la condición se invierte: <code>jugador_delante = jugador.x < enemigo.x</code>. Para sistemas más completos puede usarse un vector de orientación y comparar ángulos; la comprobación horizontal es suficiente para comenzar.</p>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Diseña un guardia que patrulle entre dos posiciones, mire hacia la dirección en la que se desplaza, detecte al jugador solo cuando esté delante, lo persiga al detectarlo y regrese a patrullar cuando el jugador se aleje.
+  </div>
+
+  <h3>24.10 Enemigos y obstáculos del escenario</h3>
+  <p>Cuando un enemigo persigue al jugador puede encontrarse con obstáculos que dificultan su movimiento. Soluciones habituales:</p>
+  <ul style="margin-left:20px">
+    <li>Cambiar de dirección al detectar un obstáculo.</li>
+    <li>Desplazarse por rutas previamente establecidas.</li>
+    <li>Patrullar entre puntos seguros.</li>
+    <li>Usar un mapa para identificar caminos disponibles.</li>
+    <li>Aplicar algoritmos de búsqueda de rutas en escenarios complejos.</li>
+  </ul>
+  <p>En videojuegos sencillos, basta con detectar el obstáculo y cambiar temporalmente la dirección del enemigo.</p>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con los comportamientos del documento. Cada simulación reproduce la lógica de los ejemplos en Python usando Canvas 2D.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Enemigo patrullero y detección por distancia</h4>
+    <canvas id="cvA" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnA_reset">🔄 Reiniciar</button>
+      <label>Zona de detección <input type="range" id="detA" min="50" max="400" value="250"></label>
+      <label>Velocidad enemigo <input type="range" id="velA" min="60" max="300" value="150"></label>
+    </div>
+    <p id="infoA" class="save-msg">Mueve al jugador con las flechas. El enemigo patrulla entre límites y muestra su zona de detección (círculo).</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Máquina de estados: PATRULLAR → PERSEGUIR → ATACAR</h4>
+    <canvas id="cvB" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnB_reset">🔄 Reiniciar</button>
+      <label>Distancia detección <input type="range" id="detB" min="100" max="400" value="250"></label>
+      <label>Distancia ataque <input type="range" id="atkB" min="20" max="120" value="55"></label>
+    </div>
+    <p id="infoB" class="save-msg">Acércate al enemigo. Observa cómo cambia su estado: PATRULLAR (verde) → PERSEGUIR (amarillo) → ATACAR (rojo).</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Enemigo con campo de visión direccional</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnC_reset">🔄 Reiniciar</button>
+      <label>Alcance de visión <input type="range" id="visC" min="80" max="350" value="200"></label>
+    </div>
+    <p id="infoC" class="save-msg">El guardia patrulla y solo detecta al jugador si está delante de él y dentro del alcance. Colócate detrás y observa.</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “Guardián del Bosque Protector”</h4>
+    <p><strong>Problema:</strong> Tu grupo quiere crear un videojuego educativo sobre el cuidado de los bosques del Ecuador. El jugador debe recoger semillas nativas mientras esquiva enemigos con distintos comportamientos: un guardabosques que patrulla, un jaguar que persigue, una ardilla que huye y un guardián con campo de visión.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego con Pygame que integre al menos <strong>seis</strong> recursos del capítulo: enemigo patrullero con límites, detección por distancia con <code>Vector2</code>, persecución con <code>normalize()</code>, huida con vector invertido, máquina de estados (PATRULLAR/PERSEGUIR/ATACAR) y campo de visión direccional.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>guardian_bosque.py</code> funcional con ventana 800 × 500, jugador controlable, cuatro enemigos con comportamientos distintos, zonas de detección visibles, estado del enemigo principal en pantalla y sistema de energía del jugador que disminuye al ser atacado.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Implementa un enemigo patrullero con límites izquierdo y derecho.</li>
+      <li>Añade detección por distancia usando <code>pygame.Vector2.distance_to()</code>.</li>
+      <li>Programa un enemigo perseguidor con vector normalizado.</li>
+      <li>Añade un enemigo que huye cuando el jugador se acerca.</li>
+      <li>Organiza el guardián con máquina de estados PATRULLAR/PERSEGUIR/ATACAR.</li>
+      <li>Incorpora campo de visión horizontal al guardián.</li>
+      <li>Muestra HUD con energía del jugador y estado del enemigo.</li>
+      <li>Comenta cada bloque explicando su función.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.Vector2</code> para posiciones y direcciones.</li>
+      <li>Aplicar <code>normalize()</code> en persecución y huida.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+      <li>Mantener la velocidad constante con normalización.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 20 s mostrando los cuatro enemigos, y una ficha con la tabla de estados y reglas de cada enemigo.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra seis o más recursos, estados bien organizados, detección precisa, código limpio y comentado.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cinco recursos con patrullaje, persecución y estados funcionales.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra tres o cuatro recursos con errores menores de detección o persecución.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra uno o dos recursos o presenta errores que impiden jugar.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Por qué es importante normalizar el vector en la persecución?</li>
+      <li>¿Cómo cambiarías la dificultad del guardián sin modificar su velocidad?</li>
+      <li>¿Qué ventaja tiene separar la selección del estado de la ejecución de sus acciones?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre enemigos y comportamientos?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que un enemigo..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estos recursos en un proyecto propio?</label>
+    <textarea id="d4" placeholder="Podría usarlos para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>Los enemigos con comportamiento autónomo se construyen con reglas programadas: patrullaje con límites, detección por <code>distance_to()</code>, persecución con <code>normalize()</code>, huida con vector invertido, máquina de estados, tiempo entre ataques y campo de visión direccional.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Programación con Pygame, vectores, detección por distancia, persecución, máquinas de estados, ataques temporizados y diseño de comportamientos autónomos.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Videojuegos educativos con enemigos inteligentes, simuladores de fauna local, juegos de sigilo, experiencias de concienciación ambiental con criaturas que reaccionan al jugador.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta los comportamientos a un juego de sigilo: guardias con campo de visión, patrullas con rutas, alarmas cuando detectan al jugador y estados de alerta progresiva.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    La inteligencia de un enemigo no está en su complejidad, sino en su coherencia. Unas pocas reglas bien diseñadas crean la ilusión de un personaje que decide, observa y reacciona.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño de comportamientos autónomos mediante la construcción de enemigos con IA sencilla en Pygame.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Introducción a la IA en videojuegos y tipos de enemigos (24.1–24.2).</li>
+      <li>Enemigo patrullero y detección por distancia (24.3–24.4).</li>
+      <li>Persecución y huida con vectores (24.5–24.6).</li>
+      <li>Comportamientos mediante estados (24.7).</li>
+      <li>Ataques, campo de visión, obstáculos y desafío integrador (24.8–24.10).</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> los ejemplos no necesitan recursos externos.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> iniciar con un enemigo patrullero y añadir detección gradualmente.</li>
+      <li><strong>Profundización:</strong> implementar campo de visión con ángulo, obstáculos con cambio de dirección y rutas con waypoints.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: videojuegos educativos con fauna local, simuladores de seguridad ciudadana, juegos de sigilo escolar o experiencias de conservación ambiental.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué es la inteligencia artificial en un videojuego?', o:['Aprendizaje automático avanzado','Reglas programadas que simulan decisiones','Una técnica de dibujo','Un tipo de escenario'], c:1,
+   e:'La IA sencilla de videojuegos se basa en reglas programadas (condiciones y estados) que simulan decisiones.'},
+  {q:'¿Cómo se detecta al jugador usando solo la distancia?', o:['Con <code>colliderect()</code>','Con <code>Vector2.distance_to()</code> comparando con un umbral','Con <code>normalize()</code>','Con <code>clamp_ip()</code>'], c:1,
+   e:'Se calcula la distancia entre enemigo y jugador y se compara con un valor establecido (zona de detección).'},
+  {q:'¿Para qué sirve <code>direccion.normalize()</code> en la persecución?', o:['Para cambiar el color del enemigo','Para que el enemigo se desplace a velocidad constante sin importar la distancia al jugador','Para aumentar la vida del jugador','Para eliminar al enemigo'], c:1,
+   e:'Normalizar el vector lleva su longitud a 1, garantizando velocidad constante independientemente de la dirección y la distancia.'},
+  {q:'¿Qué ventaja tiene organizar el comportamiento del enemigo en estados?', o:['Ocupa menos memoria','Separa la selección del estado de la ejecución de sus acciones, facilitando modificar y ampliar el código','Evita programar','Hace más lento el juego'], c:1,
+   e:'Separar la selección de estados de la ejecución de acciones permite modificar comportamientos sin reescribir toda la lógica.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- SIMULACIÓN A: patrullero + detección ---------- */
+(function(){
+  const c = document.getElementById('cvA');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const detEl = document.getElementById('detA');
+  const velEl = document.getElementById('velA');
+  const info = document.getElementById('infoA');
+  let jugador = {x: w/2, y: h-80, r: 18};
+  let enemigo = {x: 200, y: h-100, r: 18, dir: 1};
+  const LI = 180, LD = w - 180;
+  let keys = {};
+  let lastT = performance.now();
+
+  function reset(){
+    jugador = {x: w/2, y: h-80, r: 18};
+    enemigo = {x: 200, y: h-100, r: 18, dir: 1};
+    info.textContent = 'Mueve al jugador con las flechas. El enemigo patrulla y muestra su zona de detección.';
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    // Suelo
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+
+    const det = parseInt(detEl.value);
+    const dist = Math.hypot(jugador.x - enemigo.x, jugador.y - enemigo.y);
+
+    // Zona de detección
+    ctx.strokeStyle = dist < det ? 'rgba(248,113,113,.7)' : 'rgba(100,100,130,.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(enemigo.x, enemigo.y, det, 0, Math.PI*2); ctx.stroke();
+
+    // Enemigo
+    ctx.fillStyle = dist < det ? '#f87171' : '#dc3c3c';
+    ctx.beginPath(); ctx.arc(enemigo.x, enemigo.y, enemigo.r, 0, Math.PI*2); ctx.fill();
+
+    // Jugador
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(jugador.x, jugador.y, jugador.r, 0, Math.PI*2); ctx.fill();
+
+    // Límites patrulla
+    ctx.strokeStyle = 'rgba(74,222,128,.3)';
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(LI, enemigo.y - 40); ctx.lineTo(LI, enemigo.y + 40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(LD, enemigo.y - 40); ctx.lineTo(LD, enemigo.y + 40); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 280, 44);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Distancia: ${Math.round(dist)} px`, 20, 30);
+    ctx.fillStyle = dist < det ? '#f87171' : '#4ade80';
+    ctx.fillText(dist < det ? '👁 DETECTADO' : '😴 No detectado', 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    // Mover jugador
+    const v = 280;
+    if(keys['ArrowLeft'])  jugador.x -= v * dt;
+    if(keys['ArrowRight']) jugador.x += v * dt;
+    if(keys['ArrowUp'])    jugador.y -= v * dt;
+    if(keys['ArrowDown'])  jugador.y += v * dt;
+    jugador.x = Math.max(20, Math.min(w - 20, jugador.x));
+    jugador.y = Math.max(20, Math.min(h - 50, jugador.y));
+
+    // Mover enemigo patrullero
+    const velE = parseInt(velEl.value);
+    enemigo.x += velE * enemigo.dir * dt;
+    if(enemigo.x >= LD){ enemigo.x = LD; enemigo.dir = -1; }
+    if(enemigo.x <= LI){ enemigo.x = LI; enemigo.dir = 1; }
+
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.getElementById('btnA_reset').addEventListener('click', reset);
+  detEl.addEventListener('input', draw);
+  velEl.addEventListener('input', draw);
+
+  reset();
+  lastT = performance.now();
+  requestAnimationFrame(step);
+})();
+
+/* ---------- SIMULACIÓN B: máquina de estados ---------- */
+(function(){
+  const c = document.getElementById('cvB');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const detEl = document.getElementById('detB');
+  const atkEl = document.getElementById('atkB');
+  const info = document.getElementById('infoB');
+  let jugador = {x: 100, y: h/2};
+  let enemigo = {x: 550, y: h/2, dir: 1};
+  const LI = 380, LD = 700;
+  let estado = 'PATRULLAR';
+  let keys = {};
+  let lastT = performance.now();
+
+  function reset(){
+    jugador = {x: 100, y: h/2};
+    enemigo = {x: 550, y: h/2, dir: 1};
+    estado = 'PATRULLAR';
+    info.textContent = 'Acércate al enemigo. Observa cómo cambia su estado: PATRULLAR (verde) → PERSEGUIR (amarillo) → ATACAR (rojo).';
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+
+    // Enemigo con color según estado
+    const colores = {
+      PATRULLAR: '#4ade80',
+      PERSEGUIR: '#fbbf24',
+      ATACAR:    '#f87171'
+    };
+    ctx.fillStyle = colores[estado];
+    ctx.beginPath(); ctx.arc(enemigo.x, enemigo.y, 18, 0, Math.PI*2); ctx.fill();
+
+    // Jugador
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(jugador.x, jugador.y, 18, 0, Math.PI*2); ctx.fill();
+
+    // Límites patrulla
+    ctx.strokeStyle = 'rgba(74,222,128,.3)';
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(LI, enemigo.y - 40); ctx.lineTo(LI, enemigo.y + 40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(LD, enemigo.y - 40); ctx.lineTo(LD, enemigo.y + 40); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 300, 50);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Estado: ${estado}`, 20, 30);
+    const dist = Math.hypot(jugador.x - enemigo.x, jugador.y - enemigo.y);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+    ctx.fillText(`Distancia: ${Math.round(dist)} px`, 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    const v = 260;
+    if(keys['ArrowLeft'])  jugador.x -= v * dt;
+    if(keys['ArrowRight']) jugador.x += v * dt;
+    if(keys['ArrowUp'])    jugador.y -= v * dt;
+    if(keys['ArrowDown'])  jugador.y += v * dt;
+    jugador.x = Math.max(20, Math.min(w - 20, jugador.x));
+    jugador.y = Math.max(20, Math.min(h - 50, jugador.y));
+
+    const det = parseInt(detEl.value);
+    const atk = parseInt(atkEl.value);
+    const dist = Math.hypot(jugador.x - enemigo.x, jugador.y - enemigo.y);
+
+    // Seleccionar estado
+    if(dist <= atk) estado = 'ATACAR';
+    else if(dist <= det) estado = 'PERSEGUIR';
+    else estado = 'PATRULLAR';
+
+    // Ejecutar comportamiento
+    if(estado === 'PATRULLAR'){
+      enemigo.x += 120 * enemigo.dir * dt;
+      if(enemigo.x >= LD){ enemigo.x = LD; enemigo.dir = -1; }
+      if(enemigo.x <= LI){ enemigo.x = LI; enemigo.dir = 1; }
+    } else if(estado === 'PERSEGUIR'){
+      if(dist > 0){
+        const dx = (jugador.x - enemigo.x) / dist;
+        const dy = (jugador.y - enemigo.y) / dist;
+        enemigo.x += dx * 130 * dt;
+        enemigo.y += dy * 130 * dt;
+      }
+    }
+    // ATACAR: no se mueve (aquí podría ir una animación o restar energía)
+
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.getElementById('btnB_reset').addEventListener('click', reset);
+  detEl.addEventListener('input', draw);
+  atkEl.addEventListener('input', draw);
+
+  reset();
+  lastT = performance.now();
+  requestAnimationFrame(step);
+})();
+
+/* ---------- SIMULACIÓN C: campo de visión ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const visEl = document.getElementById('visC');
+  const info = document.getElementById('infoC');
+  let jugador = {x: 100, y: h/2};
+  let guardia = {x: w/2, y: h/2, dir: 1};
+  const LI = 200, LD = w - 200;
+  let keys = {};
+  let lastT = performance.now();
+
+  function reset(){
+    jugador = {x: 100, y: h/2};
+    guardia = {x: w/2, y: h/2, dir: 1};
+    info.textContent = 'El guardia patrulla y solo detecta al jugador si está delante de él y dentro del alcance. Colócate detrás y observa.';
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-30, w, 30);
+
+    const vis = parseInt(visEl.value);
+    // Detectar si el jugador está delante (según dirección del guardia)
+    const jugadorDelante = guardia.dir > 0 ? jugador.x > guardia.x : jugador.x < guardia.x;
+    const dist = Math.hypot(jugador.x - guardia.x, jugador.y - guardia.y);
+    const detectado = jugadorDelante && dist < vis;
+
+    // Cono de visión (semicírculo delante)
+    ctx.fillStyle = detectado ? 'rgba(248,113,113,.15)' : 'rgba(251,191,36,.10)';
+    ctx.strokeStyle = detectado ? 'rgba(248,113,113,.7)' : 'rgba(251,191,36,.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if(guardia.dir > 0){
+      ctx.arc(guardia.x, guardia.y, vis, -Math.PI/2, Math.PI/2);
+    } else {
+      ctx.arc(guardia.x, guardia.y, vis, Math.PI/2, 3*Math.PI/2);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Guardia
+    ctx.fillStyle = detectado ? '#f87171' : '#fbbf24';
+    ctx.beginPath(); ctx.arc(guardia.x, guardia.y, 18, 0, Math.PI*2); ctx.fill();
+
+    // Indicador de dirección
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(guardia.x + guardia.dir * 20, guardia.y);
+    ctx.lineTo(guardia.x + guardia.dir * 14, guardia.y - 6);
+    ctx.lineTo(guardia.x + guardia.dir * 14, guardia.y + 6);
+    ctx.closePath(); ctx.fill();
+
+    // Jugador
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(jugador.x, jugador.y, 18, 0, Math.PI*2); ctx.fill();
+
+    // HUD
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(10, 10, 340, 50);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Dirección guardia: ${guardia.dir > 0 ? '→' : '←'} · Distancia: ${Math.round(dist)} px`, 20, 30);
+    ctx.fillStyle = detectado ? '#f87171' : '#4ade80';
+    ctx.fillText(detectado ? '👁 DETECTADO (delante + en alcance)' : '✅ No detectado', 20, 48);
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    const v = 260;
+    if(keys['ArrowLeft'])  jugador.x -= v * dt;
+    if(keys['ArrowRight']) jugador.x += v * dt;
+    if(keys['ArrowUp'])    jugador.y -= v * dt;
+    if(keys['ArrowDown'])  jugador.y += v * dt;
+    jugador.x = Math.max(20, Math.min(w - 20, jugador.x));
+    jugador.y = Math.max(20, Math.min(h - 50, jugador.y));
+
+    // Guardia patrulla
+    guardia.x += 100 * guardia.dir * dt;
+    if(guardia.x >= LD){ guardia.x = LD; guardia.dir = -1; }
+    if(guardia.x <= LI){ guardia.x = LI; guardia.dir = 1; }
+
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.getElementById('btnC_reset').addEventListener('click', reset);
+  visEl.addEventListener('input', draw);
+
+  reset();
+  lastT = performance.now();
+  requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Qué es la inteligencia artificial en un videojuego?',
+   o:['Aprendizaje automático avanzado','Reglas programadas que simulan decisiones','Una técnica de dibujo','Un tipo de escenario'],
+   c:1,
+   e:'La IA sencilla de videojuegos se basa en reglas programadas (condiciones y estados) que simulan decisiones.'},
+  {q:'¿Cómo se detecta al jugador usando solo la distancia?',
+   o:['Con <code>colliderect()</code>','Con <code>Vector2.distance_to()</code> comparando con un umbral','Con <code>normalize()</code>','Con <code>clamp_ip()</code>'],
+   c:1,
+   e:'Se calcula la distancia entre enemigo y jugador y se compara con un valor establecido (zona de detección).'},
+  {q:'¿Para qué sirve <code>direccion.normalize()</code> en la persecución?',
+   o:['Para cambiar el color del enemigo','Para que el enemigo se desplace a velocidad constante sin importar la distancia al jugador','Para aumentar la vida del jugador','Para eliminar al enemigo'],
+   c:1,
+   e:'Normalizar el vector lleva su longitud a 1, garantizando velocidad constante independientemente de la dirección y la distancia.'},
+  {q:'¿Qué ventaja tiene organizar el comportamiento del enemigo en estados?',
+   o:['Ocupa menos memoria','Separa la selección del estado de la ejecución de sus acciones, facilitando modificar y ampliar el código','Evita programar','Hace más lento el juego'],
+   c:1,
+   e:'Separar la selección de estados de la ejecución de acciones permite modificar comportamientos sin reescribir toda la lógica.'},
+  {q:'¿Qué condición adicional necesita un guardia con campo de visión para detectar al jugador?',
+   o:['Que el jugador esté exactamente en el centro de la pantalla','Que el jugador esté delante del guardia (según su dirección) además de estar dentro del alcance','Que el jugador no se mueva','Que el guardia esté quieto'],
+   c:1,
+   e:'Un campo de visión sencillo requiere dos condiciones: distancia dentro del alcance y posición del jugador delante del guardia según su dirección.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas los enemigos y comportamientos inteligentes. ¡Ahora construye tu propio juego con IA sencilla!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_24', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_24'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

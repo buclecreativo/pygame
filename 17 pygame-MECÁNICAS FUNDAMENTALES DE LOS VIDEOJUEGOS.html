@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Mecánicas Fundamentales de los Videojuegos con Pygame</title>
+<style>
+:root{
+  --bg:#0f1729;
+  --surface:#16213e;
+  --surface2:#1e2a4a;
+  --accent:#4ade80;
+  --accent2:#38bdf8;
+  --accent3:#fbbf24;
+  --accent4:#c084fc;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --danger:#f87171;
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#0a0f1f 0%,#0f1729 40%,#141d3a 100%);
+  color:var(--text);
+  line-height:1.65;
+  min-height:100vh;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre{font-family:'Consolas','Monaco',monospace}
+pre{
+  background:#0a1120;
+  border:1px solid #24304d;
+  border-radius:12px;
+  padding:16px;
+  overflow-x:auto;
+  font-size:.88rem;
+  line-height:1.55;
+}
+
+/* Header */
+header{
+  position:sticky;top:0;z-index:1000;
+  background:rgba(15,23,41,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #24304d;
+}
+.nav{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand strong{font-size:1.25rem;color:var(--accent);letter-spacing:.5px}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.menu{display:flex;gap:6px;flex-wrap:wrap}
+.menu a{
+  color:var(--text);padding:7px 12px;border-radius:10px;
+  font-size:.85rem;transition:.2s;white-space:nowrap;
+}
+.menu a:hover,.menu a.active{background:var(--surface2);color:var(--accent);text-decoration:none}
+.burger{display:none;background:none;border:none;color:var(--text);font-size:1.6rem;cursor:pointer}
+
+/* Progress bar */
+#progressBar{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1100;transition:width .1s;
+}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+section{padding:56px 0;border-bottom:1px dashed #24304d}
+section:last-child{border-bottom:none}
+h2{
+  font-size:1.9rem;margin-bottom:8px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  display:flex;align-items:center;gap:10px;
+}
+h3{font-size:1.3rem;margin:28px 0 10px;color:var(--accent2)}
+h4{font-size:1.05rem;margin:18px 0 8px;color:var(--accent3)}
+p{margin:10px 0}
+.lead{font-size:1.08rem;color:#cbd5e1}
+
+/* Hero */
+.hero{
+  min-height:88vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:80px 20px 40px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 30%,rgba(74,222,128,.12),transparent 45%),
+             radial-gradient(circle at 80% 70%,rgba(56,189,248,.12),transparent 45%),
+             radial-gradient(circle at 50% 90%,rgba(192,132,252,.10),transparent 45%);
+  pointer-events:none;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.6rem);
+  background:linear-gradient(120deg,#4ade80,#38bdf8,#fbbf24,#c084fc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:12px;position:relative;
+}
+.hero .tag{
+  display:inline-block;background:var(--surface2);color:var(--accent);
+  padding:6px 16px;border-radius:999px;font-size:.8rem;letter-spacing:1px;
+  margin-bottom:20px;border:1px solid #2a3a5f;
+}
+.hero p.sub{max-width:680px;color:#cbd5e1;font-size:1.1rem;position:relative}
+.hero .cta{
+  margin-top:32px;display:inline-block;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#0a0f1f;font-weight:700;padding:14px 36px;border-radius:999px;
+  border:none;cursor:pointer;font-size:1rem;
+  box-shadow:0 8px 24px rgba(74,222,128,.3);
+  transition:.25s;position:relative;
+}
+.hero .cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(74,222,128,.45)}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(2px);opacity:.7;
+  animation:float 6s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+/* Cards */
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{
+  background:var(--surface);border:1px solid #24304d;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);
+  transition:.25s;
+}
+.card:hover{border-color:#2f3f66;transform:translateY(-2px)}
+.card h4{margin-top:0}
+.icon{font-size:1.6rem;margin-bottom:8px;display:block}
+
+/* Micro learnings */
+.micro{
+  border-left:4px solid var(--accent);background:var(--surface2);
+  padding:14px 18px;border-radius:10px;margin:18px 0;
+}
+.micro strong{display:block;font-size:.78rem;letter-spacing:1px;color:var(--accent);margin-bottom:4px}
+.micro.ojo{border-color:var(--danger)}
+.micro.ojo strong{color:var(--danger)}
+.micro.vida{border-color:var(--accent3)}
+.micro.vida strong{color:var(--accent3)}
+.micro.piensa{border-color:var(--accent2)}
+.micro.piensa strong{color:var(--accent2)}
+.micro.reto{border-color:var(--accent4)}
+.micro.reto strong{color:var(--accent4)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #24304d}
+th{background:var(--surface2);color:var(--accent);font-size:.9rem}
+tr:last-child td{border-bottom:none}
+
+/* Accordion */
+.acc{background:var(--surface);border:1px solid #24304d;border-radius:12px;margin:12px 0;overflow:hidden}
+.acc-btn{
+  width:100%;background:none;border:none;color:var(--text);
+  padding:16px 20px;font-size:1rem;font-weight:600;text-align:left;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.acc-btn:hover{background:var(--surface2)}
+.acc-btn .arrow{transition:.3s;color:var(--accent)}
+.acc.open .arrow{transform:rotate(90deg)}
+.acc-content{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 20px}
+.acc.open .acc-content{max-height:3000px;padding:0 20px 20px}
+
+/* Lab canvas */
+.lab{background:#0a1120;border:1px solid #24304d;border-radius:14px;padding:16px;margin:18px 0}
+.lab canvas{width:100%;height:auto;display:block;border-radius:10px;background:#0d1424;border:1px solid #24304d}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.controls label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.controls input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+.btn{
+  background:var(--surface2);color:var(--text);border:1px solid #2a3a5f;
+  padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  transition:.2s;
+}
+.btn:hover{background:var(--accent);color:#0a0f1f;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#0a0f1f;border-color:var(--accent);font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+
+/* Quiz */
+.quiz{background:var(--surface);border-radius:16px;padding:24px;border:1px solid #24304d}
+.quiz .q{font-size:1.1rem;margin-bottom:14px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  background:var(--surface2);border:1px solid #2a3a5f;color:var(--text);
+  padding:12px 16px;border-radius:10px;text-align:left;cursor:pointer;
+  transition:.2s;font-size:.95rem;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt.correct{background:rgba(74,222,128,.15);border-color:var(--accent);color:var(--accent)}
+.opt.wrong{background:rgba(248,113,113,.15);border-color:var(--danger);color:var(--danger)}
+.feedback{margin-top:14px;padding:12px 16px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(74,222,128,.12);border-left:4px solid var(--accent)}
+.feedback.no{background:rgba(248,113,113,.12);border-left:4px solid var(--danger)}
+.quiz-progress{height:8px;background:var(--surface2);border-radius:999px;margin:14px 0;overflow:hidden}
+.quiz-progress div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:.3s}
+
+/* Rubric */
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.rubric .level{background:var(--surface);border:1px solid #24304d;border-radius:12px;padding:14px}
+.rubric .level h5{margin:0 0 8px;font-size:.9rem;letter-spacing:1px}
+.level.excelente{border-color:var(--accent)}.level.excelente h5{color:var(--accent)}
+.level.satisfactorio{border-color:var(--accent2)}.level.satisfactorio h5{color:var(--accent2)}
+.level.proceso{border-color:var(--accent3)}.level.proceso h5{color:var(--accent3)}
+.level.inicial{border-color:var(--muted)}.level.inicial h5{color:var(--muted)}
+
+/* Teacher panel */
+.teacher{
+  background:linear-gradient(135deg,#1a2540,#0f1729);
+  border:1px solid #2a3a5f;border-radius:16px;padding:28px;
+}
+.teacher h3{color:var(--accent3)}
+
+/* Diary */
+.diary textarea{
+  width:100%;background:var(--surface2);border:1px solid #2a3a5f;
+  color:var(--text);border-radius:10px;padding:12px;font-family:inherit;
+  font-size:.95rem;min-height:70px;resize:vertical;
+}
+.diary label{display:block;margin:14px 0 6px;font-weight:600;font-size:.9rem}
+.save-msg{color:var(--accent);font-size:.85rem;margin-top:8px}
+
+/* Mission badge */
+.missions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.mission{
+  background:var(--surface2);border:1px solid #2a3a5f;
+  border-radius:12px;padding:12px 16px;font-size:.88rem;
+  display:flex;align-items:center;gap:10px;
+}
+.mission .num{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1f;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:.85rem;
+}
+
+/* Footer */
+footer{
+  text-align:center;padding:40px 20px;color:var(--muted);
+  border-top:1px solid #24304d;font-size:.9rem;
+}
+footer strong{color:var(--accent)}
+
+/* Responsive */
+@media(max-width:820px){
+  .menu{display:none;flex-direction:column;position:absolute;top:64px;left:0;right:0;
+    background:var(--surface);padding:12px;border-bottom:1px solid #24304d}
+  .menu.open{display:flex}
+  .burger{display:block}
+  h2{font-size:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+    <div class="menu" id="menu">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </div>
+  </nav>
+</header>
+
+<!-- PORTADA -->
+<section class="hero" id="portada">
+  <span class="tag">CAPÍTULO 17 · PYGAME</span>
+  <h1>Mecánicas Fundamentales de los Videojuegos</h1>
+  <p class="sub">Lo que realmente hace interactivo un videojuego no son sus imágenes: son sus mecánicas. Aprende a programar movimiento, coleccionables, puntuación, vidas, enemigos, niveles y condiciones de victoria con Python y Pygame.</p>
+  <button class="cta" onclick="document.getElementById('objetivo').scrollIntoView()">Iniciar la aventura 🎮</button>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle,#4ade80,transparent);top:15%;left:8%;"></div>
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle,#38bdf8,transparent);bottom:18%;right:10%;animation-delay:1.5s;"></div>
+  <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle,#fbbf24,transparent);top:65%;left:18%;animation-delay:3s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle,#c084fc,transparent);top:30%;right:22%;animation-delay:4.5s;"></div>
+</section>
+
+<div class="wrap">
+
+<!-- OBJETIVO -->
+<section id="objetivo">
+  <h2>🎯 Objetivo de aprendizaje</h2>
+  <p class="lead">Diseñar e implementar las mecánicas fundamentales de un videojuego 2D con Python y Pygame —movimiento del jugador, objetos coleccionables, sistema de puntuación, vidas y energía, enemigos, obstáculos, mejoras temporales, condiciones de victoria y derrota, temporizadores y progresión por niveles— mediante el análisis de su lógica, la programación de sistemas funcionales y la integración de todos ellos en un videojuego completo, desarrollando pensamiento crítico, creatividad, autonomía y responsabilidad ética en el diseño de experiencias interactivas.</p>
+</section>
+
+<!-- COMPETENCIA -->
+<section id="competencia">
+  <h2>🧩 Competencia a desarrollar</h2>
+  <div class="card">
+    <p><strong>Construye videojuegos interactivos con Pygame</strong> integrando mecánicas principales (movimiento, salto, interacción) y secundarias (coleccionables, puntuación, vidas, energía, enemigos, mejoras, temporizadores y niveles), aplicando reglas coherentes, condiciones de victoria y derrota, y evaluando la calidad de la experiencia de juego desde la perspectiva del jugador, con responsabilidad ética y técnica.</p>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="icon">📘</span><h4>Conceptual</h4><p>Mecánicas, reglas y objetivos. Diferencia entre vida, energía y daño. Condiciones de fin de partida.</p></div>
+    <div class="card"><span class="icon">⚙️</span><h4>Técnico</h4><p><code>colliderect</code>, <code>pygame.font</code>, vectores normalizados, estados del juego, <code>dt</code>.</p></div>
+    <div class="card"><span class="icon">🤝</span><h4>Actitudinal</h4><p>Creatividad, perseverancia, diseño centrado en el jugador, ética digital.</p></div>
+  </div>
+</section>
+
+<!-- ACTIVACIÓN -->
+<section id="activacion">
+  <h2>🔥 Activación de conocimientos previos</h2>
+  <p class="lead">Imagina que tu equipo de bachillerato quiere crear un videojuego educativo llamado <strong>“El Guardián del Páramo”</strong>: un personaje recorre un ecosistema andino, recoge semillas nativas, esquiva basura, pierde energía al chocar con contaminantes y gana al reunir 10 semillas antes de que se acabe el tiempo.</p>
+  <p>Ese juego tiene personaje, escenario, imagen y sonido. Pero… ¿qué lo hace realmente <em>jugable</em>? ¿Qué debe pasar cuando toca una semilla? ¿Qué cuando choca con basura? ¿Cuándo termina la partida? ¿Quién decide si gana o pierde?</p>
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    Escribe tres acciones que el jugador puede hacer en ese juego y tres situaciones que pueden hacerle perder. ¿En qué se diferencian?
+  </div>
+  <p><strong>Pregunta detonante:</strong> ¿Qué mecánicas necesita “El Guardián del Páramo” para ser un videojuego completo y no solo una animación?</p>
+</section>
+
+<!-- DIAGNÓSTICO -->
+<section id="diagnostico">
+  <h2>🩺 Diagnóstico inicial</h2>
+  <p class="lead">Responde con sinceridad. No hay calificación: solo queremos saber desde dónde partimos.</p>
+  <div id="diagnosticoBox" class="quiz"></div>
+</section>
+
+<!-- CONTENIDO -->
+<section id="contenido">
+  <h2>📚 Contenido y construcción del conocimiento</h2>
+
+  <h3>17.1 ¿Qué son las mecánicas de un videojuego?</h3>
+  <p>Las mecánicas son las <strong>acciones, reglas y sistemas</strong> que permiten al jugador interactuar con el videojuego. Determinan qué puede hacer el jugador, qué sucede cuando realiza una acción y cómo cambian las condiciones de la partida.</p>
+  <p>Ejemplos en un juego de plataformas: caminar, saltar sobre plataformas, recoger monedas, evitar enemigos, perder vidas al recibir daño y alcanzar una meta para completar el nivel.</p>
+
+  <div class="micro">
+    <strong>IDEA CLAVE</strong>
+    Una mecánica debe tener una <em>función</em> dentro del juego. No basta con mostrar un objeto: hay que establecer qué sucede cuando el jugador interactúa con él.
+  </div>
+
+  <h4>17.1.1 Mecánicas, reglas y objetivos</h4>
+  <table>
+    <tr><th>Concepto</th><th>Descripción</th><th>Ejemplo</th></tr>
+    <tr><td>Mecánica</td><td>Acción o sistema interactivo.</td><td>Saltar.</td></tr>
+    <tr><td>Regla</td><td>Condición que limita o determina el comportamiento.</td><td>Solo se puede saltar cuando se está en el suelo.</td></tr>
+    <tr><td>Objetivo</td><td>Resultado que debe alcanzar el jugador.</td><td>Llegar a la meta.</td></tr>
+  </table>
+
+  <h4>17.1.2 Mecánicas principales y secundarias</h4>
+  <p><strong>Principales:</strong> definen la actividad central (caminar y saltar en un plataformas).</p>
+  <p><strong>Secundarias:</strong> complementan la experiencia (recoger monedas, activar interruptores, abrir puertas, conseguir vidas adicionales, obtener mejoras temporales).</p>
+
+  <div class="micro vida">
+    <strong>EN LA VIDA REAL</strong>
+    Los juegos educativos ecuatorianos de matemáticas, lengua o ciencias usan exactamente estas mecánicas: recoger respuestas correctas, esquivar errores, sumar puntos por logros. Entender las mecánicas te permite diseñar experiencias de aprendizaje reales.
+  </div>
+
+  <h3>17.2 Movimiento e interacción del jugador</h3>
+  <p>El movimiento es una de las mecánicas más importantes: permite explorar y acercarse a los objetivos. Un personaje puede desplazarse horizontalmente, saltar, caer, detenerse, interactuar con objetos y cambiar de dirección. La respuesta debe ser <strong>coherente con las reglas</strong>: por ejemplo, no debería iniciar un salto normal en el aire si el juego no permite saltos múltiples.</p>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Movimiento controlado en 8 direcciones <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento del jugador")
+reloj = pygame.time.Clock()
+
+jugador = pygame.Rect(375, 275, 50, 50)
+velocidad = 300
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    movimiento_x = 0
+    movimiento_y = 0
+
+    if teclas[pygame.K_RIGHT]: movimiento_x += 1
+    if teclas[pygame.K_LEFT]:  movimiento_x -= 1
+    if teclas[pygame.K_DOWN]:  movimiento_y += 1
+    if teclas[pygame.K_UP]:    movimiento_y -= 1
+
+    direccion = pygame.Vector2(movimiento_x, movimiento_y)
+    if direccion.length() > 0:
+        direccion = direccion.normalize()
+
+    jugador.x += round(direccion.x * velocidad * dt)
+    jugador.y += round(direccion.y * velocidad * dt)
+    jugador.clamp_ip(ventana.get_rect())
+
+    ventana.fill((25, 35, 55))
+    pygame.draw.rect(ventana, (50, 190, 100), jugador, border_radius=8)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>La normalización del vector <code>direccion.normalize()</code> impide que el movimiento diagonal sea más rápido que el horizontal o vertical. <code>clamp_ip</code> mantiene al personaje dentro de la ventana. En un proyecto avanzado conviene mantener la posición en variables de punto flotante y sincronizarla con el rectángulo de colisión.</p>
+    </div>
+  </div>
+
+  <h3>17.3 Objetos coleccionables</h3>
+  <p>Son elementos que el jugador puede recoger para motivar la exploración y recompensar acciones. Ejemplos: monedas, gemas, llaves, estrellas, piezas, alimentos, energía adicional.</p>
+  <p>Para implementar un coleccionable se necesitan tres elementos:</p>
+  <ol style="margin-left:20px">
+    <li>Una representación visual.</li>
+    <li>Una posición dentro del escenario.</li>
+    <li>Una condición que permita recogerlo (detección con <code>pygame.Rect.colliderect()</code>).</li>
+  </ol>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Moneda coleccionable <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Objetos coleccionables")
+reloj = pygame.time.Clock()
+
+jugador = pygame.Rect(100, 250, 45, 45)
+moneda = pygame.Rect(500, 250, 25, 25)
+velocidad = 250
+moneda_visible = True
+puntos = 0
+fuente = pygame.font.Font(None, 36)
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    teclas = pygame.key.get_pressed()
+    if teclas[pygame.K_RIGHT]: jugador.x += round(velocidad * dt)
+    if teclas[pygame.K_LEFT]:  jugador.x -= round(velocidad * dt)
+    if teclas[pygame.K_UP]:    jugador.y -= round(velocidad * dt)
+    if teclas[pygame.K_DOWN]:  jugador.y += round(velocidad * dt)
+    jugador.clamp_ip(ventana.get_rect())
+
+    # Detectar recolección
+    if moneda_visible and jugador.colliderect(moneda):
+        moneda_visible = False
+        puntos += 10
+
+    ventana.fill((25, 35, 55))
+    pygame.draw.rect(ventana, (50, 190, 100), jugador)
+    if moneda_visible:
+        pygame.draw.circle(ventana, (250, 210, 40), moneda.center, 13)
+    texto = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+    ventana.blit(texto, (20, 20))
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p><code>moneda_visible</code> determina si la moneda debe dibujarse y si todavía puede recogerse. Al contacto se ejecutan <code>moneda_visible = False</code> y <code>puntos += 10</code>.</p>
+    </div>
+  </div>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Si no usas la variable <code>moneda_visible</code>, la moneda seguiría sumando puntos en cada fotograma mientras el jugador la toca. ¡La puntuación explotaría!
+  </div>
+
+  <h3>17.4 Sistema de puntuación</h3>
+  <p>La puntuación mide el rendimiento del jugador y puede recompensar acciones, establecer récords o comparar resultados. Los valores son decisiones de diseño:</p>
+  <table>
+    <tr><th>Acción</th><th>Puntos</th></tr>
+    <tr><td>Recoger una moneda</td><td>10</td></tr>
+    <tr><td>Eliminar un enemigo</td><td>50</td></tr>
+    <tr><td>Completar una misión</td><td>100</td></tr>
+    <tr><td>Encontrar un objeto especial</td><td>200</td></tr>
+    <tr><td>Terminar un nivel</td><td>500</td></tr>
+  </table>
+  <pre><code>puntos = 0
+puntos += 10
+
+fuente = pygame.font.Font(None, 36)
+texto = fuente.render(f"Puntos: {puntos}", True, (255, 255, 255))
+ventana.blit(texto, (20, 20))</code></pre>
+  <pre><code>def recoger_moneda():
+    global puntos
+    puntos += 10
+
+def derrotar_enemigo():
+    global puntos
+    puntos += 50
+
+def completar_nivel():
+    global puntos
+    puntos += 500</code></pre>
+  <p>Estas funciones centralizan las recompensas y permiten reutilizarlas en distintos acontecimientos. En proyectos organizados, la puntuación puede formar parte de una clase que administre el progreso.</p>
+
+  <h3>17.5 Sistema de vidas y energía</h3>
+  <p><strong>Vidas:</strong> oportunidades disponibles antes de finalizar la partida.</p>
+  <p><strong>Energía:</strong> resistencia del personaje frente a ataques o peligros.</p>
+
+  <h4>17.5.1 Vidas</h4>
+  <pre><code>vidas = 3
+vidas -= 1
+
+if vidas <= 0:
+    print("Fin de la partida")</code></pre>
+
+  <h4>17.5.2 Barra de energía</h4>
+  <pre><code>energia = 100
+energia -= 20
+energia = max(0, energia)          # evitar valores negativos</code></pre>
+  <pre><code>import pygame
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+
+energia = 75
+ancho_maximo = 200
+ancho_actual = ancho_maximo * energia / 100
+
+ventana.fill((30, 40, 60))
+pygame.draw.rect(ventana, (70, 70, 70), (20, 20, ancho_maximo, 20))
+pygame.draw.rect(ventana, (50, 200, 90), (20, 20, ancho_actual, 20))
+pygame.display.flip()
+pygame.time.wait(2000)
+pygame.quit()</code></pre>
+
+  <h4>17.5.3 Diferencia entre daño y pérdida de vida</h4>
+  <p>No todos los impactos eliminan una vida. El personaje puede perder energía con cada golpe y solo cuando la energía llega a cero pierde una vida:</p>
+  <pre><code>energia -= 25
+if energia <= 0:
+    vidas -= 1
+    energia = 100</code></pre>
+
+  <div class="micro piensa">
+    <strong>PIENSA UN MOMENTO</strong>
+    ¿Qué sensación de juego produce un sistema donde cada golpe quita una vida, frente a uno donde primero se agota la energía? ¿Cuál usarías en un juego de aventuras y por qué?
+  </div>
+
+  <h3>17.6 Enemigos y obstáculos</h3>
+  <p>Los obstáculos (trampas, paredes, pinchos, zonas peligrosas) introducen desafíos. Los enemigos, además, tienen movimiento y comportamiento propio. Mecánicas habituales: evitar obstáculos, saltar sobre enemigos, recibir daño al contacto, destruir objetos, esquivar ataques, encontrar caminos seguros.</p>
+
+  <h4>17.6.1 Detectar contacto con un enemigo</h4>
+  <pre><code>if jugador.colliderect(enemigo):
+    energia -= 20</code></pre>
+  <p>Si esta instrucción se ejecuta en cada fotograma mientras los objetos permanecen en contacto, el jugador pierde energía demasiado rápido. La solución es un <strong>tiempo de protección</strong>.</p>
+
+  <h4>17.6.2 Sistema de protección temporal</h4>
+  <pre><code>tiempo_proteccion = 0
+duracion_proteccion = 1.0
+
+# Al recibir daño:
+if tiempo_proteccion <= 0:
+    energia -= 20
+    tiempo_proteccion = duracion_proteccion
+
+# En cada actualización:
+if tiempo_proteccion > 0:
+    tiempo_proteccion -= dt</code></pre>
+
+  <div class="acc">
+    <button class="acc-btn">Ejemplo · Movimiento básico de un enemigo <span class="arrow">▶</span></button>
+    <div class="acc-content">
+<pre><code>import pygame
+
+pygame.init()
+ventana = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Movimiento de enemigo")
+reloj = pygame.time.Clock()
+
+enemigo = pygame.Rect(300, 400, 45, 45)
+velocidad = 150
+direccion = 1
+ejecutando = True
+
+while ejecutando:
+    dt = reloj.tick(60) / 1000
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            ejecutando = False
+
+    enemigo.x += round(velocidad * direccion * dt)
+    if enemigo.right >= 700:
+        direccion = -1
+    if enemigo.left <= 100:
+        direccion = 1
+
+    ventana.fill((25, 35, 55))
+    pygame.draw.rect(ventana, (220, 70, 70), enemigo)
+    pygame.display.flip()
+pygame.quit()</code></pre>
+    <p>El enemigo patrulla entre dos límites. Es la base para enemigos que recorren zonas.</p>
+    </div>
+  </div>
+
+  <h3>17.7 Sistemas de recompensas y mejoras</h3>
+  <p>Las recompensas reconocen logros y motivan a continuar. No todo son puntos: también pueden modificar capacidades (aumentar velocidad, recuperar energía, vida adicional, salto más alto, protección temporal, desbloquear habilidad).</p>
+
+  <h4>17.7.1 Mejora temporal de velocidad</h4>
+  <pre><code>velocidad_normal = 200
+velocidad_actual = velocidad_normal
+tiempo_mejora = 0
+duracion_mejora = 5
+
+# Al recoger el objeto especial:
+velocidad_actual = 350
+tiempo_mejora = duracion_mejora
+
+# En cada actualización:
+if tiempo_mejora > 0:
+    tiempo_mejora -= dt
+else:
+    velocidad_actual = velocidad_normal</code></pre>
+  <p>El tiempo se controla con <code>dt</code> para que la duración no dependa de la frecuencia de actualización.</p>
+
+  <h3>17.8 Condiciones de victoria y derrota</h3>
+  <p><strong>Victoria:</strong> alcanzar la meta, recoger todos los objetos, derrotar al enemigo principal, sobrevivir un tiempo, conseguir puntuación mínima.</p>
+  <p><strong>Derrota:</strong> perder todas las vidas, agotar el tiempo, caer en zona peligrosa, no proteger un objeto, no alcanzar el objetivo a tiempo.</p>
+
+  <h4>17.8.1 Estados generales de una partida</h4>
+  <pre><code>estado_juego = "jugando"
+
+# Cuando el jugador gana:
+estado_juego = "victoria"
+
+# Cuando pierde:
+estado_juego = "derrota"
+
+# En el ciclo principal:
+if estado_juego == "jugando":
+    pass          # actualizar la partida
+elif estado_juego == "victoria":
+    pass          # mostrar mensaje de victoria
+elif estado_juego == "derrota":
+    pass          # mostrar mensaje de derrota</code></pre>
+
+  <h4>17.8.2 Pantalla de victoria y derrota</h4>
+  <pre><code>if vidas <= 0:
+    estado_juego = "derrota"
+if puntos >= 100:
+    estado_juego = "victoria"
+
+# Al dibujar:
+if estado_juego == "victoria":
+    mensaje = fuente.render("¡HAS GANADO!", True, (50, 220, 100))
+elif estado_juego == "derrota":
+    mensaje = fuente.render("FIN DE LA PARTIDA", True, (230, 70, 70))</code></pre>
+
+  <div class="micro ojo">
+    <strong>OJO CON ESTO</strong>
+    Sin una variable de estado, el juego seguiría ejecutando la lógica de "jugando" incluso después de ganar o perder. El estado es la memoria de la partida.
+  </div>
+
+  <h3>17.9 Temporizadores y desafíos</h3>
+  <p>El tiempo añade dificultad y urgencia: 60 segundos para recoger objetos o llegar a la meta. También sirve para limitar misiones, activar obstáculos, controlar mejoras, gestionar protección y medir tiempos.</p>
+  <pre><code>tiempo_restante = 60
+
+# En cada actualización:
+tiempo_restante -= dt
+if tiempo_restante < 0:
+    tiempo_restante = 0
+
+if tiempo_restante == 0:
+    estado_juego = "derrota"
+
+# Mostrar:
+texto = fuente.render(f"Tiempo: {int(tiempo_restante)}", True, (255, 255, 255))</code></pre>
+
+  <h3>17.10 Niveles y progresión</h3>
+  <p>Los niveles dividen el juego en etapas con nuevos escenarios, obstáculos, enemigos y objetivos:</p>
+  <ul style="margin-left:20px">
+    <li><strong>Nivel 1:</strong> aprender a moverse y saltar.</li>
+    <li><strong>Nivel 2:</strong> recoger monedas y evitar trampas.</li>
+    <li><strong>Nivel 3:</strong> superar enemigos móviles.</li>
+    <li><strong>Nivel 4:</strong> utilizar plataformas especiales.</li>
+    <li><strong>Nivel 5:</strong> completar un desafío final.</li>
+  </ul>
+  <pre><code>nivel = 1
+# Al completar un nivel:
+nivel += 1
+
+# Configurar dificultad:
+if nivel == 1:
+    velocidad_enemigo = 100
+elif nivel == 2:
+    velocidad_enemigo = 150</code></pre>
+
+  <div class="micro reto">
+    <strong>RETO RÁPIDO</strong>
+    Diseña en papel las tres primeras mecánicas de tu propio videojuego educativo. Para cada una indica: acción del jugador, regla y recompensa o consecuencia.
+  </div>
+  <div class="micro">
+    <strong>MENTALIDAD DE PROGRAMADOR</strong>
+    Cada mecánica es un pequeño sistema. Si algo falla, aísla: primero haz que funcione sola (una moneda), después integra (moneda + puntuación), y al final combina todas. Programar es construir por capas.
+  </div>
+</section>
+
+<!-- LABORATORIO -->
+<section id="laboratorio">
+  <h2>🧪 Laboratorio práctico interactivo</h2>
+  <p class="lead">Experimenta en vivo con las mecánicas del documento. Cada simulación reproduce la lógica de los ejemplos en Python.</p>
+
+  <div class="lab">
+    <h4>Simulación A · Movimiento, coleccionables y puntuación</h4>
+    <canvas id="cvA" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnResetA">🔄 Reiniciar</button>
+      <label>Velocidad <input type="range" id="velA" min="100" max="500" value="300"></label>
+    </div>
+    <p id="infoA" class="save-msg">Usa las flechas del teclado (o los botones debajo) para mover el personaje y recoger monedas.</p>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn" data-dir="up">↑</button>
+      <button class="btn" data-dir="left">←</button>
+      <button class="btn" data-dir="down">↓</button>
+      <button class="btn" data-dir="right">→</button>
+    </div>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación B · Vidas, energía y enemigo con protección</h4>
+    <canvas id="cvB" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnResetB">🔄 Reiniciar</button>
+      <label>Energía inicial <input type="range" id="enB" min="20" max="100" value="100"></label>
+    </div>
+    <p id="infoB" class="save-msg">Mueve el personaje verde con las flechas. Si tocas al enemigo rojo pierdes energía; tras 1 s de protección vuelves a ser vulnerable.</p>
+  </div>
+
+  <div class="lab">
+    <h4>Simulación C · Temporizador y condición de victoria</h4>
+    <canvas id="cvC" width="760" height="380"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="btnResetC">🔄 Iniciar partida</button>
+      <label>Tiempo <input type="range" id="timeC" min="10" max="60" value="30"></label>
+      <label>Meta de puntos <input type="range" id="goalC" min="20" max="100" value="50" step="10"></label>
+    </div>
+    <p id="infoC" class="save-msg">Recoge monedas antes de que termine el tiempo. Alcanza la meta de puntos para ganar.</p>
+  </div>
+</section>
+
+<!-- DESAFÍO -->
+<section id="desafio">
+  <h2>🏆 Desafío integrador</h2>
+  <div class="card">
+    <h4>Nombre: “El Guardián del Páramo”</h4>
+    <p><strong>Problema:</strong> Un grupo de estudiantes ecuatorianos quiere crear un videojuego educativo para enseñar la importancia de cuidar los ecosistemas andinos. Necesitan un personaje que se mueva, recoja semillas nativas, evite contaminantes, pierda energía y gane al reunir una meta antes de que se acabe el tiempo.</p>
+    <p><strong>Objetivo:</strong> Construir un videojuego en Pygame que integre al menos <strong>seis</strong> mecánicas del capítulo: movimiento, coleccionables, puntuación, energía, enemigos/obstáculos, temporizador y condición de victoria/derrota.</p>
+    <p><strong>Producto esperado:</strong> Un archivo <code>guardian_paramo.py</code> funcional con ventana de 800×600, personaje controlable, al menos 5 semillas coleccionables, 2 enemigos móviles, barra de energía, temporizador de 60 s y pantalla de victoria/derrota con opción de reiniciar.</p>
+    <h4>Instrucciones</h4>
+    <ol style="margin-left:20px">
+      <li>Diseña el escenario: fondo, suelo, personaje, semillas y enemigos.</li>
+      <li>Implementa movimiento en 4 u 8 direcciones con vector normalizado y <code>dt</code>.</li>
+      <li>Programa las semillas con <code>colliderect</code> y una bandera <code>visible</code> por cada una.</li>
+      <li>Añade puntuación (+10 por semilla) y barra de energía (100 inicial, −20 por contacto con enemigo).</li>
+      <li>Incluye tiempo de protección de 1 s tras cada golpe.</li>
+      <li>Agrega temporizador de 60 s y condiciones: victoria si puntos ≥ 50; derrota si energía ≤ 0 o tiempo = 0.</li>
+      <li>Muestra pantalla de victoria/derrota y permite reiniciar con la tecla R.</li>
+    </ol>
+    <h4>Requisitos técnicos</h4>
+    <ul style="margin-left:20px">
+      <li>Usar <code>pygame.Vector2</code>, <code>pygame.Rect</code>, <code>pygame.font</code> y <code>pygame.time.Clock</code>.</li>
+      <li>Actualizar con <code>dt = reloj.tick(60)/1000</code>.</li>
+      <li>Organizar el estado con una variable <code>estado_juego</code>.</li>
+      <li>Comentar el código explicando cada mecánica.</li>
+    </ul>
+    <h4>Evidencias</h4>
+    <p>Archivo <code>.py</code> funcional, captura o video de 20 s de juego, y una ficha de diseño con la lista de mecánicas implementadas.</p>
+    <h4>Criterios de evaluación</h4>
+    <div class="rubric">
+      <div class="level excelente"><h5>EXCELENTE</h5><p>Integra seis o más mecánicas, código limpio y comentado, sin errores, con creatividad y mensaje educativo claro.</p></div>
+      <div class="level satisfactorio"><h5>SATISFACTORIO</h5><p>Integra cinco mecánicas funcionales; el código es comprensible y el juego es jugable.</p></div>
+      <div class="level proceso"><h5>EN PROCESO</h5><p>Integra tres o cuatro mecánicas con errores menores de lógica.</p></div>
+      <div class="level inicial"><h5>INICIAL</h5><p>Integra una o dos mecánicas o presenta errores que impiden jugar.</p></div>
+    </div>
+    <h4>Preguntas de reflexión</h4>
+    <ul style="margin-left:20px">
+      <li>¿Qué mecánica fue la más difícil de programar y por qué?</li>
+      <li>¿Cómo cambiaría la experiencia si el temporizador fuera de 20 s en vez de 60 s?</li>
+      <li>¿Qué mecánica agregarías en una segunda versión para enseñar más sobre el páramo?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- EVALUACIÓN -->
+<section id="evaluacion">
+  <h2>🎮 Evaluación lúdica final</h2>
+  <p class="lead">Cinco preguntas para comprobar tu comprensión. Selecciona una opción y recibe retroalimentación inmediata.</p>
+  <div id="quizFinal" class="quiz"></div>
+</section>
+
+<!-- DIARIO -->
+<section id="diario">
+  <h2>📓 Diario de aprendizaje</h2>
+  <div class="card diary">
+    <p>Este espacio es <strong>voluntario</strong>. Escribe tus reflexiones; se guardan solo en tu navegador.</p>
+    <label for="d1">¿Qué aprendí hoy sobre mecánicas de videojuegos?</label>
+    <textarea id="d1" placeholder="Hoy comprendí que las mecánicas..."></textarea>
+    <label for="d2">¿Qué fue lo más difícil y cómo lo superé?</label>
+    <textarea id="d2" placeholder="Lo más difícil fue..."></textarea>
+    <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3" placeholder="Cometí el error de..."></textarea>
+    <label for="d4">¿Cómo aplicaría estas mecánicas en un proyecto real?</label>
+    <textarea id="d4" placeholder="Podría usarlas para..."></textarea>
+    <button class="btn primary" id="saveDiary" style="margin-top:12px">Guardar reflexión</button>
+    <p class="save-msg" id="diaryMsg"></p>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section id="cierre">
+  <h2>🌟 Cierre pedagógico</h2>
+  <div class="grid g2">
+    <div class="card"><h4>🧠 Síntesis conceptual</h4><p>Un videojuego se construye con mecánicas: movimiento, coleccionables, puntuación, vidas, energía, enemigos, mejoras, temporizadores, niveles y condiciones de fin. Cada mecánica es un pequeño sistema con reglas claras.</p></div>
+    <div class="card"><h4>🛠 Habilidades desarrolladas</h4><p>Programación con Pygame, diseño de sistemas interactivos, detección de colisiones, gestión de estados del juego, pensamiento computacional y diseño centrado en el jugador.</p></div>
+    <div class="card"><h4>🌍 Aplicaciones prácticas</h4><p>Videojuegos educativos, simuladores escolares, experiencias interactivas para concienciación ambiental, proyectos comunitarios con impacto social.</p></div>
+    <div class="card"><h4>🔄 Actividad de transferencia</h4><p>Adapta el sistema a un juego de carreras: cambia el objetivo por “llegar primero”, añade fricción variable según el terreno y convierte la energía en combustible.</p></div>
+  </div>
+  <div class="micro piensa">
+    <strong>REFLEXIÓN FINAL</strong>
+    Un buen videojuego no es el que tiene más gráficos: es el que tiene mecánicas claras, justas y divertidas. Cuando dominas las mecánicas, dejas de ser espectador y te conviertes en creador de experiencias.
+  </div>
+  <p class="lead" style="text-align:center;margin-top:24px"><strong>Bucle creativo: Aprender. Experimentar. Reflexionar. Crear.</strong></p>
+</section>
+
+<!-- DOCENTE -->
+<section id="docente">
+  <h2>👩‍🏫 Panel docente</h2>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <p><strong>Propósito:</strong> Desarrollar pensamiento computacional y diseño de sistemas interactivos mediante la construcción de un videojuego con mecánicas completas.</p>
+    <p><strong>Secuencia sugerida (5 clases de 45 min):</strong></p>
+    <ol style="margin-left:20px">
+      <li>Mecánicas, reglas y objetivos (17.1) + movimiento (17.2).</li>
+      <li>Coleccionables y puntuación (17.3–17.4).</li>
+      <li>Vidas, energía, enemigos y protección (17.5–17.6).</li>
+      <li>Mejoras, victoria/derrota y temporizadores (17.7–17.9).</li>
+      <li>Niveles (17.10) y desafío integrador.</li>
+    </ol>
+    <h3>Evaluación</h3>
+    <p>Rúbrica del desafío integrador: comprensión conceptual 20 %, aplicación técnica 30 %, resolución de problemas 20 %, creatividad 15 %, responsabilidad y presentación 15 %.</p>
+    <h3>Adaptaciones</h3>
+    <ul style="margin-left:20px">
+      <li><strong>Conectividad limitada:</strong> entregar código base en papel o USB y usar Thonny sin internet.</li>
+      <li><strong>Estudiantes que requieren apoyo:</strong> iniciar con un solo coleccionable y añadir mecánicas progresivamente.</li>
+      <li><strong>Profundización:</strong> implementar múltiples niveles, guardado de récords y enemigos con patrullas complejas.</li>
+    </ul>
+    <h3>Recomendaciones</h3>
+    <p>Extensión con proyectos comunitarios: videojuegos de concienciación ambiental, simuladores de tráfico local o minijuegos de matemática para niveles inferiores.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ---------- Barra de progreso ---------- */
+const bar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const p = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  bar.style.width = p + '%';
+});
+
+/* ---------- Menú móvil ---------- */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+/* ---------- Acordeones ---------- */
+document.querySelectorAll('.acc-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+/* ---------- DIAGNÓSTICO ---------- */
+const diagQ = [
+  {q:'¿Qué es una mecánica de videojuego?', o:['Un gráfico bonito','Una acción o sistema interactivo con función dentro del juego','Un sonido','Un menú'], c:1,
+   e:'Las mecánicas son acciones, reglas y sistemas que permiten al jugador interactuar. Deben tener una función clara.'},
+  {q:'“Solo se puede saltar cuando se está en el suelo” es un ejemplo de…', o:['Mecánica','Regla','Objetivo','Recompensa'], c:1,
+   e:'La regla es la condición que limita o determina el comportamiento.'},
+  {q:'¿Qué función de Pygame detecta contacto entre dos rectángulos?', o:['colliderect()','normalize()','clamp_ip()','blit()'], c:0,
+   e:'<code>pygame.Rect.colliderect()</code> detecta si dos rectángulos se superponen.'},
+  {q:'¿Para qué sirve el tiempo de protección tras recibir daño?', o:['Para aumentar la puntuación','Para evitar perder energía en cada fotograma mientras hay contacto','Para mover al enemigo','Para cambiar el color'], c:1,
+   e:'El tiempo de protección evita que un solo contacto provoque pérdidas múltiples de energía en fotogramas consecutivos.'}
+];
+const diagBox = document.getElementById('diagnosticoBox');
+let diagScore = 0, diagAnswered = 0;
+diagQ.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '20px';
+  wrap.innerHTML = `<p class="q">${i+1}. ${item.q}</p>`;
+  const opts = document.createElement('div'); opts.className = 'opts';
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if (opts.dataset.done) return;
+      opts.dataset.done = '1';
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      if (idx === item.c) { b.classList.add('correct'); diagScore++; }
+      else { b.classList.add('wrong'); opts.querySelectorAll('.opt')[item.c].classList.add('correct'); }
+      fb.className = 'feedback show ' + (idx === item.c ? 'ok' : 'no');
+      fb.innerHTML = (idx === item.c ? '✅ ¡Correcto! ' : '💡 Revisa: ') + item.e;
+      diagAnswered++;
+      if (diagAnswered === diagQ.length) {
+        const msg = document.createElement('p');
+        msg.style.marginTop = '16px'; msg.style.fontWeight = '700';
+        msg.style.color = '#4ade80';
+        msg.textContent = `Punto de partida: ${diagScore}/${diagQ.length} aciertos. ${diagScore >= 3 ? '¡Tienes una base sólida!' : '¡Perfecto, este taller te aportará las herramientas clave!'}`;
+        diagBox.appendChild(msg);
+      }
+    });
+    opts.appendChild(b);
+  });
+  const fb = document.createElement('div'); fb.className = 'feedback';
+  wrap.appendChild(opts); wrap.appendChild(fb);
+  diagBox.appendChild(wrap);
+});
+
+/* ---------- SIMULACIÓN A: movimiento + coleccionables + puntuación ---------- */
+(function(){
+  const c = document.getElementById('cvA');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const speedEl = document.getElementById('velA');
+  const info = document.getElementById('infoA');
+  let player, coins, points, keys = {}, raf, lastT;
+
+  function reset(){
+    player = {x: w/2, y: h-80, w: 36, h: 36};
+    coins = [];
+    for(let i=0;i<5;i++){
+      coins.push({x: 80 + i*(w-160)/4, y: 60 + (i%2)*80, w:20, h:20, visible:true});
+    }
+    points = 0;
+    info.textContent = 'Usa las flechas para mover el personaje y recoger las monedas doradas.';
+    draw();
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-24, w, 24);
+    // monedas
+    coins.forEach(co => {
+      if(co.visible){
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(co.x + co.w/2, co.y + co.h/2, 11, 0, Math.PI*2);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+    // jugador
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    // HUD
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`Puntos: ${points}`, 14, 24);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+    ctx.fillText('Coleccionables · Puntuación (+10)', 14, 42);
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    const v = parseFloat(speedEl.value);
+    let mx = 0, my = 0;
+    if(keys['ArrowRight'] || keys['d']) mx += 1;
+    if(keys['ArrowLeft'] || keys['a']) mx -= 1;
+    if(keys['ArrowDown'] || keys['s']) my += 1;
+    if(keys['ArrowUp'] || keys['w']) my -= 1;
+    if(mx !== 0 || my !== 0){
+      const len = Math.hypot(mx,my);
+      player.x += (mx/len) * v * dt;
+      player.y += (my/len) * v * dt;
+    }
+    // límites
+    player.x = Math.max(0, Math.min(w - player.w, player.x));
+    player.y = Math.max(0, Math.min(h - 24 - player.h, player.y));
+    // colisiones
+    coins.forEach(co => {
+      if(co.visible && rectsCollide(player, co)){
+        co.visible = false;
+        points += 10;
+        if(coins.every(x => !x.visible)){
+          info.textContent = '🎉 ¡Recogiste todas las monedas! Puntos: ' + points + '. Reinicia para volver a jugar.';
+        }
+      }
+    });
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.querySelectorAll('[data-dir]').forEach(btn => {
+    btn.addEventListener('mousedown', () => {
+      const d = btn.dataset.dir;
+      keys['Arrow'+d.charAt(0).toUpperCase()+d.slice(1)] = true;
+    });
+    btn.addEventListener('mouseup', () => {
+      const d = btn.dataset.dir;
+      keys['Arrow'+d.charAt(0).toUpperCase()+d.slice(1)] = false;
+    });
+    btn.addEventListener('mouseleave', () => {
+      const d = btn.dataset.dir;
+      keys['Arrow'+d.charAt(0).toUpperCase()+d.slice(1)] = false;
+    });
+  });
+  document.getElementById('btnResetA').addEventListener('click', reset);
+
+  reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- SIMULACIÓN B: vidas, energía y enemigo ---------- */
+(function(){
+  const c = document.getElementById('cvB');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const enEl = document.getElementById('enB');
+  const info = document.getElementById('infoB');
+  let player, enemy, energy, lives, invuln, keys = {}, raf, lastT, gameOver;
+
+  function reset(){
+    player = {x: 80, y: h-90, w: 36, h: 36};
+    enemy = {x: w-100, y: h-90, w: 40, h: 40, vx: 130, dir: -1};
+    energy = parseFloat(enEl.value);
+    lives = 3;
+    invuln = 0;
+    gameOver = false;
+    info.textContent = 'Mueve el personaje verde con las flechas. Si tocas al enemigo rojo pierdes 20 de energía; luego tienes 1 s de protección.';
+    draw();
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-24, w, 24);
+    // enemigo
+    ctx.fillStyle = '#f87171';
+    ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+    // jugador
+    ctx.fillStyle = invuln > 0 ? '#fbbf24' : '#4ade80';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    // HUD: vidas
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`Vidas: ${lives}`, 14, 22);
+    // Barra de energía
+    const barW = 200, barH = 16;
+    const wActual = barW * energy / 100;
+    ctx.fillStyle = '#334155'; ctx.fillRect(14, 34, barW, barH);
+    const color = energy > 50 ? '#4ade80' : energy > 25 ? '#fbbf24' : '#f87171';
+    ctx.fillStyle = color; ctx.fillRect(14, 34, wActual, barH);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '11px sans-serif';
+    ctx.fillText(`Energía: ${Math.round(energy)} / 100`, 14, 66);
+    // Indicador de protección
+    if(invuln > 0){
+      ctx.fillStyle = '#fbbf24'; ctx.font = '12px sans-serif';
+      ctx.fillText(`Protección: ${invuln.toFixed(1)} s`, 14, 84);
+    }
+    if(gameOver){
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#f87171'; ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIN DE LA PARTIDA', w/2, h/2);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    if(!gameOver){
+      // movimiento jugador
+      let mx = 0, my = 0;
+      if(keys['ArrowRight'] || keys['d']) mx += 1;
+      if(keys['ArrowLeft'] || keys['a']) mx -= 1;
+      if(keys['ArrowDown'] || keys['s']) my += 1;
+      if(keys['ArrowUp'] || keys['w']) my -= 1;
+      if(mx || my){
+        const len = Math.hypot(mx,my);
+        player.x += (mx/len) * 280 * dt;
+        player.y += (my/len) * 280 * dt;
+      }
+      player.x = Math.max(0, Math.min(w - player.w, player.x));
+      player.y = Math.max(0, Math.min(h - 24 - player.h, player.y));
+      // enemigo patrulla
+      enemy.x += enemy.vx * enemy.dir * dt;
+      if(enemy.x + enemy.w >= w - 20) enemy.dir = -1;
+      if(enemy.x <= 20) enemy.dir = 1;
+      // protección
+      if(invuln > 0) invuln -= dt;
+      // colisión
+      if(invuln <= 0 && rectsCollide(player, enemy)){
+        energy -= 20;
+        if(energy <= 0){
+          energy = 0;
+          lives -= 1;
+          if(lives <= 0){ gameOver = true; }
+          else { energy = 100; }
+        }
+        invuln = 1.0;
+      }
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  enEl.addEventListener('change', () => { if(!gameOver) energy = parseFloat(enEl.value); });
+  document.getElementById('btnResetB').addEventListener('click', reset);
+
+  reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- SIMULACIÓN C: temporizador y victoria ---------- */
+(function(){
+  const c = document.getElementById('cvC');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  const timeEl = document.getElementById('timeC');
+  const goalEl = document.getElementById('goalC');
+  const info = document.getElementById('infoC');
+  let player, coins, points, timeLeft, goal, keys = {}, raf, lastT, state;
+
+  function reset(){
+    player = {x: w/2, y: h-80, w: 36, h: 36};
+    coins = [];
+    for(let i=0;i<6;i++){
+      coins.push({
+        x: 60 + (i%3)*(w-120)/2,
+        y: 60 + Math.floor(i/3)*70,
+        w: 20, h: 20, visible: true
+      });
+    }
+    points = 0;
+    timeLeft = parseFloat(timeEl.value);
+    goal = parseFloat(goalEl.value);
+    state = 'playing';
+    info.textContent = `Recoge monedas para alcanzar ${goal} puntos antes de ${timeLeft} s.`;
+    draw();
+  }
+
+  function rectsCollide(a,b){
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function draw(){
+    ctx.fillStyle = '#0d1424'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle = '#24304d'; ctx.fillRect(0, h-24, w, 24);
+    coins.forEach(co => {
+      if(co.visible){
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(co.x + co.w/2, co.y + co.h/2, 11, 0, Math.PI*2);
+        ctx.fill();
+      }
+    });
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(`Puntos: ${points} / ${goal}`, 14, 24);
+    ctx.fillStyle = timeLeft < 10 ? '#f87171' : '#94a3b8';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(`⏱ ${Math.max(0, timeLeft).toFixed(1)} s`, 14, 44);
+    if(state === 'victory'){
+      ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#4ade80'; ctx.font = 'bold 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('¡HAS GANADO!', w/2, h/2 - 10);
+      ctx.font = '16px sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(`Puntuación: ${points} · Tiempo restante: ${timeLeft.toFixed(1)} s`, w/2, h/2 + 26);
+      ctx.textAlign = 'left';
+    } else if(state === 'defeat'){
+      ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#f87171'; ctx.font = 'bold 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIN DE LA PARTIDA', w/2, h/2 - 10);
+      ctx.font = '16px sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('Se agotó el tiempo. Reinicia para intentarlo de nuevo.', w/2, h/2 + 26);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  function step(t){
+    const dt = Math.min((t - lastT)/1000, 0.05); lastT = t;
+    if(state === 'playing'){
+      timeLeft -= dt;
+      if(timeLeft <= 0){ timeLeft = 0; state = 'defeat'; }
+      let mx = 0, my = 0;
+      if(keys['ArrowRight'] || keys['d']) mx += 1;
+      if(keys['ArrowLeft'] || keys['a']) mx -= 1;
+      if(keys['ArrowDown'] || keys['s']) my += 1;
+      if(keys['ArrowUp'] || keys['w']) my -= 1;
+      if(mx || my){
+        const len = Math.hypot(mx,my);
+        player.x += (mx/len) * 300 * dt;
+        player.y += (my/len) * 300 * dt;
+      }
+      player.x = Math.max(0, Math.min(w - player.w, player.x));
+      player.y = Math.max(0, Math.min(h - 24 - player.h, player.y));
+      coins.forEach(co => {
+        if(co.visible && rectsCollide(player, co)){
+          co.visible = false;
+          points += 10;
+          if(points >= goal) state = 'victory';
+        }
+      });
+    }
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+
+  document.addEventListener('keydown', e => {
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+      const rect = c.getBoundingClientRect();
+      if(rect.top < window.innerHeight && rect.bottom > 0) e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  document.addEventListener('keyup', e => { keys[e.key] = false; });
+  document.getElementById('btnResetC').addEventListener('click', reset);
+
+  reset();
+  lastT = performance.now();
+  raf = requestAnimationFrame(step);
+})();
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+const finalQ = [
+  {q:'¿Cuál es la diferencia entre mecánica y regla?',
+   o:['Son lo mismo','La mecánica es la acción interactiva; la regla la condición que la limita','La regla es el objetivo y la mecánica el premio','Ninguna, ambas son gráficos'],
+   c:1,
+   e:'Mecánica = acción o sistema interactivo (saltar). Regla = condición que limita (solo saltar en el suelo). Objetivo = resultado a alcanzar (llegar a la meta).'},
+  {q:'¿Para qué sirve <code>direccion.normalize()</code> en el movimiento en 8 direcciones?',
+   o:['Para cambiar el color del personaje','Para que el movimiento diagonal no sea más rápido que el horizontal o vertical','Para duplicar la velocidad','Para dibujar el rectángulo'],
+   c:1,
+   e:'Normalizar el vector lleva su longitud a 1, evitando que la diagonal (√2) sea más rápida que los ejes.'},
+  {q:'Al recoger una moneda, ¿qué dos acciones ejecuta el código del documento?',
+   o:['Cambia de color y suma velocidad','<code>moneda_visible = False</code> y <code>puntos += 10</code>','Reinicia el juego y detiene el reloj','Llama a pygame.quit()'],
+   c:1,
+   e:'La moneda desaparece (visible=False) y se incrementa la puntuación en 10.'},
+  {q:'¿Qué problema resuelve el “tiempo de protección” tras recibir daño?',
+   o:['Que el personaje salte más alto','Que el jugador no pierda energía en cada fotograma mientras hay contacto con el enemigo','Que el enemigo se mueva más rápido','Que el temporizador no termine'],
+   c:1,
+   e:'Sin tiempo de protección, <code>colliderect</code> se cumple en cada fotograma y la energía se agotaría casi instantáneamente.'},
+  {q:'En el sistema de estados del juego, ¿qué variable se usa para diferenciar “jugando”, “victoria” y “derrota”?',
+   o:['<code>puntos</code>','<code>estado_juego</code>','<code>energia</code>','<code>velocidad</code>'],
+   c:1,
+   e:'<code>estado_juego</code> permite que el ciclo principal sepa si debe actualizar la partida o mostrar pantallas finales.'}
+];
+
+const quizBox = document.getElementById('quizFinal');
+let current = 0, score = 0, answered = false;
+
+function renderFinal(){
+  if(current >= finalQ.length){
+    const pct = Math.round(score / finalQ.length * 100);
+    let msg;
+    if(pct === 100) msg = '🌟 ¡Perfecto! Dominas las mecánicas fundamentales. ¡Ahora construye tu propio videojuego!';
+    else if(pct >= 80) msg = '💪 ¡Excelente! Solo te falta pulir algún detalle. Revisa los ejemplos y vuelve a intentar.';
+    else if(pct >= 60) msg = '👍 Buen trabajo. Repasa los conceptos donde fallaste y practica con los laboratorios.';
+    else msg = '🌱 Estás en camino. Lee nuevamente el contenido y experimenta con las simulaciones: ¡lo lograrás!';
+    quizBox.innerHTML = `
+      <h3 style="text-align:center">Resultado final</h3>
+      <p style="text-align:center;font-size:2rem;font-weight:800;color:var(--accent)">${score} / ${finalQ.length}</p>
+      <p style="text-align:center">${msg}</p>
+      <div style="text-align:center;margin-top:20px">
+        <button class="btn primary" id="restartQuiz">🔄 Volver a intentar</button>
+      </div>`;
+    document.getElementById('restartQuiz').addEventListener('click', () => {
+      current = 0; score = 0; answered = false; renderFinal();
+    });
+    return;
+  }
+  const item = finalQ[current];
+  quizBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:var(--muted);font-size:.85rem">Pregunta ${current+1} de ${finalQ.length}</span>
+      <span style="color:var(--accent);font-weight:700">Puntos: ${score}</span>
+    </div>
+    <div class="quiz-progress"><div style="width:${(current/finalQ.length)*100}%"></div></div>
+    <p class="q">${item.q}</p>
+    <div class="opts" id="optsFinal"></div>
+    <div class="feedback" id="fbFinal"></div>
+    <div style="margin-top:14px;text-align:right"><button class="btn primary" id="nextFinal" disabled>Siguiente →</button></div>`;
+  const opts = document.getElementById('optsFinal');
+  item.o.forEach((txt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.innerHTML = txt;
+    b.addEventListener('click', () => {
+      if(answered) return;
+      answered = true;
+      opts.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      const fb = document.getElementById('fbFinal');
+      if(idx === item.c){
+        b.classList.add('correct'); score++;
+        fb.className = 'feedback show ok';
+        fb.innerHTML = '✅ ¡Correcto! ' + item.e;
+      } else {
+        b.classList.add('wrong');
+        opts.querySelectorAll('.opt')[item.c].classList.add('correct');
+        fb.className = 'feedback show no';
+        fb.innerHTML = '❌ Respuesta incorrecta. ' + item.e;
+      }
+      document.getElementById('nextFinal').disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  document.getElementById('nextFinal').addEventListener('click', () => {
+    current++; answered = false; renderFinal();
+  });
+}
+renderFinal();
+
+/* ---------- DIARIO ---------- */
+document.getElementById('saveDiary').addEventListener('click', () => {
+  const data = {
+    d1: document.getElementById('d1').value,
+    d2: document.getElementById('d2').value,
+    d3: document.getElementById('d3').value,
+    d4: document.getElementById('d4').value
+  };
+  try {
+    localStorage.setItem('bucle_diary_17', JSON.stringify(data));
+    document.getElementById('diaryMsg').textContent = '✅ Reflexión guardada en tu navegador.';
+  } catch(e) {
+    document.getElementById('diaryMsg').textContent = '⚠️ No se pudo guardar (almacenamiento no disponible).';
+  }
+});
+try {
+  const saved = JSON.parse(localStorage.getItem('bucle_diary_17'));
+  if(saved){
+    document.getElementById('d1').value = saved.d1 || '';
+    document.getElementById('d2').value = saved.d2 || '';
+    document.getElementById('d3').value = saved.d3 || '';
+    document.getElementById('d4').value = saved.d4 || '';
+  }
+} catch(e){}
+</script>
+</body>
+</html>
