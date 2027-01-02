@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bucle creativo: Plantillas de proyectos Pygame para Thonny. Guía interactiva para bachillerato ecuatoriano.">
+<title>Bucle creativo · Plantillas de proyectos Pygame (Anexo D)</title>
+<style>
+:root{
+  --bg-0:#0b1020; --bg-1:#111827; --bg-2:#161f33;
+  --surface:#1a2440; --surface-2:#212e4f; --line:#2c3a5e;
+  --txt:#e8eefc; --txt-soft:#a9b6d3; --txt-dim:#7c8ab0;
+  --accent:#4fd1c5; --accent-2:#7c9cff; --accent-3:#f6ad55;
+  --accent-4:#f26d8f; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad-1:linear-gradient(135deg,#4fd1c5 0%,#7c9cff 100%);
+  --grad-2:linear-gradient(135deg,#f6ad55 0%,#f26d8f 100%);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);background:var(--bg-0);color:var(--txt);
+  line-height:1.7;font-size:16px;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 8% -5%,rgba(79,209,197,.10),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(124,156,255,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(246,173,85,.07),transparent 60%);
+  background-attachment:fixed;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:#06231f}
+
+.container{width:min(1180px,92vw);margin-inline:auto}
+.section{padding:74px 0}
+.section-head{margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:.74rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;background:rgba(79,209,197,.10);
+  border:1px solid rgba(79,209,197,.28);padding:6px 14px;
+  border-radius:999px;margin-bottom:14px;
+}
+h1,h2,h3,h4{line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+h3{font-size:clamp(1.2rem,2.2vw,1.55rem);margin-bottom:8px}
+h4{font-size:1.06rem;margin-bottom:6px;color:var(--txt)}
+.lead{color:var(--txt-soft);font-size:1.06rem;max-width:78ch}
+.muted{color:var(--txt-dim);font-size:.92rem}
+.card{
+  background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(11,16,32,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.02rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;background:var(--grad-1);
+  display:grid;place-items:center;color:#06231f;font-size:1.1rem;
+  font-weight:900;box-shadow:0 6px 18px -6px rgba(79,209,197,.7);flex:0 0 auto;
+}
+.brand small{display:block;font-size:.68rem;color:var(--txt-dim);font-weight:600;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-soft);font-size:.86rem;font-weight:600;
+  padding:8px 12px;border-radius:9px;text-decoration:none;transition:.2s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--txt);text-decoration:none}
+.nav-links a.active{background:rgba(79,209,197,.14);color:var(--accent)}
+.menu-btn{
+  display:none;width:44px;height:44px;border-radius:11px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:1.2rem;align-items:center;justify-content:center;
+}
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;width:0;background:var(--grad-1);transition:width .15s linear}
+
+.hero{position:relative;padding:86px 0 70px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;
+  background:radial-gradient(600px 320px at 30% 10%,rgba(79,209,197,.18),transparent 65%),
+             radial-gradient(600px 320px at 78% 30%,rgba(124,156,255,.16),transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);margin-bottom:16px}
+.hero h1 span{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{
+  font-size:1.02rem;color:var(--accent);font-weight:600;
+  border-left:3px solid var(--accent);padding-left:14px;margin:18px 0 24px;font-style:italic;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-weight:700;font-size:.95rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--grad-1);color:#06231f;box-shadow:0 14px 30px -14px rgba(79,209,197,.8)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--accent);text-decoration:none}
+.btn-small{padding:9px 16px;font-size:.84rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:linear-gradient(160deg,#1b2745,#0e1526);padding:22px;
+}
+.game-mock{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);background:#0a1120;
+  border:1px solid var(--line);border-radius:12px;padding:16px;
+  line-height:1.75;overflow-x:auto;
+}
+.mock-hud{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;color:var(--txt-dim);margin-bottom:10px;
+}
+.mock-hud b{color:var(--accent)}
+.hero-stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.hero-stat b{
+  display:block;font-size:1.5rem;background:var(--grad-1);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-stat span{font-size:.76rem;color:var(--txt-dim);letter-spacing:.05em}
+
+.capsule{
+  border-left:4px solid var(--accent);background:rgba(79,209,197,.07);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 18px;
+  margin:18px 0;font-size:.94rem;
+}
+.capsule .cap-label{
+  display:inline-flex;align-items:center;gap:7px;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin-bottom:6px;
+}
+.capsule.idea{border-color:var(--accent-2);background:rgba(124,156,255,.08)}
+.capsule.idea .cap-label{color:var(--accent-2)}
+.capsule.vida{border-color:var(--ok);background:rgba(52,211,153,.08)}
+.capsule.vida .cap-label{color:var(--ok)}
+.capsule.ojo{border-color:var(--accent-4);background:rgba(242,109,143,.08)}
+.capsule.ojo .cap-label{color:var(--accent-4)}
+.capsule.piensa{border-color:var(--accent-3);background:rgba(246,173,85,.08)}
+.capsule.piensa .cap-label{color:var(--accent-3)}
+.capsule.conexion{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.capsule.conexion .cap-label{color:#a78bfa}
+.capsule.mentalidad{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.capsule.mentalidad .cap-label{color:#38bdf8}
+.capsule.reto{border-color:var(--accent);background:rgba(79,209,197,.09)}
+.capsule.reto .cap-label{color:var(--accent)}
+
+.codeblock{
+  background:#0a1120;border:1px solid var(--line);border-radius:var(--radius-sm);
+  overflow:hidden;margin:16px 0;box-shadow:var(--shadow-sm);
+  position:relative;
+}
+.codeblock-head{
+  display:flex;align-items:center;justify-content:space-between;padding:9px 15px;
+  background:#0e1628;border-bottom:1px solid var(--line);
+  font-size:.74rem;color:var(--txt-dim);font-family:var(--mono);
+}
+.codeblock-head .dots{display:flex;gap:6px}
+.codeblock-head .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#f26d8f}
+.dots i:nth-child(2){background:#f6ad55}
+.dots i:nth-child(3){background:#4fd1c5}
+.codeblock-head .actions{display:flex;gap:6px}
+.copy-btn{
+  font-family:var(--mono);font-size:.68rem;color:var(--txt-soft);
+  background:var(--surface-2);border:1px solid var(--line);
+  padding:4px 10px;border-radius:6px;transition:.2s;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.codeblock pre{
+  padding:16px;overflow-x:auto;font-family:var(--mono);
+  font-size:.8rem;line-height:1.7;color:#cfe0ff;
+  max-height:480px;overflow-y:auto;
+}
+.codeblock code{font-family:var(--mono)}
+.tok-kw{color:#f26d8f} .tok-fn{color:#7c9cff} .tok-str{color:#f6ad55}
+.tok-com{color:#6b7aa0;font-style:italic} .tok-num{color:#4fd1c5}
+.tok-cls{color:#a78bfa}
+
+.topic-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  position:relative;overflow:hidden;transition:.25s;
+  margin-bottom:22px;
+}
+.topic-card:hover{border-color:rgba(79,209,197,.45)}
+.topic-card.filterable.hidden{display:none}
+.topic-num{
+  position:absolute;top:14px;right:18px;font-size:2.6rem;font-weight:900;
+  color:rgba(79,209,197,.10);line-height:1;
+}
+.topic-icon{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(79,209,197,.12);border:1px solid rgba(79,209,197,.3);
+  font-size:1.25rem;margin-bottom:14px;
+}
+.pill-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.pill-list li{display:flex;gap:9px;font-size:.9rem;color:var(--txt-soft)}
+.pill-list li::before{content:"▸";color:var(--accent);font-weight:900;flex:0 0 auto}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:460px}
+thead{background:rgba(79,209,197,.09)}
+th{
+  text-align:left;padding:12px 15px;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);font-weight:800;
+  border-bottom:1px solid var(--line);
+}
+td{padding:12px 15px;border-bottom:1px solid rgba(44,58,94,.6);color:var(--txt-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(124,156,255,.05)}
+td strong{color:var(--txt)}
+td code{font-family:var(--mono);font-size:.8rem;color:var(--accent);background:rgba(79,209,197,.08);padding:1px 5px;border-radius:4px}
+
+.accordion{
+  border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;
+  margin-bottom:10px;background:var(--surface);
+}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 18px;font-weight:700;font-size:.95rem;text-align:left;transition:.2s;
+}
+.accordion-head:hover{background:var(--surface-2)}
+.accordion-head .chev{transition:.25s;color:var(--accent);font-size:.9rem;flex:0 0 auto}
+.accordion.open .chev{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion-body-inner{padding:0 18px 18px;color:var(--txt-soft);font-size:.92rem}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.q-item{padding:16px 0;border-bottom:1px dashed rgba(44,58,94,.7)}
+.q-item:last-of-type{border-bottom:none}
+.q-title{font-weight:700;margin-bottom:12px;font-size:.95rem}
+.q-title span{color:var(--accent);margin-right:6px}
+.q-options{display:grid;gap:8px}
+.q-opt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  font-size:.9rem;text-align:left;transition:.18s;width:100%;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.q-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:10px;font-size:.86rem;padding:11px 14px;border-radius:10px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.q-feedback.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.diag-result{margin-top:18px;padding:16px;border-radius:12px;background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);display:none}
+.diag-result.show{display:block}
+
+.lab{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lab-head{padding:20px 24px;background:linear-gradient(120deg,rgba(79,209,197,.12),rgba(124,156,255,.12));border-bottom:1px solid var(--line)}
+.lab-body{padding:24px}
+.lab-editor{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.lab-pane{padding:0}
+.lab-pane-head{padding:9px 14px;background:#0e1628;border-bottom:1px solid var(--line);font-size:.72rem;font-family:var(--mono);color:var(--txt-dim);letter-spacing:.06em;text-transform:uppercase}
+.lab-pane + .lab-pane{border-left:1px solid var(--line)}
+.lab textarea{width:100%;height:300px;background:#0a1120;color:#cfe0ff;border:none;padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.7;resize:vertical;outline:none}
+.lab-output{width:100%;height:300px;background:#050a14;padding:14px;font-family:var(--mono);font-size:.8rem;color:var(--accent);overflow:auto;white-space:pre-wrap}
+.lab-output .err{color:var(--bad)}
+.lab-output .ok{color:var(--ok)}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lab-note{font-size:.82rem;color:var(--txt-dim);margin-top:12px}
+
+.eval-wrap{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.eval-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eval-progress{flex:1;min-width:180px;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.eval-progress span{display:block;height:100%;width:0;background:var(--grad-1);transition:width .3s}
+.eval-score{font-family:var(--mono);font-size:.85rem;color:var(--txt-soft)}
+.eval-score b{color:var(--accent);font-size:1.1rem}
+.eval-question{font-size:1.08rem;font-weight:700;margin-bottom:16px;line-height:1.5}
+.eval-opts{display:grid;gap:10px}
+.eval-opt{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  text-align:left;font-size:.94rem;transition:.18s;width:100%;
+}
+.eval-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,209,197,.08)}
+.eval-opt .letter{
+  width:24px;height:24px;border-radius:7px;background:rgba(124,156,255,.15);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+  font-weight:800;color:var(--accent-2);flex:0 0 auto;
+}
+.eval-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.eval-opt.correct .letter{background:var(--ok);color:#052e22}
+.eval-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.eval-opt.wrong .letter{background:var(--bad);color:#3b0a0a}
+.eval-opt:disabled{cursor:default}
+.eval-feedback{margin-top:16px;padding:16px;border-radius:12px;font-size:.92rem;display:none}
+.eval-feedback.show{display:block}
+.eval-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.eval-feedback.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.eval-feedback b{display:block;margin-bottom:5px}
+.eval-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eval-final{display:none;text-align:center;padding:20px 0}
+.eval-final.show{display:block}
+.eval-final .big{font-size:3.2rem;font-weight:900;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.eval-final p{color:var(--txt-soft);max-width:60ch;margin:12px auto}
+
+.diary textarea{
+  width:100%;min-height:78px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--txt);font-family:var(--font);
+  font-size:.9rem;resize:vertical;margin-top:8px;
+}
+.diary textarea:focus{outline:none;border-color:var(--accent)}
+.diary label{font-size:.86rem;font-weight:700;color:var(--txt-soft)}
+
+.teacher-panel{border:1px dashed rgba(246,173,85,.4);border-radius:var(--radius);background:rgba(246,173,85,.05);padding:24px}
+.teacher-panel .kicker{color:var(--accent-3);background:rgba(246,173,85,.1);border-color:rgba(246,173,85,.3)}
+
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.filter-bar input{
+  flex:1;min-width:220px;padding:12px 16px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+  font-family:var(--font);font-size:.92rem;outline:none;
+}
+.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar .count{font-size:.82rem;color:var(--txt-dim);font-family:var(--mono)}
+
+.step-list{
+  list-style:none;counter-reset:step;display:flex;flex-direction:column;gap:10px;margin-top:12px;
+}
+.step-list li{
+  counter-increment:step;position:relative;padding-left:36px;
+  font-size:.92rem;color:var(--txt-soft);
+}
+.step-list li::before{
+  content:counter(step);position:absolute;left:0;top:0;
+  width:26px;height:26px;border-radius:8px;
+  background:var(--grad-1);color:#06231f;font-weight:800;
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+}
+
+.template-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.72rem;font-weight:800;letter-spacing:.06em;
+  padding:4px 10px;border-radius:999px;margin-right:6px;margin-top:6px;
+  text-transform:uppercase;
+}
+.badge-easy{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.badge-medium{background:rgba(246,173,85,.14);color:var(--accent-3);border:1px solid rgba(246,173,85,.35)}
+.badge-hard{background:rgba(242,109,143,.14);color:var(--accent-4);border:1px solid rgba(242,109,143,.35)}
+.badge-base{background:rgba(124,156,255,.14);color:var(--accent-2);border:1px solid rgba(124,156,255,.35)}
+
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px;background:rgba(11,16,32,.6)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer-brand{max-width:420px}
+.footer-brand .brand{margin-bottom:10px}
+.footer-brand p{font-size:.86rem;color:var(--txt-dim);font-style:italic}
+.footer-meta{font-size:.84rem;color:var(--txt-dim);text-align:right}
+.footer-meta b{color:var(--accent)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .lab-editor{grid-template-columns:1fr}
+  .lab-pane + .lab-pane{border-left:none;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav-links{
+    position:absolute;top:100%;left:0;right:0;background:var(--bg-1);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;
+    padding:10px 14px;gap:2px;display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px}
+  .section{padding:54px 0}
+  .footer-inner{flex-direction:column}
+  .footer-meta{text-align:left}
+  .card{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟳</div>
+      <div>
+        Bucle creativo
+        <small>Anexo D · Plantillas de proyectos</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#plantillas">Plantillas</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Anexo D · Plantillas reutilizables</span>
+      <h1>Plantillas de proyectos<br><span>Pygame para Thonny</span></h1>
+      <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+      <p class="lead">
+        No empieces desde cero cada vez. Este anexo te ofrece plantillas probadas, organizadas
+        y adaptables para crear videojuegos de movimiento, recolección, plataformas,
+        laberintos, disparos y menús. Cada una incluye estructura inicial, instrucciones de
+        uso, retos de ampliación y propuestas de modificación. Son tu punto de partida para
+        construir proyectos originales.
+      </p>
+      <div class="hero-actions">
+        <a href="#objetivo" class="btn btn-primary">Comenzar el recorrido →</a>
+        <a href="#plantillas" class="btn btn-ghost">Ver las plantillas</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>6</b><span>PLANTILLAS</span></div>
+        <div class="hero-stat"><b>5</b><span>RETOS PRÁCTICOS</span></div>
+        <div class="hero-stat"><b>1</b><span>LABORATORIO</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-hud">
+        <span>main.py · Thonny</span>
+        <span>FPS <b>60</b></span>
+      </div>
+      <div class="game-mock">
+<span class="tok-com"># Plantilla básica</span>
+<span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Mi videojuego"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+FPS = <span class="tok-num">60</span>
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(FPS) / <span class="tok-num">1000</span>
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+    <span class="tok-fn">actualizar</span>(dt)
+    <span class="tok-fn">dibujar</span>()
+pygame.<span class="tok-fn">quit</span>()
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Objetivo de aprendizaje</span>
+      <h2>¿Hacia dónde nos lleva este anexo?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead" style="font-size:1.08rem;color:var(--txt)">
+        Crear y adaptar proyectos de Pygame utilizando plantillas reutilizables en Thonny,
+        organizando los archivos del videojuego, configurando ventanas, ciclos principales y
+        controles, e incorporando personajes, objetos, enemigos y elementos de interfaz para
+        construir videojuegos originales de distintos géneros, desarrollando autonomía
+        técnica, pensamiento computacional y creatividad.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Competencia a desarrollar</span>
+      <h2>Lo que serás capaz de demostrar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p style="color:var(--txt-soft)">
+          Desarrollar un videojuego original en Pygame a partir de una plantilla reutilizable,
+          adaptando su estructura, modificando sus parámetros y ampliando sus funcionalidades
+          para resolver un problema concreto, y explicando con claridad las decisiones
+          técnicas tomadas.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Componentes que integra</h3>
+        <ul class="pill-list">
+          <li><strong>Conocimientos:</strong> estructura de una plantilla, ciclo principal, separación de actualizar y dibujar.</li>
+          <li><strong>Habilidades técnicas:</strong> configurar Thonny, organizar archivos, modificar código funcional.</li>
+          <li><strong>Aplicación práctica:</strong> adaptar plantillas a un género concreto.</li>
+          <li><strong>Resolución de problemas:</strong> ampliar la plantilla con nuevas funcionalidades.</li>
+          <li><strong>Responsabilidad y ética digital:</strong> documentar el código y reconocer su origen.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Activación de conocimientos previos</span>
+      <h2>La plantilla como punto de partida, no como punto de llegada</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Una situación real en un laboratorio de Machala</h3>
+        <p style="color:var(--txt-soft)">
+          Un estudiante quiere crear su primer videojuego. Abre Thonny y se queda mirando la
+          pantalla en blanco: <em>«¿por dónde empiezo?»</em>. Escribir desde cero la
+          inicialización, la ventana, el ciclo principal, los eventos y el control de FPS le
+          tomaría una clase entera. Y todavía no habría programado ninguna mecánica.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:12px">
+          Su profesor le muestra una plantilla. En cinco minutos el estudiante ya tiene una
+          ventana funcional con título, eventos y cierre correcto. Ahora puede concentrarse
+          en lo importante: <strong>su idea de videojuego</strong>.
+        </p>
+        <div class="capsule piensa">
+          <span class="cap-label">⚡ Pregunta detonante</span>
+          <p style="margin:0;color:var(--txt)">
+            ¿Por qué un programador profesional reutiliza plantillas y no reescribe todo
+            desde cero? ¿Cuándo conviene usar una plantilla y cuándo conviene crear desde
+            cero?
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tu participación</h3>
+        <p style="color:var(--txt-soft);margin-bottom:14px">
+          Escribe en tu cuaderno (o en el diario de aprendizaje al final de esta página) una
+          breve respuesta:
+        </p>
+        <ul class="pill-list">
+          <li>¿Ya tienes Thonny instalado y funcionando con Pygame?</li>
+          <li>¿Qué tipo de videojuego te gustaría crear?</li>
+          <li>¿Qué partes del código te cuesta más recordar cuando empiezas desde cero?</li>
+          <li>¿Qué ventajas crees que ofrece una plantilla?</li>
+        </ul>
+        <div class="capsule vida" style="margin-top:18px">
+          <span class="cap-label">🌱 En la vida real</span>
+          <p style="margin:0">
+            En la industria, las plantillas y los frameworks son herramientas comunes. Un
+            videojuego profesional se construye sobre estructuras ya probadas. Saber
+            reutilizar y adaptar es tan importante como saber programar desde cero.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">
+        No hay respuestas que se califiquen negativamente. Cada respuesta te muestra qué
+        sabes y qué conviene reforzar antes de recorrer las plantillas.
+      </p>
+    </div>
+    <div class="quiz-box reveal" id="diagBox">
+      <div class="q-item" data-q="0">
+        <p class="q-title"><span>1.</span> ¿Qué tecla de Thonny permite ejecutar un programa?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">F1</button>
+          <button class="q-opt" data-ok="false">F3</button>
+          <button class="q-opt" data-ok="true">F5</button>
+          <button class="q-opt" data-ok="false">F9</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="1">
+        <p class="q-title"><span>2.</span> ¿Qué función de la plantilla básica controla los fotogramas por segundo?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.init()</button>
+          <button class="q-opt" data-ok="true">reloj.tick(FPS)</button>
+          <button class="q-opt" data-ok="false">pygame.display.flip()</button>
+          <button class="q-opt" data-ok="false">pygame.event.get()</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="2">
+        <p class="q-title"><span>3.</span> En la plantilla de movimiento, ¿por qué se normaliza el vector dirección?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Para que el personaje se mueva más rápido.</button>
+          <button class="q-opt" data-ok="true">Para evitar que el movimiento diagonal sea más rápido que el horizontal o vertical.</button>
+          <button class="q-opt" data-ok="false">Para que el personaje cambie de color.</button>
+          <button class="q-opt" data-ok="false">Para que el personaje salte.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="3">
+        <p class="q-title"><span>4.</span> En la plantilla de plataformas, ¿qué permite saber si el personaje está en el suelo?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">La variable velocidad_x.</button>
+          <button class="q-opt" data-ok="true">La variable en_suelo, actualizada al detectar colisión con el suelo.</button>
+          <button class="q-opt" data-ok="false">El color del personaje.</button>
+          <button class="q-opt" data-ok="false">El tamaño de la ventana.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="4">
+        <p class="q-title"><span>5.</span> En la plantilla de laberinto, ¿qué representa el valor 1 en la matriz del mapa?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Camino libre.</button>
+          <button class="q-opt" data-ok="true">Pared.</button>
+          <button class="q-opt" data-ok="false">Objeto coleccionable.</button>
+          <button class="q-opt" data-ok="false">Salida.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="diag-result" id="diagResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. PLANTILLAS ===================== -->
+<section class="section" id="plantillas">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Plantillas de proyectos</span>
+      <h2>Seis estructuras reutilizables para tus videojuegos</h2>
+      <p class="lead">
+        Cada plantilla incluye una estructura inicial de código, instrucciones de uso,
+        propuestas de modificación y un reto de ampliación. Todas utilizan figuras
+        geométricas y elementos generados mediante código, por lo que no necesitan imágenes,
+        sonidos ni archivos externos para funcionar.
+      </p>
+    </div>
+
+    <div class="filter-bar reveal">
+      <input type="search" id="tplSearch" placeholder="🔍 Buscar plantilla o concepto (ej: movimiento, colisión, gravedad, puntuación)..." aria-label="Buscar plantilla">
+      <span class="count" id="tplCount">6 plantillas</span>
+    </div>
+
+    <!-- D.1 -->
+    <article class="topic-card filterable reveal" data-tags="thonny carpeta proyecto assets main.py instalación versión">
+      <span class="topic-num">D.1</span>
+      <div class="topic-icon" aria-hidden="true">⚙️</div>
+      <h3>Cómo utilizar las plantillas en Thonny</h3>
+      <p style="color:var(--txt-soft)">
+        Cada plantilla puede utilizarse como punto de partida para un videojuego nuevo.
+        Antes de escribir el código, es recomendable crear una carpeta para cada videojuego.
+      </p>
+
+      <h4 style="margin-top:20px">D.1.1. Crear una carpeta de proyecto</h4>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>estructura de carpeta</span>
+          <span class="actions"><button class="copy-btn" data-copy="estructura">📋 Copiar</button></span>
+        </div>
+        <pre><code>MiVideojuego/
+├── main.py
+├── assets/
+│   ├── imagenes/
+│   ├── sonidos/
+│   └── musica/
+└── datos/</code></pre>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td><code>main.py</code></td><td>Archivo principal del videojuego.</td></tr>
+            <tr><td><code>assets/imagenes/</code></td><td>Almacena imágenes y sprites.</td></tr>
+            <tr><td><code>assets/sonidos/</code></td><td>Contiene efectos de sonido.</td></tr>
+            <tr><td><code>assets/musica/</code></td><td>Almacena música de fondo.</td></tr>
+            <tr><td><code>datos/</code></td><td>Guarda puntuaciones, récords y progreso.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        No todas las plantillas necesitan utilizar estas carpetas. Sin embargo, mantener una
+        estructura organizada facilita la ampliación del proyecto.
+      </p>
+
+      <h4 style="margin-top:20px">D.1.2. Crear el archivo principal</h4>
+      <ol class="step-list">
+        <li>Abrir Thonny.</li>
+        <li>Seleccionar Archivo → Nuevo.</li>
+        <li>Escribir o pegar el código de la plantilla.</li>
+        <li>Seleccionar Archivo → Guardar como.</li>
+        <li>Guardar el archivo con el nombre <code>main.py</code> dentro de la carpeta del proyecto.</li>
+        <li>Ejecutar el programa con <strong>F5</strong>.</li>
+      </ol>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Antes de utilizar una plantilla, comprobar que Pygame está instalado en el
+          intérprete seleccionado en Thonny.
+        </p>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>verificar_pygame.py</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+<span class="tok-fn">print</span>(<span class="tok-str">"Versión de Pygame:"</span>, pygame.version.ver)</code></pre>
+      </div>
+    </article>
+
+    <!-- D.2 -->
+    <article class="topic-card filterable reveal" data-tags="básica general actualizar dibujar fps ciclo principal eventos">
+      <span class="topic-num">D.2</span>
+      <div class="topic-icon" aria-hidden="true">🧱</div>
+      <h3>Plantilla básica para cualquier videojuego</h3>
+      <div>
+        <span class="template-badge badge-base">Punto de partida</span>
+        <span class="template-badge badge-easy">Nivel inicial</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Esta es la plantilla general que puede utilizarse como punto de partida para
+        diferentes proyectos. Incluye inicialización de Pygame, creación de una ventana,
+        configuración del título, control de eventos, ciclo principal, control de fotogramas
+        por segundo, funciones separadas para actualizar y dibujar, y cierre correcto del
+        videojuego.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla básica</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+<span class="tok-com"># Inicialización</span>
+pygame.<span class="tok-fn">init</span>()
+
+<span class="tok-com"># Configuración de la ventana</span>
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Mi videojuego"</span>)
+
+<span class="tok-com"># Colores</span>
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+NEGRO = (<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>)
+
+<span class="tok-com"># Control del tiempo</span>
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+FPS = <span class="tok-num">60</span>
+
+<span class="tok-com"># Estado del videojuego</span>
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">def</span> <span class="tok-fn">actualizar</span>(dt):
+    <span class="tok-str">"""</span>
+<span class="tok-str">    Actualiza los elementos del videojuego.</span>
+<span class="tok-str">    dt representa el tiempo transcurrido en segundos.</span>
+<span class="tok-str">    """</span>
+    <span class="tok-kw">pass</span>
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar</span>():
+    <span class="tok-str">"""</span>
+<span class="tok-str">    Dibuja todos los elementos en pantalla.</span>
+<span class="tok-str">    """</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    <span class="tok-com"># Aquí se dibujarán los personajes,</span>
+    <span class="tok-com"># objetos, escenarios e interfaz.</span>
+
+    pygame.display.<span class="tok-fn">flip</span>()
+
+<span class="tok-com"># Ciclo principal</span>
+<span class="tok-kw">while</span> ejecutando:
+
+    dt = reloj.<span class="tok-fn">tick</span>(FPS) / <span class="tok-num">1000</span>
+
+    <span class="tok-com"># Procesamiento de eventos</span>
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+
+    <span class="tok-com"># Actualización</span>
+    <span class="tok-kw">if</span> ejecutando:
+        <span class="tok-fn">actualizar</span>(dt)
+
+    <span class="tok-com"># Dibujo</span>
+    <span class="tok-fn">dibujar</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4>¿Cómo adaptar esta plantilla?</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        La función <code>actualizar(dt)</code> permite incorporar el comportamiento de los
+        elementos del videojuego. Por ejemplo, se puede actualizar la posición de un
+        personaje, el movimiento de los enemigos o el tiempo restante. La función
+        <code>dibujar()</code> se utiliza para representar los elementos en pantalla. Esta
+        separación permite mantener organizado el código y facilita la identificación de
+        errores.
+      </p>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.1</span>
+        <p style="margin:0">
+          Modificar la plantilla para: (1) cambiar el título de la ventana; (2) establecer un
+          fondo azul oscuro; (3) dibujar un círculo amarillo en el centro; (4) mostrar el
+          texto «Mi primer proyecto» en la parte superior; (5) cerrar el videojuego al pulsar
+          Escape.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.3 -->
+    <article class="topic-card filterable reveal" data-tags="movimiento jugador vector2 normalize clamp velocidad flechas">
+      <span class="topic-num">D.3</span>
+      <div class="topic-icon" aria-hidden="true">🏃</div>
+      <h3>Plantilla para videojuegos de movimiento</h3>
+      <div>
+        <span class="template-badge badge-base">Movimiento</span>
+        <span class="template-badge badge-easy">Nivel inicial</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Esta plantilla permite crear proyectos en los que el jugador controla un personaje
+        que se desplaza por la pantalla. Puede utilizarse para videojuegos de exploración,
+        juegos de recolección, aventuras de vista superior, juegos de esquivar obstáculos y
+        prototipos de movimiento de personajes.
+      </p>
+      <h4 style="margin-top:16px">Características</h4>
+      <ul class="pill-list">
+        <li>Personaje representado por un rectángulo.</li>
+        <li>Movimiento mediante las flechas del teclado.</li>
+        <li>Velocidad independiente de los FPS.</li>
+        <li>Límites para impedir que el personaje salga de la ventana.</li>
+        <li>Control de movimiento diagonal.</li>
+      </ul>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla de movimiento</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Plantilla de movimiento"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+FPS = <span class="tok-num">60</span>
+
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+AZUL = (<span class="tok-num">40</span>, <span class="tok-num">120</span>, <span class="tok-num">255</span>)
+NEGRO = (<span class="tok-num">20</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>)
+
+<span class="tok-com"># Personaje</span>
+jugador = pygame.<span class="tok-fn">Rect</span>(<span class="tok-num">375</span>, <span class="tok-num">275</span>, <span class="tok-num">50</span>, <span class="tok-num">50</span>)
+posicion = pygame.<span class="tok-fn">Vector2</span>(jugador.topleft)
+
+velocidad = <span class="tok-num">300</span>
+
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(FPS) / <span class="tok-num">1000</span>
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+
+    <span class="tok-com"># Lectura del teclado</span>
+    teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+
+    direccion = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">0</span>, <span class="tok-num">0</span>)
+
+    <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+        direccion.x -= <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+        direccion.x += <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_UP]:
+        direccion.y -= <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_DOWN]:
+        direccion.y += <span class="tok-num">1</span>
+
+    <span class="tok-com"># Evitar mayor velocidad diagonal</span>
+    <span class="tok-kw">if</span> direccion.<span class="tok-fn">length_squared</span>() &gt; <span class="tok-num">0</span>:
+        direccion = direccion.<span class="tok-fn">normalize</span>()
+
+    <span class="tok-com"># Actualizar posición</span>
+    posicion += direccion * velocidad * dt
+
+    jugador.topleft = (
+        <span class="tok-fn">round</span>(posicion.x),
+        <span class="tok-fn">round</span>(posicion.y)
+    )
+
+    <span class="tok-com"># Limitar al área de juego</span>
+    jugador.<span class="tok-fn">clamp_ip</span>(pantalla.<span class="tok-fn">get_rect</span>())
+
+    <span class="tok-com"># Sincronizar la posición precisa</span>
+    posicion.<span class="tok-fn">update</span>(jugador.x, jugador.y)
+
+    <span class="tok-com"># Dibujar</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    pygame.draw.<span class="tok-fn">rect</span>(
+        pantalla,
+        AZUL,
+        jugador
+    )
+
+    pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4 style="margin-top:16px">Elementos que se pueden modificar</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Modificación</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tamaño del jugador</strong></td><td>Cambiar las dimensiones del rectángulo.</td></tr>
+            <tr><td><strong>Velocidad</strong></td><td>Modificar la variable <code>velocidad</code>.</td></tr>
+            <tr><td><strong>Color</strong></td><td>Cambiar el valor RGB de <code>AZUL</code>.</td></tr>
+            <tr><td><strong>Controles</strong></td><td>Sustituir las flechas por otras teclas.</td></tr>
+            <tr><td><strong>Límites</strong></td><td>Cambiar la forma en que se controla el área de movimiento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.1</span>
+        <p style="margin:0">
+          Incorporar un objeto coleccionable que aparezca en una posición aleatoria. Cuando
+          el personaje lo toque, debe desaparecer y sumar diez puntos.
+        </p>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          La normalización del vector dirección evita que el personaje se mueva más rápido en
+          diagonal. Es una práctica común en videojuegos 2D y se aplica en muchos géneros.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.4 -->
+    <article class="topic-card filterable reveal" data-tags="recolección objetos puntuación random colliderect fuente objetivo">
+      <span class="topic-num">D.4</span>
+      <div class="topic-icon" aria-hidden="true">🎯</div>
+      <h3>Plantilla para videojuegos de recolección</h3>
+      <div>
+        <span class="template-badge badge-base">Recolección</span>
+        <span class="template-badge badge-medium">Nivel medio</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Los videojuegos de recolección consisten en controlar un personaje que debe encontrar
+        y recoger objetos distribuidos en el escenario. Esta plantilla incorpora un personaje
+        controlable, objetos coleccionables, sistema de puntuación, detección de colisiones,
+        generación aleatoria de objetos y mensaje de finalización.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla de recolección</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+<span class="tok-kw">import</span> random
+
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Juego de recolección"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+fuente = pygame.font.<span class="tok-fn">Font</span>(<span class="tok-kw">None</span>, <span class="tok-num">36</span>)
+
+NEGRO = (<span class="tok-num">20</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>)
+AZUL = (<span class="tok-num">40</span>, <span class="tok-num">120</span>, <span class="tok-num">255</span>)
+AMARILLO = (<span class="tok-num">255</span>, <span class="tok-num">220</span>, <span class="tok-num">0</span>)
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+
+jugador = pygame.<span class="tok-fn">Rect</span>(<span class="tok-num">100</span>, <span class="tok-num">100</span>, <span class="tok-num">45</span>, <span class="tok-num">45</span>)
+
+posicion = pygame.<span class="tok-fn">Vector2</span>(jugador.topleft)
+velocidad = <span class="tok-num">280</span>
+
+<span class="tok-kw">def</span> <span class="tok-fn">crear_objeto</span>():
+    x = random.<span class="tok-fn">randint</span>(<span class="tok-num">20</span>, ANCHO - <span class="tok-num">40</span>)
+    y = random.<span class="tok-fn">randint</span>(<span class="tok-num">60</span>, ALTO - <span class="tok-num">40</span>)
+
+    <span class="tok-kw">return</span> pygame.<span class="tok-fn">Rect</span>(x, y, <span class="tok-num">25</span>, <span class="tok-num">25</span>)
+
+objetos = [<span class="tok-fn">crear_objeto</span>() <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">5</span>)]
+
+puntos = <span class="tok-num">0</span>
+objetivo = <span class="tok-num">10</span>
+
+ejecutando = <span class="tok-kw">True</span>
+ganaste = <span class="tok-kw">False</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+
+    <span class="tok-kw">if not</span> ganaste:
+        teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+
+        direccion = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">0</span>, <span class="tok-num">0</span>)
+
+        <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+            direccion.x -= <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+            direccion.x += <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_UP]:
+            direccion.y -= <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_DOWN]:
+            direccion.y += <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> direccion.<span class="tok-fn">length_squared</span>() &gt; <span class="tok-num">0</span>:
+            direccion = direccion.<span class="tok-fn">normalize</span>()
+
+        posicion += direccion * velocidad * dt
+
+        jugador.topleft = (
+            <span class="tok-fn">round</span>(posicion.x),
+            <span class="tok-fn">round</span>(posicion.y)
+        )
+
+        jugador.<span class="tok-fn">clamp_ip</span>(pantalla.<span class="tok-fn">get_rect</span>())
+        posicion.<span class="tok-fn">update</span>(jugador.x, jugador.y)
+
+        <span class="tok-com"># Comprobar recolección</span>
+        <span class="tok-kw">for</span> objeto <span class="tok-kw">in</span> objetos[:]:
+
+            <span class="tok-kw">if</span> jugador.<span class="tok-fn">colliderect</span>(objeto):
+
+                objetos.<span class="tok-fn">remove</span>(objeto)
+                puntos += <span class="tok-num">1</span>
+
+                <span class="tok-kw">if</span> puntos &gt;= objetivo:
+                    ganaste = <span class="tok-kw">True</span>
+
+                <span class="tok-kw">else</span>:
+                    objetos.<span class="tok-fn">append</span>(<span class="tok-fn">crear_objeto</span>())
+
+    <span class="tok-com"># Dibujar escenario</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    pygame.draw.<span class="tok-fn">rect</span>(
+        pantalla,
+        AZUL,
+        jugador
+    )
+
+    <span class="tok-kw">for</span> objeto <span class="tok-kw">in</span> objetos:
+
+        pygame.draw.<span class="tok-fn">circle</span>(
+            pantalla,
+            AMARILLO,
+            objeto.center,
+            <span class="tok-num">12</span>
+        )
+
+    texto = fuente.<span class="tok-fn">render</span>(
+        <span class="tok-str">f"Puntos: {puntos}/{objetivo}"</span>,
+        <span class="tok-kw">True</span>,
+        BLANCO
+    )
+
+    pantalla.<span class="tok-fn">blit</span>(texto, (<span class="tok-num">20</span>, <span class="tok-num">15</span>))
+
+    <span class="tok-kw">if</span> ganaste:
+
+        mensaje = fuente.<span class="tok-fn">render</span>(
+            <span class="tok-str">"¡Has completado el objetivo!"</span>,
+            <span class="tok-kw">True</span>,
+            AMARILLO
+        )
+
+        pantalla.<span class="tok-fn">blit</span>(
+            mensaje,
+            (ANCHO // <span class="tok-num">2</span> - mensaje.<span class="tok-fn">get_width</span>() // <span class="tok-num">2</span>, <span class="tok-num">280</span>)
+        )
+
+        pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4 style="margin-top:16px">Posibles ampliaciones</h4>
+      <ul class="pill-list">
+        <li>Incorporar distintos tipos de objetos.</li>
+        <li>Asignar valores diferentes a cada objeto.</li>
+        <li>Añadir un contador regresivo.</li>
+        <li>Incorporar enemigos que persigan al jugador.</li>
+        <li>Crear varios niveles.</li>
+        <li>Guardar el récord del jugador.</li>
+      </ul>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.2</span>
+        <p style="margin:0">
+          Modificar la plantilla para que existan tres tipos de objetos: monedas de diez
+          puntos, gemas de veinte puntos y objetos especiales de cincuenta puntos.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.5 -->
+    <article class="topic-card filterable reveal" data-tags="plataformas gravedad salto suelo colisión en_suelo velocidad_y">
+      <span class="topic-num">D.5</span>
+      <div class="topic-icon" aria-hidden="true">🪜</div>
+      <h3>Plantilla para videojuegos de plataformas 2D</h3>
+      <div>
+        <span class="template-badge badge-base">Plataformas</span>
+        <span class="template-badge badge-medium">Nivel medio</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Esta plantilla proporciona una base para desarrollar un videojuego de plataformas con
+        desplazamiento horizontal, gravedad, salto y suelo. El personaje puede desplazarse a
+        izquierda y derecha y saltar para evitar obstáculos o alcanzar plataformas.
+      </p>
+      <h4 style="margin-top:16px">Características</h4>
+      <ul class="pill-list">
+        <li>Movimiento horizontal.</li>
+        <li>Gravedad.</li>
+        <li>Salto.</li>
+        <li>Colisión con el suelo.</li>
+        <li>Detección del aterrizaje.</li>
+        <li>Control de límites de la ventana.</li>
+      </ul>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla de plataformas</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Plantilla de plataformas"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+
+NEGRO = (<span class="tok-num">20</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>)
+AZUL = (<span class="tok-num">50</span>, <span class="tok-num">130</span>, <span class="tok-num">255</span>)
+VERDE = (<span class="tok-num">50</span>, <span class="tok-num">200</span>, <span class="tok-num">90</span>)
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+
+jugador = pygame.<span class="tok-fn">Rect</span>(<span class="tok-num">100</span>, <span class="tok-num">450</span>, <span class="tok-num">45</span>, <span class="tok-num">50</span>)
+
+suelo = pygame.<span class="tok-fn">Rect</span>(<span class="tok-num">0</span>, <span class="tok-num">520</span>, ANCHO, <span class="tok-num">80</span>)
+
+x = <span class="tok-fn">float</span>(jugador.x)
+y = <span class="tok-fn">float</span>(jugador.y)
+
+velocidad_x = <span class="tok-num">260</span>
+velocidad_y = <span class="tok-num">0</span>
+
+gravedad = <span class="tok-num">1200</span>
+fuerza_salto = -<span class="tok-num">500</span>
+
+en_suelo = <span class="tok-kw">False</span>
+
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = <span class="tok-fn">min</span>(reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>, <span class="tok-num">0.05</span>)
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+            <span class="tok-kw">if</span> evento.key == pygame.K_SPACE <span class="tok-kw">and</span> en_suelo:
+                velocidad_y = fuerza_salto
+                en_suelo = <span class="tok-kw">False</span>
+
+    teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+    <span class="tok-com"># Movimiento horizontal</span>
+    direccion = <span class="tok-num">0</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+        direccion -= <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+        direccion += <span class="tok-num">1</span>
+
+    x += direccion * velocidad_x * dt
+
+    jugador.x = <span class="tok-fn">round</span>(x)
+
+    <span class="tok-com"># Gravedad</span>
+    velocidad_y += gravedad * dt
+    y += velocidad_y * dt
+
+    jugador.y = <span class="tok-fn">round</span>(y)
+
+    <span class="tok-com"># Colisión con el suelo</span>
+    en_suelo = <span class="tok-kw">False</span>
+
+    <span class="tok-kw">if</span> jugador.<span class="tok-fn">colliderect</span>(suelo):
+
+        <span class="tok-kw">if</span> velocidad_y &gt; <span class="tok-num">0</span>:
+            jugador.bottom = suelo.top
+            y = <span class="tok-fn">float</span>(jugador.y)
+            velocidad_y = <span class="tok-num">0</span>
+            en_suelo = <span class="tok-kw">True</span>
+
+    <span class="tok-com"># Límites horizontales</span>
+    jugador.left = <span class="tok-fn">max</span>(<span class="tok-num">0</span>, jugador.left)
+    jugador.right = <span class="tok-fn">min</span>(ANCHO, jugador.right)
+
+    x = <span class="tok-fn">float</span>(jugador.x)
+
+    <span class="tok-com"># Dibujar</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    pygame.draw.<span class="tok-fn">rect</span>(
+        pantalla,
+        VERDE,
+        suelo
+    )
+
+    pygame.draw.<span class="tok-fn">rect</span>(
+        pantalla,
+        AZUL,
+        jugador
+    )
+
+    instruccion = pygame.font.<span class="tok-fn">Font</span>(<span class="tok-kw">None</span>, <span class="tok-num">28</span>).<span class="tok-fn">render</span>(
+        <span class="tok-str">"Flechas: mover | Espacio: saltar | Esc: salir"</span>,
+        <span class="tok-kw">True</span>,
+        BLANCO
+    )
+
+    pantalla.<span class="tok-fn">blit</span>(instruccion, (<span class="tok-num">20</span>, <span class="tok-num">20</span>))
+
+    pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4 style="margin-top:16px">Ampliaciones recomendadas</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Para transformar esta plantilla en un videojuego completo, se pueden incorporar:
+      </p>
+      <ol class="step-list">
+        <li>Plataformas a diferentes alturas.</li>
+        <li>Enemigos que patrullen el escenario.</li>
+        <li>Monedas y objetos coleccionables.</li>
+        <li>Animaciones para caminar y saltar.</li>
+        <li>Una cámara que siga al personaje.</li>
+        <li>Una meta que permita finalizar el nivel.</li>
+      </ol>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.3</span>
+        <p style="margin:0">
+          Añadir tres plataformas elevadas. El personaje debe poder aterrizar sobre ellas y
+          utilizarlas para llegar a una plataforma final.
+        </p>
+      </div>
+
+      <div class="capsule piensa">
+        <span class="cap-label">📌 Nota técnica</span>
+        <p style="margin:0">
+          Esta plantilla muestra una colisión básica con el suelo. Al incorporar plataformas
+          adicionales, será necesario gestionar las colisiones de forma que el personaje
+          pueda aterrizar sobre cada una sin atravesarlas.
+        </p>
+      </div>
+
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Corrección del documento fuente</span>
+        <p style="margin:0">
+          En el documento original aparece <code>jugador.colliderec(t(suelo)</code> (error de
+          tipeo). El código correcto es <code>jugador.colliderect(suelo)</code>, que es lo que
+          se ha incluido en esta plantilla.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.6 -->
+    <article class="topic-card filterable reveal" data-tags="laberinto matriz celdas mapa pared camino salida es_pared">
+      <span class="topic-num">D.6</span>
+      <div class="topic-icon" aria-hidden="true">🌀</div>
+      <h3>Plantilla para videojuegos de laberintos</h3>
+      <div>
+        <span class="template-badge badge-base">Laberinto</span>
+        <span class="template-badge badge-medium">Nivel medio</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Los videojuegos de laberintos requieren un escenario organizado mediante casillas.
+        Cada casilla puede representar un espacio libre, una pared, un punto de recolección o
+        la salida. Esta plantilla utiliza una matriz para representar el mapa.
+      </p>
+      <h4 style="margin-top:16px">Elementos del mapa</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Valor</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td><code>0</code></td><td>Camino libre.</td></tr>
+            <tr><td><code>1</code></td><td>Pared.</td></tr>
+            <tr><td><code>2</code></td><td>Objeto coleccionable.</td></tr>
+            <tr><td><code>3</code></td><td>Salida.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla de laberinto</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+
+TAM_CELDA = <span class="tok-num">50</span>
+
+mapa = [
+    [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">3</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">1</span>, <span class="tok-num">2</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">1</span>],
+    [<span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>, <span class="tok-num">1</span>]
+]
+
+FILAS = <span class="tok-fn">len</span>(mapa)
+COLUMNAS = <span class="tok-fn">len</span>(mapa[<span class="tok-num">0</span>])
+
+ANCHO = COLUMNAS * TAM_CELDA
+ALTO = FILAS * TAM_CELDA
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Plantilla de laberinto"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+
+NEGRO = (<span class="tok-num">20</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>)
+GRIS = (<span class="tok-num">100</span>, <span class="tok-num">100</span>, <span class="tok-num">110</span>)
+AZUL = (<span class="tok-num">40</span>, <span class="tok-num">120</span>, <span class="tok-num">255</span>)
+AMARILLO = (<span class="tok-num">255</span>, <span class="tok-num">220</span>, <span class="tok-num">0</span>)
+VERDE = (<span class="tok-num">40</span>, <span class="tok-num">200</span>, <span class="tok-num">100</span>)
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+
+jugador = pygame.<span class="tok-fn">Rect</span>(
+    TAM_CELDA,
+    TAM_CELDA,
+    <span class="tok-num">30</span>,
+    <span class="tok-num">30</span>
+)
+
+velocidad = <span class="tok-num">180</span>
+posicion = pygame.<span class="tok-fn">Vector2</span>(jugador.topleft)
+
+ganaste = <span class="tok-kw">False</span>
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">def</span> <span class="tok-fn">es_pared</span>(rect):
+    columna = rect.centerx // TAM_CELDA
+    fila = rect.centery // TAM_CELDA
+
+    <span class="tok-kw">if</span> fila &lt; <span class="tok-num">0</span> <span class="tok-kw">or</span> fila &gt;= FILAS:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+
+    <span class="tok-kw">if</span> columna &lt; <span class="tok-num">0</span> <span class="tok-kw">or</span> columna &gt;= COLUMNAS:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+
+    <span class="tok-kw">return</span> mapa[fila][columna] == <span class="tok-num">1</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+
+    <span class="tok-kw">if not</span> ganaste:
+        teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+        direccion = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">0</span>, <span class="tok-num">0</span>)
+
+        <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+            direccion.x -= <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+            direccion.x += <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_UP]:
+            direccion.y -= <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> teclas[pygame.K_DOWN]:
+            direccion.y += <span class="tok-num">1</span>
+
+        <span class="tok-kw">if</span> direccion.<span class="tok-fn">length_squared</span>() &gt; <span class="tok-num">0</span>:
+            direccion = direccion.<span class="tok-fn">normalize</span>()
+
+        <span class="tok-com"># Movimiento horizontal</span>
+        posicion.x += direccion.x * velocidad * dt
+        jugador.x = <span class="tok-fn">round</span>(posicion.x)
+
+        <span class="tok-kw">if</span> <span class="tok-fn">es_pared</span>(jugador):
+            posicion.x -= direccion.x * velocidad * dt
+            jugador.x = <span class="tok-fn">round</span>(posicion.x)
+
+        <span class="tok-com"># Movimiento vertical</span>
+        posicion.y += direccion.y * velocidad * dt
+        jugador.y = <span class="tok-fn">round</span>(posicion.y)
+
+        <span class="tok-kw">if</span> <span class="tok-fn">es_pared</span>(jugador):
+            posicion.y -= direccion.y * velocidad * dt
+            jugador.y = <span class="tok-fn">round</span>(posicion.y)
+
+        <span class="tok-com"># Comprobar casilla ocupada</span>
+        columna = jugador.centerx // TAM_CELDA
+        fila = jugador.centery // TAM_CELDA
+
+        <span class="tok-kw">if</span> mapa[fila][columna] == <span class="tok-num">2</span>:
+            mapa[fila][columna] = <span class="tok-num">0</span>
+
+        <span class="tok-kw">if</span> mapa[fila][columna] == <span class="tok-num">3</span>:
+            ganaste = <span class="tok-kw">True</span>
+
+    <span class="tok-com"># Dibujar mapa</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    <span class="tok-kw">for</span> fila <span class="tok-kw">in</span> <span class="tok-fn">range</span>(FILAS):
+
+        <span class="tok-kw">for</span> columna <span class="tok-kw">in</span> <span class="tok-fn">range</span>(COLUMNAS):
+
+            valor = mapa[fila][columna]
+
+            rect = pygame.<span class="tok-fn">Rect</span>(
+                columna * TAM_CELDA,
+                fila * TAM_CELDA,
+                TAM_CELDA,
+                TAM_CELDA
+            )
+
+            <span class="tok-kw">if</span> valor == <span class="tok-num">1</span>:
+                pygame.draw.<span class="tok-fn">rect</span>(pantalla, GRIS, rect)
+
+            <span class="tok-kw">elif</span> valor == <span class="tok-num">2</span>:
+                pygame.draw.<span class="tok-fn">circle</span>(
+                    pantalla,
+                    AMARILLO,
+                    rect.center,
+                    <span class="tok-num">10</span>
+                )
+
+            <span class="tok-kw">elif</span> valor == <span class="tok-num">3</span>:
+                pygame.draw.<span class="tok-fn">rect</span>(pantalla, VERDE, rect)
+
+    pygame.draw.<span class="tok-fn">rect</span>(pantalla, AZUL, jugador)
+
+    <span class="tok-kw">if</span> ganaste:
+
+        fuente = pygame.font.<span class="tok-fn">Font</span>(<span class="tok-kw">None</span>, <span class="tok-num">48</span>)
+
+        mensaje = fuente.<span class="tok-fn">render</span>(
+            <span class="tok-str">"¡Has encontrado la salida!"</span>,
+            <span class="tok-kw">True</span>,
+            BLANCO
+        )
+
+        pantalla.<span class="tok-fn">blit</span>(
+            mensaje,
+            (<span class="tok-num">10</span>, <span class="tok-num">10</span>)
+        )
+
+    pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4 style="margin-top:16px">Ampliaciones recomendadas</h4>
+      <ul class="pill-list">
+        <li>Añadir varios niveles.</li>
+        <li>Incorporar llaves y puertas.</li>
+        <li>Crear enemigos que recorran el laberinto.</li>
+        <li>Incorporar un temporizador.</li>
+        <li>Añadir un mapa más grande y una cámara.</li>
+        <li>Crear una pantalla de victoria y otra de derrota.</li>
+      </ul>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.4</span>
+        <p style="margin:0">
+          Modificar el laberinto para que el jugador tenga que recoger tres llaves antes de
+          poder llegar a la salida.
+        </p>
+      </div>
+
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Correcciones del documento fuente</span>
+        <p style="margin:0">
+          En el documento original aparecen dos errores de tipeo: <code>mapa[filia][columna]</code>
+          (debería ser <code>mapa[fila][columna]</code>) y <code>mapa[fil][columna]</code>
+          (debería ser <code>mapa[fila][columna]</code>). El código incluido en esta plantilla
+          ya está corregido.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.7 -->
+    <article class="topic-card filterable reveal" data-tags="disparos nave proyectil intervalo_disparo arcade space">
+      <span class="topic-num">D.7</span>
+      <div class="topic-icon" aria-hidden="true">🚀</div>
+      <h3>Plantilla para videojuegos de disparos</h3>
+      <div>
+        <span class="template-badge badge-base">Disparos</span>
+        <span class="template-badge badge-medium">Nivel medio</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Esta plantilla sirve como base para un videojuego arcade de disparos con una nave
+        controlada por el jugador y proyectiles que se desplazan hacia la parte superior de
+        la pantalla.
+      </p>
+      <h4 style="margin-top:16px">Características</h4>
+      <ul class="pill-list">
+        <li>Nave controlada con las flechas.</li>
+        <li>Disparo con la barra espaciadora.</li>
+        <li>Proyectiles independientes.</li>
+        <li>Control de la frecuencia de disparo.</li>
+        <li>Eliminación de proyectiles fuera de la pantalla.</li>
+      </ul>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · plantilla de disparos</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Plantilla de disparos"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+
+NEGRO = (<span class="tok-num">10</span>, <span class="tok-num">10</span>, <span class="tok-num">30</span>)
+AZUL = (<span class="tok-num">40</span>, <span class="tok-num">130</span>, <span class="tok-num">255</span>)
+AMARILLO = (<span class="tok-num">255</span>, <span class="tok-num">220</span>, <span class="tok-num">0</span>)
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+
+nave = pygame.<span class="tok-fn">Rect</span>(<span class="tok-num">375</span>, <span class="tok-num">510</span>, <span class="tok-num">50</span>, <span class="tok-num">40</span>)
+
+posicion = pygame.<span class="tok-fn">Vector2</span>(nave.topleft)
+
+velocidad_nave = <span class="tok-num">300</span>
+velocidad_proyectil = <span class="tok-num">500</span>
+
+proyectiles = []
+
+intervalo_disparo = <span class="tok-num">0.25</span>
+ultimo_disparo = <span class="tok-num">0</span>
+
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+    ahora = pygame.time.<span class="tok-fn">get_ticks</span>() / <span class="tok-num">1000</span>
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+        <span class="tok-kw">if</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+
+    teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+
+    <span class="tok-com"># Movimiento de la nave</span>
+    direccion = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">0</span>, <span class="tok-num">0</span>)
+
+    <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+        direccion.x -= <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+        direccion.x += <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_UP]:
+        direccion.y -= <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> teclas[pygame.K_DOWN]:
+        direccion.y += <span class="tok-num">1</span>
+
+    <span class="tok-kw">if</span> direccion.<span class="tok-fn">length_squared</span>() &gt; <span class="tok-num">0</span>:
+        direccion = direccion.<span class="tok-fn">normalize</span>()
+
+    posicion += direccion * velocidad_nave * dt
+
+    nave.topleft = (
+        <span class="tok-fn">round</span>(posicion.x),
+        <span class="tok-fn">round</span>(posicion.y)
+    )
+
+    nave.<span class="tok-fn">clamp_ip</span>(pantalla.<span class="tok-fn">get_rect</span>())
+    posicion.<span class="tok-fn">update</span>(nave.x, nave.y)
+
+    <span class="tok-com"># Disparos</span>
+    <span class="tok-kw">if</span> teclas[pygame.K_SPACE]:
+
+        <span class="tok-kw">if</span> ahora - ultimo_disparo &gt;= intervalo_disparo:
+
+            proyectil = pygame.<span class="tok-fn">Rect</span>(
+                nave.centerx - <span class="tok-num">4</span>,
+                nave.top - <span class="tok-num">12</span>,
+                <span class="tok-num">8</span>,
+                <span class="tok-num">16</span>
+            )
+
+            proyectiles.<span class="tok-fn">append</span>(proyectil)
+            ultimo_disparo = ahora
+
+    <span class="tok-com"># Actualizar proyectiles</span>
+    <span class="tok-kw">for</span> proyectil <span class="tok-kw">in</span> proyectiles:
+        proyectil.y -= <span class="tok-fn">round</span>(velocidad_proyectil * dt)
+
+    proyectiles = [
+        p <span class="tok-kw">for</span> p <span class="tok-kw">in</span> proyectiles
+        <span class="tok-kw">if</span> p.bottom &gt; <span class="tok-num">0</span>
+    ]
+
+    <span class="tok-com"># Dibujar</span>
+    pantalla.<span class="tok-fn">fill</span>(NEGRO)
+
+    pygame.draw.<span class="tok-fn">rect</span>(
+        pantalla,
+        AZUL,
+        nave
+    )
+
+    <span class="tok-kw">for</span> proyectil <span class="tok-kw">in</span> proyectiles:
+
+        pygame.draw.<span class="tok-fn">rect</span>(
+            pantalla,
+            AMARILLO,
+            proyectil
+        )
+
+    instrucciones = pygame.font.<span class="tok-fn">Font</span>(<span class="tok-kw">None</span>, <span class="tok-num">28</span>).<span class="tok-fn">render</span>(
+        <span class="tok-str">"Flechas: mover | Espacio: disparar | Esc: salir"</span>,
+        <span class="tok-kw">True</span>,
+        BLANCO
+    )
+    pantalla.<span class="tok-fn">blit</span>(instrucciones, (<span class="tok-num">20</span>, <span class="tok-num">20</span>))
+    pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+
+      <h4 style="margin-top:16px">Ampliaciones recomendadas</h4>
+      <ol class="step-list">
+        <li>Crear enemigos que aparezcan desde la parte superior.</li>
+        <li>Detectar las colisiones entre proyectiles y enemigos.</li>
+        <li>Añadir puntuación.</li>
+        <li>Incorporar vidas.</li>
+        <li>Crear diferentes tipos de enemigos.</li>
+        <li>Añadir efectos de sonido y explosiones.</li>
+      </ol>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto D.5</span>
+        <p style="margin:0">
+          Incorporar enemigos que desciendan por la pantalla. Cada vez que un proyectil
+          alcance uno, el enemigo debe desaparecer y aumentar la puntuación.
+        </p>
+      </div>
+    </article>
+
+    <!-- D.8 -->
+    <article class="topic-card filterable reveal" data-tags="menú estados pantalla inicio pausa victoria derrota variable estado">
+      <span class="topic-num">D.8</span>
+      <div class="topic-icon" aria-hidden="true">🎬</div>
+      <h3>Plantilla para videojuegos con menú y estados</h3>
+      <div>
+        <span class="template-badge badge-base">Estados</span>
+        <span class="template-badge badge-hard">Nivel avanzado</span>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Los videojuegos completos suelen necesitar distintas pantallas. Por ejemplo: menú
+        principal, partida en curso, pausa, victoria y derrota. Esta plantilla permite
+        organizar la navegación entre pantallas utilizando una variable que representa el
+        estado actual.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>main.py · inicio de la plantilla de estados</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+
+ANCHO = <span class="tok-num">800</span>
+ALTO = <span class="tok-num">600</span>
+
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((ANCHO, ALTO))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Plantilla de estados"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()</code></pre>
+      </div>
+      <div class="capsule piensa">
+        <span class="cap-label">📌 Nota sobre el documento fuente</span>
+        <p style="margin:0">
+          El documento proporcionado se interrumpe en este punto de la sección D.8
+          (plantilla de estados). La información presentada aquí se basa únicamente en el
+          contenido disponible. Si el documento original continúa con el código completo de
+          la plantilla (variable de estado, funciones para cada pantalla, transiciones), conviene
+          consultarlo para completar la propuesta.
+        </p>
+      </div>
+      <h4 style="margin-top:16px">Propuesta de estructura sugerida</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        A partir del inicio disponible y del propósito descrito, se sugiere organizar la
+        plantilla con la siguiente estructura mínima (claramente marcada como propuesta, no
+        como contenido del documento original):
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span>estructura sugerida · plantilla de estados</span>
+          <span class="actions"><button class="copy-btn">📋 Copiar</button></span>
+        </div>
+        <pre><code><span class="tok-com"># Estados posibles del videojuego</span>
+ESTADO_MENU      = <span class="tok-str">"menu"</span>
+ESTADO_PARTIDA   = <span class="tok-str">"partida"</span>
+ESTADO_PAUSA     = <span class="tok-str">"pausa"</span>
+ESTADO_VICTORIA  = <span class="tok-str">"victoria"</span>
+ESTADO_DERROTA   = <span class="tok-str">"derrota"</span>
+
+estado_actual = ESTADO_MENU
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar_menu</span>():
+    ...
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar_partida</span>():
+    ...
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar_pausa</span>():
+    ...
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar_victoria</span>():
+    ...
+
+<span class="tok-kw">def</span> <span class="tok-fn">dibujar_derrota</span>():
+    ...
+
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        ...
+
+    <span class="tok-kw">if</span> estado_actual == ESTADO_MENU:
+        <span class="tok-fn">dibujar_menu</span>()
+    <span class="tok-kw">elif</span> estado_actual == ESTADO_PARTIDA:
+        <span class="tok-fn">dibujar_partida</span>()
+    <span class="tok-kw">elif</span> estado_actual == ESTADO_PAUSA:
+        <span class="tok-fn">dibujar_pausa</span>()
+    <span class="tok-kw">elif</span> estado_actual == ESTADO_VICTORIA:
+        <span class="tok-fn">dibujar_victoria</span>()
+    <span class="tok-kw">elif</span> estado_actual == ESTADO_DERROTA:
+        <span class="tok-fn">dibujar_derrota</span>()
+
+    pygame.display.<span class="tok-fn">flip</span>()</code></pre>
+      </div>
+    </article>
+
+    <!-- CIERRE DE PLANTILLAS -->
+    <div class="card reveal" style="border-color:rgba(79,209,197,.4)">
+      <h3>🔎 ¿Qué plantilla elegir?</h3>
+      <p style="color:var(--txt-soft)">
+        Ante una idea de videojuego, pregúntate qué mecánica principal tendrá y consulta esta
+        tabla de acceso rápido:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Idea de videojuego</th><th>Plantilla recomendada</th><th>Nivel</th></tr></thead>
+          <tbody>
+            <tr><td>Prototipo general sin mecánica definida</td><td>D.2 Básica</td><td>Inicial</td></tr>
+            <tr><td>Explorar un escenario libremente</td><td>D.3 Movimiento</td><td>Inicial</td></tr>
+            <tr><td>Recoger objetos y sumar puntos</td><td>D.4 Recolección</td><td>Medio</td></tr>
+            <tr><td>Saltar entre plataformas</td><td>D.5 Plataformas</td><td>Medio</td></tr>
+            <tr><td>Encontrar la salida de un laberinto</td><td>D.6 Laberinto</td><td>Medio</td></tr>
+            <tr><td>Nave que dispara a enemigos</td><td>D.7 Disparos</td><td>Medio</td></tr>
+            <tr><td>Videojuego con menú, pausa y victoria</td><td>D.8 Estados</td><td>Avanzado</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Laboratorio práctico</span>
+      <h2>Simulador de física de plataformas</h2>
+      <p class="lead">
+        Este laboratorio te permite experimentar con la lógica de gravedad, salto y colisión
+        con el suelo de la plantilla D.5 sin necesidad de instalar Pygame. Edita el código,
+        ejecútalo y observa cómo cambian los resultados.
+      </p>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-head">
+        <h3 style="margin-bottom:4px">🧪 Simulador de salto y gravedad</h3>
+        <p class="muted" style="margin:0">
+          Objetivo: practicar la lógica de física básica (gravedad, velocidad vertical,
+          detección de suelo) que se utiliza en videojuegos de plataformas.
+        </p>
+      </div>
+      <div class="lab-body">
+
+        <h4>Contextualización</h4>
+        <p style="color:var(--txt-soft);font-size:.94rem;margin-bottom:16px">
+          En un videojuego de plataformas, el personaje está sujeto a la gravedad y puede
+          saltar. La lógica consiste en actualizar la velocidad vertical en cada fotograma,
+          aplicar la posición, detectar si toca el suelo y permitir el salto solo cuando está
+          en el suelo. Este laboratorio simula esa lógica con JavaScript en una serie de
+          fotogramas.
+        </p>
+
+        <div class="lab-editor">
+          <div class="lab-pane">
+            <div class="lab-pane-head">📝 Código editable (JavaScript)</div>
+            <textarea id="labCode" spellcheck="false" aria-label="Código editable del laboratorio"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">🖥️ Resultado</div>
+            <div class="lab-output" id="labOutput" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="labRun">▶ Ejecutar</button>
+          <button class="btn btn-ghost btn-small" id="labReset">↺ Restaurar código</button>
+          <button class="btn btn-ghost btn-small" id="labHint">💡 Ver pista</button>
+        </div>
+        <div class="lab-note">
+          <strong>Variables modificables:</strong> la gravedad, la fuerza de salto, la altura
+          inicial y el número de fotogramas simulados. Cambia los valores para ver cómo varía
+          la trayectoria.
+        </div>
+
+        <h4 style="margin-top:24px">Preguntas de análisis</h4>
+        <ul class="pill-list" style="margin-top:10px">
+          <li>¿Qué ocurre si aumentas la gravedad? ¿Cómo cambia la altura máxima del salto?</li>
+          <li>¿Por qué se establece <code>velocidad_y = 0</code> al detectar el suelo?</li>
+          <li>¿Qué sucedería si no se aplicara <code>dt</code> en los cálculos?</li>
+          <li>¿Cómo se relaciona este simulador con la plantilla D.5 de plataformas?</li>
+        </ul>
+
+        <div class="capsule conexion" style="margin-top:18px">
+          <span class="cap-label">🔗 Conexión digital</span>
+          <p style="margin:0">
+            La física básica de plataformas (gravedad, velocidad vertical, detección de suelo)
+            es la base de juegos clásicos como Super Mario Bros y de innumerables títulos
+            modernos. Dominar esta lógica te abre la puerta a géneros muy populares.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Desafío integrador</span>
+      <h2>Tu videojuego original a partir de una plantilla</h2>
+      <p class="lead">
+        El siguiente desafío te pide aplicar las plantillas a un proyecto propio: adaptar una
+        plantilla, ampliarla con nuevas funcionalidades y presentar un videojuego original.
+      </p>
+    </div>
+
+    <div class="grid grid-2 reveal">
+      <div class="card" style="border-color:rgba(246,173,85,.4)">
+        <h3 style="color:var(--accent-3)">🏆 Proyecto: «Mi videojuego original»</h3>
+        <p style="color:var(--txt-soft)">
+          <strong>Problema:</strong> Quieres crear tu propio videojuego pero no sabes por
+          dónde empezar. Necesitas una base funcional que puedas adaptar a tu idea.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Objetivo:</strong> Adaptar una de las plantillas del anexo para construir
+          un videojuego original, ampliándola con al menos tres funcionalidades nuevas y
+          documentando las decisiones técnicas.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Producto esperado:</strong> Un archivo <code>main.py</code> funcional con
+          el videojuego, un breve documento de diseño (una página) y una demostración en vivo
+          de dos minutos.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Requisitos técnicos</h3>
+        <ul class="pill-list">
+          <li>Partir de una de las plantillas del anexo (indicar cuál).</li>
+          <li>Ampliar la plantilla con al menos tres funcionalidades nuevas.</li>
+          <li>Mantener la estructura de <code>actualizar(dt)</code> y <code>dibujar()</code>.</li>
+          <li>Incluir instrucciones visibles para el jugador.</li>
+          <li>Documentar las decisiones técnicas en un comentario o ficha.</li>
+          <li>Probar el videojuego en Thonny sin errores.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:18px">
+      <h3>Instrucciones paso a paso</h3>
+      <ol class="step-list">
+        <li><strong>Elige una plantilla:</strong> consulta la tabla de acceso rápido y selecciona la más cercana a tu idea.</li>
+        <li><strong>Crea la carpeta del proyecto:</strong> sigue la estructura de D.1.1.</li>
+        <li><strong>Copia el código:</strong> usa el botón Copiar de la plantilla y pégala en <code>main.py</code>.</li>
+        <li><strong>Ejecuta la plantilla original:</strong> comprueba que funciona antes de modificarla.</li>
+        <li><strong>Diseña las ampliaciones:</strong> elige tres funcionalidades nuevas (puntuación, enemigos, temporizador, niveles, etc.).</li>
+        <li><strong>Implementa una ampliación a la vez:</strong> prueba cada cambio antes de añadir el siguiente.</li>
+        <li><strong>Documenta:</strong> escribe un comentario al inicio con el nombre, autor, plantilla base y ampliaciones.</li>
+        <li><strong>Prueba y corrige:</strong> verifica que el videojuego funciona sin errores.</li>
+        <li><strong>Prepara la demostración:</strong> ensaya una partida de dos minutos.</li>
+        <li><strong>Entrega:</strong> archivo <code>main.py</code>, documento de diseño y demostración.</li>
+      </ol>
+    </div>
+
+    <div class="grid grid-3 reveal" style="margin-top:18px">
+      <div class="card">
+        <h4>Evidencias</h4>
+        <ul class="pill-list">
+          <li>Archivo <code>main.py</code> funcional.</li>
+          <li>Documento de diseño.</li>
+          <li>Comentarios técnicos en el código.</li>
+          <li>Demostración en vivo.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Criterios de evaluación</h4>
+        <ul class="pill-list">
+          <li>Funcionamiento sin errores.</li>
+          <li>Ampliación con tres funcionalidades.</li>
+          <li>Claridad de la documentación.</li>
+          <li>Originalidad de la propuesta.</li>
+          <li>Calidad de la demostración.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Preguntas de reflexión</h4>
+        <ul class="pill-list">
+          <li>¿Qué plantilla elegiste y por qué?</li>
+          <li>¿Qué ampliación te costó más y cómo la resolviste?</li>
+          <li>¿Qué harías diferente si empezaras de nuevo?</li>
+          <li>¿Qué otra plantilla te gustaría probar?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RÚBRICA -->
+    <div class="section-head reveal" style="margin-top:50px">
+      <span class="kicker">Rúbrica de evaluación por competencias</span>
+      <h2>¿Cómo se valora tu videojuego original?</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comprensión conceptual (20%)</strong></td>
+            <td class="level-exc">Explica con precisión la estructura de la plantilla, el ciclo principal y la separación actualizar/dibujar.</td>
+            <td class="level-sat">Explica correctamente la mayoría de los conceptos.</td>
+            <td class="level-pro">Describe los conceptos de forma general, con confusiones en algunos casos.</td>
+            <td class="level-ini">No identifica correctamente la estructura de la plantilla.</td>
+          </tr>
+          <tr>
+            <td><strong>Aplicación técnica (30%)</strong></td>
+            <td class="level-exc">El videojuego funciona sin errores y amplía la plantilla con tres o más funcionalidades bien implementadas.</td>
+            <td class="level-sat">El videojuego funciona y amplía la plantilla con dos o tres funcionalidades.</td>
+            <td class="level-pro">El videojuego funciona parcialmente o amplía con una sola funcionalidad.</td>
+            <td class="level-ini">El videojuego no funciona o no amplía la plantilla.</td>
+          </tr>
+          <tr>
+            <td><strong>Resolución de problemas (20%)</strong></td>
+            <td class="level-exc">Identifica y resuelve errores con autonomía, consultando la plantilla y la documentación.</td>
+            <td class="level-sat">Resuelve la mayoría de los errores con autonomía.</td>
+            <td class="level-pro">Resuelve errores con ayuda del docente o de compañeros.</td>
+            <td class="level-ini">No logra resolver los errores encontrados.</td>
+          </tr>
+          <tr>
+            <td><strong>Creatividad e innovación (15%)</strong></td>
+            <td class="level-exc">La propuesta es original y las ampliaciones aportan valor real al videojuego.</td>
+            <td class="level-sat">La propuesta es original y las ampliaciones son adecuadas.</td>
+            <td class="level-pro">La propuesta sigue la plantilla sin aportar originalidad significativa.</td>
+            <td class="level-ini">No hay propuesta propia ni ampliaciones originales.</td>
+          </tr>
+          <tr>
+            <td><strong>Responsabilidad y presentación (15%)</strong></td>
+            <td class="level-exc">Cumple plazos, documenta el código, cita la plantilla base y presenta una demostración clara.</td>
+            <td class="level-sat">Cumple plazos y documenta la mayor parte del código.</td>
+            <td class="level-pro">Cumple parcialmente los plazos o la documentación es incompleta.</td>
+            <td class="level-ini">No cumple plazos ni documenta el proyecto.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted reveal" style="margin-top:10px">
+      La rúbrica orienta la mejora. No se trata de asignar una calificación, sino de saber
+      dónde estás y qué puedes hacer para avanzar.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 9. EVALUACIÓN LÚDICA ===================== -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Evaluación lúdica final</span>
+      <h2>Demuestra lo que aprendiste</h2>
+      <p class="lead">
+        Cinco preguntas, cuatro alternativas cada una. Recibirás retroalimentación inmediata y
+        podrás ver tu resultado final. No avances sin responder.
+      </p>
+    </div>
+
+    <div class="eval-wrap reveal" id="evalWrap">
+      <div class="eval-top">
+        <div class="eval-progress" aria-label="Progreso de la evaluación">
+          <span id="evalProgressBar"></span>
+        </div>
+        <div class="eval-score">Puntaje: <b id="evalScore">0</b> / 5</div>
+      </div>
+
+      <div id="evalQuestionArea">
+        <p class="eval-question" id="evalQuestion"></p>
+        <div class="eval-opts" id="evalOptions"></div>
+        <div class="eval-feedback" id="evalFeedback"></div>
+        <div class="eval-footer">
+          <span class="muted" id="evalCounter">Pregunta 1 de 5</span>
+          <button class="btn btn-primary btn-small" id="evalNext" disabled>Avanzar →</button>
+        </div>
+      </div>
+
+      <div class="eval-final" id="evalFinal">
+        <div class="big" id="evalFinalScore">0/5</div>
+        <h3 id="evalFinalTitle">Resultado</h3>
+        <p id="evalFinalMsg"></p>
+        <button class="btn btn-primary" id="evalRestart">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. DIARIO ===================== -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu propio proceso</h2>
+      <p class="lead">
+        Este espacio es voluntario. No se guarda en ningún servidor: tus respuestas permanecen
+        en tu navegador mientras trabajas.
+      </p>
+    </div>
+    <div class="grid grid-2 diary reveal">
+      <div class="card">
+        <label for="d1">¿Qué aprendí sobre las plantillas de proyectos Pygame?</label>
+        <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d2">¿Qué plantilla me resultó más útil y por qué?</label>
+        <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d3">¿Qué error encontré al adaptar la plantilla y cómo lo resolví?</label>
+        <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d4">¿Cómo aplicaría estas plantillas en mi próximo proyecto?</label>
+        <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. CIERRE ===================== -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Cierre pedagógico</span>
+      <h2>Lo que permanece después de la consulta</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p style="color:var(--txt-soft)">
+          Las plantillas de proyectos son estructuras reutilizables que permiten comenzar a
+          programar sin escribir desde cero todos los elementos de cada proyecto. Este anexo
+          presentó plantillas para movimiento, recolección, plataformas, laberintos, disparos
+          y menús con estados, cada una con estructura inicial, características, propuestas
+          de modificación y retos de ampliación.
+        </p>
+        <h4 style="margin-top:16px">Habilidades desarrolladas</h4>
+        <ul class="pill-list">
+          <li>Configuración de proyectos en Thonny.</li>
+          <li>Adaptación de plantillas a géneros concretos.</li>
+          <li>Ampliación de funcionalidades con autonomía.</li>
+          <li>Organización de archivos y estructura de proyecto.</li>
+          <li>Documentación técnica del código.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p style="color:var(--txt-soft)">
+          Elige una plantilla que no hayas utilizado y una plantilla que sí hayas utilizado.
+          Escribe una comparación de cinco líneas: qué tienen en común, qué las diferencia y
+          en qué casos elegirías cada una. Comparte tu comparación con un compañero.
+        </p>
+        <h4 style="margin-top:16px">Reflexión final</h4>
+        <p style="color:var(--txt-soft)">
+          Reutilizar no es copiar: es partir de una base probada para construir algo propio.
+          Las plantillas te ahorran tiempo y te permiten concentrarte en lo más valioso: tu
+          idea. Con cada ampliación, tu videojuego se vuelve más tuyo.
+        </p>
+        <div class="capsule mentalidad" style="margin-top:16px">
+          <span class="cap-label">🚀 Mensaje inspirador</span>
+          <p style="margin:0">
+            Cada plantilla que adaptas te enseña una estructura. Con el tiempo, esas
+            estructuras se vuelven parte de tu forma de pensar y programar. Un día ya no
+            necesitarás la plantilla: tendrás tu propio estilo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12. PANEL DOCENTE ===================== -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+      <p class="lead">Sección complementaria: orientaciones, planificación, evaluación y adaptaciones.</p>
+    </div>
+    <div class="teacher-panel reveal">
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📘 Orientaciones metodológicas</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Propósito:</strong> que el estudiante reutilice estructuras probadas para
+          concentrarse en la lógica de su videojuego, y que desarrolle autonomía al adaptar y
+          ampliar plantillas.</p>
+          <p style="margin-top:8px"><strong>Recomendaciones:</strong></p>
+          <ul class="pill-list" style="margin-top:6px">
+            <li>Presente las plantillas como <strong>punto de partida</strong>, no como producto final.</li>
+            <li>Fomente que los estudiantes ejecuten primero la plantilla original antes de modificarla.</li>
+            <li>Proponga que implementen una ampliación a la vez y prueben cada cambio.</li>
+            <li>Relacione cada plantilla con proyectos ya desarrollados en el libro.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🗓️ Planificación sugerida</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fase</th><th>Actividades</th><th>Tiempo estimado</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Configuración</strong></td><td>Instalar Thonny, verificar Pygame, crear carpeta de proyecto.</td><td>1 hora</td></tr>
+                <tr><td><strong>2. Exploración</strong></td><td>Recorrer las plantillas, ejecutar la básica y el diagnóstico.</td><td>1 hora</td></tr>
+                <tr><td><strong>3. Adaptación</strong></td><td>Elegir una plantilla y modificarla con retos del anexo.</td><td>3 horas</td></tr>
+                <tr><td><strong>4. Ampliación</strong></td><td>Incorporar tres funcionalidades nuevas al videojuego.</td><td>4 horas</td></tr>
+                <tr><td><strong>5. Evaluación</strong></td><td>Demostración, evaluación lúdica, reflexión final.</td><td>1 hora</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📊 Evaluación</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Rúbrica:</strong> la rúbrica de competencias presentada en la sección
+          «Desafío integrador» con sus cuatro niveles y porcentajes.</p>
+          <p style="margin-top:8px"><strong>Evidencias sugeridas:</strong> archivo
+          <code>main.py</code> funcional, documento de diseño, comentarios técnicos,
+          demostración en vivo.</p>
+          <p style="margin-top:8px"><strong>Indicadores:</strong> funcionamiento sin errores,
+          ampliación con tres funcionalidades, claridad de la documentación, originalidad de
+          la propuesta, calidad de la demostración.</p>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>♿ Adaptaciones y atención a la diversidad</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li><strong>Mayor acompañamiento:</strong> ofrezca una plantilla ya ampliada con un reto resuelto como ejemplo; permita trabajar con un compañero.</li>
+            <li><strong>Conectividad limitada:</strong> las plantillas no requieren internet ni archivos externos; pueden copiarse y pegarse sin conexión.</li>
+            <li><strong>Ritmo diverso:</strong> los niveles «Explora, Experimenta, Crea» permiten que cada estudiante avance según su propio proceso.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🔗 Extensiones y conexiones futuras</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li>Conectar con <strong>Matemáticas</strong>: vectores, física básica, colisiones.</li>
+            <li>Conectar con <strong>Física</strong>: gravedad, velocidad, aceleración.</li>
+            <li>Conectar con <strong>Artes</strong>: diseño de personajes y escenarios para las plantillas.</li>
+            <li>Conectar con <strong>Lengua y Literatura</strong>: documentación técnica y narrativa de los videojuegos.</li>
+            <li>Conectar con <strong>Emprendimiento</strong>: desarrollo de videojuegos como producto.</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⟳</div>
+        <div>Bucle creativo<small>Taller diseñado con el corazón de un docente y la mente de un programador.</small></div>
+      </div>
+      <p>Aprender. Experimentar. Reflexionar. Crear.</p>
+    </div>
+    <div class="footer-meta">
+      <p>Diseñado por: <b>Edwin Méndez J.</b></p>
+      <p style="margin-top:6px">Anexo D · Plantillas de proyectos Pygame</p>
+      <p style="margin-top:6px">Bachillerato ecuatoriano</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- MENÚ MÓVIL ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function(){
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+        menuBtn.textContent = '☰';
+      });
+    });
+  }
+
+  /* ---------- BARRA DE PROGRESO ---------- */
+  var progressFill = document.getElementById('progressFill');
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ---------- NAVEGACIÓN ACTIVA ---------- */
+  var sections = document.querySelectorAll('main section[id]');
+  var navAnchors = document.querySelectorAll('.nav-links a');
+  function updateActiveNav(){
+    var pos = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s){
+      if (s.offsetTop <= pos) current = s.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
+
+  /* ---------- REVELAR AL DESPLAZAR ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.08});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  /* ---------- ACORDEONES ---------- */
+  document.querySelectorAll('.accordion-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.accordion');
+      var body = acc.querySelector('.accordion-body');
+      var isOpen = acc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    });
+  });
+
+  /* ---------- COPIAR CÓDIGO ---------- */
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var block = btn.closest('.codeblock');
+      var code = block.querySelector('pre code');
+      if (!code) return;
+      var text = code.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          var orig = btn.textContent;
+          btn.textContent = '✓ Copiado';
+          btn.style.color = 'var(--ok)';
+          setTimeout(function(){
+            btn.textContent = orig;
+            btn.style.color = '';
+          }, 1800);
+        }).catch(function(){
+          fallbackCopy(text, btn);
+        });
+      } else {
+        fallbackCopy(text, btn);
+      }
+    });
+  });
+
+  function fallbackCopy(text, btn){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      var orig = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      btn.style.color = 'var(--ok)';
+      setTimeout(function(){
+        btn.textContent = orig;
+        btn.style.color = '';
+      }, 1800);
+    } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- BUSCADOR DE PLANTILLAS ---------- */
+  (function(){
+    var search = document.getElementById('tplSearch');
+    var count = document.getElementById('tplCount');
+    var cards = document.querySelectorAll('.topic-card.filterable');
+    if (!search) return;
+    function updateCount(n){
+      count.textContent = n + (n === 1 ? ' plantilla' : ' plantillas');
+    }
+    search.addEventListener('input', function(){
+      var q = search.value.toLowerCase().trim();
+      var visible = 0;
+      cards.forEach(function(c){
+        var text = (c.textContent + ' ' + (c.dataset.tags || '')).toLowerCase();
+        var match = q === '' || text.indexOf(q) !== -1;
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      updateCount(visible);
+    });
+    updateCount(cards.length);
+  })();
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  (function(){
+    var box = document.getElementById('diagBox');
+    if (!box) return;
+    var total = box.querySelectorAll('.q-item').length;
+    var answered = 0;
+    var correct = 0;
+
+    box.querySelectorAll('.q-item').forEach(function(item){
+      var opts = item.querySelectorAll('.q-opt');
+      var fb = item.querySelector('.q-feedback');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          if (item.dataset.done === '1') return;
+          item.dataset.done = '1';
+          var ok = opt.dataset.ok === 'true';
+          opts.forEach(function(o){
+            o.disabled = true;
+            if (o.dataset.ok === 'true') o.classList.add('correct');
+          });
+          if (!ok) opt.classList.add('wrong');
+          fb.classList.add('show');
+          if (ok) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>✓ Correcto.</strong> ' + fbText(item.dataset.q, true);
+            correct++;
+          } else {
+            fb.classList.add('no');
+            fb.innerHTML = '<strong>✗ Revisa.</strong> ' + fbText(item.dataset.q, false);
+          }
+          answered++;
+          if (answered === total) showDiagResult(correct, total);
+        });
+      });
+    });
+
+    function fbText(q, ok){
+      var map = {
+        '0': 'F5 es la tecla de Thonny que ejecuta el programa. Antes debes guardar el archivo como main.py.',
+        '1': 'reloj.tick(FPS) limita la frecuencia de actualización y devuelve los milisegundos transcurridos. Es la base del control de FPS.',
+        '2': 'Normalizar el vector dirección evita que el movimiento diagonal sea más rápido que el horizontal o vertical. Es una práctica común en videojuegos 2D.',
+        '3': 'La variable en_suelo se actualiza al detectar colisión con el suelo. Solo cuando es True se permite el salto.',
+        '4': 'En la matriz del mapa, el valor 1 representa una pared. El 0 es camino libre, el 2 es objeto coleccionable y el 3 es salida.'
+      };
+      return map[q] || '';
+    }
+
+    function showDiagResult(c, t){
+      var res = document.getElementById('diagResult');
+      var msg = '';
+      if (c === t) msg = '¡Excelente punto de partida! Ya conoces la estructura de las plantillas y los conceptos clave. Aprovecha esta guía para adaptar y ampliar tu propio videojuego.';
+      else if (c >= t/2) msg = 'Tienes una buena base. Durante el recorrido encontrarás explicaciones detalladas que te ayudarán a consolidar los conceptos que aún necesitas reforzar.';
+      else msg = 'Este es un buen momento para comenzar. No te preocupes: las plantillas están diseñadas para que construyas los conceptos paso a paso.';
+      res.innerHTML = '<strong>Resultado del diagnóstico: ' + c + ' de ' + t + ' correctas.</strong><br>' + msg;
+      res.classList.add('show');
+    }
+  })();
+
+  /* ---------- LABORATORIO ---------- */
+  (function(){
+    var codeArea = document.getElementById('labCode');
+    var output = document.getElementById('labOutput');
+    var runBtn = document.getElementById('labRun');
+    var resetBtn = document.getElementById('labReset');
+    var hintBtn = document.getElementById('labHint');
+    if (!codeArea) return;
+
+    var initialCode = [
+      '// Simulador de física de plataformas en JavaScript',
+      '// Modificá los parámetros y ejecutá el código.',
+      '',
+      '// === PARÁMETROS MODIFICABLES ===',
+      'var gravedad     = 1200;   // píxeles/s²',
+      'var fuerza_salto = -500;   // píxeles/s',
+      'var y_inicial    = 100;    // píxeles',
+      'var suelo_y      = 400;    // píxeles',
+      'var dt           = 1/60;   // segundos por fotograma',
+      'var fotogramas   = 90;     // cantidad a simular',
+      '',
+      '// === ESTADO INICIAL ===',
+      'var y = y_inicial;',
+      'var velocidad_y = 0;',
+      'var en_suelo = false;',
+      '',
+      'console.log("=== SIMULADOR DE SALTO ===");',
+      'console.log("y inicial: " + y + ", suelo en y=" + suelo_y);',
+      'console.log("gravedad: " + gravedad + ", fuerza_salto: " + fuerza_salto);',
+      'console.log("");',
+      '',
+      'var altura_maxima = y;',
+      'var fotograma_salto = -1;',
+      '',
+      'for (var f = 0; f < fotogramas; f++) {',
+      '  // Salto en el primer fotograma (simula pulsación de espacio)',
+      '  if (f === 0 && en_suelo) {',
+      '    velocidad_y = fuerza_salto;',
+      '    en_suelo = false;',
+      '  } else if (f === 0) {',
+      '    // Forzamos salto inicial para la simulación',
+      '    velocidad_y = fuerza_salto;',
+      '    en_suelo = false;',
+      '  }',
+      '',
+      '  // Gravedad',
+      '  velocidad_y += gravedad * dt;',
+      '  y += velocidad_y * dt;',
+      '',
+      '  // Colisión con el suelo',
+      '  if (y >= suelo_y) {',
+      '    if (velocidad_y > 0) {',
+      '      y = suelo_y;',
+      '      velocidad_y = 0;',
+      '      en_suelo = true;',
+      '    }',
+      '  }',
+      '',
+      '  if (y < altura_maxima) {',
+      '    altura_maxima = y;',
+      '    fotograma_salto = f;',
+      '  }',
+      '',
+      '  // Mostrar algunos fotogramas clave',
+      '  if (f % 10 === 0 || f === fotogramas - 1) {',
+      '    console.log("f=" + f + "  y=" + y.toFixed(1) +',
+      '                "  vy=" + velocidad_y.toFixed(1) +',
+      '                "  en_suelo=" + en_suelo);',
+      '  }',
+      '}',
+      '',
+      'console.log("");',
+      'console.log("Altura máxima alcanzada: y=" + altura_maxima.toFixed(1));',
+      'console.log("Fotograma del punto más alto: " + fotograma_salto);',
+      'console.log("Estado final: en_suelo=" + en_suelo);',
+      ''
+    ].join('\n');
+
+    codeArea.value = initialCode;
+
+    function safeRun(){
+      output.innerHTML = '';
+      var logs = [];
+      var fakeConsole = {
+        log: function(){
+          var args = Array.prototype.slice.call(arguments);
+          logs.push(args.join(' '));
+        }
+      };
+      try {
+        var runner = new Function('console', '"use strict";\n' + codeArea.value);
+        runner(fakeConsole);
+        if (logs.length === 0) {
+          output.innerHTML = '<span class="err">Sin salida. Usa console.log() para mostrar resultados.</span>';
+        } else {
+          output.textContent = logs.join('\n');
+        }
+      } catch (err) {
+        output.innerHTML = '<span class="err">Error: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      }
+    }
+
+    runBtn.addEventListener('click', safeRun);
+    resetBtn.addEventListener('click', function(){
+      codeArea.value = initialCode;
+      output.innerHTML = '';
+    });
+    hintBtn.addEventListener('click', function(){
+      output.innerHTML = '<span class="ok">Pista: probá cambiar gravedad a 800 o 1600. Observá cómo cambia la altura máxima del salto. También podés aumentar fuerza_salto a -700.</span>';
+    });
+
+    safeRun();
+  })();
+
+  /* ---------- EVALUACIÓN LÚDICA FINAL ---------- */
+  (function(){
+    var questions = [
+      {
+        q: '¿Qué tecla de Thonny se utiliza para ejecutar un programa?',
+        opts: [
+          'F1',
+          'F3',
+          'F5',
+          'F9'
+        ],
+        correct: 2,
+        explain: 'F5 es la tecla de Thonny que ejecuta el programa. Antes debes guardar el archivo como main.py dentro de la carpeta del proyecto.'
+      },
+      {
+        q: 'En la plantilla básica, ¿por qué se separan las funciones actualizar(dt) y dibujar()?',
+        opts: [
+          'Para que el código sea más largo y difícil de leer.',
+          'Para mantener el código organizado y facilitar la identificación de errores.',
+          'Para que el videojuego corra más lento.',
+          'Porque Pygame lo exige obligatoriamente.'
+        ],
+        correct: 1,
+        explain: 'La separación entre actualizar(dt) y dibujar() mantiene el código organizado y facilita la identificación de errores. Además, refleja el patrón común de separar lógica de presentación.'
+      },
+      {
+        q: 'En la plantilla de movimiento, ¿qué hace dirección.normalize()?',
+        opts: [
+          'Aumenta la velocidad del personaje.',
+          'Devuelve un vector de longitud uno que conserva la dirección original.',
+          'Cambia el color del personaje.',
+          'Invierte la dirección del movimiento.'
+        ],
+        correct: 1,
+        explain: 'normalize() devuelve un vector de longitud uno que conserva la dirección original. Se usa para evitar que el movimiento diagonal sea más rápido que el horizontal o vertical.'
+      },
+      {
+        q: 'En la plantilla de plataformas, ¿qué variable indica si el personaje puede saltar?',
+        opts: [
+          'velocidad_x',
+          'gravedad',
+          'en_suelo',
+          'fuerza_salto'
+        ],
+        correct: 2,
+        explain: 'La variable en_suelo se actualiza al detectar colisión con el suelo. Solo cuando es True se permite el salto al pulsar la barra espaciadora.'
+      },
+      {
+        q: 'En la plantilla de laberinto, ¿qué representa el valor 3 en la matriz del mapa?',
+        opts: [
+          'Camino libre.',
+          'Pared.',
+          'Objeto coleccionable.',
+          'Salida.'
+        ],
+        correct: 3,
+        explain: 'En la matriz del mapa, el valor 3 representa la salida. El 0 es camino libre, el 1 es pared y el 2 es objeto coleccionable.'
+      }
+    ];
+
+    var wrap = document.getElementById('evalWrap');
+    if (!wrap) return;
+
+    var qArea = document.getElementById('evalQuestionArea');
+    var qEl = document.getElementById('evalQuestion');
+    var optsEl = document.getElementById('evalOptions');
+    var fbEl = document.getElementById('evalFeedback');
+    var nextBtn = document.getElementById('evalNext');
+    var counterEl = document.getElementById('evalCounter');
+    var scoreEl = document.getElementById('evalScore');
+    var barEl = document.getElementById('evalProgressBar');
+    var finalEl = document.getElementById('evalFinal');
+    var finalScoreEl = document.getElementById('evalFinalScore');
+    var finalTitleEl = document.getElementById('evalFinalTitle');
+    var finalMsgEl = document.getElementById('evalFinalMsg');
+    var restartBtn = document.getElementById('evalRestart');
+
+    var current = 0;
+    var score = 0;
+    var answeredCurrent = false;
+
+    function renderQuestion(){
+      var q = questions[current];
+      qEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      fbEl.classList.remove('show','ok','no');
+      fbEl.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Avanzar →';
+      answeredCurrent = false;
+
+      q.opts.forEach(function(text, i){
+        var btn = document.createElement('button');
+        btn.className = 'eval-opt';
+        btn.innerHTML = '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + text + '</span>';
+        btn.addEventListener('click', function(){ selectOption(i, btn); });
+        optsEl.appendChild(btn);
+      });
+
+      counterEl.textContent = 'Pregunta ' + (current + 1) + ' de ' + questions.length;
+      barEl.style.width = ((current) / questions.length * 100) + '%';
+    }
+
+    function selectOption(index, btn){
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      var q = questions[current];
+      var allOpts = optsEl.querySelectorAll('.eval-opt');
+      allOpts.forEach(function(o){ o.disabled = true; });
+
+      var isCorrect = index === q.correct;
+      if (isCorrect) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      allOpts[q.correct].classList.add('correct');
+      if (!isCorrect) btn.classList.add('wrong');
+
+      fbEl.classList.add('show');
+      if (isCorrect) {
+        fbEl.classList.add('ok');
+        fbEl.innerHTML = '<b>✓ ¡Correcto!</b>' + q.explain;
+      } else {
+        fbEl.classList.add('no');
+        fbEl.innerHTML = '<b>✗ No exactamente.</b>' + q.explain;
+      }
+
+      nextBtn.disabled = false;
+      barEl.style.width = ((current + 1) / questions.length * 100) + '%';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if (!answeredCurrent) return;
+      current++;
+      if (current >= questions.length) {
+        showFinal();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function showFinal(){
+      qArea.style.display = 'none';
+      finalEl.classList.add('show');
+      finalScoreEl.textContent = score + '/' + questions.length;
+
+      var msg = '';
+      if (score === questions.length) {
+        finalTitleEl.textContent = '¡Excelente!';
+        msg = 'Dominas la estructura de las plantillas y los conceptos clave. Estás listo para adaptar y ampliar tu propio videojuego original. Sigue explorando y creando.';
+      } else if (score >= 4) {
+        finalTitleEl.textContent = '¡Muy bien!';
+        msg = 'Tienes una comprensión sólida de las plantillas. Revisa las preguntas en las que fallaste y vuelve a intentarlo para afianzar tus conocimientos.';
+      } else if (score >= 2) {
+        finalTitleEl.textContent = 'Buen avance';
+        msg = 'Vas por buen camino. Te recomendamos repasar las plantillas y el laboratorio, y luego volver a intentarlo. Cada intento te acerca más a dominar el tema.';
+      } else {
+        finalTitleEl.textContent = 'Sigue adelante';
+        msg = 'Este es un buen momento para volver a recorrer las plantillas con calma. Lee cada sección, experimenta en el laboratorio y vuelve a intentarlo. Aprender es un proceso, y cada error es una oportunidad.';
+      }
+      finalMsgEl.textContent = msg;
+    }
+
+    restartBtn.addEventListener('click', function(){
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      finalEl.classList.remove('show');
+      qArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    renderQuestion();
+  })();
+
+})();
+</script>
+</body>
+</html>

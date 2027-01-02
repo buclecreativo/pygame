@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bucle creativo: Feria de videojuegos con Pygame. Experiencia educativa interactiva para bachillerato ecuatoriano.">
+<title>Bucle creativo · Feria de videojuegos con Pygame</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — SISTEMA DE DISEÑO
+   ============================================================ */
+:root{
+  --bg-0:#0b1020;
+  --bg-1:#111827;
+  --bg-2:#161f33;
+  --surface:#1a2440;
+  --surface-2:#212e4f;
+  --line:#2c3a5e;
+  --txt:#e8eefc;
+  --txt-soft:#a9b6d3;
+  --txt-dim:#7c8ab0;
+  --accent:#4fd1c5;
+  --accent-2:#7c9cff;
+  --accent-3:#f6ad55;
+  --accent-4:#f26d8f;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --bad:#f87171;
+  --grad-1:linear-gradient(135deg,#4fd1c5 0%,#7c9cff 100%);
+  --grad-2:linear-gradient(135deg,#f6ad55 0%,#f26d8f 100%);
+  --grad-3:linear-gradient(160deg,#111827 0%,#0b1020 100%);
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);
+  background:var(--bg-0);
+  color:var(--txt);
+  line-height:1.7;
+  font-size:16px;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 8% -5%,rgba(79,209,197,.10),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(124,156,255,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(246,173,85,.07),transparent 60%);
+  background-attachment:fixed;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:#06231f}
+
+/* ---------- UTILIDADES ---------- */
+.container{width:min(1180px,92vw);margin-inline:auto}
+.section{padding:74px 0}
+.section-head{margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;
+  background:rgba(79,209,197,.10);
+  border:1px solid rgba(79,209,197,.28);
+  padding:6px 14px;border-radius:999px;margin-bottom:14px;
+}
+h1,h2,h3,h4{line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+h3{font-size:clamp(1.2rem,2.2vw,1.55rem);margin-bottom:8px}
+h4{font-size:1.06rem;margin-bottom:6px;color:var(--txt)}
+.lead{color:var(--txt-soft);font-size:1.06rem;max-width:78ch}
+.muted{color:var(--txt-dim);font-size:.92rem}
+.card{
+  background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+/* ---------- NAVEGACIÓN ---------- */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:rgba(11,16,32,.82);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;padding:12px 0;
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.02rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;background:var(--grad-1);
+  display:grid;place-items:center;color:#06231f;font-size:1.1rem;font-weight:900;
+  box-shadow:0 6px 18px -6px rgba(79,209,197,.7);
+  flex:0 0 auto;
+}
+.brand small{display:block;font-size:.68rem;color:var(--txt-dim);font-weight:600;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-soft);font-size:.86rem;font-weight:600;
+  padding:8px 12px;border-radius:9px;text-decoration:none;
+  transition:.2s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--txt);text-decoration:none}
+.nav-links a.active{background:rgba(79,209,197,.14);color:var(--accent)}
+.menu-btn{
+  display:none;width:44px;height:44px;border-radius:11px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:1.2rem;align-items:center;justify-content:center;
+}
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;width:0;background:var(--grad-1);transition:width .15s linear}
+
+/* ---------- PORTADA ---------- */
+.hero{
+  position:relative;padding:86px 0 70px;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;
+  background:radial-gradient(600px 320px at 30% 10%,rgba(79,209,197,.18),transparent 65%),
+             radial-gradient(600px 320px at 78% 30%,rgba(124,156,255,.16),transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);margin-bottom:16px}
+.hero h1 span{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{
+  font-size:1.02rem;color:var(--accent);font-weight:600;
+  border-left:3px solid var(--accent);padding-left:14px;margin:18px 0 24px;
+  font-style:italic;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-weight:700;font-size:.95rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--grad-1);color:#06231f;box-shadow:0 14px 30px -14px rgba(79,209,197,.8)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--accent);text-decoration:none}
+.btn-small{padding:9px 16px;font-size:.84rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:22px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  background:linear-gradient(160deg,#1b2745,#0e1526);
+  padding:22px;
+}
+.game-mock{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);
+  background:#0a1120;border:1px solid var(--line);border-radius:12px;
+  padding:16px;line-height:1.75;overflow-x:auto;
+}
+.game-mock .c-key{color:#f26d8f}
+.game-mock .c-str{color:#f6ad55}
+.game-mock .c-com{color:#6b7aa0}
+.mock-hud{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;color:var(--txt-dim);margin-bottom:10px;
+}
+.mock-hud b{color:var(--accent)}
+.hero-stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.hero-stat b{display:block;font-size:1.5rem;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-stat span{font-size:.76rem;color:var(--txt-dim);letter-spacing:.05em}
+
+/* ---------- CAPSULAS DE MICROAPRENDIZAJE ---------- */
+.capsule{
+  border-left:4px solid var(--accent);
+  background:rgba(79,209,197,.07);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:16px 18px;margin:18px 0;font-size:.94rem;
+}
+.capsule .cap-label{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:800;margin-bottom:6px;
+}
+.capsule.idea{border-color:var(--accent-2);background:rgba(124,156,255,.08)}
+.capsule.idea .cap-label{color:var(--accent-2)}
+.capsule.vida{border-color:var(--ok);background:rgba(52,211,153,.08)}
+.capsule.vida .cap-label{color:var(--ok)}
+.capsule.ojo{border-color:var(--accent-4);background:rgba(242,109,143,.08)}
+.capsule.ojo .cap-label{color:var(--accent-4)}
+.capsule.piensa{border-color:var(--accent-3);background:rgba(246,173,85,.08)}
+.capsule.piensa .cap-label{color:var(--accent-3)}
+.capsule.conexion{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.capsule.conexion .cap-label{color:#a78bfa}
+.capsule.mentalidad{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.capsule.mentalidad .cap-label{color:#38bdf8}
+.capsule.reto{border-color:var(--accent);background:rgba(79,209,197,.09)}
+.capsule.reto .cap-label{color:var(--accent)}
+
+/* ---------- CÓDIGO ---------- */
+.codeblock{
+  background:#0a1120;border:1px solid var(--line);border-radius:var(--radius-sm);
+  overflow:hidden;margin:16px 0;box-shadow:var(--shadow-sm);
+}
+.codeblock-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 15px;background:#0e1628;border-bottom:1px solid var(--line);
+  font-size:.74rem;color:var(--txt-dim);font-family:var(--mono);
+}
+.codeblock-head .dots{display:flex;gap:6px}
+.codeblock-head .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#f26d8f}
+.dots i:nth-child(2){background:#f6ad55}
+.dots i:nth-child(3){background:#4fd1c5}
+.codeblock pre{
+  padding:16px;overflow-x:auto;font-family:var(--mono);
+  font-size:.82rem;line-height:1.7;color:#cfe0ff;
+}
+.codeblock code{font-family:var(--mono)}
+.tok-kw{color:#f26d8f}
+.tok-fn{color:#7c9cff}
+.tok-str{color:#f6ad55}
+.tok-com{color:#6b7aa0;font-style:italic}
+.tok-num{color:#4fd1c5}
+.tok-cls{color:#a78bfa}
+
+/* ---------- TARJETAS DE CONTENIDO ---------- */
+.topic-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;position:relative;overflow:hidden;
+  transition:.25s;
+}
+.topic-card:hover{border-color:rgba(79,209,197,.45);transform:translateY(-3px)}
+.topic-num{
+  position:absolute;top:14px;right:18px;font-size:2.6rem;font-weight:900;
+  color:rgba(79,209,197,.10);line-height:1;
+}
+.topic-icon{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(79,209,197,.12);border:1px solid rgba(79,209,197,.3);
+  font-size:1.25rem;margin-bottom:14px;
+}
+.pill-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.pill-list li{
+  display:flex;gap:9px;font-size:.9rem;color:var(--txt-soft);
+}
+.pill-list li::before{content:"▸";color:var(--accent);font-weight:900;flex:0 0 auto}
+
+/* ---------- TABLAS ---------- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:460px}
+thead{background:rgba(79,209,197,.09)}
+th{
+  text-align:left;padding:12px 15px;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);font-weight:800;
+  border-bottom:1px solid var(--line);
+}
+td{padding:12px 15px;border-bottom:1px solid rgba(44,58,94,.6);color:var(--txt-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(124,156,255,.05)}
+td strong{color:var(--txt)}
+
+/* ---------- ACORDEONES ---------- */
+.accordion{border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:10px;background:var(--surface)}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:15px 18px;font-weight:700;font-size:.95rem;text-align:left;
+  transition:.2s;
+}
+.accordion-head:hover{background:var(--surface-2)}
+.accordion-head .chev{transition:.25s;color:var(--accent);font-size:.9rem;flex:0 0 auto}
+.accordion.open .chev{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion-body-inner{padding:0 18px 18px;color:var(--txt-soft);font-size:.92rem}
+
+/* ---------- DIAGNÓSTICO ---------- */
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.q-item{padding:16px 0;border-bottom:1px dashed rgba(44,58,94,.7)}
+.q-item:last-of-type{border-bottom:none}
+.q-title{font-weight:700;margin-bottom:12px;font-size:.95rem}
+.q-title span{color:var(--accent);margin-right:6px}
+.q-options{display:grid;gap:8px}
+.q-opt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  font-size:.9rem;text-align:left;transition:.18s;width:100%;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.q-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:10px;font-size:.86rem;padding:11px 14px;border-radius:10px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.q-feedback.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.diag-result{margin-top:18px;padding:16px;border-radius:12px;background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);display:none}
+.diag-result.show{display:block}
+
+/* ---------- LABORATORIO ---------- */
+.lab{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lab-head{padding:20px 24px;background:linear-gradient(120deg,rgba(79,209,197,.12),rgba(124,156,255,.12));border-bottom:1px solid var(--line)}
+.lab-body{padding:24px}
+.lab-editor{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.lab-pane{padding:0}
+.lab-pane-head{padding:9px 14px;background:#0e1628;border-bottom:1px solid var(--line);font-size:.72rem;font-family:var(--mono);color:var(--txt-dim);letter-spacing:.06em;text-transform:uppercase}
+.lab-pane + .lab-pane{border-left:1px solid var(--line)}
+.lab textarea{
+  width:100%;height:250px;background:#0a1120;color:#cfe0ff;border:none;
+  padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.7;
+  resize:vertical;outline:none;
+}
+.lab-output{
+  width:100%;height:250px;background:#050a14;padding:14px;
+  font-family:var(--mono);font-size:.8rem;color:var(--accent);
+  overflow:auto;white-space:pre-wrap;
+}
+.lab-output .err{color:var(--bad)}
+.lab-output .ok{color:var(--ok)}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lab-note{font-size:.82rem;color:var(--txt-dim);margin-top:12px}
+
+/* ---------- DESAFÍO / RÚBRICA ---------- */
+.rubric-table td{font-size:.84rem}
+.level-exc{color:var(--ok);font-weight:800}
+.level-sat{color:var(--accent-2);font-weight:800}
+.level-pro{color:var(--warn);font-weight:800}
+.level-ini{color:var(--bad);font-weight:800}
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+.eval-wrap{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.eval-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eval-progress{flex:1;min-width:180px;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.eval-progress span{display:block;height:100%;width:0;background:var(--grad-1);transition:width .3s}
+.eval-score{font-family:var(--mono);font-size:.85rem;color:var(--txt-soft)}
+.eval-score b{color:var(--accent);font-size:1.1rem}
+.eval-question{font-size:1.08rem;font-weight:700;margin-bottom:16px;line-height:1.5}
+.eval-opts{display:grid;gap:10px}
+.eval-opt{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  text-align:left;font-size:.94rem;transition:.18s;width:100%;
+}
+.eval-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,209,197,.08)}
+.eval-opt .letter{
+  width:24px;height:24px;border-radius:7px;background:rgba(124,156,255,.15);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+  font-weight:800;color:var(--accent-2);flex:0 0 auto;
+}
+.eval-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.eval-opt.correct .letter{background:var(--ok);color:#052e22}
+.eval-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.eval-opt.wrong .letter{background:var(--bad);color:#3b0a0a}
+.eval-opt:disabled{cursor:default}
+.eval-feedback{margin-top:16px;padding:16px;border-radius:12px;font-size:.92rem;display:none}
+.eval-feedback.show{display:block}
+.eval-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.eval-feedback.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.eval-feedback b{display:block;margin-bottom:5px}
+.eval-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eval-final{display:none;text-align:center;padding:20px 0}
+.eval-final.show{display:block}
+.eval-final .big{font-size:3.2rem;font-weight:900;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.eval-final p{color:var(--txt-soft);max-width:60ch;margin:12px auto}
+
+/* ---------- DIARIO ---------- */
+.diary textarea{
+  width:100%;min-height:78px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--txt);font-family:var(--font);font-size:.9rem;
+  resize:vertical;margin-top:8px;
+}
+.diary textarea:focus{outline:none;border-color:var(--accent)}
+.diary label{font-size:.86rem;font-weight:700;color:var(--txt-soft)}
+
+/* ---------- PANEL DOCENTE ---------- */
+.teacher-panel{
+  border:1px dashed rgba(246,173,85,.4);border-radius:var(--radius);
+  background:rgba(246,173,85,.05);padding:24px;
+}
+.teacher-panel .kicker{color:var(--accent-3);background:rgba(246,173,85,.1);border-color:rgba(246,173,85,.3)}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px;background:rgba(11,16,32,.6)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer-brand{max-width:420px}
+.footer-brand .brand{margin-bottom:10px}
+.footer-brand p{font-size:.86rem;color:var(--txt-dim);font-style:italic}
+.footer-meta{font-size:.84rem;color:var(--txt-dim);text-align:right}
+.footer-meta b{color:var(--accent)}
+
+/* ---------- ANIMACIONES ---------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(79,209,197,.4)}50%{box-shadow:0 0 0 12px rgba(79,209,197,0)}}
+.badge-live{animation:pulseGlow 2.4s infinite}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .lab-editor{grid-template-columns:1fr}
+  .lab-pane + .lab-pane{border-left:none;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav-links{
+    position:absolute;top:100%;left:0;right:0;
+    background:var(--bg-1);border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;padding:10px 14px;gap:2px;
+    display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px}
+  .section{padding:54px 0}
+  .footer-inner{flex-direction:column}
+  .footer-meta{text-align:left}
+  .card{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== BARRA DE PROGRESO ===================== -->
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- ===================== NAVEGACIÓN ===================== -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟳</div>
+      <div>
+        Bucle creativo
+        <small>Feria de videojuegos · Pygame</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Capítulo 42 · Proyecto final</span>
+      <h1>Feria de videojuegos:<br><span>exposición de proyectos con Pygame</span></h1>
+      <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+      <p class="lead">
+        Programar un videojuego es apenas la mitad del viaje. La otra mitad ocurre cuando alguien
+        se sienta frente a tu creación, presiona una tecla y descubre lo que construiste. Esta
+        experiencia te acompaña a preparar, presentar y evaluar tu proyecto en una feria real:
+        del código a la conversación, del aula al público.
+      </p>
+      <div class="hero-actions">
+        <a href="#objetivo" class="btn btn-primary">Comenzar el recorrido →</a>
+        <a href="#laboratorio" class="btn btn-ghost">Ir al laboratorio</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>6</b><span>MISIONES</span></div>
+        <div class="hero-stat"><b>5</b><span>PREGUNTAS FINALES</span></div>
+        <div class="hero-stat"><b>1</b><span>FERIA PARA ORGANIZAR</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-hud">
+        <span>MiVideojuego.exe</span>
+        <span>FPS <b>60</b> · VIDAS <b>3</b> · PUNTOS <b>120</b></span>
+      </div>
+      <div class="game-mock">
+<span class="c-com"># Ciclo principal del videojuego</span>
+<span class="c-key">while</span> ejecutando:
+    reloj.<span class="c-fn">tick</span>(<span class="c-num">60</span>)
+    <span class="c-key">for</span> evento <span class="c-key">in</span> pygame.event.<span class="c-fn">get</span>():
+        <span class="c-key">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="c-key">False</span>
+
+    teclas = pygame.key.<span class="c-fn">get_pressed</span>()
+    <span class="c-key">if</span> teclas[pygame.K_LEFT]:
+        jugador.x -= velocidad
+
+    <span class="c-key">if</span> jugador.<span class="c-fn">colliderect</span>(moneda):
+        puntos += <span class="c-num">10</span>
+
+    pantalla.<span class="c-fn">fill</span>((<span class="c-num">20</span>, <span class="c-num">20</span>, <span class="c-num">40</span>))
+    pygame.display.<span class="c-fn">flip</span>()
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Objetivo de aprendizaje</span>
+      <h2>¿Hacia dónde nos lleva este capítulo?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead" style="font-size:1.08rem;color:var(--txt)">
+        Organizar y participar en una feria de videojuegos desarrollados con Python y Pygame,
+        preparando una versión estable del proyecto, elaborando materiales informativos y
+        comunicando con claridad las decisiones técnicas y creativas, para demostrar los
+        aprendizajes adquiridos, recibir retroalimentación constructiva y valorar el trabajo
+        propio y el de los demás, actuando con responsabilidad, respeto y pensamiento crítico
+        en un contexto educativo ecuatoriano.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Competencia a desarrollar</span>
+      <h2>Lo que serás capaz de demostrar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p style="color:var(--txt-soft)">
+          Diseñar, preparar y presentar un videojuego en Pygame en un entorno de feria
+          educativa, integrando el funcionamiento técnico del proyecto, la elaboración de
+          materiales de comunicación, la explicación de las técnicas utilizadas y la
+          participación activa en procesos de evaluación y retroalimentación entre pares.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Componentes que integra</h3>
+        <ul class="pill-list">
+          <li><strong>Conocimientos:</strong> propósito de la feria, partes de un proyecto presentable, técnicas de Pygame.</li>
+          <li><strong>Habilidades técnicas:</strong> preparar una versión de exposición, comprobar el equipo, elaborar ficha técnica y póster.</li>
+          <li><strong>Aplicación práctica:</strong> demostración en vivo, organización de turnos, explicación del código sin leerlo.</li>
+          <li><strong>Resolución de problemas:</strong> prever fallos técnicos y contar con alternativas (video, capturas).</li>
+          <li><strong>Responsabilidad y ética digital:</strong> respeto por los comentarios, crítica constructiva, honestidad al presentar.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Activación de conocimientos previos</span>
+      <h2>El día en que tu videojuego conoce a su público</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Una situación real en un colegio de Quito</h3>
+        <p style="color:var(--txt-soft)">
+          En el colegio, el profesor de informática anuncia que dentro de tres semanas se
+          realizará la <strong>Feria de Videojuegos del Bachillerato</strong>. Cada estudiante o
+          equipo presentará el juego que construyó con Pygame durante el año. Habrá mesas con
+          computadoras, visitantes de otros cursos, docentes y hasta familias invitadas.
+        </p>
+        <p style="color:var(--txt-soft)" style="margin-top:12px">
+          Camila terminó su juego de laberinto hace un mes. Funciona en su laptop. Pero ahora
+          se pregunta: <em>¿cómo lo preparo para que lo vean otras personas? ¿qué le digo al
+          visitante? ¿y si algo falla el día de la feria?</em>
+        </p>
+        <p style="color:var(--txt-soft)">
+          Su juego está bien programado, pero eso no basta. Necesita algo más: <strong>saber
+          presentarlo</strong>.
+        </p>
+        <div class="capsule piensa">
+          <span class="cap-label">⚡ Pregunta detonante</span>
+          <p style="margin:0;color:var(--txt)">
+            Si tu videojuego funcionara perfectamente pero nadie entendiera cómo jugarlo,
+            ¿cumpliría su propósito? ¿Qué necesita un proyecto, además de funcionar, para ser
+            <em>compartido</em>?
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tu participación</h3>
+        <p style="color:var(--txt-soft);margin-bottom:14px">
+          Escribe en tu cuaderno (o en el diario de aprendizaje al final de esta página) una
+          breve respuesta:
+        </p>
+        <ul class="pill-list">
+          <li>¿Qué videojuego desarrollaste y cuál es su objetivo?</li>
+          <li>¿Qué dificultades encontraste al programarlo?</li>
+          <li>¿Qué te gustaría que un visitante entendiera en los primeros 30 segundos de juego?</li>
+          <li>¿Qué te daría miedo que fallara durante la feria?</li>
+        </ul>
+        <div class="capsule vida" style="margin-top:18px">
+          <span class="cap-label">🌱 En la vida real</span>
+          <p style="margin:0">
+            Toda habilidad que aprendes en el aula (programar, diseñar, explicar) se vuelve
+            valiosa cuando puedes compartirla. Una feria es la versión escolar de una
+            presentación de producto, una entrevista de trabajo o la demostración de un
+            emprendimiento familiar.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">
+        No hay respuestas que se califiquen negativamente. Cada respuesta te muestra qué
+        sabes y qué conviene reforzar antes de organizar la feria.
+      </p>
+    </div>
+    <div class="quiz-box reveal" id="diagBox">
+      <div class="q-item" data-q="0">
+        <p class="q-title"><span>1.</span> ¿Cuál es la diferencia principal entre <em>desarrollar</em> y <em>presentar</em> un videojuego?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">No hay diferencia: si el juego funciona, ya está.</button>
+          <button class="q-opt" data-ok="true">Desarrollar es programar y corregir; presentar es explicar, demostrar y permitir que otros jueguen.</button>
+          <button class="q-opt" data-ok="false">Presentar es más importante que desarrollar.</button>
+          <button class="q-opt" data-ok="false">Solo se presenta cuando el juego tiene muchos niveles.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="1">
+        <p class="q-title"><span>2.</span> ¿Qué elemento de la tabla de revisión comprueba si las teclas responden?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Escenario</button>
+          <button class="q-opt" data-ok="false">Colisiones</button>
+          <button class="q-opt" data-ok="true">Controles</button>
+          <button class="q-opt" data-ok="false">Cierre</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="2">
+        <p class="q-title"><span>3.</span> En una feria, ¿para qué sirve una <em>ficha técnica</em>?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Para guardar el código fuente del juego.</button>
+          <button class="q-opt" data-ok="true">Para resumir de forma breve las características principales del videojuego.</button>
+          <button class="q-opt" data-ok="false">Para reemplazar la demostración en vivo.</button>
+          <button class="q-opt" data-ok="false">Para registrar las notas del docente.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="3">
+        <p class="q-title"><span>4.</span> Durante la presentación oral, ¿qué es recomendable hacer con el código?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Leerlo completo en voz alta para demostrar dominio.</button>
+          <button class="q-opt" data-ok="true">Explicar las decisiones técnicas importantes usando fragmentos pequeños que ayuden a comprender.</button>
+          <button class="q-opt" data-ok="false">Ocultarlo, porque el público no entiende nada de programación.</button>
+          <button class="q-opt" data-ok="false">Mostrar solo el archivo ejecutable y no mencionar las herramientas.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="diag-result" id="diagResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. CONTENIDO ===================== -->
+<section class="section" id="contenido">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Construcción del conocimiento</span>
+      <h2>Todo lo que necesitas saber para organizar la feria</h2>
+      <p class="lead">
+        Recorre los seis grandes bloques del capítulo. Cada uno se apoya en el anterior:
+        primero comprendes qué es una feria, luego preparas el proyecto, elaboras materiales,
+        presentas, demuestras y finalmente evalúas.
+      </p>
+    </div>
+
+    <!-- 6.1 -->
+    <article class="topic-card reveal" style="margin-bottom:18px">
+      <span class="topic-num">01</span>
+      <div class="topic-icon" aria-hidden="true">🎪</div>
+      <h3>¿Qué es una feria de videojuegos?</h3>
+      <p style="color:var(--txt-soft)">
+        Es una <strong>actividad educativa</strong> en la que diferentes participantes presentan
+        los videojuegos que han desarrollado. Cada estudiante o equipo dispone de un espacio
+        para mostrar su proyecto, explicar sus características y permitir que los visitantes
+        interactúen con él. En el contexto de este libro, la feria está dedicada a videojuegos
+        creados con <strong>Python y Pygame</strong>.
+      </p>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        La diversidad de propuestas hace que la exposición sea interesante: los visitantes
+        conocen diferentes estilos de programación, mecánicas y soluciones creativas.
+      </p>
+
+      <h4 style="margin-top:20px">Géneros que pueden presentarse</h4>
+      <div class="grid grid-3" style="margin-top:12px">
+        <div class="card" style="padding:16px;text-align:center">Aventuras</div>
+        <div class="card" style="padding:16px;text-align:center">Plataformas</div>
+        <div class="card" style="padding:16px;text-align:center">Carreras</div>
+        <div class="card" style="padding:16px;text-align:center">Laberintos</div>
+        <div class="card" style="padding:16px;text-align:center">Juegos de disparos</div>
+        <div class="card" style="padding:16px;text-align:center">Puzzles</div>
+        <div class="card" style="padding:16px;text-align:center">Arcade</div>
+        <div class="card" style="padding:16px;text-align:center">Supervivencia</div>
+        <div class="card" style="padding:16px;text-align:center">Exploración y recolección</div>
+      </div>
+
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Una feria no solo evalúa si un videojuego funciona. También valora su
+          <strong>originalidad</strong>, la <strong>claridad de sus instrucciones</strong>, la
+          <strong>calidad de su presentación</strong>, la <strong>organización del proyecto</strong>
+          y la <strong>capacidad de sus creadores para explicar las decisiones tomadas</strong>.
+        </p>
+      </div>
+
+      <h4 style="margin-top:20px">Propósitos educativos de la feria</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Propósito</th><th>Qué ocurre</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Demostrar conocimientos</strong></td><td>Cada participante muestra cómo aplicó los conocimientos de Pygame para desarrollar un videojuego.</td></tr>
+            <tr><td><strong>Compartir experiencias</strong></td><td>Los estudiantes explican las dificultades que encontraron y las soluciones que implementaron.</td></tr>
+            <tr><td><strong>Fomentar la creatividad</strong></td><td>Los proyectos permiten observar distintas formas de diseñar personajes, escenarios y mecánicas.</td></tr>
+            <tr><td><strong>Desarrollar habilidades de comunicación</strong></td><td>Los participantes aprenden a presentar ideas técnicas de manera clara.</td></tr>
+            <tr><td><strong>Promover la colaboración</strong></td><td>Los visitantes pueden intercambiar sugerencias y proponer mejoras.</td></tr>
+            <tr><td><strong>Valorar el esfuerzo</strong></td><td>La exposición reconoce el trabajo realizado durante el desarrollo del videojuego.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Desarrollar no es lo mismo que presentar</h4>
+      <div class="grid grid-2" style="margin-top:12px">
+        <div class="card" style="border-color:rgba(124,156,255,.4)">
+          <h4 style="color:var(--accent-2)">🛠️ Desarrollo</h4>
+          <ul class="pill-list">
+            <li>Se programa el videojuego.</li>
+            <li>Se diseñan las mecánicas.</li>
+            <li>Se corrigen errores.</li>
+            <li>Se preparan los recursos.</li>
+            <li>Se realizan pruebas técnicas.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(79,209,197,.4)">
+          <h4 style="color:var(--accent)">🎤 Presentación</h4>
+          <ul class="pill-list">
+            <li>Se explica cómo funciona.</li>
+            <li>Se muestran las mecánicas.</li>
+            <li>Se demuestra su funcionamiento.</li>
+            <li>Se presentan los recursos utilizados.</li>
+            <li>Se permite que los visitantes prueben el juego.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:14px">
+        Ambas etapas son importantes. Un videojuego puede estar bien programado, pero si no se
+        explica adecuadamente, los visitantes podrían no comprender su objetivo o sus
+        características.
+      </p>
+
+      <div class="capsule mentalidad">
+        <span class="cap-label">🧠 Mentalidad de programador</span>
+        <p style="margin:0">
+          Presentar no es presumir: es hacer visible el trabajo invisible. La mejor solución
+          técnica del mundo pierde valor si nadie la entiende. Saber explicar es parte del
+          oficio.
+        </p>
+      </div>
+    </article>
+
+    <!-- 6.2 -->
+    <article class="topic-card reveal" style="margin-bottom:18px">
+      <span class="topic-num">02</span>
+      <div class="topic-icon" aria-hidden="true">🗂️</div>
+      <h3>Organización general de la feria</h3>
+      <p style="color:var(--txt-soft)">
+        Antes de realizar la exposición, es necesario <strong>planificar</strong> cómo se
+        desarrollará la actividad. Una feria puede organizarse dentro del aula, en un
+        laboratorio de informática, en una biblioteca o en un espacio institucional. La
+        organización dependerá de la cantidad de participantes, los equipos disponibles y el
+        tiempo destinado a la actividad.
+      </p>
+
+      <h4 style="margin-top:20px">Participantes y responsabilidades</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Participante</th><th>Responsabilidad</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Estudiantes desarrolladores</strong></td><td>Presentar sus videojuegos.</td></tr>
+            <tr><td><strong>Docente organizador</strong></td><td>Coordinar la actividad y orientar a los participantes.</td></tr>
+            <tr><td><strong>Visitantes</strong></td><td>Conocer y probar los videojuegos.</td></tr>
+            <tr><td><strong>Evaluadores</strong></td><td>Valorar los proyectos mediante criterios definidos.</td></tr>
+            <tr><td><strong>Apoyo técnico</strong></td><td>Ayudar con los equipos y la organización del espacio.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Un estudiante puede participar individualmente o formar parte de un equipo. Cuando el
+        proyecto se desarrolla en grupo, conviene <strong>distribuir las responsabilidades</strong>
+        para que todos puedan explicar una parte del trabajo.
+      </p>
+
+      <h4 style="margin-top:20px">Modalidades de exposición</h4>
+      <div class="accordion">
+        <button class="accordion-head" aria-expanded="false">
+          <span>▸ Exposición individual</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          Cada estudiante presenta su videojuego y explica el proceso de desarrollo.
+        </div></div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-head" aria-expanded="false">
+          <span>▸ Exposición por equipos</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          Varios estudiantes colaboran en la presentación de un mismo proyecto.
+        </div></div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-head" aria-expanded="false">
+          <span>▸ Exposición por estaciones</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          Cada proyecto dispone de una mesa o computadora donde los visitantes pueden probarlo.
+        </div></div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-head" aria-expanded="false">
+          <span>▸ Presentación central</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          Los participantes realizan demostraciones ante todo el grupo.
+        </div></div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-head" aria-expanded="false">
+          <span>▸ Feria virtual</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          Los videojuegos se presentan mediante archivos ejecutables, videos, capturas de
+          pantalla o demostraciones compartidas.
+        </div></div>
+      </div>
+
+      <div class="capsule vida">
+        <span class="cap-label">🌱 En la vida real</span>
+        <p style="margin:0">
+          Una combinación de <strong>estaciones de juego</strong> y <strong>presentaciones
+          breves</strong> suele funcionar muy bien en un entorno educativo: el público prueba,
+          conversa y luego escucha la explicación de quien construyó el juego.
+        </p>
+      </div>
+    </article>
+
+    <!-- 6.3 -->
+    <article class="topic-card reveal" style="margin-bottom:18px">
+      <span class="topic-num">03</span>
+      <div class="topic-icon" aria-hidden="true">🎯</div>
+      <h3>Selección y preparación del videojuego</h3>
+      <p style="color:var(--txt-soft)">
+        Cada participante debe elegir un proyecto que represente adecuadamente sus
+        aprendizajes. Puede utilizarse el videojuego desarrollado en el capítulo anterior o
+        uno de los proyectos construidos durante el libro. La selección debe considerar tanto
+        el <strong>funcionamiento</strong> como la <strong>posibilidad de explicarlo</strong>.
+      </p>
+
+      <h4 style="margin-top:20px">Características de un proyecto adecuado</h4>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Tener un objetivo comprensible.</li>
+        <li>Contar con controles definidos.</li>
+        <li>Iniciar correctamente.</li>
+        <li>Permitir jugar una partida.</li>
+        <li>Tener una interfaz clara.</li>
+        <li>Presentar sus mecánicas principales.</li>
+        <li>No contener errores que impidan la demostración.</li>
+        <li>Estar acompañado de instrucciones.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        No es necesario que tenga muchos niveles ni gráficos complejos. Lo importante es que
+        el proyecto <strong>funcione</strong> y que sus características puedan demostrarse.
+      </p>
+
+      <h4 style="margin-top:20px">Revisión del proyecto antes de la feria</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Pregunta de comprobación</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Inicio</strong></td><td>¿El videojuego se inicia correctamente?</td></tr>
+            <tr><td><strong>Controles</strong></td><td>¿Las teclas responden adecuadamente?</td></tr>
+            <tr><td><strong>Personaje</strong></td><td>¿El personaje realiza las acciones previstas?</td></tr>
+            <tr><td><strong>Escenario</strong></td><td>¿Los elementos se muestran correctamente?</td></tr>
+            <tr><td><strong>Colisiones</strong></td><td>¿Las interacciones funcionan?</td></tr>
+            <tr><td><strong>Interfaz</strong></td><td>¿La información es comprensible?</td></tr>
+            <tr><td><strong>Estados</strong></td><td>¿La pausa y los resultados funcionan?</td></tr>
+            <tr><td><strong>Cierre</strong></td><td>¿Se puede salir correctamente?</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Preparar una versión de exposición</h4>
+      <p style="color:var(--txt-soft)">
+        Una feria requiere una <strong>versión estable</strong> del videojuego. No conviene
+        presentar una versión en la que todavía se están modificando características
+        importantes o en la que pueden aparecer errores durante la demostración. Es
+        recomendable crear una versión específica para la feria con una estructura organizada:
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>estructura de carpetas</span></div>
+        <pre><code>MiVideojuego_Feria/
+│
+├── MiVideojuego.exe
+├── recursos/
+│   ├── imagenes/
+│   ├── sonidos/
+│   └── fuentes/
+├── LEEME.txt
+├── CREDITOS.txt
+└── CAPTURAS/</code></pre>
+      </div>
+      <p style="color:var(--txt-soft)">
+        Si se presenta el código fuente en lugar de un ejecutable, debe incluirse también el
+        archivo principal y las instrucciones necesarias para ejecutarlo. La versión de
+        exposición debe ser <strong>la misma que se ha probado previamente</strong>.
+      </p>
+
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Nunca presentes una versión que no hayas probado. Un cambio de última hora en el
+          código o en los recursos puede romper algo que antes funcionaba.
+        </p>
+      </div>
+
+      <h4 style="margin-top:20px">Comprobar el equipo antes de comenzar</h4>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Que la computadora funciona correctamente.</li>
+        <li>Que el videojuego puede iniciarse.</li>
+        <li>Que el teclado responde.</li>
+        <li>Que el volumen está configurado adecuadamente.</li>
+        <li>Que la pantalla tiene una resolución apropiada.</li>
+        <li>Que los archivos están disponibles.</li>
+        <li>Que el videojuego puede reiniciarse rápidamente.</li>
+        <li>Que existe una forma de cerrar la aplicación.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Si se utiliza un ejecutable creado con <strong>PyInstaller</strong>, debe probarse
+        previamente en el equipo donde se realizará la presentación.
+      </p>
+
+      <h4 style="margin-top:20px">Preparar una partida de demostración</h4>
+      <p style="color:var(--txt-soft)">
+        Conviene establecer una secuencia de acciones que permita mostrar las características
+        principales. Por ejemplo, en un videojuego de aventuras puedes demostrar:
+      </p>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:6px;margin-top:10px">
+        <li>Cómo inicia la partida.</li>
+        <li>Cómo se mueve el personaje.</li>
+        <li>Cómo se interactúa con el escenario.</li>
+        <li>Cómo se recogen objetos.</li>
+        <li>Cómo se enfrentan los enemigos.</li>
+        <li>Cómo funciona la puntuación.</li>
+        <li>Cómo se alcanza el objetivo final.</li>
+      </ol>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Esta secuencia permite organizar la demostración y evitar que el tiempo se utilice en
+        acciones repetitivas.
+      </p>
+    </article>
+
+    <!-- 6.4 -->
+    <article class="topic-card reveal" style="margin-bottom:18px">
+      <span class="topic-num">04</span>
+      <div class="topic-icon" aria-hidden="true">📋</div>
+      <h3>Materiales para la exposición</h3>
+      <p style="color:var(--txt-soft)">
+        Los materiales informativos ayudan a que los visitantes comprendan el proyecto incluso
+        antes de probarlo. Cada videojuego debe contar con información breve y visualmente
+        organizada.
+      </p>
+
+      <h4 style="margin-top:20px">Ficha técnica del videojuego</h4>
+      <p style="color:var(--txt-soft)">Una ficha técnica resume las características principales. Puede utilizarse el siguiente modelo:</p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>FICHA TÉCNICA DEL VIDEOJUEGO</span></div>
+        <pre><code>Nombre: [Nombre del videojuego]
+Autor o equipo: [Nombre de los participantes]
+Género: [Aventura, carreras, arcade, puzzle, etc.]
+Herramientas: Python, Pygame y Thonny
+Objetivo: [Descripción breve del objetivo]
+Controles: [Teclas y acciones]
+Características: [Mecánicas principales]
+Versión: [Número de versión]
+Duración aproximada: [Tiempo estimado de una partida]</code></pre>
+      </div>
+      <p style="color:var(--txt-soft)">La ficha debe ser <strong>breve y fácil de leer</strong>.</p>
+
+      <h4 style="margin-top:20px">Cartel o póster</h4>
+      <p style="color:var(--txt-soft)">Un cartel permite identificar el proyecto y llamar la atención de los visitantes. Puede contener:</p>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Nombre del videojuego.</li>
+        <li>Imagen principal.</li>
+        <li>Descripción.</li>
+        <li>Objetivo.</li>
+        <li>Controles.</li>
+        <li>Nombre de los desarrolladores.</li>
+        <li>Herramientas utilizadas.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        El diseño debe mantener un equilibrio entre texto e imágenes. No conviene colocar
+        párrafos demasiado extensos: el cartel debe comunicar las ideas esenciales de forma
+        rápida.
+      </p>
+
+      <h4 style="margin-top:20px">Capturas de pantalla</h4>
+      <p style="color:var(--txt-soft)">Es recomendable incluir:</p>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Pantalla de inicio.</li>
+        <li>Escenario principal.</li>
+        <li>Personaje y elementos interactivos.</li>
+        <li>Una situación de desafío.</li>
+        <li>Pantalla de victoria o resultados.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Las imágenes deben corresponder a <strong>la versión que se está presentando</strong>.
+      </p>
+
+      <h4 style="margin-top:20px">Video de demostración</h4>
+      <p style="color:var(--txt-soft)">
+        También puedes preparar un video corto que muestre una partida. El video puede incluir
+        el inicio del videojuego, los controles, las mecánicas principales, una situación
+        interesante y el resultado de una partida. Sirve como <strong>respaldo</strong> si
+        aparece un problema técnico durante la exposición. Sin embargo, no debe reemplazar
+        completamente la demostración interactiva cuando se dispone de un equipo funcional.
+      </p>
+
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto rápido</span>
+        <p style="margin:0">
+          Escribe en menos de 60 palabras la ficha técnica de tu videojuego. Si no puedes
+          resumirlo con claridad, probablemente aún necesitas precisar mejor su objetivo.
+        </p>
+      </div>
+    </article>
+
+    <!-- 6.5 -->
+    <article class="topic-card reveal" style="margin-bottom:18px">
+      <span class="topic-num">05</span>
+      <div class="topic-icon" aria-hidden="true">🎤</div>
+      <h3>Presentación oral y demostración interactiva</h3>
+      <p style="color:var(--txt-soft)">
+        Una parte importante de la feria consiste en <strong>explicar el videojuego</strong>.
+        El estudiante debe poder describir su proyecto utilizando un lenguaje claro, evitando
+        explicaciones demasiado técnicas cuando los visitantes no tienen conocimientos de
+        programación.
+      </p>
+
+      <h4 style="margin-top:20px">Estructura de la presentación oral</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Parte</th><th>Qué se dice</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. Presentación del proyecto</strong></td><td>Indica el nombre del videojuego y su género.</td></tr>
+            <tr><td><strong>2. Explicación del objetivo</strong></td><td>Describe qué debe conseguir el jugador y cuáles son las reglas principales.</td></tr>
+            <tr><td><strong>3. Explicación del desarrollo</strong></td><td>Menciona las herramientas utilizadas y los sistemas más importantes.</td></tr>
+            <tr><td><strong>4. Demostración</strong></td><td>Muestra cómo se juega y permite que los visitantes prueben algunas acciones.</td></tr>
+            <tr><td><strong>5. Conclusión</strong></td><td>Explica qué aprendiste, qué dificultades encontraste y qué mejoras podrían realizarse.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Ejemplo de presentación oral</h4>
+      <div class="capsule idea">
+        <span class="cap-label">📜 «La expedición del cristal perdido»</span>
+        <p style="margin:0;font-style:italic;line-height:1.75">
+          «Buenos días. Nuestro proyecto se llama La expedición del cristal perdido y es un
+          videojuego de aventuras desarrollado con Python y Pygame. El objetivo consiste en
+          explorar un bosque, recoger cinco cristales y llegar a una puerta de salida. Durante
+          la partida, el jugador debe evitar a los enemigos y utilizar sus vidas con cuidado.
+          Para desarrollar el proyecto utilizamos Pygame. Implementamos el movimiento del
+          personaje, las colisiones con obstáculos, la recolección de objetos, los enemigos y
+          las pantallas de victoria y derrota. También organizamos el código mediante
+          funciones y utilizamos un ciclo principal para actualizar y dibujar los elementos
+          del videojuego. Durante el desarrollo encontramos dificultades con las colisiones y
+          la gestión de las vidas. Las resolvimos realizando pruebas y revisando las
+          condiciones de cada sistema. Ahora mostraremos una partida para que puedan observar
+          cómo funciona. Muchas gracias.»
+        </p>
+      </div>
+      <p class="muted" style="margin-top:10px">
+        Este ejemplo debe adaptarse al proyecto real. No es conveniente mencionar
+        características que todavía no están implementadas.
+      </p>
+
+      <h4 style="margin-top:20px">Explicar el código sin leerlo completamente</h4>
+      <p style="color:var(--txt-soft)">
+        Durante la exposición no es necesario leer todas las instrucciones del programa. Es
+        mejor <strong>explicar las decisiones técnicas importantes</strong>. Por ejemplo:
+      </p>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Para el movimiento utilizamos <code>pygame.Vector2</code>.</li>
+        <li>Para representar los límites de los personajes utilizamos <code>pygame.Rect</code>.</li>
+        <li>Para detectar contactos utilizamos <code>colliderect()</code>.</li>
+        <li>Para controlar los fotogramas utilizamos <code>pygame.time.Clock</code>.</li>
+        <li>Para mostrar información utilizamos el módulo <code>pygame.font</code>.</li>
+        <li>Para gestionar las entradas procesamos los eventos de Pygame.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Puedes mostrar fragmentos pequeños del código que ayuden a explicar una característica
+        concreta.
+      </p>
+
+      <h4 style="margin-top:20px">Explicar las técnicas utilizadas en Pygame</h4>
+
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0">▸ Ventana y ciclo principal</summary>
+        <div class="codeblock">
+          <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>ciclo_principal.py</span></div>
+          <pre><code><span class="tok-fn">pantalla</span> = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Mi videojuego"</span>)
+
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+ejecutando = <span class="tok-kw">True</span>
+
+<span class="tok-kw">while</span> ejecutando:
+    reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>)
+
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">20</span>, <span class="tok-num">20</span>, <span class="tok-num">40</span>))
+    pygame.display.<span class="tok-fn">flip</span>()
+
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+        </div>
+        <p style="color:var(--txt-soft);font-size:.9rem">
+          El ciclo principal permite procesar eventos, actualizar el videojuego y mostrar los
+          cambios en pantalla.
+        </p>
+      </details>
+
+      <details style="margin-top:8px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0">▸ Movimiento y controles</summary>
+        <div class="codeblock">
+          <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>controles.py</span></div>
+          <pre><code>teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+
+<span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+    jugador.x -= velocidad
+
+<span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+    jugador.x += velocidad</code></pre>
+        </div>
+        <p style="color:var(--txt-soft);font-size:.9rem">
+          En la exposición, explica qué teclas se utilizan y cómo se relacionan con las
+          acciones del personaje.
+        </p>
+      </details>
+
+      <details style="margin-top:8px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0">▸ Detección de colisiones</summary>
+        <div class="codeblock">
+          <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>colisiones.py</span></div>
+          <pre><code><span class="tok-kw">if</span> jugador.<span class="tok-fn">colliderect</span>(moneda):
+    puntos += <span class="tok-num">10</span>
+    moneda.x = <span class="tok-num">100</span>
+    moneda.y = <span class="tok-num">150</span></code></pre>
+        </div>
+        <p style="color:var(--txt-soft);font-size:.9rem">
+          <code>colliderect()</code> permite detectar si dos rectángulos se superponen; cuando
+          ocurre el contacto, se ejecuta una respuesta.
+        </p>
+      </details>
+
+      <details style="margin-top:8px">
+        <summary style="cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0">▸ Animaciones, sonidos, menús y estados</summary>
+        <div style="padding:10px 0;color:var(--txt-soft);font-size:.92rem">
+          <p><strong>Animaciones y efectos:</strong> si el videojuego tiene animaciones, puedes
+          mostrar cómo cambian los fotogramas de un personaje. También puedes explicar cómo se
+          utilizan las partículas para representar explosiones, destellos o efectos especiales.</p>
+          <p style="margin-top:10px"><strong>Sonidos y música:</strong> puedes reproducir un
+          efecto de sonido durante la demostración y explicar qué acontecimiento lo activa
+          (por ejemplo, recoger un objeto o alcanzar una meta).</p>
+          <p style="margin-top:10px"><strong>Menús y estados:</strong> explica cómo se
+          diferencian las pantallas del videojuego: inicio, partida activa, pausa, victoria y
+          derrota. Puedes mostrar cómo una variable de estado permite determinar qué pantalla
+          debe dibujarse y qué sistemas deben actualizarse.</p>
+        </div>
+      </details>
+
+      <h4 style="margin-top:20px">Preparar una estación de juego</h4>
+      <p style="color:var(--txt-soft)">Cada estación debe disponer de:</p>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Una computadora.</li>
+        <li>El videojuego instalado o preparado para ejecutarse.</li>
+        <li>Teclado y ratón cuando sean necesarios.</li>
+        <li>Una ficha con las instrucciones.</li>
+        <li>Espacio suficiente para que los visitantes observen.</li>
+        <li>Una persona responsable de explicar el funcionamiento.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        La estación debe permitir que los visitantes prueben el videojuego sin modificar
+        accidentalmente los archivos del proyecto.
+      </p>
+
+      <h4 style="margin-top:20px">Instrucciones para los visitantes</h4>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>BIENVENIDO AL VIDEOJUEGO</span></div>
+        <pre><code>Objetivo:
+Recoge los objetos y alcanza la salida.
+
+Controles:
+Flechas: mover el personaje.
+P: pausar.
+R: reiniciar.
+ESC: salir.
+
+Instrucciones:
+1. Inicia una partida.
+2. Explora el escenario.
+3. Evita los enemigos.
+4. Completa el objetivo.
+5. Comparte tu opinión.</code></pre>
+      </div>
+      <p style="color:var(--txt-soft)">
+        Los controles deben <strong>coincidir</strong> con los implementados en el videojuego.
+      </p>
+
+      <h4 style="margin-top:20px">Organización de los turnos</h4>
+      <p style="color:var(--txt-soft)">Si muchas personas desean probar el mismo videojuego, conviene establecer turnos:</p>
+      <ul class="pill-list" style="margin-top:10px">
+        <li>Cada visitante dispone de tres a cinco minutos.</li>
+        <li>El desarrollador explica brevemente los controles.</li>
+        <li>El visitante juega una partida.</li>
+        <li>Al finalizar, puede compartir una observación.</li>
+        <li>El equipo reinicia el videojuego para el siguiente participante.</li>
+      </ul>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        De esta manera se evita que algunos visitantes ocupen demasiado tiempo en una estación.
+      </p>
+    </article>
+
+    <!-- 6.6 -->
+    <article class="topic-card reveal">
+      <span class="topic-num">06</span>
+      <div class="topic-icon" aria-hidden="true">💬</div>
+      <h3>Comunicación y retroalimentación</h3>
+      <p style="color:var(--txt-soft)">
+        Una feria no debe ser únicamente una exposición de proyectos terminados. También debe
+        permitir que los participantes aprendan de las opiniones de los visitantes. La
+        retroalimentación consiste en recibir comentarios sobre el funcionamiento, la claridad
+        y la experiencia de juego.
+      </p>
+
+      <h4 style="margin-top:20px">Tipos de comentarios</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspecto</th><th>Ejemplo de comentario</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Jugabilidad</strong></td><td>El personaje responde bien a los controles.</td></tr>
+            <tr><td><strong>Dificultad</strong></td><td>Los enemigos son demasiado rápidos.</td></tr>
+            <tr><td><strong>Interfaz</strong></td><td>No se entiende cuántas vidas quedan.</td></tr>
+            <tr><td><strong>Gráficos</strong></td><td>Los objetos importantes podrían destacar más.</td></tr>
+            <tr><td><strong>Sonidos</strong></td><td>El volumen de la música es elevado.</td></tr>
+            <tr><td><strong>Instrucciones</strong></td><td>No queda claro cómo iniciar la partida.</td></tr>
+            <tr><td><strong>Originalidad</strong></td><td>La mecánica principal es interesante.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--txt-soft);margin-top:12px">
+        Los comentarios deben ser <strong>respetuosos, concretos y útiles</strong>.
+      </p>
+
+      <h4 style="margin-top:20px">Cómo dar una crítica constructiva</h4>
+      <p style="color:var(--txt-soft)">
+        Una crítica constructiva no consiste en decir que un videojuego es malo. Es mejor
+        explicar qué aspecto podría mejorarse y por qué. Por ejemplo:
+      </p>
+      <div class="grid grid-2" style="margin-top:12px">
+        <div class="card" style="border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.05)">
+          <h4 style="color:var(--bad)">✗ Poco útil</h4>
+          <p style="font-size:.92rem;color:var(--txt-soft)">«El juego es difícil.»</p>
+        </div>
+        <div class="card" style="border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.05)">
+          <h4 style="color:var(--ok)">✓ Constructiva</h4>
+          <p style="font-size:.92rem;color:var(--txt-soft)">«El primer enemigo aparece demasiado pronto y no permite aprender los controles.»</p>
+        </div>
+      </div>
+
+      <div class="capsule piensa">
+        <span class="cap-label">🤔 Piensa un momento</span>
+        <p style="margin:0">
+          Cuando un visitante te da una opinión sobre tu juego, ¿cómo reaccionas? La
+          retroalimentación no es un ataque: es información valiosa para mejorar. Escuchar con
+          atención es parte de ser un buen programador y un buen compañero.
+        </p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Laboratorio práctico</span>
+      <h2>Simulador de comprobación de proyecto</h2>
+      <p class="lead">
+        Este laboratorio te permite experimentar con la lógica de comprobación de un proyecto
+        antes de la feria. Editá el código, ejecutalo y observá cómo cambian los resultados.
+      </p>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-head">
+        <h3 style="margin-bottom:4px">🧪 Comprobador de proyecto para la feria</h3>
+        <p class="muted" style="margin:0">
+          Objetivo: practicar la verificación de los ocho elementos clave de un videojuego
+          presentable en feria.
+        </p>
+      </div>
+      <div class="lab-body">
+
+        <h4>Contextualización</h4>
+        <p style="color:var(--txt-soft);font-size:.94rem;margin-bottom:16px">
+          Antes de llevar tu videojuego a la feria, necesitas revisar que todo funcione. En
+          este laboratorio simularás un <strong>comprobador automático</strong> que recorre los
+          ocho elementos de la tabla de revisión y emite un diagnóstico. No ejecuta tu
+          videojuego real: trabaja con datos simulados para que puedas practicar la lógica.
+        </p>
+
+        <div class="lab-editor">
+          <div class="lab-pane">
+            <div class="lab-pane-head">📝 Código editable (JavaScript)</div>
+            <textarea id="labCode" spellcheck="false" aria-label="Código editable del laboratorio"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">🖥️ Resultado</div>
+            <div class="lab-output" id="labOutput" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="labRun">▶ Ejecutar</button>
+          <button class="btn btn-ghost btn-small" id="labReset">↺ Restaurar código</button>
+          <button class="btn btn-ghost btn-small" id="labHint">💡 Ver pista</button>
+        </div>
+        <div class="lab-note" id="labNote">
+          <strong>Variables modificables:</strong> los valores del objeto <code>proyecto</code>.
+          Cambiá algunos <code>true</code> por <code>false</code> para ver qué ocurre con el
+          diagnóstico.
+        </div>
+
+        <h4 style="margin-top:24px">Preguntas de análisis</h4>
+        <ul class="pill-list" style="margin-top:10px">
+          <li>¿Qué ocurre si el videojuego no inicia correctamente? ¿Qué elemento del diagnóstico lo detecta?</li>
+          <li>¿Por qué es importante comprobar los controles antes de la feria?</li>
+          <li>Si el resultado final es «REVISAR», ¿cuáles serían los dos primeros pasos que tomarías?</li>
+          <li>¿Qué relación encuentras entre esta lista de verificación y el trabajo de un programador profesional?</li>
+        </ul>
+
+        <div class="capsule conexion" style="margin-top:18px">
+          <span class="cap-label">🔗 Conexión digital</span>
+          <p style="margin:0">
+            En proyectos reales de software existen <strong>pruebas automatizadas</strong> y
+            <strong>listas de verificación</strong> (checklists) que se ejecutan antes de
+            publicar una aplicación. Lo que estás haciendo aquí es una versión escolar de esa
+            práctica.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Desafío integrador</span>
+      <h2>Organiza tu propia feria de videojuegos</h2>
+      <p class="lead">
+        Este es el momento de aplicar todo lo aprendido. No se trata solo de mostrar un juego:
+        se trata de diseñar la experiencia completa de una feria educativa.
+      </p>
+    </div>
+
+    <div class="grid grid-2 reveal">
+      <div class="card" style="border-color:rgba(246,173,85,.4)">
+        <h3 style="color:var(--accent-3)">🏆 Proyecto: «Feria Bucle 2025»</h3>
+        <p style="color:var(--txt-soft)">
+          <strong>Problema:</strong> En tu institución educativa se quiere realizar una
+          exposición de videojuegos desarrollados en Pygame, pero nadie ha organizado una
+          feria antes y no existe un plan de cómo hacerlo.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Objetivo:</strong> Diseñar un plan completo de feria que incluya la
+          preparación del proyecto, los materiales de exposición, la presentación oral, la
+          estación de juego, la organización de turnos y el sistema de retroalimentación.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Producto esperado:</strong> Un documento de planificación (digital o
+          impreso) y una demostración funcional de tu videojuego lista para ser probada.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Requisitos técnicos</h3>
+        <ul class="pill-list">
+          <li>Versión estable del videojuego en Pygame, probada y funcional.</li>
+          <li>Ficha técnica completa con todos los campos del modelo.</li>
+          <li>Cartel o póster con nombre, imagen, objetivo y controles.</li>
+          <li>Al menos tres capturas de pantalla de la versión final.</li>
+          <li>Guía de instrucciones para visitantes.</li>
+          <li>Plan de turnos con duración estimada por visitante.</li>
+          <li>Guion breve de presentación oral (máximo 2 minutos).</li>
+          <li>Explicación de al menos tres técnicas de Pygame utilizadas.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:18px">
+      <h3>Instrucciones paso a paso</h3>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <li><strong>Revisa tu proyecto:</strong> aplica la tabla de revisión de ocho elementos. Corrige todo lo que no funcione.</li>
+        <li><strong>Prepara la versión de exposición:</strong> organiza la carpeta con ejecutable, recursos, LEEME, CREDITOS y capturas.</li>
+        <li><strong>Elabora la ficha técnica:</strong> completa todos los campos del modelo con información real de tu juego.</li>
+        <li><strong>Diseña el cartel:</strong> incluye nombre, imagen principal, descripción breve, objetivo, controles y tu nombre.</li>
+        <li><strong>Toma capturas:</strong> al menos tres, correspondientes a la versión que presentarás.</li>
+        <li><strong>Prepara la presentación oral:</strong> sigue las cinco partes de la estructura y cronometra tu guion.</li>
+        <li><strong>Prepara la estación de juego:</strong> define cómo se organizarán los turnos y qué hará cada visitante.</li>
+        <li><strong>Prepara el respaldo:</strong> un video corto o una serie de capturas por si falla el equipo.</li>
+        <li><strong>Practica la demostración:</strong> ensaya la secuencia de acciones que mostrarás.</li>
+        <li><strong>Evalúa y entrega:</strong> revisa tu plan con la rúbrica antes de presentarlo.</li>
+      </ol>
+    </div>
+
+    <div class="grid grid-3 reveal" style="margin-top:18px">
+      <div class="card">
+        <h4>Evidencias</h4>
+        <ul class="pill-list">
+          <li>Carpeta de exposición organizada.</li>
+          <li>Ficha técnica y cartel.</li>
+          <li>Guion oral escrito.</li>
+          <li>Registro de capturas.</li>
+          <li>Demostración en vivo.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Criterios de evaluación</h4>
+        <ul class="pill-list">
+          <li>Funcionamiento estable del proyecto.</li>
+          <li>Claridad de los materiales.</li>
+          <li>Organización de la estación.</li>
+          <li>Calidad de la explicación técnica.</li>
+          <li>Respuesta a la retroalimentación.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Preguntas de reflexión</h4>
+        <ul class="pill-list">
+          <li>¿Qué fue lo más difícil de preparar para la feria?</li>
+          <li>¿Qué comentario de un visitante te resultó más útil y por qué?</li>
+          <li>Si organizaras otra feria, ¿qué cambiarías?</li>
+          <li>¿Cómo podrías aplicar esta experiencia en tu comunidad?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RÚBRICA -->
+    <div class="section-head reveal" style="margin-top:50px">
+      <span class="kicker">Rúbrica de evaluación por competencias</span>
+      <h2>¿Cómo se valora tu feria?</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comprensión conceptual (20%)</strong></td>
+            <td class="level-exc">Explica con precisión la finalidad de la feria y los roles que intervienen.</td>
+            <td class="level-sat">Explica la finalidad y reconoce la mayoría de los roles.</td>
+            <td class="level-pro">Describe la feria de forma general, pero confunde algunos roles.</td>
+            <td class="level-ini">No distingue con claridad qué es una feria ni sus propósitos.</td>
+          </tr>
+          <tr>
+            <td><strong>Aplicación técnica (30%)</strong></td>
+            <td class="level-exc">La versión de exposición funciona, está organizada y se ha probado en el equipo de la feria.</td>
+            <td class="level-sat">La versión funciona y está organizada, con fallos menores que no impiden la demostración.</td>
+            <td class="level-pro">El proyecto funciona parcialmente; la carpeta de exposición está incompleta.</td>
+            <td class="level-ini">El proyecto no funciona de forma estable ni está organizado para la feria.</td>
+          </tr>
+          <tr>
+            <td><strong>Resolución de problemas (20%)</strong></td>
+            <td class="level-exc">Prevé fallos, tiene alternativas (video, capturas) y resuelve imprevistos con autonomía.</td>
+            <td class="level-sat">Tiene alternativas preparadas y resuelve la mayoría de imprevistos.</td>
+            <td class="level-pro">Responde a los imprevistos con ayuda del docente o de compañeros.</td>
+            <td class="level-ini">No prevé fallos ni cuenta con alternativas.</td>
+          </tr>
+          <tr>
+            <td><strong>Creatividad e innovación (15%)</strong></td>
+            <td class="level-exc">Los materiales de exposición (cartel, ficha, presentación) son originales y claros.</td>
+            <td class="level-sat">Los materiales son claros y cumplen con los elementos solicitados.</td>
+            <td class="level-pro">Los materiales existen, pero son poco claros o incompletos.</td>
+            <td class="level-ini">No presenta materiales de exposición elaborados.</td>
+          </tr>
+          <tr>
+            <td><strong>Responsabilidad y presentación (15%)</strong></td>
+            <td class="level-exc">Cumple con los plazos, respeta los comentarios y da retroalimentación constructiva.</td>
+            <td class="level-sat">Cumple con los plazos y respeta los comentarios recibidos.</td>
+            <td class="level-pro">Cumple parcialmente los plazos o tiene dificultades para recibir comentarios.</td>
+            <td class="level-ini">No cumple plazos ni demuestra actitud respetuosa ante la retroalimentación.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted reveal" style="margin-top:10px">
+      La rúbrica orienta la mejora. No se trata de asignar una calificación, sino de saber
+      dónde estás y qué puedes hacer para avanzar.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 9. EVALUACIÓN LÚDICA ===================== -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Evaluación lúdica final</span>
+      <h2>Demuestra lo que aprendiste</h2>
+      <p class="lead">
+        Cinco preguntas, cuatro alternativas cada una. Recibirás retroalimentación inmediata y
+        podrás ver tu resultado final. No avances sin responder.
+      </p>
+    </div>
+
+    <div class="eval-wrap reveal" id="evalWrap">
+      <div class="eval-top">
+        <div class="eval-progress" aria-label="Progreso de la evaluación">
+          <span id="evalProgressBar"></span>
+        </div>
+        <div class="eval-score">Puntaje: <b id="evalScore">0</b> / 5</div>
+      </div>
+
+      <div id="evalQuestionArea">
+        <p class="eval-question" id="evalQuestion"></p>
+        <div class="eval-opts" id="evalOptions"></div>
+        <div class="eval-feedback" id="evalFeedback"></div>
+        <div class="eval-footer">
+          <span class="muted" id="evalCounter">Pregunta 1 de 5</span>
+          <button class="btn btn-primary btn-small" id="evalNext" disabled>Avanzar →</button>
+        </div>
+      </div>
+
+      <div class="eval-final" id="evalFinal">
+        <div class="big" id="evalFinalScore">0/5</div>
+        <h3 id="evalFinalTitle">Resultado</h3>
+        <p id="evalFinalMsg"></p>
+        <button class="btn btn-primary" id="evalRestart">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. DIARIO DE APRENDIZAJE ===================== -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu propio proceso</h2>
+      <p class="lead">
+        Este espacio es voluntario. No se guarda en ningún servidor: tus respuestas permanecen
+        en tu navegador mientras trabajas.
+      </p>
+    </div>
+    <div class="grid grid-2 diary reveal">
+      <div class="card">
+        <label for="d1">¿Qué aprendí en este capítulo?</label>
+        <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d2">¿Qué fue lo más difícil?</label>
+        <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+        <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d4">¿Cómo aplicaría este conocimiento en mi comunidad?</label>
+        <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. CIERRE PEDAGÓGICO ===================== -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Cierre pedagógico</span>
+      <h2>Lo que permanece después de la feria</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p style="color:var(--txt-soft)">
+          Una feria de videojuegos es mucho más que una exposición: es un espacio donde el
+          conocimiento se vuelve comunicación, donde el código se encuentra con el público y
+          donde el esfuerzo se transforma en reconocimiento. Aprendiste a organizar la feria,
+          preparar tu proyecto, elaborar materiales, presentar con claridad, demostrar en vivo
+          y evaluar con criterio.
+        </p>
+        <h4 style="margin-top:16px">Habilidades desarrolladas</h4>
+        <ul class="pill-list">
+          <li>Organización de proyectos y planificación de exposiciones.</li>
+          <li>Comunicación técnica clara y asertiva.</li>
+          <li>Preparación de versiones estables y comprobación de equipos.</li>
+          <li>Evaluación entre pares y retroalimentación constructiva.</li>
+          <li>Resolución de imprevistos técnicos con alternativas.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p style="color:var(--txt-soft)">
+          Identifica en tu comunidad (familiar, barrial, escolar) una necesidad que podría
+          resolverse con una aplicación o un videojuego sencillo. Escribe una idea de proyecto
+          que incluya: nombre, problema que resuelve, público al que se dirige y una
+          característica principal. Luego compártela con un compañero y recibe su
+          retroalimentación constructiva.
+        </p>
+        <h4 style="margin-top:16px">Reflexión final</h4>
+        <p style="color:var(--txt-soft)">
+          Programar es un acto de creación, pero también un acto de servicio. Cada línea de
+          código puede convertirse en una experiencia para alguien más. La feria te enseñó a
+          compartir lo que construyes con humildad y con orgullo. Ese aprendizaje te acompañará
+          mucho más allá del aula.
+        </p>
+        <div class="capsule mentalidad" style="margin-top:16px">
+          <span class="cap-label">🚀 Mensaje inspirador</span>
+          <p style="margin:0">
+            No dejes de construir. Cada proyecto, por pequeño que parezca, es una semilla. La
+            feria es solo el inicio: el mundo necesita personas que piensen críticamente,
+            resuelvan problemas y creen soluciones con tecnología y con humanidad.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12. PANEL DOCENTE ===================== -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+      <p class="lead">Sección complementaria: orientaciones, planificación, evaluación y adaptaciones.</p>
+    </div>
+    <div class="teacher-panel reveal">
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📘 Orientaciones metodológicas</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Propósito:</strong> que el estudiante comprenda que la presentación de un
+          proyecto es parte integral del desarrollo y que la comunicación clara es una
+          competencia técnica.</p>
+          <p style="margin-top:8px"><strong>Recomendaciones:</strong></p>
+          <ul class="pill-list" style="margin-top:6px">
+            <li>Dedique una sesión a la revisión de proyectos con la tabla de ocho elementos.</li>
+            <li>Organice una simulación de feria en el aula antes de la feria real.</li>
+            <li>Fomente la retroalimentación entre pares con la técnica «dos estrellas y un deseo».</li>
+            <li>Invite a estudiantes de otros cursos como visitantes para practicar la demostración.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🗓️ Planificación sugerida</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fase</th><th>Actividades</th><th>Tiempo estimado</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Comprensión</strong></td><td>Lectura del capítulo, diagnóstico inicial, discusión sobre la feria.</td><td>2 horas</td></tr>
+                <tr><td><strong>2. Preparación</strong></td><td>Revisión del proyecto, versión de exposición, ficha técnica y cartel.</td><td>3 horas</td></tr>
+                <tr><td><strong>3. Presentación</strong></td><td>Guion oral, práctica de demostración, ensayo de explicación técnica.</td><td>2 horas</td></tr>
+                <tr><td><strong>4. Feria</strong></td><td>Montaje de estaciones, exposición, retroalimentación entre pares.</td><td>3 horas</td></tr>
+                <tr><td><strong>5. Evaluación</strong></td><td>Evaluación lúdica, reflexión final, cierre.</td><td>1 hora</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📊 Evaluación</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Rúbrica:</strong> la rúbrica de competencias presentada en la sección
+          «Desafío integrador» con sus cuatro niveles y porcentajes.</p>
+          <p style="margin-top:8px"><strong>Evidencias sugeridas:</strong> carpeta de
+          exposición, ficha técnica, cartel, guion oral, registro de capturas, demostración en
+          vivo.</p>
+          <p style="margin-top:8px"><strong>Indicadores:</strong> funcionamiento estable,
+          claridad de materiales, organización de la estación, calidad de la explicación,
+          respuesta a la retroalimentación.</p>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>♿ Adaptaciones y atención a la diversidad</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li><strong>Mayor acompañamiento:</strong> permita que el estudiante presente con un
+            compañero o con el docente como apoyo; ofrezca plantillas prediseñadas de ficha
+            técnica y cartel.</li>
+            <li><strong>Conectividad limitada:</strong> utilice la feria virtual con archivos
+            ejecutables enviados en memoria; prepare videos de demostración descargables;
+            promueva estaciones sin conexión.</li>
+            <li><strong>Ritmo diverso:</strong> los niveles «Explora, Experimenta, Crea»
+            permiten que cada estudiante avance según su propio proceso.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🔗 Extensiones y conexiones futuras</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li>Conectar con <strong>Emprendimiento</strong>: diseñar una feria abierta a la comunidad como proyecto de vinculación.</li>
+            <li>Conectar con <strong>Lengua y Literatura</strong>: redactar reseñas de los videojuegos presentados.</li>
+            <li>Conectar con <strong>Artes</strong>: diseñar carteles y capturas con criterios estéticos.</li>
+            <li>Conectar con <strong>Matemáticas</strong>: analizar la lógica de colisiones y la gestión de coordenadas.</li>
+            <li>Conectar con <strong>Educación para la Ciudadanía</strong>: reflexionar sobre el respeto y la ética digital en la retroalimentación.</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⟳</div>
+        <div>Bucle creativo<small>Taller diseñado con el corazón de un docente y la mente de un programador.</small></div>
+      </div>
+      <p>Aprender. Experimentar. Reflexionar. Crear.</p>
+    </div>
+    <div class="footer-meta">
+      <p>Diseñado por: <b>Edwin Méndez J.</b></p>
+      <p style="margin-top:6px">Feria de videojuegos · Pygame</p>
+      <p style="margin-top:6px">Bachillerato ecuatoriano</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO — LÓGICA DE INTERACCIÓN
+   ============================================================ */
+(function(){
+  'use strict';
+
+  /* ---------- MENÚ MÓVIL ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function(){
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+        menuBtn.textContent = '☰';
+      });
+    });
+  }
+
+  /* ---------- BARRA DE PROGRESO DE LECTURA ---------- */
+  var progressFill = document.getElementById('progressFill');
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ---------- NAVEGACIÓN ACTIVA ---------- */
+  var sections = document.querySelectorAll('main section[id]');
+  var navAnchors = document.querySelectorAll('.nav-links a');
+  function updateActiveNav(){
+    var pos = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s){
+      if (s.offsetTop <= pos) current = s.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
+
+  /* ---------- REVELAR AL DESPLAZAR ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.08});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  /* ---------- ACORDEONES ---------- */
+  document.querySelectorAll('.accordion-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.accordion');
+      var body = acc.querySelector('.accordion-body');
+      var isOpen = acc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    });
+  });
+
+  /* ============================================================
+     DIAGNÓSTICO INICIAL
+     ============================================================ */
+  (function(){
+    var box = document.getElementById('diagBox');
+    if (!box) return;
+    var total = box.querySelectorAll('.q-item').length;
+    var answered = 0;
+    var correct = 0;
+
+    box.querySelectorAll('.q-item').forEach(function(item){
+      var opts = item.querySelectorAll('.q-opt');
+      var fb = item.querySelector('.q-feedback');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          if (item.dataset.done === '1') return;
+          item.dataset.done = '1';
+          var ok = opt.dataset.ok === 'true';
+          opts.forEach(function(o){
+            o.disabled = true;
+            if (o.dataset.ok === 'true') o.classList.add('correct');
+          });
+          if (!ok) opt.classList.add('wrong');
+          fb.classList.add('show');
+          if (ok) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>✓ Correcto.</strong> ' + fbText(item.dataset.q, true);
+            correct++;
+          } else {
+            fb.classList.add('no');
+            fb.innerHTML = '<strong>✗ Revisa.</strong> ' + fbText(item.dataset.q, false);
+          }
+          answered++;
+          if (answered === total) showDiagResult(correct, total);
+        });
+      });
+    });
+
+    function fbText(q, ok){
+      var map = {
+        '0': 'Desarrollar es programar y corregir; presentar es explicar, demostrar y permitir que otros jueguen. Ambas etapas son importantes.',
+        '1': 'La fila «Controles» de la tabla de revisión pregunta si las teclas responden adecuadamente.',
+        '2': 'La ficha técnica resume las características principales del videojuego en un formato breve y fácil de leer.',
+        '3': 'No es necesario leer todo el código: es mejor explicar las decisiones técnicas importantes con fragmentos pequeños.'
+      };
+      return map[q] || '';
+    }
+
+    function showDiagResult(c, t){
+      var res = document.getElementById('diagResult');
+      var msg = '';
+      if (c === t) msg = '¡Excelente punto de partida! Ya dominas los conceptos clave de la feria. Aprovecha esta experiencia para profundizar y perfeccionar tu preparación.';
+      else if (c >= t/2) msg = 'Tienes una buena base. Durante el recorrido encontrarás explicaciones detalladas que te ayudarán a consolidar los conceptos que aún necesitas reforzar.';
+      else msg = 'Este es un buen momento para comenzar. No te preocupes: el recorrido está diseñado para que construyas los conceptos paso a paso.';
+      res.innerHTML = '<strong>Resultado del diagnóstico: ' + c + ' de ' + t + ' correctas.</strong><br>' + msg;
+      res.classList.add('show');
+    }
+  })();
+
+  /* ============================================================
+     LABORATORIO PRÁCTICO
+     ============================================================ */
+  (function(){
+    var codeArea = document.getElementById('labCode');
+    var output = document.getElementById('labOutput');
+    var runBtn = document.getElementById('labRun');
+    var resetBtn = document.getElementById('labReset');
+    var hintBtn = document.getElementById('labHint');
+    if (!codeArea) return;
+
+    var initialCode = [
+      '// Comprobador de proyecto para la feria',
+      '// Modificá los valores y ejecutá el código.',
+      '',
+      'var proyecto = {',
+      '  inicio: true,',
+      '  controles: true,',
+      '  personaje: true,',
+      '  escenario: true,',
+      '  colisiones: true,',
+      '  interfaz: true,',
+      '  estados: true,',
+      '  cierre: true',
+      '};',
+      '',
+      'var nombres = {',
+      '  inicio: "Inicio",',
+      '  controles: "Controles",',
+      '  personaje: "Personaje",',
+      '  escenario: "Escenario",',
+      '  colisiones: "Colisiones",',
+      '  interfaz: "Interfaz",',
+      '  estados: "Estados",',
+      '  cierre: "Cierre"',
+      '};',
+      '',
+      'var fallos = [];',
+      '',
+      'for (var clave in proyecto) {',
+      '  if (!proyecto[clave]) {',
+      '    fallos.push(nombres[clave]);',
+      '  }',
+      '}',
+      '',
+      'console.log("=== COMPROBACIÓN DEL PROYECTO ===");',
+      '',
+      'if (fallos.length === 0) {',
+      '  console.log("Resultado: APTO PARA LA FERIA");',
+      '  console.log("Todos los elementos funcionan correctamente.");',
+      '} else {',
+      '  console.log("Resultado: REVISAR ANTES DE LA FERIA");',
+      '  console.log("Elementos con problemas: " + fallos.join(", "));',
+      '}',
+      ''
+    ].join('\n');
+
+    codeArea.value = initialCode;
+
+    /* Ejecución segura: el código del laboratorio solo usa console.log
+       y estructuras básicas. Se captura la salida de console.log. */
+    function safeRun(){
+      output.innerHTML = '';
+      var logs = [];
+      var fakeConsole = {
+        log: function(){
+          var args = Array.prototype.slice.call(arguments);
+          logs.push(args.join(' '));
+        }
+      };
+      try {
+        // Se ejecuta en una función aislada con un console simulado.
+        // El estudiante solo maneja variables y ciclos simples.
+        var runner = new Function('console', '"use strict";\n' + codeArea.value);
+        runner(fakeConsole);
+        if (logs.length === 0) {
+          output.innerHTML = '<span class="err">Sin salida. Usa console.log() para mostrar resultados.</span>';
+        } else {
+          output.textContent = logs.join('\n');
+        }
+      } catch (err) {
+        output.innerHTML = '<span class="err">Error: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      }
+    }
+
+    runBtn.addEventListener('click', safeRun);
+    resetBtn.addEventListener('click', function(){
+      codeArea.value = initialCode;
+      output.innerHTML = '';
+    });
+    hintBtn.addEventListener('click', function(){
+      output.innerHTML = '<span class="ok">Pista: probá cambiar alguno de los valores true por false. Observá cómo el diagnóstico lista los elementos con problemas.</span>';
+    });
+
+    // Ejecución inicial
+    safeRun();
+  })();
+
+  /* ============================================================
+     EVALUACIÓN LÚDICA FINAL
+     ============================================================ */
+  (function(){
+    var questions = [
+      {
+        q: '¿Cuál es el propósito principal de una feria de videojuegos educativa?',
+        opts: [
+          'Calificar únicamente si el videojuego funciona sin errores.',
+          'Demostrar conocimientos, compartir experiencias, fomentar la creatividad y desarrollar habilidades de comunicación.',
+          'Elegir el videojuego más bonito del aula.',
+          'Reemplazar el examen final de programación.'
+        ],
+        correct: 1,
+        explain: 'La feria tiene múltiples propósitos educativos: demostrar conocimientos, compartir experiencias, fomentar la creatividad, desarrollar habilidades de comunicación, promover la colaboración y valorar el esfuerzo.'
+      },
+      {
+        q: 'Un estudiante va a presentar su videojuego en la feria. ¿Qué acción es más recomendable antes de la exposición?',
+        opts: [
+          'Modificar el código la noche anterior para añadir más niveles.',
+          'Crear una versión de exposición estable, probada en el equipo donde se presentará.',
+          'Imprimir todo el código fuente para repartirlo entre los visitantes.',
+          'Eliminar la ficha técnica para que el público descubra todo por sí mismo.'
+        ],
+        correct: 1,
+        explain: 'La versión de exposición debe ser estable y estar probada en el equipo de la feria. No conviene modificar el código a última hora ni omitir los materiales informativos.'
+      },
+      {
+        q: 'Durante la presentación oral, un visitante pregunta cómo funciona la detección de colisiones. ¿Qué respuesta es más adecuada?',
+        opts: [
+          'Leer en voz alta las 200 líneas del archivo principal.',
+          'Decir que es un tema demasiado técnico y cambiar de tema.',
+          'Explicar que se usa colliderect() para detectar si dos rectángulos se superponen y mostrar un fragmento pequeño del código.',
+          'Mostrar únicamente el archivo ejecutable sin explicar nada.'
+        ],
+        correct: 2,
+        explain: 'No es necesario leer todo el código. Es mejor explicar las decisiones técnicas importantes con fragmentos pequeños que ayuden a comprender. colliderect() detecta si dos rectángulos se superponen.'
+      },
+      {
+        q: 'Un visitante te dice: «El juego es difícil». ¿Cuál sería una respuesta de crítica constructiva?',
+        opts: [
+          '«No es difícil, tú no sabes jugar».',
+          '«Gracias, pero no voy a cambiar nada».',
+          '«Entiendo. ¿Podrías indicarme en qué momento se vuelve difícil? Así puedo ajustar la dificultad».',
+          '«El juego está perfecto, el problema es tuyo».'
+        ],
+        correct: 2,
+        explain: 'La crítica constructiva explica qué aspecto podría mejorarse y por qué. Preguntar en qué momento se vuelve difícil permite obtener información concreta para mejorar.'
+      },
+      {
+        q: '¿Qué elemento de la tabla de revisión comprueba que el videojuego puede iniciarse y cerrarse correctamente?',
+        opts: [
+          'Interfaz y colisiones.',
+          'Inicio y cierre.',
+          'Personaje y escenario.',
+          'Estados y controles.'
+        ],
+        correct: 1,
+        explain: 'La tabla de revisión incluye «Inicio» (¿el videojuego se inicia correctamente?) y «Cierre» (¿se puede salir correctamente?).'
+      }
+    ];
+
+    var wrap = document.getElementById('evalWrap');
+    if (!wrap) return;
+
+    var qArea = document.getElementById('evalQuestionArea');
+    var qEl = document.getElementById('evalQuestion');
+    var optsEl = document.getElementById('evalOptions');
+    var fbEl = document.getElementById('evalFeedback');
+    var nextBtn = document.getElementById('evalNext');
+    var counterEl = document.getElementById('evalCounter');
+    var scoreEl = document.getElementById('evalScore');
+    var barEl = document.getElementById('evalProgressBar');
+    var finalEl = document.getElementById('evalFinal');
+    var finalScoreEl = document.getElementById('evalFinalScore');
+    var finalTitleEl = document.getElementById('evalFinalTitle');
+    var finalMsgEl = document.getElementById('evalFinalMsg');
+    var restartBtn = document.getElementById('evalRestart');
+
+    var current = 0;
+    var score = 0;
+    var answeredCurrent = false;
+
+    function renderQuestion(){
+      var q = questions[current];
+      qEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      fbEl.classList.remove('show','ok','no');
+      fbEl.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Avanzar →';
+      answeredCurrent = false;
+
+      q.opts.forEach(function(text, i){
+        var btn = document.createElement('button');
+        btn.className = 'eval-opt';
+        btn.innerHTML = '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + text + '</span>';
+        btn.addEventListener('click', function(){ selectOption(i, btn); });
+        optsEl.appendChild(btn);
+      });
+
+      counterEl.textContent = 'Pregunta ' + (current + 1) + ' de ' + questions.length;
+      barEl.style.width = ((current) / questions.length * 100) + '%';
+    }
+
+    function selectOption(index, btn){
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      var q = questions[current];
+      var allOpts = optsEl.querySelectorAll('.eval-opt');
+      allOpts.forEach(function(o){ o.disabled = true; });
+
+      var isCorrect = index === q.correct;
+      if (isCorrect) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      allOpts[q.correct].classList.add('correct');
+      if (!isCorrect) btn.classList.add('wrong');
+
+      fbEl.classList.add('show');
+      if (isCorrect) {
+        fbEl.classList.add('ok');
+        fbEl.innerHTML = '<b>✓ ¡Correcto!</b>' + q.explain;
+      } else {
+        fbEl.classList.add('no');
+        fbEl.innerHTML = '<b>✗ No exactamente.</b>' + q.explain;
+      }
+
+      nextBtn.disabled = false;
+      barEl.style.width = ((current + 1) / questions.length * 100) + '%';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if (!answeredCurrent) return;
+      current++;
+      if (current >= questions.length) {
+        showFinal();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function showFinal(){
+      qArea.style.display = 'none';
+      finalEl.classList.add('show');
+      finalScoreEl.textContent = score + '/' + questions.length;
+
+      var msg = '';
+      if (score === questions.length) {
+        finalTitleEl.textContent = '¡Excelente!';
+        msg = 'Dominas todos los conceptos clave de la feria de videojuegos. Estás listo para organizar y presentar tu proyecto con confianza. Sigue explorando y compartiendo lo que aprendes.';
+      } else if (score >= 4) {
+        finalTitleEl.textContent = '¡Muy bien!';
+        msg = 'Tienes una comprensión sólida del tema. Revisa las preguntas en las que fallaste y vuelve a intentarlo para afianzar tus conocimientos.';
+      } else if (score >= 2) {
+        finalTitleEl.textContent = 'Buen avance';
+        msg = 'Vas por buen camino. Te recomendamos repasar las secciones de contenidos y el laboratorio, y luego volver a intentarlo. Cada intento te acerca más a dominar el tema.';
+      } else {
+        finalTitleEl.textContent = 'Sigue adelante';
+        msg = 'Este es un buen momento para volver a recorrer los contenidos con calma. Lee cada sección, experimenta en el laboratorio y vuelve a intentarlo. Aprender es un proceso, y cada error es una oportunidad.';
+      }
+      finalMsgEl.textContent = msg;
+    }
+
+    restartBtn.addEventListener('click', function(){
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      finalEl.classList.remove('show');
+      qArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    renderQuestion();
+  })();
+
+})();
+</script>
+</body>
+</html>

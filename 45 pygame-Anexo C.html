@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bucle creativo: Recursos para el desarrollo de videojuegos con Pygame. Guía interactiva para bachillerato ecuatoriano.">
+<title>Bucle creativo · Recursos para videojuegos (Anexo C)</title>
+<style>
+:root{
+  --bg-0:#0b1020; --bg-1:#111827; --bg-2:#161f33;
+  --surface:#1a2440; --surface-2:#212e4f; --line:#2c3a5e;
+  --txt:#e8eefc; --txt-soft:#a9b6d3; --txt-dim:#7c8ab0;
+  --accent:#4fd1c5; --accent-2:#7c9cff; --accent-3:#f6ad55;
+  --accent-4:#f26d8f; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad-1:linear-gradient(135deg,#4fd1c5 0%,#7c9cff 100%);
+  --grad-2:linear-gradient(135deg,#f6ad55 0%,#f26d8f 100%);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);background:var(--bg-0);color:var(--txt);
+  line-height:1.7;font-size:16px;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 8% -5%,rgba(79,209,197,.10),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(124,156,255,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(246,173,85,.07),transparent 60%);
+  background-attachment:fixed;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:#06231f}
+
+.container{width:min(1180px,92vw);margin-inline:auto}
+.section{padding:74px 0}
+.section-head{margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:.74rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;background:rgba(79,209,197,.10);
+  border:1px solid rgba(79,209,197,.28);padding:6px 14px;
+  border-radius:999px;margin-bottom:14px;
+}
+h1,h2,h3,h4{line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+h3{font-size:clamp(1.2rem,2.2vw,1.55rem);margin-bottom:8px}
+h4{font-size:1.06rem;margin-bottom:6px;color:var(--txt)}
+.lead{color:var(--txt-soft);font-size:1.06rem;max-width:78ch}
+.muted{color:var(--txt-dim);font-size:.92rem}
+.card{
+  background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(11,16,32,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.02rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;background:var(--grad-1);
+  display:grid;place-items:center;color:#06231f;font-size:1.1rem;
+  font-weight:900;box-shadow:0 6px 18px -6px rgba(79,209,197,.7);flex:0 0 auto;
+}
+.brand small{display:block;font-size:.68rem;color:var(--txt-dim);font-weight:600;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-soft);font-size:.86rem;font-weight:600;
+  padding:8px 12px;border-radius:9px;text-decoration:none;transition:.2s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--txt);text-decoration:none}
+.nav-links a.active{background:rgba(79,209,197,.14);color:var(--accent)}
+.menu-btn{
+  display:none;width:44px;height:44px;border-radius:11px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:1.2rem;align-items:center;justify-content:center;
+}
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;width:0;background:var(--grad-1);transition:width .15s linear}
+
+.hero{position:relative;padding:86px 0 70px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;
+  background:radial-gradient(600px 320px at 30% 10%,rgba(79,209,197,.18),transparent 65%),
+             radial-gradient(600px 320px at 78% 30%,rgba(124,156,255,.16),transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);margin-bottom:16px}
+.hero h1 span{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{
+  font-size:1.02rem;color:var(--accent);font-weight:600;
+  border-left:3px solid var(--accent);padding-left:14px;margin:18px 0 24px;font-style:italic;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-weight:700;font-size:.95rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--grad-1);color:#06231f;box-shadow:0 14px 30px -14px rgba(79,209,197,.8)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--accent);text-decoration:none}
+.btn-small{padding:9px 16px;font-size:.84rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:linear-gradient(160deg,#1b2745,#0e1526);padding:22px;
+}
+.game-mock{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);background:#0a1120;
+  border:1px solid var(--line);border-radius:12px;padding:16px;
+  line-height:1.75;overflow-x:auto;
+}
+.mock-hud{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;color:var(--txt-dim);margin-bottom:10px;
+}
+.mock-hud b{color:var(--accent)}
+.hero-stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.hero-stat b{
+  display:block;font-size:1.5rem;background:var(--grad-1);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-stat span{font-size:.76rem;color:var(--txt-dim);letter-spacing:.05em}
+
+.capsule{
+  border-left:4px solid var(--accent);background:rgba(79,209,197,.07);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 18px;
+  margin:18px 0;font-size:.94rem;
+}
+.capsule .cap-label{
+  display:inline-flex;align-items:center;gap:7px;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin-bottom:6px;
+}
+.capsule.idea{border-color:var(--accent-2);background:rgba(124,156,255,.08)}
+.capsule.idea .cap-label{color:var(--accent-2)}
+.capsule.vida{border-color:var(--ok);background:rgba(52,211,153,.08)}
+.capsule.vida .cap-label{color:var(--ok)}
+.capsule.ojo{border-color:var(--accent-4);background:rgba(242,109,143,.08)}
+.capsule.ojo .cap-label{color:var(--accent-4)}
+.capsule.piensa{border-color:var(--accent-3);background:rgba(246,173,85,.08)}
+.capsule.piensa .cap-label{color:var(--accent-3)}
+.capsule.conexion{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.capsule.conexion .cap-label{color:#a78bfa}
+.capsule.mentalidad{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.capsule.mentalidad .cap-label{color:#38bdf8}
+.capsule.reto{border-color:var(--accent);background:rgba(79,209,197,.09)}
+.capsule.reto .cap-label{color:var(--accent)}
+
+.codeblock{
+  background:#0a1120;border:1px solid var(--line);border-radius:var(--radius-sm);
+  overflow:hidden;margin:16px 0;box-shadow:var(--shadow-sm);
+}
+.codeblock-head{
+  display:flex;align-items:center;justify-content:space-between;padding:9px 15px;
+  background:#0e1628;border-bottom:1px solid var(--line);
+  font-size:.74rem;color:var(--txt-dim);font-family:var(--mono);
+}
+.codeblock-head .dots{display:flex;gap:6px}
+.codeblock-head .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#f26d8f}
+.dots i:nth-child(2){background:#f6ad55}
+.dots i:nth-child(3){background:#4fd1c5}
+.codeblock pre{
+  padding:16px;overflow-x:auto;font-family:var(--mono);
+  font-size:.82rem;line-height:1.7;color:#cfe0ff;
+}
+.codeblock code{font-family:var(--mono)}
+.tok-kw{color:#f26d8f} .tok-fn{color:#7c9cff} .tok-str{color:#f6ad55}
+.tok-com{color:#6b7aa0;font-style:italic} .tok-num{color:#4fd1c5}
+
+.topic-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  position:relative;overflow:hidden;transition:.25s;
+}
+.topic-card:hover{border-color:rgba(79,209,197,.45);transform:translateY(-3px)}
+.topic-num{
+  position:absolute;top:14px;right:18px;font-size:2.6rem;font-weight:900;
+  color:rgba(79,209,197,.10);line-height:1;
+}
+.topic-icon{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(79,209,197,.12);border:1px solid rgba(79,209,197,.3);
+  font-size:1.25rem;margin-bottom:14px;
+}
+.pill-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.pill-list li{display:flex;gap:9px;font-size:.9rem;color:var(--txt-soft)}
+.pill-list li::before{content:"▸";color:var(--accent);font-weight:900;flex:0 0 auto}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:460px}
+thead{background:rgba(79,209,197,.09)}
+th{
+  text-align:left;padding:12px 15px;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);font-weight:800;
+  border-bottom:1px solid var(--line);
+}
+td{padding:12px 15px;border-bottom:1px solid rgba(44,58,94,.6);color:var(--txt-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(124,156,255,.05)}
+td strong{color:var(--txt)}
+td code{font-family:var(--mono);font-size:.8rem;color:var(--accent);background:rgba(79,209,197,.08);padding:1px 5px;border-radius:4px}
+
+.accordion{
+  border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;
+  margin-bottom:10px;background:var(--surface);
+}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 18px;font-weight:700;font-size:.95rem;text-align:left;transition:.2s;
+}
+.accordion-head:hover{background:var(--surface-2)}
+.accordion-head .chev{transition:.25s;color:var(--accent);font-size:.9rem;flex:0 0 auto}
+.accordion.open .chev{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion-body-inner{padding:0 18px 18px;color:var(--txt-soft);font-size:.92rem}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.q-item{padding:16px 0;border-bottom:1px dashed rgba(44,58,94,.7)}
+.q-item:last-of-type{border-bottom:none}
+.q-title{font-weight:700;margin-bottom:12px;font-size:.95rem}
+.q-title span{color:var(--accent);margin-right:6px}
+.q-options{display:grid;gap:8px}
+.q-opt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  font-size:.9rem;text-align:left;transition:.18s;width:100%;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.q-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:10px;font-size:.86rem;padding:11px 14px;border-radius:10px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.q-feedback.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.diag-result{margin-top:18px;padding:16px;border-radius:12px;background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);display:none}
+.diag-result.show{display:block}
+
+.lab{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lab-head{padding:20px 24px;background:linear-gradient(120deg,rgba(79,209,197,.12),rgba(124,156,255,.12));border-bottom:1px solid var(--line)}
+.lab-body{padding:24px}
+.lab-editor{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.lab-pane{padding:0}
+.lab-pane-head{padding:9px 14px;background:#0e1628;border-bottom:1px solid var(--line);font-size:.72rem;font-family:var(--mono);color:var(--txt-dim);letter-spacing:.06em;text-transform:uppercase}
+.lab-pane + .lab-pane{border-left:1px solid var(--line)}
+.lab textarea{width:100%;height:280px;background:#0a1120;color:#cfe0ff;border:none;padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.7;resize:vertical;outline:none}
+.lab-output{width:100%;height:280px;background:#050a14;padding:14px;font-family:var(--mono);font-size:.8rem;color:var(--accent);overflow:auto;white-space:pre-wrap}
+.lab-output .err{color:var(--bad)}
+.lab-output .ok{color:var(--ok)}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lab-note{font-size:.82rem;color:var(--txt-dim);margin-top:12px}
+
+.eval-wrap{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.eval-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eval-progress{flex:1;min-width:180px;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.eval-progress span{display:block;height:100%;width:0;background:var(--grad-1);transition:width .3s}
+.eval-score{font-family:var(--mono);font-size:.85rem;color:var(--txt-soft)}
+.eval-score b{color:var(--accent);font-size:1.1rem}
+.eval-question{font-size:1.08rem;font-weight:700;margin-bottom:16px;line-height:1.5}
+.eval-opts{display:grid;gap:10px}
+.eval-opt{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  text-align:left;font-size:.94rem;transition:.18s;width:100%;
+}
+.eval-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,209,197,.08)}
+.eval-opt .letter{
+  width:24px;height:24px;border-radius:7px;background:rgba(124,156,255,.15);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+  font-weight:800;color:var(--accent-2);flex:0 0 auto;
+}
+.eval-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.eval-opt.correct .letter{background:var(--ok);color:#052e22}
+.eval-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.eval-opt.wrong .letter{background:var(--bad);color:#3b0a0a}
+.eval-opt:disabled{cursor:default}
+.eval-feedback{margin-top:16px;padding:16px;border-radius:12px;font-size:.92rem;display:none}
+.eval-feedback.show{display:block}
+.eval-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.eval-feedback.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.eval-feedback b{display:block;margin-bottom:5px}
+.eval-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eval-final{display:none;text-align:center;padding:20px 0}
+.eval-final.show{display:block}
+.eval-final .big{font-size:3.2rem;font-weight:900;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.eval-final p{color:var(--txt-soft);max-width:60ch;margin:12px auto}
+
+.diary textarea{
+  width:100%;min-height:78px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--txt);font-family:var(--font);
+  font-size:.9rem;resize:vertical;margin-top:8px;
+}
+.diary textarea:focus{outline:none;border-color:var(--accent)}
+.diary label{font-size:.86rem;font-weight:700;color:var(--txt-soft)}
+
+.teacher-panel{border:1px dashed rgba(246,173,85,.4);border-radius:var(--radius);background:rgba(246,173,85,.05);padding:24px}
+.teacher-panel .kicker{color:var(--accent-3);background:rgba(246,173,85,.1);border-color:rgba(246,173,85,.3)}
+
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.filter-bar input{
+  flex:1;min-width:220px;padding:12px 16px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+  font-family:var(--font);font-size:.92rem;outline:none;
+}
+.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar .count{font-size:.82rem;color:var(--txt-dim);font-family:var(--mono)}
+
+.topic-card.filterable{margin-bottom:18px}
+.topic-card.filterable.hidden{display:none}
+
+.resource-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.72rem;font-weight:800;letter-spacing:.06em;
+  padding:4px 10px;border-radius:999px;margin-right:6px;margin-top:6px;
+  text-transform:uppercase;
+}
+.badge-free{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.35)}
+.badge-lic{background:rgba(246,173,85,.14);color:var(--accent-3);border:1px solid rgba(246,173,85,.35)}
+.badge-open{background:rgba(79,209,197,.14);color:var(--accent);border:1px solid rgba(79,209,197,.35)}
+.badge-cc{background:rgba(124,156,255,.14);color:var(--accent-2);border:1px solid rgba(124,156,255,.35)}
+
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px;background:rgba(11,16,32,.6)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer-brand{max-width:420px}
+.footer-brand .brand{margin-bottom:10px}
+.footer-brand p{font-size:.86rem;color:var(--txt-dim);font-style:italic}
+.footer-meta{font-size:.84rem;color:var(--txt-dim);text-align:right}
+.footer-meta b{color:var(--accent)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(79,209,197,.4)}50%{box-shadow:0 0 0 12px rgba(79,209,197,0)}}
+.badge-live{animation:pulseGlow 2.4s infinite}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .lab-editor{grid-template-columns:1fr}
+  .lab-pane + .lab-pane{border-left:none;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav-links{
+    position:absolute;top:100%;left:0;right:0;background:var(--bg-1);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;
+    padding:10px 14px;gap:2px;display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px}
+  .section{padding:54px 0}
+  .footer-inner{flex-direction:column}
+  .footer-meta{text-align:left}
+  .card{padding:20px}
+  .module-head{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟳</div>
+      <div>
+        Bucle creativo
+        <small>Anexo C · Recursos para videojuegos</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Anexo C · Guía de recursos</span>
+      <h1>Recursos para el desarrollo<br><span>de videojuegos</span></h1>
+      <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+      <p class="lead">
+        Un videojuego no es solo código: es imagen, sonido, música, escenario y personaje.
+        Este anexo reúne bancos de recursos gratuitos, herramientas de creación y criterios
+        para respetar las licencias. Tu proyecto con Pygame merece una identidad visual y
+        sonora propia, construida con ética y creatividad.
+      </p>
+      <div class="hero-actions">
+        <a href="#objetivo" class="btn btn-primary">Comenzar el recorrido →</a>
+        <a href="#recursos" class="btn btn-ghost">Explorar los recursos</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>11</b><span>BLOQUES TEMÁTICOS</span></div>
+        <div class="hero-stat"><b>20+</b><span>RECURSOS Y HERRAMIENTAS</span></div>
+        <div class="hero-stat"><b>6</b><span>TIPOS DE LICENCIA</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-hud">
+        <span>MiVideojuego/assets/</span>
+        <span>recursos <b>✓</b></span>
+      </div>
+      <div class="game-mock">
+<span class="tok-com"># Estructura de recursos del proyecto</span>
+MiVideojuego/
+├── main.py
+├── assets/
+│   ├── imagenes/
+│   │   ├── jugador.png
+│   │   └── fondo.png
+│   ├── sprites/
+│   │   └── caminar.png
+│   ├── sonidos/
+│   │   └── moneda.wav
+│   ├── musica/
+│   │   └── nivel1.ogg
+│   └── mapas/
+│       └── nivel1.json
+└── CREDITOS.txt
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Objetivo de aprendizaje</span>
+      <h2>¿Hacia dónde nos lleva este anexo?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead" style="font-size:1.08rem;color:var(--txt)">
+        Identificar y seleccionar bancos de imágenes, sprites, sonidos, música y herramientas
+        de creación gráfica y de mapas para el desarrollo de videojuegos con Pygame,
+        organizando los recursos en un proyecto y respetando las licencias y los derechos de
+        autor, para construir una identidad visual y sonora coherente con criterio técnico,
+        creatividad y responsabilidad ética digital.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Competencia a desarrollar</span>
+      <h2>Lo que serás capaz de demostrar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p style="color:var(--txt-soft)">
+          Seleccionar, organizar y documentar los recursos gráficos y sonoros de un
+          videojuego desarrollado con Pygame, utilizando bancos y herramientas apropiadas,
+          respetando las licencias de uso y manteniendo un archivo de créditos que reconozca
+          el trabajo de los autores.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Componentes que integra</h3>
+        <ul class="pill-list">
+          <li><strong>Conocimientos:</strong> bancos de recursos, herramientas de creación, tipos de licencia.</li>
+          <li><strong>Habilidades técnicas:</strong> descargar, organizar y preparar recursos para Pygame.</li>
+          <li><strong>Aplicación práctica:</strong> construir un paquete de recursos coherente para un proyecto.</li>
+          <li><strong>Resolución de problemas:</strong> elegir el recurso adecuado según la necesidad y la licencia.</li>
+          <li><strong>Responsabilidad y ética digital:</strong> respetar licencias, citar autores y documentar recursos.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Activación de conocimientos previos</span>
+      <h2>El día que tu videojuego necesitó una identidad</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Una situación real en un colegio de Loja</h3>
+        <p style="color:var(--txt-soft)">
+          Un equipo terminó su videojuego: el personaje se mueve, las colisiones funcionan,
+          la puntuación se actualiza. Pero cuando lo muestran a sus compañeros, algo falta.
+          El personaje es un rectángulo verde. El escenario es un fondo negro. No hay sonidos
+          ni música. Los visitantes preguntan: <em>«¿y por qué no tiene imágenes?»</em>
+        </p>
+        <p style="color:var(--txt-soft);margin-top:12px">
+          El equipo descubre que programar es solo una parte del desarrollo. La otra parte
+          es <strong>dar identidad visual y sonora</strong> al proyecto. Y eso implica buscar,
+          seleccionar, organizar y respetar los recursos que otros creadores han compartido.
+        </p>
+        <div class="capsule piensa">
+          <span class="cap-label">⚡ Pregunta detonante</span>
+          <p style="margin:0;color:var(--txt)">
+            Si pudieras descargar cualquier imagen o sonido de internet para tu videojuego,
+            ¿podrías usarlo sin más? ¿Qué necesitas saber antes de incorporarlo a tu
+            proyecto?
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tu participación</h3>
+        <p style="color:var(--txt-soft);margin-bottom:14px">
+          Escribe en tu cuaderno (o en el diario de aprendizaje al final de esta página) una
+          breve respuesta:
+        </p>
+        <ul class="pill-list">
+          <li>¿Qué recursos gráficos y sonoros tiene actualmente tu videojuego?</li>
+          <li>¿De dónde los obtuviste o cómo los creaste?</li>
+          <li>¿Sabes qué licencia tienen esos recursos?</li>
+          <li>¿Qué recurso te gustaría añadir y por qué?</li>
+        </ul>
+        <div class="capsule vida" style="margin-top:18px">
+          <span class="cap-label">🌱 En la vida real</span>
+          <p style="margin:0">
+            Los desarrolladores profesionales también usan recursos externos. La diferencia
+            está en que conocen las licencias, documentan los créditos y respetan el trabajo
+            de los autores. Esa práctica es parte de la ética digital.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">
+        No hay respuestas que se califiquen negativamente. Cada respuesta te muestra qué
+        sabes y qué conviene reforzar antes de recorrer los recursos.
+      </p>
+    </div>
+    <div class="quiz-box reveal" id="diagBox">
+      <div class="q-item" data-q="0">
+        <p class="q-title"><span>1.</span> ¿Qué significa que un recurso tenga licencia CC0?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Que solo se puede usar en proyectos comerciales.</button>
+          <button class="q-opt" data-ok="true">Que el autor renuncia a determinados derechos para facilitar la reutilización.</button>
+          <button class="q-opt" data-ok="false">Que obliga a atribuir al autor en todos los casos.</button>
+          <button class="q-opt" data-ok="false">Que no se puede modificar el recurso.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="1">
+        <p class="q-title"><span>2.</span> ¿Qué herramienta se utiliza para diseñar mapas y niveles de forma visual?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Piskel</button>
+          <button class="q-opt" data-ok="false">GIMP</button>
+          <button class="q-opt" data-ok="true">Tiled Map Editor</button>
+          <button class="q-opt" data-ok="false">Freesound</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="2">
+        <p class="q-title"><span>3.</span> ¿Qué formato es habitual para conservar la transparencia de un personaje?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">JPG</button>
+          <button class="q-opt" data-ok="true">PNG</button>
+          <button class="q-opt" data-ok="false">BMP</button>
+          <button class="q-opt" data-ok="false">WAV</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="3">
+        <p class="q-title"><span>4.</span> ¿Qué banco de recursos es conocido por ofrecer muchos paquetes bajo licencia CC0 y con estilo coherente?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="true">Kenney</button>
+          <button class="q-opt" data-ok="false">Freesound</button>
+          <button class="q-opt" data-ok="false">Incompetech</button>
+          <button class="q-opt" data-ok="false">LDtk</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="4">
+        <p class="q-title"><span>5.</span> ¿Qué archivo se recomienda crear para registrar los recursos externos utilizados?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">main.py</button>
+          <button class="q-opt" data-ok="true">CREDITOS.txt</button>
+          <button class="q-opt" data-ok="false">nivel1.json</button>
+          <button class="q-opt" data-ok="false">musica.ogg</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="diag-result" id="diagResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. RECURSOS ===================== -->
+<section class="section" id="recursos">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Guía de recursos</span>
+      <h2>Todo lo que necesitas para dar identidad a tu videojuego</h2>
+      <p class="lead">
+        Recorre los once bloques temáticos del anexo. Cada uno presenta recursos
+        recomendados, características y criterios para seleccionarlos con ética y criterio
+        técnico.
+      </p>
+    </div>
+
+    <div class="filter-bar reveal">
+      <input type="search" id="resSearch" placeholder="🔍 Buscar recurso, herramienta o tema (ej: sprites, música, licencias, mapas)..." aria-label="Buscar recurso">
+      <span class="count" id="resCount">11 bloques</span>
+    </div>
+
+    <!-- C.1 -->
+    <article class="topic-card filterable reveal" data-tags="bancos imágenes sprites kenney opengameart itch pixabay">
+      <span class="topic-num">C.1</span>
+      <div class="topic-icon" aria-hidden="true">🖼️</div>
+      <h3>Bancos de imágenes y sprites gratuitos</h3>
+      <p style="color:var(--txt-soft)">
+        Los bancos de imágenes y sprites son sitios web donde los desarrolladores pueden
+        encontrar recursos gráficos preparados para utilizarse en videojuegos. Algunos
+        ofrecen personajes, enemigos, objetos, iconos, fondos, escenarios y colecciones
+        completas de elementos visuales. Resultan especialmente útiles cuando el estudiante
+        todavía no tiene experiencia dibujando o necesita avanzar rápidamente.
+      </p>
+
+      <h4 style="margin-top:20px">Kenney</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Biblioteca de recursos para videojuegos que incluye personajes, escenarios, objetos,
+        iconos, interfaces, sonidos y otros elementos gráficos. Muchos paquetes se ofrecen
+        bajo licencia CC0, aunque se debe comprobar la licencia de cada colección.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-cc">CC0 frecuente</span>
+        <span class="resource-badge badge-open">Estilo coherente</span>
+      </div>
+      <ul class="pill-list">
+        <li>Personajes y enemigos.</li>
+        <li>Elementos para juegos de plataformas.</li>
+        <li>Vehículos y naves espaciales.</li>
+        <li>Objetos coleccionables.</li>
+        <li>Escenarios y elementos decorativos.</li>
+        <li>Botones e iconos para interfaces.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">OpenGameArt</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Repositorio comunitario de recursos gráficos y sonoros para videojuegos. Contiene
+        sprites, hojas de animación, fondos, texturas, mapas, música y efectos de sonido.
+        Es útil para encontrar materiales de diferentes estilos: pixel art, fantasía,
+        ciencia ficción, aventura, plataformas y juegos de rol.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-lic">Licencias variadas</span>
+        <span class="resource-badge badge-open">Comunidad</span>
+      </div>
+      <ul class="pill-list">
+        <li>Personajes y criaturas.</li>
+        <li>Tilesets para construir mapas.</li>
+        <li>Fondos y escenarios.</li>
+        <li>Objetos y elementos decorativos.</li>
+        <li>Efectos visuales.</li>
+        <li>Música y sonidos.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Cada publicación puede tener una licencia diferente. Es necesario revisar la ficha
+          del recurso antes de descargarlo y utilizarlo.
+        </p>
+      </div>
+
+      <h4 style="margin-top:20px">itch.io – Game Assets</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Plataforma donde artistas y desarrolladores publican colecciones de recursos para
+        videojuegos. Incluye paquetes gratuitos, de pago y de precio voluntario. Permite
+        filtrar los resultados por categorías como personajes, sprites, música, efectos de
+        sonido, fondos, interfaces y tilesets.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito y de pago</span>
+        <span class="resource-badge badge-lic">Licencias variadas</span>
+        <span class="resource-badge badge-open">Gran variedad</span>
+      </div>
+      <h4>Recomendaciones de búsqueda</h4>
+      <ul class="pill-list">
+        <li><em>Free pixel art characters:</em> personajes de pixel art gratuitos.</li>
+        <li><em>Free platformer tileset:</em> elementos para juegos de plataformas.</li>
+        <li><em>Top down sprites:</em> sprites para juegos de vista superior.</li>
+        <li><em>Free game backgrounds:</em> fondos para videojuegos.</li>
+        <li><em>Free game UI:</em> elementos para interfaces.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Pixabay</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Banco de imágenes, ilustraciones, música y efectos de sonido. Puede ser útil para
+        encontrar fondos, paisajes, ilustraciones y recursos gráficos que se adapten a un
+        videojuego. Permite utilizar y modificar contenido bajo su licencia, sin exigir
+        atribución en los usos permitidos, aunque establece restricciones, entre ellas la
+        redistribución del contenido de manera independiente.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-lic">Licencia Pixabay</span>
+      </div>
+
+      <h4 style="margin-top:20px">Comparación de bancos de recursos</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Banco</th><th>Recursos principales</th><th>Característica</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Kenney</strong></td><td>Sprites, objetos, interfaces y audio</td><td>Colecciones organizadas; muchos paquetes CC0.</td></tr>
+            <tr><td><strong>OpenGameArt</strong></td><td>Gráficos, música y sonidos</td><td>Recursos con distintas licencias.</td></tr>
+            <tr><td><strong>itch.io</strong></td><td>Paquetes gráficos y sonoros</td><td>Gran variedad de estilos y precios.</td></tr>
+            <tr><td><strong>Pixabay</strong></td><td>Imágenes, ilustraciones y audio</td><td>Contenido bajo licencia Pixabay.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Consejo</span>
+        <p style="margin:0">
+          Para un primer videojuego con Pygame, conviene utilizar un paquete pequeño de
+          recursos de un mismo autor. Así se mantiene una apariencia visual uniforme y se
+          evita mezclar imágenes con estilos, tamaños y paletas de colores muy diferentes.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.2 -->
+    <article class="topic-card filterable reveal" data-tags="personajes diseño animación piskel sprites reposo caminar salto ataque daño derrota">
+      <span class="topic-num">C.2</span>
+      <div class="topic-icon" aria-hidden="true">🧙</div>
+      <h3>Recursos para la creación de personajes</h3>
+      <p style="color:var(--txt-soft)">
+        Los personajes son los elementos que representan al protagonista, los enemigos, los
+        aliados y otros seres que aparecen en el videojuego. Para diseñarlos es necesario
+        considerar su apariencia, tamaño, colores, orientación y animaciones. Un personaje
+        puede necesitar diferentes imágenes para representar acciones como caminar, saltar,
+        atacar, recibir daño o permanecer en reposo.
+      </p>
+
+      <h4 style="margin-top:20px">Recursos recomendados</h4>
+      <ul class="pill-list">
+        <li><strong>Kenney:</strong> ofrece paquetes de personajes y criaturas en diferentes estilos.</li>
+        <li><strong>OpenGameArt:</strong> permite buscar personajes de fantasía, robots, animales, criaturas y protagonistas.</li>
+        <li><strong>itch.io – Game Assets:</strong> incluye colecciones de personajes en pixel art, sprites animados, enemigos y protagonistas.</li>
+        <li><strong>Piskel:</strong> permite crear personajes propios y animarlos fotograma a fotograma. También ofrece herramientas para importar imágenes y exportar hojas de sprites.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Elementos que debe tener un personaje</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Imagen de reposo</strong></td><td>Representa al personaje cuando no se mueve.</td></tr>
+            <tr><td><strong>Animación de caminar</strong></td><td>Muestra el desplazamiento.</td></tr>
+            <tr><td><strong>Animación de salto</strong></td><td>Representa el salto del personaje.</td></tr>
+            <tr><td><strong>Animación de ataque</strong></td><td>Muestra una acción ofensiva.</td></tr>
+            <tr><td><strong>Animación de daño</strong></td><td>Representa cuando recibe un impacto.</td></tr>
+            <tr><td><strong>Animación de derrota</strong></td><td>Representa cuando pierde o queda fuera de combate.</td></tr>
+            <tr><td><strong>Orientación</strong></td><td>Permite representar al personaje mirando hacia diferentes direcciones.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Recomendaciones para diseñar personajes</h4>
+      <ul class="pill-list">
+        <li>Mantener dimensiones consistentes entre los fotogramas.</li>
+        <li>Utilizar una paleta de colores limitada.</li>
+        <li>Evitar cambios innecesarios en las proporciones.</li>
+        <li>Mantener una silueta reconocible.</li>
+        <li>Diseñar animaciones con movimientos progresivos.</li>
+        <li>Conservar el fondo transparente cuando el personaje deba superponerse al escenario.</li>
+        <li>Preparar versiones orientadas a la izquierda y a la derecha, o utilizar una transformación horizontal cuando corresponda.</li>
+      </ul>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Ejemplo</span>
+        <p style="margin:0">
+          Un protagonista de 32 × 32 píxeles puede tener cuatro fotogramas para caminar hacia
+          la derecha. Cada imagen conserva las mismas dimensiones y representa una postura
+          ligeramente diferente.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.3 -->
+    <article class="topic-card filterable reveal" data-tags="escenarios fondos tilesets plataformas capas decorativos">
+      <span class="topic-num">C.3</span>
+      <div class="topic-icon" aria-hidden="true">🏞️</div>
+      <h3>Recursos para la elaboración de escenarios</h3>
+      <p style="color:var(--txt-soft)">
+        Los escenarios representan los espacios donde transcurre el videojuego. Pueden
+        incluir terrenos, edificios, plataformas, montañas, bosques, cuevas, ciudades,
+        interiores y otros elementos. Para construirlos se utilizan principalmente fondos,
+        tilesets y objetos decorativos.
+      </p>
+
+      <h4 style="margin-top:20px">Recursos recomendados</h4>
+      <ul class="pill-list">
+        <li><strong>Kenney – Escenarios y tilesets:</strong> colecciones para ciudades, espacios naturales, plataformas, fantasía y ciencia ficción.</li>
+        <li><strong>OpenGameArt – Fondos y escenarios:</strong> fondos, paisajes, texturas, tilesets y elementos decorativos para videojuegos 2D.</li>
+        <li><strong>itch.io – Tilesets y backgrounds:</strong> paquetes para plataformas, aventuras, laberintos, juegos de rol y vista superior.</li>
+        <li><strong>Pixabay – Ilustraciones y fondos:</strong> ilustraciones y paisajes para fondos estáticos o imágenes de referencia.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Tipos de recursos para escenarios</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Recurso</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Fondo</strong></td><td>Representa el paisaje o espacio general.</td></tr>
+            <tr><td><strong>Tileset</strong></td><td>Contiene piezas para construir mapas.</td></tr>
+            <tr><td><strong>Plataforma</strong></td><td>Forma superficies sobre las que se desplaza el personaje.</td></tr>
+            <tr><td><strong>Obstáculo</strong></td><td>Impide o dificulta el movimiento.</td></tr>
+            <tr><td><strong>Elemento decorativo</strong></td><td>Mejora la apariencia del escenario.</td></tr>
+            <tr><td><strong>Capa de primer plano</strong></td><td>Representa elementos cercanos al jugador.</td></tr>
+            <tr><td><strong>Capa de fondo</strong></td><td>Representa elementos lejanos.</td></tr>
+            <tr><td><strong>Objeto interactivo</strong></td><td>Permite realizar acciones dentro del escenario.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Recomendaciones para elaborar escenarios</h4>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <li>Definir el tipo de videojuego y su perspectiva: lateral, superior o isométrica.</li>
+        <li>Elegir un estilo gráfico uniforme.</li>
+        <li>Comprobar que las piezas del tileset tengan dimensiones compatibles.</li>
+        <li>Organizar los elementos en capas.</li>
+        <li>Diferenciar los objetos decorativos de los elementos que tienen colisiones.</li>
+        <li>Evitar fondos demasiado cargados que dificulten distinguir al personaje.</li>
+        <li>Mantener una escala coherente entre personajes, plataformas y objetos.</li>
+      </ol>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Ejemplo</span>
+        <p style="margin:0">
+          Para un videojuego de aventuras en un bosque se pueden combinar un fondo de
+          árboles, un tileset de suelo, piedras, arbustos, troncos, plataformas y elementos
+          interactivos como cofres y puertas.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.4 -->
+    <article class="topic-card filterable reveal" data-tags="sonidos efectos freesound pixabay opengameart itch wav ogg">
+      <span class="topic-num">C.4</span>
+      <div class="topic-icon" aria-hidden="true">🔊</div>
+      <h3>Bancos de efectos de sonido</h3>
+      <p style="color:var(--txt-soft)">
+        Los efectos de sonido permiten comunicar acontecimientos del videojuego mediante
+        señales auditivas. Se utilizan para representar saltos, disparos, explosiones,
+        impactos, movimientos, recolección de objetos, botones y cambios de estado. Un efecto
+        bien seleccionado ayuda al jugador a comprender lo que sucede sin necesidad de leer
+        mensajes en pantalla.
+      </p>
+
+      <h4 style="margin-top:20px">Recursos recomendados</h4>
+      <ul class="pill-list">
+        <li><strong>Freesound:</strong> biblioteca colaborativa de grabaciones, muestras y efectos de sonido. Los archivos pueden tener licencias CC0, CC BY o CC BY-NC, entre otras.</li>
+        <li><strong>Pixabay – Sound Effects:</strong> biblioteca de efectos para proyectos audiovisuales y videojuegos, sujeta a la licencia de Pixabay.</li>
+        <li><strong>OpenGameArt – Audio:</strong> efectos aportados por la comunidad de desarrolladores.</li>
+        <li><strong>itch.io – Sound Effects:</strong> paquetes de efectos creados para videojuegos.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Cada archivo puede tener condiciones de uso diferentes. Es necesario comprobar la
+          licencia de cada sonido antes de incorporarlo al proyecto.
+        </p>
+      </div>
+
+      <h4 style="margin-top:20px">Efectos de sonido que puede necesitar un videojuego</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Categoría</th><th>Ejemplos</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Movimiento</strong></td><td>Pasos, saltos, aterrizajes.</td></tr>
+            <tr><td><strong>Interacción</strong></td><td>Abrir puertas, activar mecanismos, recoger objetos.</td></tr>
+            <tr><td><strong>Combate</strong></td><td>Disparos, golpes, impactos y explosiones.</td></tr>
+            <tr><td><strong>Interfaz</strong></td><td>Clics, selección, confirmación y error.</td></tr>
+            <tr><td><strong>Ambiente</strong></td><td>Viento, lluvia, agua, bosque y ciudad.</td></tr>
+            <tr><td><strong>Estado del juego</strong></td><td>Victoria, derrota, daño y subida de nivel.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Recomendaciones para seleccionar sonidos</h4>
+      <ul class="pill-list">
+        <li>Elegir archivos cortos para acciones frecuentes.</li>
+        <li>Evitar sonidos excesivamente fuertes.</li>
+        <li>Utilizar efectos diferentes para acciones distintas.</li>
+        <li>Comprobar que el archivo se puede reproducir con la configuración de Pygame.</li>
+        <li>Recortar silencios innecesarios al principio o al final.</li>
+        <li>Mantener un volumen equilibrado entre efectos y música.</li>
+        <li>Registrar el nombre del autor y la licencia cuando corresponda.</li>
+      </ul>
+      <div class="capsule conexion">
+        <span class="cap-label">🔗 Conexión digital</span>
+        <p style="margin:0">
+          Formatos habituales: <strong>WAV</strong> y <strong>OGG</strong> son opciones
+          prácticas para trabajar con efectos de sonido en proyectos Pygame. La compatibilidad
+          concreta depende de la versión y configuración del sistema de audio.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.5 -->
+    <article class="topic-card filterable reveal" data-tags="música music incompetech pixabay opengameart itch bucle loop ogg">
+      <span class="topic-num">C.5</span>
+      <div class="topic-icon" aria-hidden="true">🎵</div>
+      <h3>Recursos de música para videojuegos</h3>
+      <p style="color:var(--txt-soft)">
+        La música ayuda a crear una identidad sonora y transmitir emociones. Puede utilizarse
+        para ambientar escenarios, acompañar combates, indicar situaciones de peligro o
+        reforzar los momentos importantes de la historia. A diferencia de los efectos de
+        sonido, que suelen representar acontecimientos breves, la música normalmente se
+        reproduce durante periodos prolongados.
+      </p>
+
+      <h4 style="margin-top:20px">Recursos recomendados</h4>
+      <ul class="pill-list">
+        <li><strong>Incompetech:</strong> biblioteca musical creada por Kevin MacLeod. Ofrece música bajo licencia Creative Commons con atribución y opciones de licencia de pago.</li>
+        <li><strong>Pixabay – Music:</strong> música instrumental, ambiental, electrónica, cinematográfica y otros estilos, bajo licencia de Pixabay.</li>
+        <li><strong>OpenGameArt – Music:</strong> música creada y compartida por la comunidad.</li>
+        <li><strong>itch.io – Music Assets:</strong> paquetes musicales diseñados para videojuegos.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Tipos de música según el videojuego</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo de videojuego</th><th>Música apropiada</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Plataformas</strong></td><td>Música alegre y dinámica.</td></tr>
+            <tr><td><strong>Aventuras</strong></td><td>Música ambiental y exploratoria.</td></tr>
+            <tr><td><strong>Terror</strong></td><td>Música oscura y sonidos ambientales.</td></tr>
+            <tr><td><strong>Carreras</strong></td><td>Música rápida y enérgica.</td></tr>
+            <tr><td><strong>Puzzles</strong></td><td>Música tranquila y repetitiva.</td></tr>
+            <tr><td><strong>Disparos arcade</strong></td><td>Música electrónica y rítmica.</td></tr>
+            <tr><td><strong>Juegos de fantasía</strong></td><td>Música orquestal o ambiental.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Recomendaciones para seleccionar música</h4>
+      <ul class="pill-list">
+        <li>Elegir una pista que combine con la temática del videojuego.</li>
+        <li>Preferir composiciones que puedan repetirse sin interrupciones bruscas.</li>
+        <li>Mantener un volumen inferior al de los efectos importantes.</li>
+        <li>Evitar cambios repentinos de volumen.</li>
+        <li>Preparar pistas diferentes para menús, niveles y combates cuando sea necesario.</li>
+        <li>Comprobar las condiciones de uso antes de distribuir el videojuego.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Música en bucle</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Una música en bucle está preparada para repetirse continuamente. Para que el
+        resultado sea agradable, el final de la pista debe enlazarse con el principio sin
+        producir una interrupción perceptible.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>bucle_musica.py</span></div>
+        <pre><code>pygame.mixer.music.<span class="tok-fn">load</span>(<span class="tok-str">"musica.ogg"</span>)
+pygame.mixer.music.<span class="tok-fn">play</span>(-<span class="tok-num">1</span>)</code></pre>
+      </div>
+      <p class="muted" style="font-size:.86rem">
+        El valor <code>-1</code> indica que la música debe repetirse indefinidamente.
+      </p>
+    </article>
+
+    <!-- C.6 -->
+    <article class="topic-card filterable reveal" data-tags="herramientas sprites piskel libresprite aseprite gimp pixel art">
+      <span class="topic-num">C.6</span>
+      <div class="topic-icon" aria-hidden="true">✏️</div>
+      <h3>Herramientas para crear y editar sprites</h3>
+      <p style="color:var(--txt-soft)">
+        Los sprites son imágenes que representan personajes, enemigos, objetos y otros
+        elementos del videojuego. Para crearlos se pueden utilizar editores gráficos
+        especializados en pixel art o programas de dibujo digital.
+      </p>
+
+      <h4 style="margin-top:20px">Piskel</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor gratuito de pixel art que funciona en el navegador y también dispone de
+        versiones de escritorio. Permite dibujar sprites, crear animaciones fotograma a
+        fotograma y exportar imágenes.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-open">Navegador y escritorio</span>
+        <span class="resource-badge badge-cc">Recomendado para principiantes</span>
+      </div>
+      <ul class="pill-list">
+        <li>Lápiz, borrador y herramientas geométricas.</li>
+        <li>Capas y paletas de colores.</li>
+        <li>Vista previa de animaciones.</li>
+        <li>Papel cebolla (onion skinning) para comparar fotogramas.</li>
+        <li>Exportación a PNG, GIF y hojas de sprites.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">LibreSprite</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor gratuito y de código abierto para crear y animar sprites. Permite trabajar con
+        capas, fotogramas, paletas de colores y diferentes formatos gráficos. Es una
+        alternativa para quienes desean instalar un programa de escritorio y trabajar sin
+        depender del navegador.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-open">Código abierto</span>
+        <span class="resource-badge badge-lic">Escritorio</span>
+      </div>
+
+      <h4 style="margin-top:20px">Aseprite</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor especializado en pixel art y animación de sprites. Dispone de capas,
+        fotogramas, línea de tiempo, vista previa y herramientas de exportación. Es un
+        programa comercial. Sus funciones incluyen la creación de animaciones y la
+        importación y exportación de hojas de sprites.
+      </p>
+      <div>
+        <span class="resource-badge badge-lic">Comercial</span>
+        <span class="resource-badge badge-open">Especializado</span>
+      </div>
+
+      <h4 style="margin-top:20px">GIMP</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor gráfico gratuito y de código abierto que permite crear y modificar imágenes.
+        Aunque no está dedicado exclusivamente a los videojuegos, resulta útil para:
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-open">Código abierto</span>
+        <span class="resource-badge badge-lic">Uso general</span>
+      </div>
+      <ul class="pill-list">
+        <li>Recortar personajes.</li>
+        <li>Eliminar fondos.</li>
+        <li>Modificar colores.</li>
+        <li>Preparar transparencias.</li>
+        <li>Redimensionar imágenes.</li>
+        <li>Retocar fondos y elementos gráficos.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Comparación de herramientas</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Tipo</th><th>Uso recomendado</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Piskel</strong></td><td>Editor de pixel art</td><td>Crear sprites y animaciones sencillas.</td></tr>
+            <tr><td><strong>LibreSprite</strong></td><td>Editor de escritorio</td><td>Dibujar y animar sprites.</td></tr>
+            <tr><td><strong>Aseprite</strong></td><td>Editor especializado</td><td>Crear animaciones y hojas de sprites.</td></tr>
+            <tr><td><strong>GIMP</strong></td><td>Editor gráfico general</td><td>Retocar y preparar imágenes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Recomendación para principiantes</span>
+        <p style="margin:0">
+          Para comenzar, se puede utilizar <strong>Piskel</strong> porque permite crear un
+          personaje sencillo, animarlo y exportarlo sin instalar un programa adicional.
+          Cuando el proyecto requiera más herramientas de edición, se puede utilizar
+          LibreSprite o Aseprite.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.7 -->
+    <article class="topic-card filterable reveal" data-tags="mapas escenarios tiled ldtk niveles json csv capas">
+      <span class="topic-num">C.7</span>
+      <div class="topic-icon" aria-hidden="true">🗺️</div>
+      <h3>Herramientas para diseñar mapas y escenarios</h3>
+      <p style="color:var(--txt-soft)">
+        Los mapas y escenarios determinan la distribución de los espacios, obstáculos,
+        plataformas, objetos y elementos interactivos de un videojuego. Cuando un proyecto
+        contiene muchos elementos, resulta conveniente utilizar herramientas especializadas
+        para construir los niveles de forma visual, en lugar de definir manualmente cada
+        posición en el código.
+      </p>
+
+      <h4 style="margin-top:20px">Tiled Map Editor</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor gratuito y de código abierto para diseñar mapas y niveles de videojuegos 2D.
+        Permite organizar tilesets, capas, objetos y elementos del escenario. Es especialmente
+        útil para juegos de plataformas, aventuras, laberintos y juegos de vista superior.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-open">Código abierto</span>
+        <span class="resource-badge badge-lic">Exporta JSON y CSV</span>
+      </div>
+      <ul class="pill-list">
+        <li>Construcción de mapas mediante cuadrículas.</li>
+        <li>Organización de elementos en capas.</li>
+        <li>Incorporación de objetos y puntos de referencia.</li>
+        <li>Diseño de mapas rectangulares e isométricos.</li>
+        <li>Creación de escenarios extensos.</li>
+        <li>Exportación de mapas a diferentes formatos, incluidos JSON y CSV.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">LDtk – Level Designer Toolkit</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Editor gratuito y de código abierto especializado en la creación de niveles 2D.
+        Permite organizar mundos, niveles, entidades, capas y elementos del escenario.
+      </p>
+      <div>
+        <span class="resource-badge badge-free">Gratuito</span>
+        <span class="resource-badge badge-open">Código abierto</span>
+        <span class="resource-badge badge-lic">Exporta JSON</span>
+      </div>
+      <ul class="pill-list">
+        <li>Organización de varios niveles dentro de un mundo.</li>
+        <li>Edición de mapas mediante tiles.</li>
+        <li>Definición de entidades y propiedades.</li>
+        <li>Exportación de información en JSON.</li>
+        <li>Exportación de mapas y recursos gráficos.</li>
+        <li>Compatibilidad con proyectos de diferentes herramientas de desarrollo.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Comparación de herramientas</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Herramienta</th><th>Características</th><th>Uso recomendado</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tiled</strong></td><td>Editor flexible de mapas y objetos.</td><td>Aventuras, plataformas y laberintos.</td></tr>
+            <tr><td><strong>LDtk</strong></td><td>Organización de mundos y niveles 2D.</td><td>Juegos con múltiples niveles.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">¿Cómo utilizar un mapa creado con estas herramientas en Pygame?</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Los editores de mapas permiten diseñar visualmente los escenarios, pero Pygame no
+        interpreta automáticamente todos sus formatos. Es necesario cargar los datos
+        exportados y programar la lógica que los convierte en elementos del videojuego.
+      </p>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <li>Crear el mapa en Tiled o LDtk.</li>
+        <li>Organizar los elementos en capas.</li>
+        <li>Asignar propiedades a los objetos que tengan funciones especiales.</li>
+        <li>Exportar el mapa a un formato compatible, como JSON.</li>
+        <li>Leer los datos desde el programa desarrollado con Python.</li>
+        <li>Dibujar los elementos utilizando <code>pygame.Surface.blit()</code> o funciones de <code>pygame.draw</code>.</li>
+        <li>Definir las colisiones y el comportamiento de los objetos.</li>
+      </ol>
+
+      <h4 style="margin-top:20px">Ejemplo de organización de un escenario</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Capa</th><th>Contenido</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Fondo</strong></td><td>Cielo, montañas y paisaje.</td></tr>
+            <tr><td><strong>Suelo</strong></td><td>Baldosas y terrenos transitables.</td></tr>
+            <tr><td><strong>Obstáculos</strong></td><td>Rocas, paredes y árboles sólidos.</td></tr>
+            <tr><td><strong>Objetos</strong></td><td>Monedas, llaves y cofres.</td></tr>
+            <tr><td><strong>Personajes</strong></td><td>Protagonista y enemigos.</td></tr>
+            <tr><td><strong>Primer plano</strong></td><td>Elementos que se dibujan delante del jugador.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Consejo</span>
+        <p style="margin:0">
+          Conviene mantener separadas las capas visuales y las capas de colisión. Un árbol
+          puede aparecer como elemento decorativo, mientras que otro puede bloquear el paso
+          del personaje.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.8 -->
+    <article class="topic-card filterable reveal" data-tags="hojas sprites sprite sheet piskel aseprite texturepacker subsurface rect animación">
+      <span class="topic-num">C.8</span>
+      <div class="topic-icon" aria-hidden="true">🎞️</div>
+      <h3>Recursos para elaborar hojas de sprites</h3>
+      <p style="color:var(--txt-soft)">
+        Una hoja de sprites (sprite sheet) es una imagen que contiene varios fotogramas de un
+        personaje, objeto o animación. Los fotogramas suelen organizarse en filas, columnas
+        o una cuadrícula. En Pygame, una hoja de sprites permite cargar una sola imagen y
+        seleccionar las regiones que corresponden a cada fotograma.
+      </p>
+
+      <h4 style="margin-top:20px">Herramientas recomendadas</h4>
+      <ul class="pill-list">
+        <li><strong>Piskel:</strong> permite crear animaciones fotograma a fotograma y exportarlas como hojas de sprites. Se pueden organizar los fotogramas en filas y columnas y conservar la transparencia.</li>
+        <li><strong>Aseprite:</strong> permite importar y exportar hojas de sprites. Ofrece opciones para organizar fotogramas, capas y etiquetas de animación.</li>
+        <li><strong>TexturePacker:</strong> herramienta para organizar varias imágenes en una hoja de sprites. Dispone de diferentes algoritmos de distribución y puede generar información adicional para identificar las regiones de cada imagen.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Características de una buena hoja de sprites</h4>
+      <ul class="pill-list">
+        <li><strong>Dimensiones uniformes:</strong> los fotogramas deben tener tamaños compatibles.</li>
+        <li><strong>Separación:</strong> debe existir una distribución clara de las imágenes.</li>
+        <li><strong>Transparencia:</strong> el fondo debe permitir superponer los personajes al escenario.</li>
+        <li><strong>Orden:</strong> los fotogramas deben organizarse siguiendo la secuencia de animación.</li>
+        <li><strong>Consistencia:</strong> el personaje debe conservar sus proporciones y apariencia.</li>
+        <li><strong>Formato:</strong> PNG es una opción habitual para conservar la transparencia.</li>
+      </ul>
+
+      <h4 style="margin-top:20px">Organización de una hoja de sprites</h4>
+      <div class="grid grid-3">
+        <div class="card" style="padding:16px">
+          <h4 style="color:var(--accent)">Horizontal</h4>
+          <p style="font-size:.88rem;color:var(--txt-soft)">Los fotogramas se organizan en una sola fila.</p>
+        </div>
+        <div class="card" style="padding:16px">
+          <h4 style="color:var(--accent-2)">Vertical</h4>
+          <p style="font-size:.88rem;color:var(--txt-soft)">Los fotogramas se organizan en una columna.</p>
+        </div>
+        <div class="card" style="padding:16px">
+          <h4 style="color:var(--accent-3)">Cuadrícula</h4>
+          <p style="font-size:.88rem;color:var(--txt-soft)">Los fotogramas se distribuyen en varias filas y columnas.</p>
+        </div>
+      </div>
+
+      <h4 style="margin-top:20px">Pasos para crear una hoja de sprites</h4>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <li>Crear un nuevo proyecto con las dimensiones deseadas.</li>
+        <li>Dibujar el primer fotograma del personaje.</li>
+        <li>Añadir un nuevo fotograma.</li>
+        <li>Modificar ligeramente la postura del personaje.</li>
+        <li>Repetir el procedimiento hasta completar la animación.</li>
+        <li>Utilizar la vista previa para comprobar el movimiento.</li>
+        <li>Ajustar la duración de los fotogramas.</li>
+        <li>Exportar la animación como hoja de sprites en formato PNG.</li>
+        <li>Comprobar las dimensiones y la transparencia del archivo.</li>
+      </ol>
+
+      <h4 style="margin-top:20px">Uso de una hoja de sprites en Pygame</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Una vez creada la hoja, se puede cargar con <code>pygame.image.load()</code> y
+        seleccionar cada fotograma mediante una región rectangular. Supongamos que se dispone
+        de una hoja llamada <code>caminar.png</code> que contiene cuatro fotogramas de
+        32 × 32 píxeles, organizados horizontalmente.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>hoja_sprites.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+
+<span class="tok-com"># Cargar la hoja de sprites</span>
+hoja = pygame.image.<span class="tok-fn">load</span>(<span class="tok-str">"caminar.png"</span>).<span class="tok-fn">convert_alpha</span>()
+
+<span class="tok-com"># Dimensiones de cada fotograma</span>
+ANCHO = <span class="tok-num">32</span>
+ALTO = <span class="tok-num">32</span>
+
+<span class="tok-com"># Extraer cuatro fotogramas</span>
+fotogramas = []
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">4</span>):
+    rect = pygame.<span class="tok-fn">Rect</span>(
+        i * ANCHO,
+        <span class="tok-num">0</span>,
+        ANCHO,
+        ALTO
+    )
+    fotograma = hoja.<span class="tok-fn">subsurface</span>(rect).<span class="tok-fn">copy</span>()
+    fotogramas.<span class="tok-fn">append</span>(fotograma)
+
+<span class="tok-com"># Comprobar la cantidad de fotogramas</span>
+<span class="tok-fn">print</span>(<span class="tok-str">"Fotogramas cargados:"</span>, <span class="tok-fn">len</span>(fotogramas))
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">En este ejemplo:</p>
+      <ul class="pill-list">
+        <li><code>pygame.image.load()</code> carga la hoja completa.</li>
+        <li><code>pygame.Rect()</code> define la región de cada fotograma.</li>
+        <li><code>subsurface()</code> obtiene una región de la superficie original.</li>
+        <li><code>copy()</code> crea una copia independiente de esa región.</li>
+        <li><code>fotogramas</code> almacena las imágenes extraídas.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Importante</span>
+        <p style="margin:0">
+          El ejemplo supone que la hoja tiene cuatro celdas consecutivas, sin márgenes ni
+          separaciones. Si la hoja tiene espacios entre fotogramas, es necesario ajustar las
+          coordenadas de extracción.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.9 -->
+    <article class="topic-card filterable reveal" data-tags="licencias derechos cc0 cc by by-sa by-nc by-nd propietaria creditos">
+      <span class="topic-num">C.9</span>
+      <div class="topic-icon" aria-hidden="true">⚖️</div>
+      <h3>Licencias y derechos de uso de los recursos</h3>
+      <p style="color:var(--txt-soft)">
+        Uno de los aspectos más importantes al utilizar recursos externos es respetar las
+        condiciones establecidas por sus autores. Una imagen, un sonido o una composición
+        musical pueden descargarse gratuitamente y, aun así, tener restricciones sobre su
+        modificación, atribución o distribución.
+      </p>
+
+      <h4 style="margin-top:20px">Licencias habituales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Licencia</th><th>Característica general</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CC0</strong></td><td>El autor renuncia, en la medida permitida por la legislación aplicable, a determinados derechos para facilitar la reutilización.</td></tr>
+            <tr><td><strong>CC BY</strong></td><td>Permite determinados usos y modificaciones, pero exige atribuir al autor.</td></tr>
+            <tr><td><strong>CC BY-SA</strong></td><td>Exige atribución y compartir las adaptaciones bajo condiciones compatibles.</td></tr>
+            <tr><td><strong>CC BY-NC</strong></td><td>Limita los usos comerciales y exige atribución.</td></tr>
+            <tr><td><strong>CC BY-ND</strong></td><td>No permite distribuir versiones modificadas bajo esa licencia.</td></tr>
+            <tr><td><strong>Licencia propietaria</strong></td><td>Establece las condiciones particulares definidas por el titular de los derechos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Las condiciones exactas deben comprobarse en la licencia aplicable y en la ficha del
+          recurso. No se debe asumir que todos los materiales de una misma plataforma tienen
+          las mismas condiciones.
+        </p>
+      </div>
+
+      <h4 style="margin-top:20px">Información que se debe registrar</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Es recomendable mantener un archivo con los datos de todos los recursos externos
+        utilizados.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dato</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Nombre del recurso</strong></td><td>Personaje explorador.</td></tr>
+            <tr><td><strong>Autor</strong></td><td>Nombre del creador.</td></tr>
+            <tr><td><strong>Sitio web</strong></td><td>Kenney.</td></tr>
+            <tr><td><strong>Dirección web</strong></td><td>Enlace a la publicación original.</td></tr>
+            <tr><td><strong>Licencia</strong></td><td>CC0, CC BY u otra.</td></tr>
+            <tr><td><strong>Modificaciones</strong></td><td>Cambio de colores y tamaño.</td></tr>
+            <tr><td><strong>Fecha de descarga</strong></td><td>Fecha en que se obtuvo el archivo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-top:20px">Archivo de créditos</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Una forma sencilla de organizar esta información es crear un archivo llamado
+        <code>CREDITOS.txt</code> dentro de la carpeta del videojuego.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>CREDITOS.txt</span></div>
+        <pre><code>CRÉDITOS DEL VIDEOJUEGO
+
+RECURSOS GRÁFICOS
+Nombre: Personaje principal
+Autor: [Nombre del autor]
+Fuente: [Dirección web]
+Licencia: [Licencia correspondiente]
+
+Nombre: Escenario del bosque
+Autor: [Nombre del autor]
+Fuente: [Dirección web]
+Licencia: [Licencia correspondiente]
+
+RECURSOS DE AUDIO
+Nombre: Música de fondo
+Autor: [Nombre del compositor]
+Fuente: [Dirección web]
+Licencia: [Licencia correspondiente]
+
+Nombre: Efecto de recolección
+Autor: [Nombre del autor]
+Fuente: [Dirección web]
+Licencia: [Licencia correspondiente]</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Este archivo permite reconocer el trabajo de los creadores y facilita la comprobación
+        de los permisos cuando el videojuego se comparte o publica.
+      </p>
+    </article>
+
+    <!-- C.10 -->
+    <article class="topic-card filterable reveal" data-tags="organización carpetas assets estructura proyecto formatos png wav ogg json">
+      <span class="topic-num">C.10</span>
+      <div class="topic-icon" aria-hidden="true">📁</div>
+      <h3>Organización de los recursos en un proyecto Pygame</h3>
+      <p style="color:var(--txt-soft)">
+        Para evitar confusiones, conviene guardar los recursos en carpetas separadas y
+        utilizar nombres descriptivos. Una estructura sencilla puede ser:
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>estructura del proyecto</span></div>
+        <pre><code>MiVideojuego/
+│
+├── main.py
+│
+├── assets/
+│   │
+│   ├── imagenes/
+│   │   ├── jugador.png
+│   │   ├── enemigos.png
+│   │   ├── monedas.png
+│   │   └── fondo.png
+│   │
+│   ├── sprites/
+│   │   ├── caminar.png
+│   │   ├── saltar.png
+│   │   └── atacar.png
+│   │
+│   ├── sonidos/
+│   │   ├── salto.wav
+│   │   ├── moneda.wav
+│   │   └── explosion.wav
+│   │
+│   ├── musica/
+│   │   ├── menu.ogg
+│   │   └── nivel1.ogg
+│   │
+│   └── mapas/
+│       └── nivel1.json
+│
+└── CREDITOS.txt</code></pre>
+      </div>
+
+      <h4 style="margin-top:20px">Recomendaciones de organización</h4>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <li>Utilizar nombres cortos y descriptivos.</li>
+        <li>Evitar nombres como <code>imagen1.png</code> o <code>sonido2.wav</code>.</li>
+        <li>Separar los archivos originales de las versiones modificadas.</li>
+        <li>Guardar una copia de los proyectos editables de Piskel, Aseprite u otras herramientas.</li>
+        <li>Mantener un registro de las licencias.</li>
+        <li>No eliminar archivos necesarios para reproducir el videojuego.</li>
+        <li>Comprobar que las rutas utilizadas en el código coinciden con la estructura de carpetas.</li>
+      </ol>
+
+      <h4 style="margin-top:20px">Formatos habituales para Pygame</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo de recurso</th><th>Formatos frecuentes</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Imágenes</strong></td><td>PNG, JPG, BMP</td><td>Personajes, fondos y objetos.</td></tr>
+            <tr><td><strong>Animaciones</strong></td><td>PNG, GIF</td><td>Fotogramas y animaciones.</td></tr>
+            <tr><td><strong>Sonidos</strong></td><td>WAV, OGG</td><td>Efectos de sonido.</td></tr>
+            <tr><td><strong>Música</strong></td><td>OGG, MP3, WAV</td><td>Música de fondo, según la compatibilidad del sistema.</td></tr>
+            <tr><td><strong>Mapas</strong></td><td>JSON, CSV</td><td>Información de niveles y escenarios.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Para los personajes y objetos que necesiten transparencia, se recomienda utilizar
+          <strong>PNG</strong>. Para los sonidos y la música, conviene probar los archivos
+          en el equipo donde se ejecutará el videojuego.
+        </p>
+      </div>
+    </article>
+
+    <!-- C.11 -->
+    <article class="topic-card filterable reveal" data-tags="actividad práctica paquete recursos aventura bosque">
+      <span class="topic-num">C.11</span>
+      <div class="topic-icon" aria-hidden="true">🧩</div>
+      <h3>Actividad práctica: creación de un paquete de recursos</h3>
+      <p style="color:var(--txt-soft)">
+        El objetivo de esta actividad es reunir los recursos necesarios para desarrollar un
+        pequeño videojuego de aventuras con Pygame.
+      </p>
+      <h4 style="margin-top:16px">Descripción</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        El estudiante preparará un paquete de recursos para un videojuego cuyo protagonista
+        debe explorar un bosque, recoger objetos y evitar enemigos.
+      </p>
+      <div class="capsule piensa">
+        <span class="cap-label">📌 Nota sobre el documento fuente</span>
+        <p style="margin:0">
+          El documento proporcionado se interrumpe en esta sección C.11. La información
+          presentada aquí se basa únicamente en el contenido disponible. Si el documento
+          original continúa con más detalles de la actividad (pasos, entregables, criterios
+          de evaluación), conviene consultarlo para completar la propuesta.
+        </p>
+      </div>
+      <h4 style="margin-top:16px">Propuesta de trabajo sugerida</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        A partir de la descripción disponible, se sugiere organizar la actividad en las
+        siguientes etapas:
+      </p>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:10px">
+        <li><strong>Definir el concepto:</strong> describir el protagonista, el bosque, los objetos y los enemigos.</li>
+        <li><strong>Seleccionar recursos:</strong> elegir un paquete coherente de Kenney, OpenGameArt o itch.io.</li>
+        <li><strong>Crear recursos propios:</strong> dibujar al menos un personaje y una animación con Piskel.</li>
+        <li><strong>Preparar escenarios:</strong> construir un mapa con Tiled o LDtk usando tilesets.</li>
+        <li><strong>Seleccionar sonidos y música:</strong> elegir efectos y una pista en bucle coherente con la temática.</li>
+        <li><strong>Organizar el proyecto:</strong> crear la estructura de carpetas <code>assets/</code>.</li>
+        <li><strong>Documentar licencias:</strong> elaborar el archivo <code>CREDITOS.txt</code>.</li>
+        <li><strong>Probar en Pygame:</strong> cargar los recursos y verificar que se muestran y reproducen correctamente.</li>
+      </ol>
+    </article>
+
+    <!-- CIERRE DE RECURSOS -->
+    <div class="card reveal" style="margin-top:24px;border-color:rgba(79,209,197,.4)">
+      <h3>🔎 ¿Cómo elegir un recurso?</h3>
+      <p style="color:var(--txt-soft)">
+        Ante una necesidad concreta, pregúntate qué tipo de recurso necesitas y consulta
+        esta tabla de acceso rápido:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Necesidad</th><th>Recurso recomendado</th><th>Bloque</th></tr></thead>
+          <tbody>
+            <tr><td>Personajes y objetos coherentes</td><td>Kenney</td><td>C.1</td></tr>
+            <tr><td>Variedad de estilos y licencias</td><td>OpenGameArt</td><td>C.1</td></tr>
+            <tr><td>Paquetes gratuitos y de pago</td><td>itch.io</td><td>C.1</td></tr>
+            <tr><td>Fondos e ilustraciones</td><td>Pixabay</td><td>C.1</td></tr>
+            <tr><td>Crear personajes animados</td><td>Piskel</td><td>C.2 / C.6</td></tr>
+            <tr><td>Construir escenarios</td><td>Tilesets de Kenney / OpenGameArt</td><td>C.3</td></tr>
+            <tr><td>Efectos de sonido variados</td><td>Freesound</td><td>C.4</td></tr>
+            <tr><td>Música de fondo</td><td>Incompetech / Pixabay Music</td><td>C.5</td></tr>
+            <tr><td>Diseñar mapas visualmente</td><td>Tiled / LDtk</td><td>C.7</td></tr>
+            <tr><td>Exportar hojas de sprites</td><td>Piskel / Aseprite</td><td>C.8</td></tr>
+            <tr><td>Revisar licencias</td><td>Ficha del recurso</td><td>C.9</td></tr>
+            <tr><td>Organizar el proyecto</td><td>Estructura <code>assets/</code></td><td>C.10</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Laboratorio práctico</span>
+      <h2>Simulador de extracción de fotogramas de una hoja de sprites</h2>
+      <p class="lead">
+        Este laboratorio te permite experimentar con la lógica de extracción de fotogramas
+        de una hoja de sprites sin necesidad de instalar Pygame. Edita el código, ejecútalo
+        y observa cómo cambian los resultados.
+      </p>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-head">
+        <h3 style="margin-bottom:4px">🧪 Extractor de fotogramas</h3>
+        <p class="muted" style="margin:0">
+          Objetivo: practicar el cálculo de regiones rectangulares (<code>pygame.Rect</code>)
+          para extraer cada fotograma de una hoja de sprites organizada en cuadrícula.
+        </p>
+      </div>
+      <div class="lab-body">
+
+        <h4>Contextualización</h4>
+        <p style="color:var(--txt-soft);font-size:.94rem;margin-bottom:16px">
+          Cuando creas una animación en Piskel o Aseprite y la exportas como hoja de sprites,
+          obtienes una imagen con varios fotogramas organizados en filas y columnas. En
+          Pygame, para usar cada fotograma individualmente, debes calcular la región
+          rectangular de cada uno. Este laboratorio simula ese cálculo con JavaScript.
+        </p>
+
+        <div class="lab-editor">
+          <div class="lab-pane">
+            <div class="lab-pane-head">📝 Código editable (JavaScript)</div>
+            <textarea id="labCode" spellcheck="false" aria-label="Código editable del laboratorio"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">🖥️ Resultado</div>
+            <div class="lab-output" id="labOutput" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="labRun">▶ Ejecutar</button>
+          <button class="btn btn-ghost btn-small" id="labReset">↺ Restaurar código</button>
+          <button class="btn btn-ghost btn-small" id="labHint">💡 Ver pista</button>
+        </div>
+        <div class="lab-note">
+          <strong>Variables modificables:</strong> el número de columnas, filas y las
+          dimensiones de cada fotograma. Cambia los valores para ver cómo se reorganizan las
+          regiones.
+        </div>
+
+        <h4 style="margin-top:24px">Preguntas de análisis</h4>
+        <ul class="pill-list" style="margin-top:10px">
+          <li>¿Qué ocurre si la hoja tiene 4 columnas y 2 filas? ¿Cuántos fotogramas se extraen?</li>
+          <li>¿Cómo cambiaría el cálculo si los fotogramas tuvieran márgenes entre ellos?</li>
+          <li>¿Por qué es importante usar <code>copy()</code> después de <code>subsurface()</code>?</li>
+          <li>¿Qué relación encuentras entre este cálculo y la animación de un personaje en Pygame?</li>
+        </ul>
+
+        <div class="capsule conexion" style="margin-top:18px">
+          <span class="cap-label">🔗 Conexión digital</span>
+          <p style="margin:0">
+            La extracción de fotogramas de una hoja de sprites es una técnica fundamental en
+            el desarrollo de videojuegos 2D. Dominar el cálculo de regiones rectangulares te
+            permite crear animaciones fluidas para personajes, enemigos y efectos visuales.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Desafío integrador</span>
+      <h2>Paquete de recursos para tu videojuego</h2>
+      <p class="lead">
+        El siguiente desafío te pide aplicar la guía de recursos a un proyecto concreto:
+        construir un paquete completo y documentado de recursos para tu videojuego de aventuras.
+      </p>
+    </div>
+
+    <div class="grid grid-2 reveal">
+      <div class="card" style="border-color:rgba(246,173,85,.4)">
+        <h3 style="color:var(--accent-3)">🏆 Proyecto: «Paquete de recursos del bosque»</h3>
+        <p style="color:var(--txt-soft)">
+          <strong>Problema:</strong> Necesitas reunir los recursos visuales y sonoros para un
+          videojuego de aventuras con Pygame en el que un protagonista explora un bosque,
+          recoge objetos y evita enemigos.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Objetivo:</strong> Construir un paquete de recursos coherente, organizado
+          y documentado, que incluya personajes, escenarios, sonidos y música, respetando las
+          licencias de uso.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Producto esperado:</strong> Una carpeta <code>assets/</code> organizada,
+          un archivo <code>CREDITOS.txt</code> completo y una breve ficha técnica que
+          describa cada recurso y su licencia.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Requisitos técnicos</h3>
+        <ul class="pill-list">
+          <li>Un personaje protagonista con al menos cuatro fotogramas de animación.</li>
+          <li>Al menos dos enemigos con apariencia distinta.</li>
+          <li>Un escenario de bosque con fondo, tileset y elementos decorativos.</li>
+          <li>Al menos cinco objetos coleccionables.</li>
+          <li>Tres efectos de sonido (salto, recolección, daño).</li>
+          <li>Una pista musical en bucle coherente con la temática.</li>
+          <li>Estructura de carpetas <code>assets/</code> según el anexo.</li>
+          <li>Archivo <code>CREDITOS.txt</code> con autor, fuente y licencia de cada recurso.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:18px">
+      <h3>Instrucciones paso a paso</h3>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <li><strong>Define el concepto:</strong> describe en cinco líneas tu videojuego.</li>
+        <li><strong>Elige un banco principal:</strong> selecciona Kenney, OpenGameArt o itch.io para mantener coherencia visual.</li>
+        <li><strong>Selecciona los recursos:</strong> descarga los personajes, escenarios, sonidos y música que necesitas.</li>
+        <li><strong>Crea recursos propios:</strong> usa Piskel para dibujar al menos un personaje y animarlo.</li>
+        <li><strong>Construye el escenario:</strong> usa Tiled o LDtk para diseñar el mapa del bosque.</li>
+        <li><strong>Prepara la hoja de sprites:</strong> exporta las animaciones como hojas de sprites PNG.</li>
+        <li><strong>Organiza la carpeta:</strong> crea la estructura <code>assets/imagenes</code>, <code>assets/sprites</code>, <code>assets/sonidos</code>, <code>assets/musica</code>, <code>assets/mapas</code>.</li>
+        <li><strong>Documenta las licencias:</strong> elabora el archivo <code>CREDITOS.txt</code> con todos los recursos.</li>
+        <li><strong>Prueba en Pygame:</strong> carga los recursos y verifica que se muestran y reproducen correctamente.</li>
+        <li><strong>Revisa y entrega:</strong> verifica que todos los requisitos estén cumplidos.</li>
+      </ol>
+    </div>
+
+    <div class="grid grid-3 reveal" style="margin-top:18px">
+      <div class="card">
+        <h4>Evidencias</h4>
+        <ul class="pill-list">
+          <li>Carpeta <code>assets/</code> organizada.</li>
+          <li>Archivo <code>CREDITOS.txt</code>.</li>
+          <li>Hoja de sprites del protagonista.</li>
+          <li>Mapa del bosque en JSON.</li>
+          <li>Ficha técnica de recursos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Criterios de evaluación</h4>
+        <ul class="pill-list">
+          <li>Coherencia visual y sonora.</li>
+          <li>Organización de la carpeta.</li>
+          <li>Documentación de licencias.</li>
+          <li>Funcionamiento en Pygame.</li>
+          <li>Creatividad de los recursos propios.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Preguntas de reflexión</h4>
+        <ul class="pill-list">
+          <li>¿Qué fue lo más difícil de seleccionar y por qué?</li>
+          <li>¿Cómo decidiste las licencias y la atribución?</li>
+          <li>¿Qué recurso propio te gustó más crear?</li>
+          <li>¿Qué mejorarías en la organización de tu paquete?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RÚBRICA -->
+    <div class="section-head reveal" style="margin-top:50px">
+      <span class="kicker">Rúbrica de evaluación por competencias</span>
+      <h2>¿Cómo se valora tu paquete de recursos?</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comprensión conceptual (20%)</strong></td>
+            <td class="level-exc">Explica con precisión los tipos de recursos, sus características y las licencias aplicables.</td>
+            <td class="level-sat">Explica correctamente la mayoría de los conceptos.</td>
+            <td class="level-pro">Describe los conceptos de forma general, con confusiones en algunos casos.</td>
+            <td class="level-ini">No identifica correctamente los conceptos ni las licencias.</td>
+          </tr>
+          <tr>
+            <td><strong>Aplicación técnica (30%)</strong></td>
+            <td class="level-exc">El paquete está completo, organizado, funcional en Pygame y cumple todos los requisitos.</td>
+            <td class="level-sat">El paquete cumple la mayoría de los requisitos y es funcional.</td>
+            <td class="level-pro">El paquete está incompleto o tiene errores menores de organización.</td>
+            <td class="level-ini">El paquete no cumple los requisitos mínimos.</td>
+          </tr>
+          <tr>
+            <td><strong>Resolución de problemas (20%)</strong></td>
+            <td class="level-exc">Selecciona recursos con autonomía, resuelve incompatibilidades y justifica sus elecciones.</td>
+            <td class="level-sat">Selecciona recursos adecuados y resuelve la mayoría de problemas.</td>
+            <td class="level-pro">Selecciona recursos con ayuda del docente o de compañeros.</td>
+            <td class="level-ini">No selecciona recursos adecuados ni resuelve problemas.</td>
+          </tr>
+          <tr>
+            <td><strong>Creatividad e innovación (15%)</strong></td>
+            <td class="level-exc">Incluye recursos propios originales y propone mejoras al videojuego.</td>
+            <td class="level-sat">Incluye algunos recursos propios y cumple los requisitos.</td>
+            <td class="level-pro">Incluye pocos recursos propios o de baja calidad.</td>
+            <td class="level-ini">No incluye recursos propios ni cumple los requisitos creativos.</td>
+          </tr>
+          <tr>
+            <td><strong>Responsabilidad y presentación (15%)</strong></td>
+            <td class="level-exc">Cumple plazos, documenta todas las licencias y presenta un paquete claro y organizado.</td>
+            <td class="level-sat">Cumple plazos y documenta la mayoría de las licencias.</td>
+            <td class="level-pro">Cumple parcialmente los plazos o la documentación es incompleta.</td>
+            <td class="level-ini">No cumple plazos ni documenta las licencias.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted reveal" style="margin-top:10px">
+      La rúbrica orienta la mejora. No se trata de asignar una calificación, sino de saber
+      dónde estás y qué puedes hacer para avanzar.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 9. EVALUACIÓN LÚDICA ===================== -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Evaluación lúdica final</span>
+      <h2>Demuestra lo que aprendiste</h2>
+      <p class="lead">
+        Cinco preguntas, cuatro alternativas cada una. Recibirás retroalimentación inmediata y
+        podrás ver tu resultado final. No avances sin responder.
+      </p>
+    </div>
+
+    <div class="eval-wrap reveal" id="evalWrap">
+      <div class="eval-top">
+        <div class="eval-progress" aria-label="Progreso de la evaluación">
+          <span id="evalProgressBar"></span>
+        </div>
+        <div class="eval-score">Puntaje: <b id="evalScore">0</b> / 5</div>
+      </div>
+
+      <div id="evalQuestionArea">
+        <p class="eval-question" id="evalQuestion"></p>
+        <div class="eval-opts" id="evalOptions"></div>
+        <div class="eval-feedback" id="evalFeedback"></div>
+        <div class="eval-footer">
+          <span class="muted" id="evalCounter">Pregunta 1 de 5</span>
+          <button class="btn btn-primary btn-small" id="evalNext" disabled>Avanzar →</button>
+        </div>
+      </div>
+
+      <div class="eval-final" id="evalFinal">
+        <div class="big" id="evalFinalScore">0/5</div>
+        <h3 id="evalFinalTitle">Resultado</h3>
+        <p id="evalFinalMsg"></p>
+        <button class="btn btn-primary" id="evalRestart">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. DIARIO ===================== -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu propio proceso</h2>
+      <p class="lead">
+        Este espacio es voluntario. No se guarda en ningún servidor: tus respuestas permanecen
+        en tu navegador mientras trabajas.
+      </p>
+    </div>
+    <div class="grid grid-2 diary reveal">
+      <div class="card">
+        <label for="d1">¿Qué aprendí sobre los recursos para videojuegos?</label>
+        <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d2">¿Qué recurso o herramienta me resultó más útil y por qué?</label>
+        <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d3">¿Qué licencia me resultó más difícil de comprender?</label>
+        <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d4">¿Cómo aplicaría esta guía en mi próximo proyecto?</label>
+        <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. CIERRE ===================== -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Cierre pedagógico</span>
+      <h2>Lo que permanece después de la consulta</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p style="color:var(--txt-soft)">
+          El desarrollo de un videojuego no se limita al código: también requiere recursos
+          visuales y sonoros que dan identidad al proyecto. Este anexo reunió bancos de
+          imágenes, sprites, sonidos y música; herramientas para crear personajes, escenarios
+          y mapas; y criterios para respetar las licencias y documentar los créditos.
+        </p>
+        <h4 style="margin-top:16px">Habilidades desarrolladas</h4>
+        <ul class="pill-list">
+          <li>Selección de recursos según la necesidad y la licencia.</li>
+          <li>Organización de recursos en un proyecto Pygame.</li>
+          <li>Creación de personajes y animaciones con Piskel.</li>
+          <li>Diseño de escenarios con Tiled o LDtk.</li>
+          <li>Documentación de licencias y créditos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p style="color:var(--txt-soft)">
+          Elige un videojuego que te guste y elabora una lista de cinco recursos que
+          identificarías en él (personajes, escenarios, sonidos, música, efectos). Para cada
+          uno, imagina de qué banco lo obtendrías y qué licencia revisarías antes de usarlo.
+          Comparte tu lista con un compañero y comparen sus respuestas.
+        </p>
+        <h4 style="margin-top:16px">Reflexión final</h4>
+        <p style="color:var(--txt-soft)">
+          Un videojuego es una obra colectiva: en él colaboran programadores, artistas,
+          músicos y diseñadores. Usar recursos externos con respeto es reconocer ese trabajo
+          colectivo y contribuir a una cultura digital ética.
+        </p>
+        <div class="capsule mentalidad" style="margin-top:16px">
+          <span class="cap-label">🚀 Mensaje inspirador</span>
+          <p style="margin:0">
+            Cada recurso que eliges, cada licencia que respetas y cada crédito que
+            documentas habla de tu ética como creador. Un buen videojuego no solo funciona:
+            también reconoce a quienes lo hicieron posible.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12. PANEL DOCENTE ===================== -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+      <p class="lead">Sección complementaria: orientaciones, planificación, evaluación y adaptaciones.</p>
+    </div>
+    <div class="teacher-panel reveal">
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📘 Orientaciones metodológicas</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Propósito:</strong> que el estudiante seleccione y organice recursos
+          gráficos y sonoros con criterio técnico y ético, respetando las licencias.</p>
+          <p style="margin-top:8px"><strong>Recomendaciones:</strong></p>
+          <ul class="pill-list" style="margin-top:6px">
+            <li>Presente el anexo como <strong>guía de consulta</strong> para el desarrollo de proyectos.</li>
+            <li>Fomente el uso de un mismo autor de recursos para mantener coherencia visual.</li>
+            <li>Dedique una sesión a revisar licencias y elaborar el archivo <code>CREDITOS.txt</code>.</li>
+            <li>Proponga actividades prácticas con Piskel y Tiled.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🗓️ Planificación sugerida</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fase</th><th>Actividades</th><th>Tiempo estimado</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Exploración</strong></td><td>Recorrido por los bloques, diagnóstico inicial.</td><td>1 hora</td></tr>
+                <tr><td><strong>2. Selección</strong></td><td>Elección de bancos y descarga de recursos.</td><td>2 horas</td></tr>
+                <tr><td><strong>3. Creación</strong></td><td>Uso de Piskel y Tiled para crear recursos propios.</td><td>3 horas</td></tr>
+                <tr><td><strong>4. Organización</strong></td><td>Estructuración de <code>assets/</code> y <code>CREDITOS.txt</code>.</td><td>1 hora</td></tr>
+                <tr><td><strong>5. Evaluación</strong></td><td>Evaluación lúdica, reflexión final, cierre.</td><td>1 hora</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📊 Evaluación</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Rúbrica:</strong> la rúbrica de competencias presentada en la sección
+          «Desafío integrador» con sus cuatro niveles y porcentajes.</p>
+          <p style="margin-top:8px"><strong>Evidencias sugeridas:</strong> carpeta <code>assets/</code>,
+          archivo <code>CREDITOS.txt</code>, hoja de sprites, mapa en JSON, ficha técnica de recursos.</p>
+          <p style="margin-top:8px"><strong>Indicadores:</strong> coherencia visual y sonora,
+          organización de la carpeta, documentación de licencias, funcionamiento en Pygame,
+          creatividad de los recursos propios.</p>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>♿ Adaptaciones y atención a la diversidad</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li><strong>Mayor acompañamiento:</strong> ofrezca un paquete base de recursos ya descargados; permita trabajar con un compañero.</li>
+            <li><strong>Conectividad limitada:</strong> prepare un conjunto de recursos descargados previamente; utilice herramientas offline como LibreSprite o GIMP.</li>
+            <li><strong>Ritmo diverso:</strong> los niveles «Explora, Experimenta, Crea» permiten que cada estudiante avance según su propio proceso.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🔗 Extensiones y conexiones futuras</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li>Conectar con <strong>Artes</strong>: diseño de personajes, paletas de color y composición.</li>
+            <li>Conectar con <strong>Música</strong>: selección de bandas sonoras y efectos.</li>
+            <li>Conectar con <strong>Lengua y Literatura</strong>: redacción de créditos y fichas técnicas.</li>
+            <li>Conectar con <strong>Educación para la Ciudadanía</strong>: ética digital y respeto a los derechos de autor.</li>
+            <li>Conectar con <strong>Emprendimiento</strong>: desarrollo de videojuegos como producto.</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⟳</div>
+        <div>Bucle creativo<small>Taller diseñado con el corazón de un docente y la mente de un programador.</small></div>
+      </div>
+      <p>Aprender. Experimentar. Reflexionar. Crear.</p>
+    </div>
+    <div class="footer-meta">
+      <p>Diseñado por: <b>Edwin Méndez J.</b></p>
+      <p style="margin-top:6px">Anexo C · Recursos para videojuegos</p>
+      <p style="margin-top:6px">Bachillerato ecuatoriano</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- MENÚ MÓVIL ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function(){
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+        menuBtn.textContent = '☰';
+      });
+    });
+  }
+
+  /* ---------- BARRA DE PROGRESO ---------- */
+  var progressFill = document.getElementById('progressFill');
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ---------- NAVEGACIÓN ACTIVA ---------- */
+  var sections = document.querySelectorAll('main section[id]');
+  var navAnchors = document.querySelectorAll('.nav-links a');
+  function updateActiveNav(){
+    var pos = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s){
+      if (s.offsetTop <= pos) current = s.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
+
+  /* ---------- REVELAR AL DESPLAZAR ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.08});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  /* ---------- ACORDEONES ---------- */
+  document.querySelectorAll('.accordion-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.accordion');
+      var body = acc.querySelector('.accordion-body');
+      var isOpen = acc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    });
+  });
+
+  /* ---------- BUSCADOR DE RECURSOS ---------- */
+  (function(){
+    var search = document.getElementById('resSearch');
+    var count = document.getElementById('resCount');
+    var cards = document.querySelectorAll('.topic-card.filterable');
+    if (!search) return;
+    function updateCount(n){
+      count.textContent = n + (n === 1 ? ' bloque' : ' bloques');
+    }
+    search.addEventListener('input', function(){
+      var q = search.value.toLowerCase().trim();
+      var visible = 0;
+      cards.forEach(function(c){
+        var text = (c.textContent + ' ' + (c.dataset.tags || '')).toLowerCase();
+        var match = q === '' || text.indexOf(q) !== -1;
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      updateCount(visible);
+    });
+    updateCount(cards.length);
+  })();
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  (function(){
+    var box = document.getElementById('diagBox');
+    if (!box) return;
+    var total = box.querySelectorAll('.q-item').length;
+    var answered = 0;
+    var correct = 0;
+
+    box.querySelectorAll('.q-item').forEach(function(item){
+      var opts = item.querySelectorAll('.q-opt');
+      var fb = item.querySelector('.q-feedback');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          if (item.dataset.done === '1') return;
+          item.dataset.done = '1';
+          var ok = opt.dataset.ok === 'true';
+          opts.forEach(function(o){
+            o.disabled = true;
+            if (o.dataset.ok === 'true') o.classList.add('correct');
+          });
+          if (!ok) opt.classList.add('wrong');
+          fb.classList.add('show');
+          if (ok) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>✓ Correcto.</strong> ' + fbText(item.dataset.q, true);
+            correct++;
+          } else {
+            fb.classList.add('no');
+            fb.innerHTML = '<strong>✗ Revisa.</strong> ' + fbText(item.dataset.q, false);
+          }
+          answered++;
+          if (answered === total) showDiagResult(correct, total);
+        });
+      });
+    });
+
+    function fbText(q, ok){
+      var map = {
+        '0': 'CC0 indica que el autor renuncia, en la medida permitida por la legislación aplicable, a determinados derechos para facilitar la reutilización. No exige atribución.',
+        '1': 'Tiled Map Editor es un editor gratuito y de código abierto para diseñar mapas y niveles de videojuegos 2D.',
+        '2': 'PNG es el formato habitual para conservar la transparencia de personajes y objetos. JPG no admite transparencia.',
+        '3': 'Kenney es conocido por ofrecer muchos paquetes bajo licencia CC0 con un estilo visual coherente, ideal para proyectos educativos.',
+        '4': 'CREDITOS.txt es el archivo recomendado para registrar autor, fuente y licencia de cada recurso externo utilizado.'
+      };
+      return map[q] || '';
+    }
+
+    function showDiagResult(c, t){
+      var res = document.getElementById('diagResult');
+      var msg = '';
+      if (c === t) msg = '¡Excelente punto de partida! Ya reconoces los bancos, herramientas y licencias principales. Aprovecha esta guía para profundizar y construir tu paquete de recursos.';
+      else if (c >= t/2) msg = 'Tienes una buena base. Durante el recorrido encontrarás explicaciones detalladas que te ayudarán a consolidar los conceptos que aún necesitas reforzar.';
+      else msg = 'Este es un buen momento para comenzar. No te preocupes: la guía está diseñada para que construyas los conceptos paso a paso.';
+      res.innerHTML = '<strong>Resultado del diagnóstico: ' + c + ' de ' + t + ' correctas.</strong><br>' + msg;
+      res.classList.add('show');
+    }
+  })();
+
+  /* ---------- LABORATORIO ---------- */
+  (function(){
+    var codeArea = document.getElementById('labCode');
+    var output = document.getElementById('labOutput');
+    var runBtn = document.getElementById('labRun');
+    var resetBtn = document.getElementById('labReset');
+    var hintBtn = document.getElementById('labHint');
+    if (!codeArea) return;
+
+    var initialCode = [
+      '// Simulador de extracción de fotogramas en JavaScript',
+      '// Modificá las dimensiones y la organización para experimentar.',
+      '',
+      '// === DATOS MODIFICABLES ===',
+      'var ANCHO_FOTOGRAMA = 32;',
+      'var ALTO_FOTOGRAMA  = 32;',
+      'var COLUMNAS        = 4;',
+      'var FILAS           = 1;',
+      '',
+      '// === CÁLCULOS ===',
+      'var totalFotogramas = COLUMNAS * FILAS;',
+      'var anchoHoja = COLUMNAS * ANCHO_FOTOGRAMA;',
+      'var altoHoja  = FILAS * ALTO_FOTOGRAMA;',
+      '',
+      'console.log("=== EXTRACTOR DE FOTOGRAMAS ===");',
+      'console.log("Hoja de sprites: " + anchoHoja + " x " + altoHoja + " píxeles");',
+      'console.log("Organización: " + COLUMNAS + " columnas x " + FILAS + " filas");',
+      'console.log("Total de fotogramas: " + totalFotogramas);',
+      'console.log("");',
+      'console.log("Regiones calculadas:");',
+      '',
+      'var fotogramas = [];',
+      'for (var fila = 0; fila < FILAS; fila++) {',
+      '  for (var col = 0; col < COLUMNAS; col++) {',
+      '    var x = col * ANCHO_FOTOGRAMA;',
+      '    var y = fila * ALTO_FOTOGRAMA;',
+      '    var rect = { x: x, y: y, width: ANCHO_FOTOGRAMA, height: ALTO_FOTOGRAMA };',
+      '    fotogramas.push(rect);',
+      '    var indice = fila * COLUMNAS + col;',
+      '    console.log("Fotograma " + indice + ": rect(" + x + ", " + y + ", " +',
+      '                ANCHO_FOTOGRAMA + ", " + ALTO_FOTOGRAMA + ")");',
+      '  }',
+      '}',
+      '',
+      'console.log("");',
+      'console.log("Fotogramas extraídos: " + fotogramas.length);',
+      '',
+      'if (totalFotogramas === 0) {',
+      '  console.log("ATENCIÓN: no hay fotogramas. Ajustá las dimensiones.");',
+      '}',
+      ''
+    ].join('\n');
+
+    codeArea.value = initialCode;
+
+    function safeRun(){
+      output.innerHTML = '';
+      var logs = [];
+      var fakeConsole = {
+        log: function(){
+          var args = Array.prototype.slice.call(arguments);
+          logs.push(args.join(' '));
+        }
+      };
+      try {
+        var runner = new Function('console', '"use strict";\n' + codeArea.value);
+        runner(fakeConsole);
+        if (logs.length === 0) {
+          output.innerHTML = '<span class="err">Sin salida. Usa console.log() para mostrar resultados.</span>';
+        } else {
+          output.textContent = logs.join('\n');
+        }
+      } catch (err) {
+        output.innerHTML = '<span class="err">Error: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      }
+    }
+
+    runBtn.addEventListener('click', safeRun);
+    resetBtn.addEventListener('click', function(){
+      codeArea.value = initialCode;
+      output.innerHTML = '';
+    });
+    hintBtn.addEventListener('click', function(){
+      output.innerHTML = '<span class="ok">Pista: probá cambiar FILAS a 2 con COLUMNAS a 4. Observá cómo se reorganizan las regiones y cuántos fotogramas se extraen.</span>';
+    });
+
+    safeRun();
+  })();
+
+  /* ---------- EVALUACIÓN LÚDICA FINAL ---------- */
+  (function(){
+    var questions = [
+      {
+        q: '¿Qué característica tiene una licencia CC0?',
+        opts: [
+          'Exige atribuir siempre al autor.',
+          'El autor renuncia a determinados derechos para facilitar la reutilización.',
+          'Prohíbe modificar el recurso.',
+          'Limita los usos comerciales.',
+          'Establece condiciones particulares para cada uso.'
+        ],
+        correct: 1,
+        explain: 'CC0 indica que el autor renuncia, en la medida permitida por la legislación aplicable, a determinados derechos para facilitar la reutilización. No exige atribución.'
+      },
+      {
+        q: '¿Qué herramienta se recomienda para crear personajes propios y animarlos fotograma a fotograma?',
+        opts: [
+          'Tiled Map Editor',
+          'Freesound',
+          'Piskel',
+          'LDtk'
+        ],
+        correct: 2,
+        explain: 'Piskel es un editor gratuito de pixel art que permite crear sprites, animarlos fotograma a fotograma y exportar hojas de sprites. Es una opción recomendada para principiantes.'
+      },
+      {
+        q: '¿Qué archivo se recomienda crear para documentar los recursos externos utilizados?',
+        opts: [
+          'main.py',
+          'CREDITOS.txt',
+          'nivel1.json',
+          'assets/'
+        ],
+        correct: 1,
+        explain: 'CREDITOS.txt es el archivo recomendado para registrar nombre, autor, fuente y licencia de cada recurso externo utilizado. Permite reconocer el trabajo de los creadores.'
+      },
+      {
+        q: 'Un estudiante quiere que su personaje tenga transparencia. ¿Qué formato de imagen debería utilizar?',
+        opts: [
+          'JPG',
+          'BMP',
+          'WAV',
+          'PNG'
+        ],
+        correct: 3,
+        explain: 'PNG es el formato habitual para conservar la transparencia de personajes y objetos. JPG no admite transparencia y WAV es un formato de audio.'
+      },
+      {
+        q: '¿Qué diferencia hay entre un banco de recursos como Kenney y OpenGameArt?',
+        opts: [
+          'Kenney solo ofrece música y OpenGameArt solo imágenes.',
+          'Kenney ofrece colecciones organizadas con muchos paquetes CC0; OpenGameArt tiene recursos con distintas licencias.',
+          'OpenGameArt solo funciona con Pygame y Kenney con otros lenguajes.',
+          'Ambos son editores de mapas.'
+        ],
+        correct: 1,
+        explain: 'Kenney se caracteriza por ofrecer colecciones organizadas con muchos paquetes bajo CC0 y estilo coherente. OpenGameArt es un repositorio comunitario donde cada publicación puede tener una licencia diferente.'
+      }
+    ];
+
+    var wrap = document.getElementById('evalWrap');
+    if (!wrap) return;
+
+    var qArea = document.getElementById('evalQuestionArea');
+    var qEl = document.getElementById('evalQuestion');
+    var optsEl = document.getElementById('evalOptions');
+    var fbEl = document.getElementById('evalFeedback');
+    var nextBtn = document.getElementById('evalNext');
+    var counterEl = document.getElementById('evalCounter');
+    var scoreEl = document.getElementById('evalScore');
+    var barEl = document.getElementById('evalProgressBar');
+    var finalEl = document.getElementById('evalFinal');
+    var finalScoreEl = document.getElementById('evalFinalScore');
+    var finalTitleEl = document.getElementById('evalFinalTitle');
+    var finalMsgEl = document.getElementById('evalFinalMsg');
+    var restartBtn = document.getElementById('evalRestart');
+
+    var current = 0;
+    var score = 0;
+    var answeredCurrent = false;
+
+    function renderQuestion(){
+      var q = questions[current];
+      qEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      fbEl.classList.remove('show','ok','no');
+      fbEl.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Avanzar →';
+      answeredCurrent = false;
+
+      q.opts.forEach(function(text, i){
+        var btn = document.createElement('button');
+        btn.className = 'eval-opt';
+        btn.innerHTML = '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + text + '</span>';
+        btn.addEventListener('click', function(){ selectOption(i, btn); });
+        optsEl.appendChild(btn);
+      });
+
+      counterEl.textContent = 'Pregunta ' + (current + 1) + ' de ' + questions.length;
+      barEl.style.width = ((current) / questions.length * 100) + '%';
+    }
+
+    function selectOption(index, btn){
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      var q = questions[current];
+      var allOpts = optsEl.querySelectorAll('.eval-opt');
+      allOpts.forEach(function(o){ o.disabled = true; });
+
+      var isCorrect = index === q.correct;
+      if (isCorrect) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      allOpts[q.correct].classList.add('correct');
+      if (!isCorrect) btn.classList.add('wrong');
+
+      fbEl.classList.add('show');
+      if (isCorrect) {
+        fbEl.classList.add('ok');
+        fbEl.innerHTML = '<b>✓ ¡Correcto!</b>' + q.explain;
+      } else {
+        fbEl.classList.add('no');
+        fbEl.innerHTML = '<b>✗ No exactamente.</b>' + q.explain;
+      }
+
+      nextBtn.disabled = false;
+      barEl.style.width = ((current + 1) / questions.length * 100) + '%';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if (!answeredCurrent) return;
+      current++;
+      if (current >= questions.length) {
+        showFinal();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function showFinal(){
+      qArea.style.display = 'none';
+      finalEl.classList.add('show');
+      finalScoreEl.textContent = score + '/' + questions.length;
+
+      var msg = '';
+      if (score === questions.length) {
+        finalTitleEl.textContent = '¡Excelente!';
+        msg = 'Dominas los bancos de recursos, las herramientas y las licencias. Estás listo para construir un paquete completo y ético para tu videojuego. Sigue explorando y compartiendo lo que aprendes.';
+      } else if (score >= 4) {
+        finalTitleEl.textContent = '¡Muy bien!';
+        msg = 'Tienes una comprensión sólida de los recursos. Revisa las preguntas en las que fallaste y vuelve a intentarlo para afianzar tus conocimientos.';
+      } else if (score >= 2) {
+        finalTitleEl.textContent = 'Buen avance';
+        msg = 'Vas por buen camino. Te recomendamos repasar las secciones de recursos y el laboratorio, y luego volver a intentarlo. Cada intento te acerca más a dominar el tema.';
+      } else {
+        finalTitleEl.textContent = 'Sigue adelante';
+        msg = 'Este es un buen momento para volver a recorrer la guía con calma. Lee cada bloque, experimenta en el laboratorio y vuelve a intentarlo. Aprender es un proceso, y cada error es una oportunidad.';
+      }
+      finalMsgEl.textContent = msg;
+    }
+
+    restartBtn.addEventListener('click', function(){
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      finalEl.classList.remove('show');
+      qArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    renderQuestion();
+  })();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bucle creativo: Referencia de los principales módulos de Pygame. Guía interactiva para bachillerato ecuatoriano.">
+<title>Bucle creativo · Módulos de Pygame (Anexo A)</title>
+<style>
+/* ============================================================
+   BUCLE CREATIVO — SISTEMA DE DISEÑO
+   ============================================================ */
+:root{
+  --bg-0:#0b1020; --bg-1:#111827; --bg-2:#161f33;
+  --surface:#1a2440; --surface-2:#212e4f; --line:#2c3a5e;
+  --txt:#e8eefc; --txt-soft:#a9b6d3; --txt-dim:#7c8ab0;
+  --accent:#4fd1c5; --accent-2:#7c9cff; --accent-3:#f6ad55;
+  --accent-4:#f26d8f; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad-1:linear-gradient(135deg,#4fd1c5 0%,#7c9cff 100%);
+  --grad-2:linear-gradient(135deg,#f6ad55 0%,#f26d8f 100%);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);background:var(--bg-0);color:var(--txt);
+  line-height:1.7;font-size:16px;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 8% -5%,rgba(79,209,197,.10),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(124,156,255,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(246,173,85,.07),transparent 60%);
+  background-attachment:fixed;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:#06231f}
+
+.container{width:min(1180px,92vw);margin-inline:auto}
+.section{padding:74px 0}
+.section-head{margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:.74rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;background:rgba(79,209,197,.10);
+  border:1px solid rgba(79,209,197,.28);padding:6px 14px;
+  border-radius:999px;margin-bottom:14px;
+}
+h1,h2,h3,h4{line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+h3{font-size:clamp(1.2rem,2.2vw,1.55rem);margin-bottom:8px}
+h4{font-size:1.06rem;margin-bottom:6px;color:var(--txt)}
+.lead{color:var(--txt-soft);font-size:1.06rem;max-width:78ch}
+.muted{color:var(--txt-dim);font-size:.92rem}
+.card{
+  background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(11,16,32,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.02rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;background:var(--grad-1);
+  display:grid;place-items:center;color:#06231f;font-size:1.1rem;
+  font-weight:900;box-shadow:0 6px 18px -6px rgba(79,209,197,.7);flex:0 0 auto;
+}
+.brand small{display:block;font-size:.68rem;color:var(--txt-dim);font-weight:600;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-soft);font-size:.86rem;font-weight:600;
+  padding:8px 12px;border-radius:9px;text-decoration:none;transition:.2s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--txt);text-decoration:none}
+.nav-links a.active{background:rgba(79,209,197,.14);color:var(--accent)}
+.menu-btn{
+  display:none;width:44px;height:44px;border-radius:11px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:1.2rem;align-items:center;justify-content:center;
+}
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;width:0;background:var(--grad-1);transition:width .15s linear}
+
+.hero{position:relative;padding:86px 0 70px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;
+  background:radial-gradient(600px 320px at 30% 10%,rgba(79,209,197,.18),transparent 65%),
+             radial-gradient(600px 320px at 78% 30%,rgba(124,156,255,.16),transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);margin-bottom:16px}
+.hero h1 span{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{
+  font-size:1.02rem;color:var(--accent);font-weight:600;
+  border-left:3px solid var(--accent);padding-left:14px;margin:18px 0 24px;font-style:italic;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-weight:700;font-size:.95rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--grad-1);color:#06231f;box-shadow:0 14px 30px -14px rgba(79,209,197,.8)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--accent);text-decoration:none}
+.btn-small{padding:9px 16px;font-size:.84rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:linear-gradient(160deg,#1b2745,#0e1526);padding:22px;
+}
+.game-mock{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);background:#0a1120;
+  border:1px solid var(--line);border-radius:12px;padding:16px;
+  line-height:1.75;overflow-x:auto;
+}
+.mock-hud{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;color:var(--txt-dim);margin-bottom:10px;
+}
+.mock-hud b{color:var(--accent)}
+.hero-stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.hero-stat b{
+  display:block;font-size:1.5rem;background:var(--grad-1);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-stat span{font-size:.76rem;color:var(--txt-dim);letter-spacing:.05em}
+
+.capsule{
+  border-left:4px solid var(--accent);background:rgba(79,209,197,.07);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 18px;
+  margin:18px 0;font-size:.94rem;
+}
+.capsule .cap-label{
+  display:inline-flex;align-items:center;gap:7px;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin-bottom:6px;
+}
+.capsule.idea{border-color:var(--accent-2);background:rgba(124,156,255,.08)}
+.capsule.idea .cap-label{color:var(--accent-2)}
+.capsule.vida{border-color:var(--ok);background:rgba(52,211,153,.08)}
+.capsule.vida .cap-label{color:var(--ok)}
+.capsule.ojo{border-color:var(--accent-4);background:rgba(242,109,143,.08)}
+.capsule.ojo .cap-label{color:var(--accent-4)}
+.capsule.piensa{border-color:var(--accent-3);background:rgba(246,173,85,.08)}
+.capsule.piensa .cap-label{color:var(--accent-3)}
+.capsule.conexion{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.capsule.conexion .cap-label{color:#a78bfa}
+.capsule.mentalidad{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.capsule.mentalidad .cap-label{color:#38bdf8}
+.capsule.reto{border-color:var(--accent);background:rgba(79,209,197,.09)}
+.capsule.reto .cap-label{color:var(--accent)}
+
+.codeblock{
+  background:#0a1120;border:1px solid var(--line);border-radius:var(--radius-sm);
+  overflow:hidden;margin:16px 0;box-shadow:var(--shadow-sm);
+}
+.codeblock-head{
+  display:flex;align-items:center;justify-content:space-between;padding:9px 15px;
+  background:#0e1628;border-bottom:1px solid var(--line);
+  font-size:.74rem;color:var(--txt-dim);font-family:var(--mono);
+}
+.codeblock-head .dots{display:flex;gap:6px}
+.codeblock-head .dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#f26d8f}
+.dots i:nth-child(2){background:#f6ad55}
+.dots i:nth-child(3){background:#4fd1c5}
+.codeblock pre{
+  padding:16px;overflow-x:auto;font-family:var(--mono);
+  font-size:.82rem;line-height:1.7;color:#cfe0ff;
+}
+.codeblock code{font-family:var(--mono)}
+.tok-kw{color:#f26d8f} .tok-fn{color:#7c9cff} .tok-str{color:#f6ad55}
+.tok-com{color:#6b7aa0;font-style:italic} .tok-num{color:#4fd1c5}
+
+.topic-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  position:relative;overflow:hidden;transition:.25s;
+}
+.topic-card:hover{border-color:rgba(79,209,197,.45);transform:translateY(-3px)}
+.topic-num{
+  position:absolute;top:14px;right:18px;font-size:2.6rem;font-weight:900;
+  color:rgba(79,209,197,.10);line-height:1;
+}
+.topic-icon{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+  background:rgba(79,209,197,.12);border:1px solid rgba(79,209,197,.3);
+  font-size:1.25rem;margin-bottom:14px;
+}
+.pill-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.pill-list li{display:flex;gap:9px;font-size:.9rem;color:var(--txt-soft)}
+.pill-list li::before{content:"▸";color:var(--accent);font-weight:900;flex:0 0 auto}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:460px}
+thead{background:rgba(79,209,197,.09)}
+th{
+  text-align:left;padding:12px 15px;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);font-weight:800;
+  border-bottom:1px solid var(--line);
+}
+td{padding:12px 15px;border-bottom:1px solid rgba(44,58,94,.6);color:var(--txt-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(124,156,255,.05)}
+td strong{color:var(--txt)}
+td code{font-family:var(--mono);font-size:.82rem;color:var(--accent);background:rgba(79,209,197,.08);padding:1px 5px;border-radius:4px}
+
+.accordion{
+  border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;
+  margin-bottom:10px;background:var(--surface);
+}
+.accordion-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 18px;font-weight:700;font-size:.95rem;text-align:left;transition:.2s;
+}
+.accordion-head:hover{background:var(--surface-2)}
+.accordion-head .chev{transition:.25s;color:var(--accent);font-size:.9rem;flex:0 0 auto}
+.accordion.open .chev{transform:rotate(180deg)}
+.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.accordion-body-inner{padding:0 18px 18px;color:var(--txt-soft);font-size:.92rem}
+
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.q-item{padding:16px 0;border-bottom:1px dashed rgba(44,58,94,.7)}
+.q-item:last-of-type{border-bottom:none}
+.q-title{font-weight:700;margin-bottom:12px;font-size:.95rem}
+.q-title span{color:var(--accent);margin-right:6px}
+.q-options{display:grid;gap:8px}
+.q-opt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  font-size:.9rem;text-align:left;transition:.18s;width:100%;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.q-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:10px;font-size:.86rem;padding:11px 14px;border-radius:10px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.q-feedback.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.diag-result{margin-top:18px;padding:16px;border-radius:12px;background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);display:none}
+.diag-result.show{display:block}
+
+.lab{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lab-head{padding:20px 24px;background:linear-gradient(120deg,rgba(79,209,197,.12),rgba(124,156,255,.12));border-bottom:1px solid var(--line)}
+.lab-body{padding:24px}
+.lab-editor{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden}
+.lab-pane{padding:0}
+.lab-pane-head{padding:9px 14px;background:#0e1628;border-bottom:1px solid var(--line);font-size:.72rem;font-family:var(--mono);color:var(--txt-dim);letter-spacing:.06em;text-transform:uppercase}
+.lab-pane + .lab-pane{border-left:1px solid var(--line)}
+.lab textarea{width:100%;height:280px;background:#0a1120;color:#cfe0ff;border:none;padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.7;resize:vertical;outline:none}
+.lab-output{width:100%;height:280px;background:#050a14;padding:14px;font-family:var(--mono);font-size:.8rem;color:var(--accent);overflow:auto;white-space:pre-wrap}
+.lab-output .err{color:var(--bad)}
+.lab-output .ok{color:var(--ok)}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.lab-note{font-size:.82rem;color:var(--txt-dim);margin-top:12px}
+
+.eval-wrap{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.eval-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eval-progress{flex:1;min-width:180px;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.eval-progress span{display:block;height:100%;width:0;background:var(--grad-1);transition:width .3s}
+.eval-score{font-family:var(--mono);font-size:.85rem;color:var(--txt-soft)}
+.eval-score b{color:var(--accent);font-size:1.1rem}
+.eval-question{font-size:1.08rem;font-weight:700;margin-bottom:16px;line-height:1.5}
+.eval-opts{display:grid;gap:10px}
+.eval-opt{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  text-align:left;font-size:.94rem;transition:.18s;width:100%;
+}
+.eval-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,209,197,.08)}
+.eval-opt .letter{
+  width:24px;height:24px;border-radius:7px;background:rgba(124,156,255,.15);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+  font-weight:800;color:var(--accent-2);flex:0 0 auto;
+}
+.eval-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.eval-opt.correct .letter{background:var(--ok);color:#052e22}
+.eval-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.eval-opt.wrong .letter{background:var(--bad);color:#3b0a0a}
+.eval-opt:disabled{cursor:default}
+.eval-feedback{margin-top:16px;padding:16px;border-radius:12px;font-size:.92rem;display:none}
+.eval-feedback.show{display:block}
+.eval-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.eval-feedback.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.eval-feedback b{display:block;margin-bottom:5px}
+.eval-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eval-final{display:none;text-align:center;padding:20px 0}
+.eval-final.show{display:block}
+.eval-final .big{font-size:3.2rem;font-weight:900;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.eval-final p{color:var(--txt-soft);max-width:60ch;margin:12px auto}
+
+.diary textarea{
+  width:100%;min-height:78px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--txt);font-family:var(--font);
+  font-size:.9rem;resize:vertical;margin-top:8px;
+}
+.diary textarea:focus{outline:none;border-color:var(--accent)}
+.diary label{font-size:.86rem;font-weight:700;color:var(--txt-soft)}
+
+.teacher-panel{border:1px dashed rgba(246,173,85,.4);border-radius:var(--radius);background:rgba(246,173,85,.05);padding:24px}
+.teacher-panel .kicker{color:var(--accent-3);background:rgba(246,173,85,.1);border-color:rgba(246,173,85,.3)}
+
+/* Buscador / filtro de módulos */
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center}
+.filter-bar input{
+  flex:1;min-width:220px;padding:12px 16px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+  font-family:var(--font);font-size:.92rem;outline:none;
+}
+.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar .count{font-size:.82rem;color:var(--txt-dim);font-family:var(--mono)}
+
+.module-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  position:relative;overflow:hidden;transition:.25s;margin-bottom:18px;
+}
+.module-card:hover{border-color:rgba(79,209,197,.45)}
+.module-card.hidden{display:none}
+.module-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.module-badge{
+  font-family:var(--mono);font-size:.78rem;font-weight:800;color:#06231f;
+  background:var(--grad-1);padding:6px 12px;border-radius:8px;flex:0 0 auto;
+  white-space:nowrap;
+}
+.module-title{font-size:1.18rem;font-weight:800;line-height:1.3}
+.module-sub{font-size:.84rem;color:var(--txt-dim);margin-top:2px}
+.module-desc{color:var(--txt-soft);font-size:.93rem;margin-bottom:12px}
+
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px;background:rgba(11,16,32,.6)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer-brand{max-width:420px}
+.footer-brand .brand{margin-bottom:10px}
+.footer-brand p{font-size:.86rem;color:var(--txt-dim);font-style:italic}
+.footer-meta{font-size:.84rem;color:var(--txt-dim);text-align:right}
+.footer-meta b{color:var(--accent)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(79,209,197,.4)}50%{box-shadow:0 0 0 12px rgba(79,209,197,0)}}
+.badge-live{animation:pulseGlow 2.4s infinite}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .lab-editor{grid-template-columns:1fr}
+  .lab-pane + .lab-pane{border-left:none;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav-links{
+    position:absolute;top:100%;left:0;right:0;background:var(--bg-1);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;
+    padding:10px 14px;gap:2px;display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px}
+  .section{padding:54px 0}
+  .footer-inner{flex-direction:column}
+  .footer-meta{text-align:left}
+  .card{padding:20px}
+  .module-head{flex-direction:column;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟳</div>
+      <div>
+        Bucle creativo
+        <small>Anexo A · Módulos de Pygame</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Anexo A · Guía de consulta rápida</span>
+      <h1>Referencia de los principales<br><span>módulos de Pygame</span></h1>
+      <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+      <p class="lead">
+        Pygame no es una sola herramienta: es un conjunto de módulos especializados que
+        colaboran entre sí. Esta guía te ayuda a identificar qué módulo necesitas, cómo se
+        llama cada función y para qué sirve dentro de un videojuego real. No sustituye la
+        documentación oficial: te orienta para consultarla con criterio.
+      </p>
+      <div class="hero-actions">
+        <a href="#objetivo" class="btn btn-primary">Comenzar el recorrido →</a>
+        <a href="#modulos" class="btn btn-ghost">Ver los módulos</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>15</b><span>MÓDULOS</span></div>
+        <div class="hero-stat"><b>1</b><span>BUSCADOR INTERACTIVO</span></div>
+        <div class="hero-stat"><b>1</b><span>LABORATORIO</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-hud">
+        <span>import pygame</span>
+        <span>módulos <b>15</b></span>
+      </div>
+      <div class="game-mock">
+<span class="tok-com"># Un videojuego completo usa varios módulos</span>
+<span class="tok-kw">import</span> pygame
+
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+
+<span class="tok-kw">class</span> <span class="tok-cls">Jugador</span>(pygame.sprite.Sprite):
+    ...
+
+<span class="tok-kw">while</span> ejecutando:
+    reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>)
+    <span class="tok-kw">for</span> e <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        ...
+    teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+    pygame.draw.<span class="tok-fn">rect</span>(pantalla, ...)
+    pygame.display.<span class="tok-fn">flip</span>()
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Objetivo de aprendizaje</span>
+      <h2>¿Hacia dónde nos lleva este anexo?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead" style="font-size:1.08rem;color:var(--txt)">
+        Identificar y consultar los principales módulos de Pygame, reconociendo sus funciones,
+        clases y constantes más utilizadas, para seleccionar la herramienta adecuada según la
+        necesidad del videojuego y relacionarla con los proyectos desarrollados en el libro,
+        desarrollando autonomía en la búsqueda de información técnica, pensamiento crítico
+        para elegir soluciones y responsabilidad para documentar y compartir lo aprendido.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Competencia a desarrollar</span>
+      <h2>Lo que serás capaz de demostrar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p style="color:var(--txt-soft)">
+          Consultar la referencia de módulos de Pygame para seleccionar y aplicar las
+          herramientas adecuadas en la construcción de un videojuego, explicando con claridad
+          qué módulo interviene en cada funcionalidad y por qué, y documentando el uso de
+          cada uno en un proyecto propio.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Componentes que integra</h3>
+        <ul class="pill-list">
+          <li><strong>Conocimientos:</strong> propósito de cada módulo, funciones principales, clases y constantes.</li>
+          <li><strong>Habilidades técnicas:</strong> seleccionar el módulo correcto según la necesidad del juego.</li>
+          <li><strong>Aplicación práctica:</strong> relacionar cada módulo con una funcionalidad concreta del videojuego.</li>
+          <li><strong>Resolución de problemas:</strong> consultar la referencia ante dudas y adaptar ejemplos.</li>
+          <li><strong>Responsabilidad y ética digital:</strong> citar la documentación oficial y reconocer el trabajo de otros.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Activación de conocimientos previos</span>
+      <h2>El taller del programador: cada herramienta en su lugar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Una situación real en un taller de Guayaquil</h3>
+        <p style="color:var(--txt-soft)">
+          Imagina un taller mecánico donde cada herramienta tiene su lugar: llaves, destornilladores,
+          gatos hidráulicos. Nadie intenta abrir un tornillo con un martillo. Ahora imagina que
+          tu videojuego es un taller: necesita <strong>ventana</strong>, <strong>eventos</strong>,
+          <strong>dibujo</strong>, <strong>imágenes</strong>, <strong>sonidos</strong>,
+          <strong>tiempo</strong>, <strong>personajes</strong> y <strong>colisiones</strong>.
+          Cada necesidad tiene su módulo.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:12px">
+          Un programador experimentado no memoriza todas las funciones: sabe <em>dónde
+          buscarlas</em> y <em>cómo se llaman</em>. Esta guía es tu tabla de herramientas.
+        </p>
+        <div class="capsule piensa">
+          <span class="cap-label">⚡ Pregunta detonante</span>
+          <p style="margin:0;color:var(--txt)">
+            Si tuvieras que crear un videojuego desde cero y solo pudieras usar <strong>tres
+            módulos de Pygame</strong>, ¿cuáles elegirías y por qué? ¿Qué podrías hacer con
+            ellos y qué te faltaría?
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tu participación</h3>
+        <p style="color:var(--txt-soft);margin-bottom:14px">
+          Escribe en tu cuaderno (o en el diario de aprendizaje al final de esta página) una
+          breve respuesta:
+        </p>
+        <ul class="pill-list">
+          <li>¿Qué módulos de Pygame recuerdas haber usado en proyectos anteriores?</li>
+          <li>¿Qué funcionalidad te resultó más difícil de programar y por qué?</li>
+          <li>¿Qué módulo crees que se usa para detectar si el jugador toca una moneda?</li>
+          <li>¿Qué diferencia hay entre <code>pygame.event</code> y <code>pygame.key</code>?</li>
+        </ul>
+        <div class="capsule vida" style="margin-top:18px">
+          <span class="cap-label">🌱 En la vida real</span>
+          <p style="margin:0">
+            Consultar documentación técnica es una habilidad profesional. Un desarrollador
+            no lo sabe todo: sabe buscar, leer y aplicar. Esta guía te entrena en esa
+            competencia.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">
+        No hay respuestas que se califiquen negativamente. Cada respuesta te muestra qué
+        sabes y qué conviene reforzar antes de recorrer la referencia.
+      </p>
+    </div>
+    <div class="quiz-box reveal" id="diagBox">
+      <div class="q-item" data-q="0">
+        <p class="q-title"><span>1.</span> ¿Qué módulo se utiliza para crear la ventana del videojuego?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.event</button>
+          <button class="q-opt" data-ok="true">pygame.display</button>
+          <button class="q-opt" data-ok="false">pygame.draw</button>
+          <button class="q-opt" data-ok="false">pygame.time</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="1">
+        <p class="q-title"><span>2.</span> ¿Qué función permite saber si una tecla permanece presionada?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.event.get()</button>
+          <button class="q-opt" data-ok="false">pygame.key.name()</button>
+          <button class="q-opt" data-ok="true">pygame.key.get_pressed()</button>
+          <button class="q-opt" data-ok="false">pygame.mouse.get_pos()</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="2">
+        <p class="q-title"><span>3.</span> ¿Qué método se utiliza para dibujar un sprite sobre la pantalla?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">sprite.update()</button>
+          <button class="q-opt" data-ok="true">sprite.blit()</button>
+          <button class="q-opt" data-ok="false">sprite.render()</button>
+          <button class="q-opt" data-ok="false">sprite.draw()</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="3">
+        <p class="q-title"><span>4.</span> ¿Qué clase se utiliza para trabajar con vectores bidimensionales?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.Rect</button>
+          <button class="q-opt" data-ok="false">pygame.Color</button>
+          <button class="q-opt" data-ok="true">pygame.Vector2</button>
+          <button class="q-opt" data-ok="false">pygame.Surface</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="4">
+        <p class="q-title"><span>5.</span> ¿Qué módulo permite detectar colisiones considerando los píxeles visibles de las imágenes?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.sprite</button>
+          <button class="q-opt" data-ok="true">pygame.mask</button>
+          <button class="q-opt" data-ok="false">pygame.transform</button>
+          <button class="q-opt" data-ok="false">pygame.draw</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="diag-result" id="diagResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. MÓDULOS ===================== -->
+<section class="section" id="modulos">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Referencia de módulos</span>
+      <h2>Los quince módulos de Pygame</h2>
+      <p class="lead">
+        Cada módulo reúne funciones, clases y constantes destinadas a una tarea concreta:
+        crear ventanas, detectar eventos, dibujar figuras, cargar imágenes, reproducir sonidos,
+        controlar el tiempo, gestionar personajes o trabajar con dispositivos de entrada.
+      </p>
+    </div>
+
+    <div class="filter-bar reveal">
+      <input type="search" id="moduleSearch" placeholder="🔍 Buscar módulo, función o necesidad (ej: ventana, colisión, sonido)..." aria-label="Buscar módulo">
+      <span class="count" id="moduleCount">15 módulos</span>
+    </div>
+
+    <!-- A.1 pygame -->
+    <article class="module-card reveal" data-tags="pygame init quit principal inicio">
+      <div class="module-head">
+        <span class="module-badge">A.1</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame</code></div>
+          <div class="module-sub">El módulo principal · punto de entrada</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite inicializar y finalizar la biblioteca, acceder a sus distintos componentes y
+        consultar información general sobre la instalación. Es el <strong>punto de entrada</strong>
+        para utilizar los demás módulos.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.init()</code></td><td>Inicializa los módulos de Pygame que necesitan inicialización.</td></tr>
+            <tr><td><code>pygame.quit()</code></td><td>Finaliza los módulos de Pygame.</td></tr>
+            <tr><td><code>pygame.get_init()</code></td><td>Indica si la biblioteca está inicializada.</td></tr>
+            <tr><td><code>pygame.get_sdl_version()</code></td><td>Devuelve la versión de SDL utilizada.</td></tr>
+            <tr><td><code>pygame.error</code></td><td>Excepción utilizada para comunicar errores de Pygame.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>ejemplo_basico.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">"Pygame está inicializado:"</span>, pygame.<span class="tok-fn">get_init</span>())
+<span class="tok-com"># Aquí se ejecutaría el videojuego.</span>
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <h4>Constantes y elementos importantes</h4>
+      <ul class="pill-list">
+        <li><code>pygame.QUIT</code>: evento que indica que se ha solicitado cerrar la ventana.</li>
+        <li><code>pygame.Rect</code>: clase que representa rectángulos y permite trabajar con posiciones, dimensiones y colisiones.</li>
+        <li><code>pygame.Surface</code>: clase que representa una superficie gráfica.</li>
+        <li><code>pygame.Color</code>: clase para representar y manipular colores.</li>
+        <li><code>pygame.Vector2</code>: clase para trabajar con vectores bidimensionales.</li>
+      </ul>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Este módulo aparece en prácticamente todos los proyectos, porque permite inicializar
+          Pygame y acceder a las herramientas necesarias para construir el videojuego.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.2 pygame.display -->
+    <article class="module-card reveal" data-tags="display ventana pantalla set_mode caption flip update">
+      <div class="module-head">
+        <span class="module-badge">A.2</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.display</code></div>
+          <div class="module-sub">La ventana del videojuego</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Administra la ventana donde se presenta el videojuego. Permite crear la pantalla,
+        establecer su título, modificar sus características y actualizar lo que observa el
+        jugador.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.display.set_mode((ancho, alto))</code></td><td>Crea la ventana o superficie principal de visualización.</td></tr>
+            <tr><td><code>pygame.display.set_caption("Título")</code></td><td>Establece el título de la ventana.</td></tr>
+            <tr><td><code>pygame.display.get_caption()</code></td><td>Consulta el título de la ventana.</td></tr>
+            <tr><td><code>pygame.display.flip()</code></td><td>Actualiza toda la pantalla.</td></tr>
+            <tr><td><code>pygame.display.update()</code></td><td>Actualiza toda la pantalla o regiones determinadas.</td></tr>
+            <tr><td><code>pygame.display.get_surface()</code></td><td>Devuelve la superficie principal de visualización.</td></tr>
+            <tr><td><code>pygame.display.get_window_size()</code></td><td>Devuelve las dimensiones de la ventana.</td></tr>
+            <tr><td><code>pygame.display.set_icon(superficie)</code></td><td>Establece el icono de la ventana.</td></tr>
+            <tr><td><code>pygame.display.toggle_fullscreen()</code></td><td>Alterna entre pantalla completa y modo de ventana, cuando está disponible.</td></tr>
+            <tr><td><code>pygame.display.quit()</code></td><td>Finaliza el módulo de visualización.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>ventana.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+pygame.display.<span class="tok-fn">set_caption</span>(<span class="tok-str">"Mi videojuego"</span>)
+pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">60</span>))
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">2000</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <h4>Conceptos importantes</h4>
+      <ul class="pill-list">
+        <li><strong>Resolución:</strong> dimensiones de la ventana, expresadas en píxeles.</li>
+        <li><strong>Superficie principal:</strong> área sobre la que se dibujan los elementos del videojuego.</li>
+        <li><strong>Actualización de pantalla:</strong> operación necesaria para mostrar los cambios realizados durante el juego.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Si olvidas llamar a <code>pygame.display.flip()</code> o <code>update()</code>, los
+          cambios que hagas en la superficie no se verán en la ventana. Es el error más común
+          al dibujar por primera vez.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.3 pygame.event -->
+    <article class="module-card reveal" data-tags="event eventos teclado ratón QUIT KEYDOWN MOUSEBUTTONDOWN">
+      <div class="module-head">
+        <span class="module-badge">A.3</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.event</code></div>
+          <div class="module-sub">Los acontecimientos del juego</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite recibir y administrar los acontecimientos que suceden durante la ejecución
+        del videojuego. Los eventos representan acciones como pulsar una tecla, mover el
+        ratón, hacer clic o cerrar la ventana.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.event.get()</code></td><td>Obtiene los eventos pendientes y los retira de la cola.</td></tr>
+            <tr><td><code>pygame.event.poll()</code></td><td>Obtiene un evento de la cola.</td></tr>
+            <tr><td><code>pygame.event.wait()</code></td><td>Espera hasta que se produzca un evento.</td></tr>
+            <tr><td><code>pygame.event.clear()</code></td><td>Elimina eventos de la cola.</td></tr>
+            <tr><td><code>pygame.event.post(evento)</code></td><td>Añade un evento a la cola.</td></tr>
+            <tr><td><code>pygame.event.peek(tipo)</code></td><td>Comprueba si existe un evento de determinado tipo.</td></tr>
+            <tr><td><code>pygame.event.set_blocked(tipo)</code></td><td>Impide que determinados eventos se incorporen a la cola.</td></tr>
+            <tr><td><code>pygame.event.set_allowed(tipo)</code></td><td>Permite que determinados eventos se incorporen a la cola.</td></tr>
+            <tr><td><code>pygame.event.custom_type()</code></td><td>Reserva un tipo de evento personalizado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Tipos de eventos habituales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Constante</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.QUIT</code></td><td>Solicitud de cierre de la ventana.</td></tr>
+            <tr><td><code>pygame.KEYDOWN</code></td><td>Pulsación de una tecla.</td></tr>
+            <tr><td><code>pygame.KEYUP</code></td><td>Liberación de una tecla.</td></tr>
+            <tr><td><code>pygame.MOUSEBUTTONDOWN</code></td><td>Pulsación de un botón del ratón.</td></tr>
+            <tr><td><code>pygame.MOUSEBUTTONUP</code></td><td>Liberación de un botón del ratón.</td></tr>
+            <tr><td><code>pygame.MOUSEMOTION</code></td><td>Movimiento del ratón.</td></tr>
+            <tr><td><code>pygame.JOYBUTTONDOWN</code></td><td>Pulsación de un botón de un mando o joystick.</td></tr>
+            <tr><td><code>pygame.JOYBUTTONUP</code></td><td>Liberación de un botón de un mando o joystick.</td></tr>
+            <tr><td><code>pygame.USEREVENT</code></td><td>Tipo de referencia para crear eventos personalizados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>eventos.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+ejecutando = <span class="tok-kw">True</span>
+<span class="tok-kw">while</span> ejecutando:
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+        <span class="tok-kw">elif</span> evento.type == pygame.KEYDOWN:
+            <span class="tok-kw">if</span> evento.key == pygame.K_ESCAPE:
+                ejecutando = <span class="tok-kw">False</span>
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">25</span>, <span class="tok-num">25</span>, <span class="tok-num">45</span>))
+    pygame.display.<span class="tok-fn">flip</span>()
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <div class="capsule conexion">
+        <span class="cap-label">🔗 Conexión digital</span>
+        <p style="margin:0">
+          <code>pygame.event</code> se usa para detectar <strong>acontecimientos puntuales</strong>
+          (pulsar, soltar, cerrar). Para saber si una tecla <strong>permanece</strong> presionada,
+          se usa <code>pygame.key.get_pressed()</code>. Son dos enfoques distintos y
+          complementarios.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.4 pygame.draw -->
+    <article class="module-card reveal" data-tags="draw dibujar rect circle ellipse line polygon arc figuras">
+      <div class="module-head">
+        <span class="module-badge">A.4</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.draw</code></div>
+          <div class="module-sub">Figuras geométricas sobre una superficie</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Proporciona funciones para dibujar figuras geométricas sobre una superficie. Es
+        especialmente útil cuando se necesitan crear escenarios, personajes, botones,
+        obstáculos y elementos visuales <strong>sin utilizar imágenes externas</strong>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.draw.rect()</code></td><td>Dibuja un rectángulo.</td></tr>
+            <tr><td><code>pygame.draw.circle()</code></td><td>Dibuja un círculo.</td></tr>
+            <tr><td><code>pygame.draw.ellipse()</code></td><td>Dibuja una elipse.</td></tr>
+            <tr><td><code>pygame.draw.line()</code></td><td>Dibuja una línea.</td></tr>
+            <tr><td><code>pygame.draw.lines()</code></td><td>Dibuja varias líneas conectadas.</td></tr>
+            <tr><td><code>pygame.draw.polygon()</code></td><td>Dibuja un polígono.</td></tr>
+            <tr><td><code>pygame.draw.arc()</code></td><td>Dibuja un arco.</td></tr>
+            <tr><td><code>pygame.draw.aaline()</code></td><td>Dibuja una línea suavizada.</td></tr>
+            <tr><td><code>pygame.draw.aalines()</code></td><td>Dibuja varias líneas suavizadas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Parámetros habituales</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Las funciones de dibujo suelen recibir una superficie donde se realizará el dibujo,
+        un color (normalmente una tupla RGB), las coordenadas y dimensiones de la figura y el
+        grosor del contorno. Un <strong>grosor igual a cero</strong> suele indicar que la
+        figura debe rellenarse.
+      </p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>figuras.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+BLANCO = (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>)
+ROJO = (<span class="tok-num">220</span>, <span class="tok-num">40</span>, <span class="tok-num">40</span>)
+AZUL = (<span class="tok-num">40</span>, <span class="tok-num">100</span>, <span class="tok-num">220</span>)
+VERDE = (<span class="tok-num">30</span>, <span class="tok-num">180</span>, <span class="tok-num">80</span>)
+pantalla.<span class="tok-fn">fill</span>(BLANCO)
+pygame.draw.<span class="tok-fn">rect</span>(pantalla, ROJO, (<span class="tok-num">50</span>, <span class="tok-num">50</span>, <span class="tok-num">150</span>, <span class="tok-num">80</span>))
+pygame.draw.<span class="tok-fn">circle</span>(pantalla, AZUL, (<span class="tok-num">350</span>, <span class="tok-num">100</span>), <span class="tok-num">45</span>)
+pygame.draw.<span class="tok-fn">ellipse</span>(pantalla, VERDE, (<span class="tok-num">500</span>, <span class="tok-num">50</span>, <span class="tok-num">150</span>, <span class="tok-num">80</span>))
+pygame.draw.<span class="tok-fn">line</span>(pantalla, (<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>), (<span class="tok-num">50</span>, <span class="tok-num">250</span>), (<span class="tok-num">700</span>, <span class="tok-num">250</span>), <span class="tok-num">4</span>)
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">2000</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <div class="capsule reto">
+        <span class="cap-label">🎯 Reto rápido</span>
+        <p style="margin:0">
+          Antes de leer la sección de <code>pygame.image</code>, intenta dibujar un personaje
+          sencillo usando solo rectángulos, círculos y líneas. Ese es el primer paso de
+          muchos prototipos reales.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.5 pygame.image -->
+    <article class="module-card reveal" data-tags="image imagen load save convert blit png jpg">
+      <div class="module-head">
+        <span class="module-badge">A.5</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.image</code></div>
+          <div class="module-sub">Carga y guardado de imágenes</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite cargar imágenes desde archivos y guardarlas en diferentes formatos compatibles.
+        Las imágenes pueden utilizarse para representar personajes, escenarios, objetos,
+        botones, iconos y otros recursos gráficos.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.image.load(ruta)</code></td><td>Carga una imagen desde un archivo.</td></tr>
+            <tr><td><code>pygame.image.save(superficie, ruta)</code></td><td>Guarda una superficie como archivo de imagen.</td></tr>
+            <tr><td><code>pygame.image.get_extended()</code></td><td>Indica si están disponibles formatos de imagen adicionales.</td></tr>
+            <tr><td><code>pygame.image.get_sdl_image_version()</code></td><td>Devuelve información de la versión de SDL_image, cuando está disponible.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>cargar_imagen.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+imagen = pygame.image.<span class="tok-fn">load</span>(<span class="tok-str">"personaje.png"</span>).<span class="tok-fn">convert_alpha</span>()
+pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">40</span>, <span class="tok-num">40</span>, <span class="tok-num">70</span>))
+pantalla.<span class="tok-fn">blit</span>(imagen, (<span class="tok-num">100</span>, <span class="tok-num">100</span>))
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">2000</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <h4>Métodos relacionados</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Aunque no pertenecen al módulo <code>pygame.image</code>, suelen utilizarse junto con
+        las imágenes:
+      </p>
+      <ul class="pill-list">
+        <li><code>convert()</code>: adapta una superficie al formato de visualización y elimina el canal alfa por píxel.</li>
+        <li><code>convert_alpha()</code>: adapta una superficie conservando la transparencia por píxel.</li>
+        <li><code>blit()</code>: dibuja una superficie sobre otra.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Si cargas una imagen con transparencia (PNG con fondo transparente) y usas
+          <code>convert()</code> en lugar de <code>convert_alpha()</code>, perderás la
+          transparencia y verás un rectángulo de fondo. Usa <code>convert_alpha()</code>
+          cuando necesites conservar el canal alfa.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.6 pygame.font -->
+    <article class="module-card reveal" data-tags="font texto render SysFont Font puntuación instrucciones">
+      <div class="module-head">
+        <span class="module-badge">A.6</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.font</code></div>
+          <div class="module-sub">Texto dentro del videojuego</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite crear y representar textos dentro del videojuego. Se utiliza para mostrar
+        puntuaciones, instrucciones, mensajes, nombres de niveles, menús y resultados.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función o método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.font.init()</code></td><td>Inicializa el módulo de fuentes.</td></tr>
+            <tr><td><code>pygame.font.quit()</code></td><td>Finaliza el módulo de fuentes.</td></tr>
+            <tr><td><code>pygame.font.get_init()</code></td><td>Comprueba si el módulo está inicializado.</td></tr>
+            <tr><td><code>pygame.font.get_fonts()</code></td><td>Devuelve los nombres de las fuentes disponibles.</td></tr>
+            <tr><td><code>pygame.font.SysFont(nombre, tamaño)</code></td><td>Crea una fuente del sistema.</td></tr>
+            <tr><td><code>pygame.font.Font(ruta, tamaño)</code></td><td>Crea una fuente desde un archivo o utiliza la fuente predeterminada si la ruta es None.</td></tr>
+            <tr><td><code>fuente.render()</code></td><td>Genera una superficie con el texto.</td></tr>
+            <tr><td><code>fuente.size(texto)</code></td><td>Calcula las dimensiones aproximadas del texto.</td></tr>
+            <tr><td><code>fuente.get_height()</code></td><td>Devuelve la altura de la fuente.</td></tr>
+            <tr><td><code>fuente.get_linesize()</code></td><td>Devuelve la separación recomendada entre líneas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>texto.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+fuente = pygame.font.<span class="tok-fn">SysFont</span>(<span class="tok-str">"Arial"</span>, <span class="tok-num">36</span>)
+texto = fuente.<span class="tok-fn">render</span>(<span class="tok-str">"Puntos: 150"</span>, <span class="tok-kw">True</span>, (<span class="tok-num">255</span>, <span class="tok-num">255</span>, <span class="tok-num">255</span>))
+pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">25</span>, <span class="tok-num">25</span>, <span class="tok-num">60</span>))
+pantalla.<span class="tok-fn">blit</span>(texto, (<span class="tok-num">30</span>, <span class="tok-num">30</span>))
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">2000</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <h4>Parámetros de render()</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        La forma habitual de utilizarlo es:
+        <code>superficie_texto = fuente.render(texto, antialias, color)</code>.
+      </p>
+      <ul class="pill-list">
+        <li><strong>texto:</strong> contenido que se desea mostrar.</li>
+        <li><strong>antialias:</strong> indica si se suavizan los bordes de los caracteres.</li>
+        <li><strong>color:</strong> color del texto.</li>
+      </ul>
+    </article>
+
+    <!-- A.7 pygame.time -->
+    <article class="module-card reveal" data-tags="time clock tick fps wait delay get_ticks temporizador">
+      <div class="module-head">
+        <span class="module-badge">A.7</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.time</code></div>
+          <div class="module-sub">Control del tiempo y los fotogramas</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Proporciona herramientas para controlar el tiempo, limitar la frecuencia de
+        actualización y programar acontecimientos temporizados.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función o clase</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.time.Clock()</code></td><td>Crea un reloj para controlar los fotogramas.</td></tr>
+            <tr><td><code>reloj.tick(fps)</code></td><td>Limita la frecuencia de actualización.</td></tr>
+            <tr><td><code>reloj.get_fps()</code></td><td>Devuelve una estimación de los fotogramas por segundo.</td></tr>
+            <tr><td><code>pygame.time.get_ticks()</code></td><td>Devuelve los milisegundos transcurridos desde la inicialización de Pygame.</td></tr>
+            <tr><td><code>pygame.time.wait(ms)</code></td><td>Espera aproximadamente el tiempo indicado, en milisegundos.</td></tr>
+            <tr><td><code>pygame.time.delay(ms)</code></td><td>Realiza una espera aproximada del tiempo indicado.</td></tr>
+            <tr><td><code>pygame.time.set_timer(evento, ms)</code></td><td>Programa la generación periódica de un evento.</td></tr>
+            <tr><td><code>pygame.time.get_timer(evento)</code></td><td>Consulta el intervalo del temporizador de un evento, cuando está disponible.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>reloj.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+ejecutando = <span class="tok-kw">True</span>
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">20</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+    pygame.display.<span class="tok-fn">flip</span>()
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        En este ejemplo, <code>tick(60)</code> limita la ejecución aproximadamente a 60
+        fotogramas por segundo. La variable <code>dt</code> representa el tiempo transcurrido
+        desde el fotograma anterior, expresado en segundos.
+      </p>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Usar <code>dt</code> permite que el movimiento sea independiente de la velocidad de
+          la computadora: si un personaje se mueve a <code>velocidad * dt</code>, recorrerá
+          la misma distancia en un segundo, sin importar cuántos fotogramas se dibujen.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.8 pygame.sprite -->
+    <article class="module-card reveal" data-tags="sprite group add remove update draw kill colisiones spritecollide">
+      <div class="module-head">
+        <span class="module-badge">A.8</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.sprite</code></div>
+          <div class="module-sub">Organización de personajes y objetos</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Proporciona clases y herramientas para organizar los elementos de un videojuego.
+        Facilita la gestión de personajes, enemigos, proyectiles, objetos coleccionables y
+        otros componentes que aparecen en pantalla. Su principal ventaja es que permite
+        agrupar sprites y realizar operaciones sobre varios elementos de manera organizada.
+      </p>
+      <h4>Clases principales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Clase</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.sprite.Sprite</code></td><td>Clase base para crear sprites personalizados.</td></tr>
+            <tr><td><code>pygame.sprite.Group</code></td><td>Grupo general de sprites.</td></tr>
+            <tr><td><code>pygame.sprite.RenderUpdates</code></td><td>Grupo que permite realizar un seguimiento de las regiones modificadas al dibujar.</td></tr>
+            <tr><td><code>pygame.sprite.OrderedUpdates</code></td><td>Grupo que conserva el orden de incorporación de los sprites.</td></tr>
+            <tr><td><code>pygame.sprite.LayeredUpdates</code></td><td>Grupo que permite organizar sprites por capas.</td></tr>
+            <tr><td><code>pygame.sprite.GroupSingle</code></td><td>Grupo diseñado para contener un único sprite.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Funciones principales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.sprite.spritecollide()</code></td><td>Comprueba las colisiones de un sprite con los elementos de un grupo.</td></tr>
+            <tr><td><code>pygame.sprite.groupcollide()</code></td><td>Comprueba las colisiones entre dos grupos.</td></tr>
+            <tr><td><code>pygame.sprite.spritecollideany()</code></td><td>Busca si un sprite colisiona con algún elemento de un grupo.</td></tr>
+            <tr><td><code>pygame.sprite.collide_rect()</code></td><td>Comprueba colisiones mediante rectángulos.</td></tr>
+            <tr><td><code>pygame.sprite.collide_circle()</code></td><td>Comprueba colisiones mediante círculos.</td></tr>
+            <tr><td><code>pygame.sprite.collide_mask()</code></td><td>Comprueba colisiones mediante máscaras de píxeles.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Métodos habituales de los sprites</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>grupo.add(sprite)</code></td><td>Añade un sprite al grupo.</td></tr>
+            <tr><td><code>grupo.remove(sprite)</code></td><td>Elimina un sprite del grupo.</td></tr>
+            <tr><td><code>grupo.update()</code></td><td>Ejecuta el método update() de los sprites del grupo.</td></tr>
+            <tr><td><code>grupo.draw(superficie)</code></td><td>Dibuja los sprites del grupo.</td></tr>
+            <tr><td><code>grupo.empty()</code></td><td>Elimina todos los sprites del grupo.</td></tr>
+            <tr><td><code>grupo.sprites()</code></td><td>Devuelve una lista con los sprites del grupo.</td></tr>
+            <tr><td><code>sprite.kill()</code></td><td>Elimina el sprite de todos los grupos a los que pertenece.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>enemigos.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+
+<span class="tok-kw">class</span> <span class="tok-cls">Enemigo</span>(pygame.sprite.Sprite):
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self, x, y):
+        <span class="tok-fn">super</span>().<span class="tok-fn">__init__</span>()
+        self.image = pygame.<span class="tok-fn">Surface</span>((<span class="tok-num">40</span>, <span class="tok-num">40</span>))
+        self.image.<span class="tok-fn">fill</span>((<span class="tok-num">220</span>, <span class="tok-num">40</span>, <span class="tok-num">40</span>))
+        self.rect = self.image.<span class="tok-fn">get_rect</span>(topleft=(x, y))
+    <span class="tok-kw">def</span> <span class="tok-fn">update</span>(self):
+        self.rect.x += <span class="tok-num">1</span>
+
+enemigos = pygame.sprite.<span class="tok-fn">Group</span>()
+enemigos.<span class="tok-fn">add</span>(<span class="tok-cls">Enemigo</span>(<span class="tok-num">100</span>, <span class="tok-num">100</span>))
+enemigos.<span class="tok-fn">add</span>(<span class="tok-cls">Enemigo</span>(<span class="tok-num">200</span>, <span class="tok-num">150</span>))
+
+ejecutando = <span class="tok-kw">True</span>
+<span class="tok-kw">while</span> ejecutando:
+    reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>)
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+    enemigos.<span class="tok-fn">update</span>()
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+    enemigos.<span class="tok-fn">draw</span>(pantalla)
+    pygame.display.<span class="tok-fn">flip</span>()
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <div class="capsule conexion">
+        <span class="cap-label">🔗 Conexión digital</span>
+        <p style="margin:0">
+          <code>pygame.sprite</code> se combina con <code>pygame.mask</code> cuando se necesitan
+          colisiones precisas: <code>collide_mask()</code> usa las máscaras de píxeles en
+          lugar de los rectángulos.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.9 pygame.transform -->
+    <article class="module-card reveal" data-tags="transform scale rotate flip smoothscale rotozoom escalar girar">
+      <div class="module-head">
+        <span class="module-badge">A.9</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.transform</code></div>
+          <div class="module-sub">Modificación de superficies</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite modificar las dimensiones, orientación y apariencia de las superficies. Se
+        utiliza principalmente para adaptar imágenes y crear efectos gráficos.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.transform.scale()</code></td><td>Cambia las dimensiones de una superficie.</td></tr>
+            <tr><td><code>pygame.transform.scale_by()</code></td><td>Escala una superficie mediante un factor.</td></tr>
+            <tr><td><code>pygame.transform.smoothscale()</code></td><td>Cambia las dimensiones utilizando un escalado suavizado.</td></tr>
+            <tr><td><code>pygame.transform.rotate()</code></td><td>Gira una superficie un determinado ángulo.</td></tr>
+            <tr><td><code>pygame.transform.flip()</code></td><td>Invierte una superficie horizontal o verticalmente.</td></tr>
+            <tr><td><code>pygame.transform.rotozoom()</code></td><td>Gira y escala una superficie con suavizado.</td></tr>
+            <tr><td><code>pygame.transform.smoothscale_by()</code></td><td>Escala una superficie mediante un factor y suavizado.</td></tr>
+            <tr><td><code>pygame.transform.average_color()</code></td><td>Calcula el color promedio de una región o superficie.</td></tr>
+            <tr><td><code>pygame.transform.grayscale()</code></td><td>Genera una versión en escala de grises.</td></tr>
+            <tr><td><code>pygame.transform.threshold()</code></td><td>Compara los píxeles de una superficie con un color de referencia.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>transformaciones.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+imagen = pygame.<span class="tok-fn">Surface</span>((<span class="tok-num">100</span>, <span class="tok-num">100</span>))
+imagen.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">150</span>, <span class="tok-num">220</span>))
+<span class="tok-com"># Cambiar tamaño</span>
+imagen_grande = pygame.transform.<span class="tok-fn">scale</span>(imagen, (<span class="tok-num">200</span>, <span class="tok-num">200</span>))
+<span class="tok-com"># Girar la imagen</span>
+imagen_girada = pygame.transform.<span class="tok-fn">rotate</span>(imagen_grande, <span class="tok-num">30</span>)
+pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+pantalla.<span class="tok-fn">blit</span>(imagen_girada, (<span class="tok-num">250</span>, <span class="tok-num">150</span>))
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">2000</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <h4>Recomendaciones</h4>
+      <ul class="pill-list">
+        <li>No realizar escalados y rotaciones innecesarios en cada fotograma.</li>
+        <li>Preparar las versiones transformadas de las imágenes cuando sea posible.</li>
+        <li>Utilizar <code>smoothscale()</code> cuando se necesite un resultado visual más suave.</li>
+        <li>Recordar que al girar una superficie pueden cambiar sus dimensiones.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Rotar o escalar en cada fotograma puede consumir muchos recursos. Prepara las
+          versiones transformadas una sola vez y reutilízalas.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.10 pygame.mixer -->
+    <article class="module-card reveal" data-tags="mixer sonido música Sound Channel music play volume">
+      <div class="module-head">
+        <span class="module-badge">A.10</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.mixer</code></div>
+          <div class="module-sub">Sonido y música</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite reproducir y controlar sonidos dentro del videojuego. Incluye herramientas
+        para trabajar con efectos de sonido, música de fondo y canales de reproducción.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.mixer.init()</code></td><td>Inicializa el sistema de audio.</td></tr>
+            <tr><td><code>pygame.mixer.quit()</code></td><td>Finaliza el sistema de audio.</td></tr>
+            <tr><td><code>pygame.mixer.get_init()</code></td><td>Consulta si el sistema de audio está inicializado.</td></tr>
+            <tr><td><code>pygame.mixer.Sound(ruta)</code></td><td>Carga un efecto de sonido.</td></tr>
+            <tr><td><code>pygame.mixer.Channel(n)</code></td><td>Accede a un canal de reproducción.</td></tr>
+            <tr><td><code>pygame.mixer.set_num_channels(n)</code></td><td>Establece el número de canales disponibles.</td></tr>
+            <tr><td><code>pygame.mixer.stop()</code></td><td>Detiene la reproducción de todos los canales.</td></tr>
+            <tr><td><code>pygame.mixer.pause()</code></td><td>Pausa todos los canales.</td></tr>
+            <tr><td><code>pygame.mixer.unpause()</code></td><td>Reanuda los canales pausados.</td></tr>
+            <tr><td><code>pygame.mixer.fadeout(ms)</code></td><td>Reduce progresivamente el volumen de los canales antes de detenerlos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Métodos de Sound</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>sonido.play()</code></td><td>Reproduce el efecto de sonido.</td></tr>
+            <tr><td><code>sonido.stop()</code></td><td>Detiene su reproducción.</td></tr>
+            <tr><td><code>sonido.set_volume(valor)</code></td><td>Modifica su volumen.</td></tr>
+            <tr><td><code>sonido.get_volume()</code></td><td>Consulta su volumen.</td></tr>
+            <tr><td><code>sonido.get_length()</code></td><td>Devuelve la duración del sonido en segundos.</td></tr>
+            <tr><td><code>sonido.fadeout(ms)</code></td><td>Reduce progresivamente el volumen del efecto.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Módulo <code>pygame.mixer.music</code></h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">La música de fondo se administra mediante <code>pygame.mixer.music</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.mixer.music.load(ruta)</code></td><td>Carga un archivo musical.</td></tr>
+            <tr><td><code>pygame.mixer.music.play()</code></td><td>Inicia la reproducción.</td></tr>
+            <tr><td><code>pygame.mixer.music.pause()</code></td><td>Pausa la música.</td></tr>
+            <tr><td><code>pygame.mixer.music.unpause()</code></td><td>Reanuda la música.</td></tr>
+            <tr><td><code>pygame.mixer.music.stop()</code></td><td>Detiene la música.</td></tr>
+            <tr><td><code>pygame.mixer.music.set_volume(valor)</code></td><td>Modifica el volumen.</td></tr>
+            <tr><td><code>pygame.mixer.music.get_volume()</code></td><td>Consulta el volumen.</td></tr>
+            <tr><td><code>pygame.mixer.music.fadeout(ms)</code></td><td>Reduce el volumen progresivamente hasta detener la música.</td></tr>
+            <tr><td><code>pygame.mixer.music.get_busy()</code></td><td>Indica si la música está reproduciéndose.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>sonido.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pygame.mixer.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+sonido = pygame.mixer.<span class="tok-fn">Sound</span>(<span class="tok-str">"moneda.wav"</span>)
+sonido.<span class="tok-fn">set_volume</span>(<span class="tok-num">0.5</span>)
+sonido.<span class="tok-fn">play</span>()
+pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+pygame.display.<span class="tok-fn">flip</span>()
+pygame.time.<span class="tok-fn">wait</span>(<span class="tok-num">1500</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <div class="capsule vida">
+        <span class="cap-label">🌱 En la vida real</span>
+        <p style="margin:0">
+          Un videojuego sin sonido pierde gran parte de su atmósfera. Los efectos de salto,
+          disparo, colisión, recolección, victoria y derrota, junto con la música ambiental,
+          transforman la experiencia del jugador.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.11 pygame.key -->
+    <article class="module-card reveal" data-tags="key teclado get_pressed K_UP K_LEFT movimiento controles">
+      <div class="module-head">
+        <span class="module-badge">A.11</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.key</code></div>
+          <div class="module-sub">Estado del teclado</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite consultar el estado del teclado y controlar algunas de sus características.
+        Complementa el sistema de eventos cuando se necesita saber si una tecla
+        <strong>permanece presionada</strong>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.key.get_pressed()</code></td><td>Devuelve el estado actual de las teclas.</td></tr>
+            <tr><td><code>pygame.key.get_mods()</code></td><td>Consulta las teclas modificadoras presionadas.</td></tr>
+            <tr><td><code>pygame.key.set_repeat()</code></td><td>Configura la repetición de eventos de teclado.</td></tr>
+            <tr><td><code>pygame.key.start_text_input()</code></td><td>Inicia la entrada de texto.</td></tr>
+            <tr><td><code>pygame.key.stop_text_input()</code></td><td>Detiene la entrada de texto.</td></tr>
+            <tr><td><code>pygame.key.set_text_input_rect()</code></td><td>Establece el rectángulo asociado a la entrada de texto.</td></tr>
+            <tr><td><code>pygame.key.name(tecla)</code></td><td>Devuelve el nombre de una tecla.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Constantes habituales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Constante</th><th>Tecla</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.K_UP</code></td><td>Flecha arriba.</td></tr>
+            <tr><td><code>pygame.K_DOWN</code></td><td>Flecha abajo.</td></tr>
+            <tr><td><code>pygame.K_LEFT</code></td><td>Flecha izquierda.</td></tr>
+            <tr><td><code>pygame.K_RIGHT</code></td><td>Flecha derecha.</td></tr>
+            <tr><td><code>pygame.K_SPACE</code></td><td>Barra espaciadora.</td></tr>
+            <tr><td><code>pygame.K_RETURN</code></td><td>Enter.</td></tr>
+            <tr><td><code>pygame.K_ESCAPE</code></td><td>Escape.</td></tr>
+            <tr><td><code>pygame.K_a</code></td><td>Letra A.</td></tr>
+            <tr><td><code>pygame.K_d</code></td><td>Letra D.</td></tr>
+            <tr><td><code>pygame.K_w</code></td><td>Letra W.</td></tr>
+            <tr><td><code>pygame.K_s</code></td><td>Letra S.</td></tr>
+            <tr><td><code>pygame.K_p</code></td><td>Letra P.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>movimiento.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+reloj = pygame.time.<span class="tok-fn">Clock</span>()
+x = <span class="tok-num">380</span>
+y = <span class="tok-num">280</span>
+velocidad = <span class="tok-num">250</span>
+ejecutando = <span class="tok-kw">True</span>
+<span class="tok-kw">while</span> ejecutando:
+    dt = reloj.<span class="tok-fn">tick</span>(<span class="tok-num">60</span>) / <span class="tok-num">1000</span>
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+    teclas = pygame.key.<span class="tok-fn">get_pressed</span>()
+    <span class="tok-kw">if</span> teclas[pygame.K_LEFT]:
+        x -= velocidad * dt
+    <span class="tok-kw">if</span> teclas[pygame.K_RIGHT]:
+        x += velocidad * dt
+    <span class="tok-kw">if</span> teclas[pygame.K_UP]:
+        y -= velocidad * dt
+    <span class="tok-kw">if</span> teclas[pygame.K_DOWN]:
+        y += velocidad * dt
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+    pygame.draw.<span class="tok-fn">rect</span>(pantalla, (<span class="tok-num">50</span>, <span class="tok-num">180</span>, <span class="tok-num">100</span>), (<span class="tok-fn">int</span>(x), <span class="tok-fn">int</span>(y), <span class="tok-num">40</span>, <span class="tok-num">40</span>))
+    pygame.display.<span class="tok-fn">flip</span>()
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+    </article>
+
+    <!-- A.12 pygame.mouse -->
+    <article class="module-card reveal" data-tags="mouse ratón get_pos get_pressed cursor botón">
+      <div class="module-head">
+        <span class="module-badge">A.12</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.mouse</code></div>
+          <div class="module-sub">Estado del ratón</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite consultar la posición del ratón, conocer el estado de sus botones y modificar
+        la apariencia o el comportamiento del cursor.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.mouse.get_pos()</code></td><td>Devuelve la posición actual del ratón.</td></tr>
+            <tr><td><code>pygame.mouse.get_pressed()</code></td><td>Devuelve el estado de los botones del ratón.</td></tr>
+            <tr><td><code>pygame.mouse.set_pos((x, y))</code></td><td>Cambia la posición del cursor.</td></tr>
+            <tr><td><code>pygame.mouse.get_rel()</code></td><td>Devuelve el desplazamiento relativo del ratón desde la última consulta.</td></tr>
+            <tr><td><code>pygame.mouse.set_visible(valor)</code></td><td>Muestra u oculta el cursor.</td></tr>
+            <tr><td><code>pygame.mouse.get_visible()</code></td><td>Consulta si el cursor está visible.</td></tr>
+            <tr><td><code>pygame.mouse.set_cursor()</code></td><td>Establece la apariencia del cursor.</td></tr>
+            <tr><td><code>pygame.mouse.get_cursor()</code></td><td>Consulta el cursor actual.</td></tr>
+            <tr><td><code>pygame.mouse.get_focused()</code></td><td>Indica si la ventana tiene el foco del ratón.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>cursor.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+ejecutando = <span class="tok-kw">True</span>
+<span class="tok-kw">while</span> ejecutando:
+    <span class="tok-kw">for</span> evento <span class="tok-kw">in</span> pygame.event.<span class="tok-fn">get</span>():
+        <span class="tok-kw">if</span> evento.type == pygame.QUIT:
+            ejecutando = <span class="tok-kw">False</span>
+    x, y = pygame.mouse.<span class="tok-fn">get_pos</span>()
+    pantalla.<span class="tok-fn">fill</span>((<span class="tok-num">30</span>, <span class="tok-num">30</span>, <span class="tok-num">50</span>))
+    pygame.draw.<span class="tok-fn">circle</span>(pantalla, (<span class="tok-num">240</span>, <span class="tok-num">180</span>, <span class="tok-num">40</span>), (x, y), <span class="tok-num">20</span>)
+    pygame.display.<span class="tok-fn">flip</span>()
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        En este ejemplo, un círculo sigue la posición del cursor.
+      </p>
+      <h4>Diferencia entre eventos y consultas</h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        El módulo <code>pygame.event</code> permite detectar acontecimientos como la pulsación
+        de un botón del ratón. El módulo <code>pygame.mouse</code> permite consultar
+        directamente la posición y el estado actual de sus botones.
+      </p>
+    </article>
+
+    <!-- A.13 pygame.joystick -->
+    <article class="module-card reveal" data-tags="joystick mando ejes botones hat JOYDEVICEADDED">
+      <div class="module-head">
+        <span class="module-badge">A.13</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.joystick</code></div>
+          <div class="module-sub">Mandos y dispositivos de entrada</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite detectar y utilizar mandos, joysticks y otros dispositivos de entrada
+        compatibles. Mediante este módulo es posible consultar los botones, ejes y controles
+        direccionales de un dispositivo.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.joystick.init()</code></td><td>Inicializa el módulo de joysticks.</td></tr>
+            <tr><td><code>pygame.joystick.quit()</code></td><td>Finaliza el módulo.</td></tr>
+            <tr><td><code>pygame.joystick.get_init()</code></td><td>Consulta si está inicializado.</td></tr>
+            <tr><td><code>pygame.joystick.get_count()</code></td><td>Devuelve el número de dispositivos detectados.</td></tr>
+            <tr><td><code>pygame.joystick.Joystick(indice)</code></td><td>Crea un objeto para acceder a un dispositivo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Métodos principales de un objeto Joystick</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>joystick.init()</code></td><td>Inicializa el dispositivo.</td></tr>
+            <tr><td><code>joystick.quit()</code></td><td>Finaliza su utilización.</td></tr>
+            <tr><td><code>joystick.get_name()</code></td><td>Devuelve el nombre del dispositivo.</td></tr>
+            <tr><td><code>joystick.get_id()</code></td><td>Devuelve su identificador.</td></tr>
+            <tr><td><code>joystick.get_numaxes()</code></td><td>Consulta el número de ejes.</td></tr>
+            <tr><td><code>joystick.get_axis(indice)</code></td><td>Consulta el valor de un eje.</td></tr>
+            <tr><td><code>joystick.get_numbuttons()</code></td><td>Consulta el número de botones.</td></tr>
+            <tr><td><code>joystick.get_button(indice)</code></td><td>Consulta el estado de un botón.</td></tr>
+            <tr><td><code>joystick.get_numhats()</code></td><td>Consulta el número de controles direccionales tipo hat.</td></tr>
+            <tr><td><code>joystick.get_hat(indice)</code></td><td>Consulta el estado de un control hat.</td></tr>
+            <tr><td><code>joystick.get_numballs()</code></td><td>Consulta el número de bolas de seguimiento, si existen.</td></tr>
+            <tr><td><code>joystick.get_ball(indice)</code></td><td>Consulta el movimiento de una bola de seguimiento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Eventos relacionados</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Evento</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.JOYDEVICEADDED</code></td><td>Se conecta un dispositivo.</td></tr>
+            <tr><td><code>pygame.JOYDEVICEREMOVED</code></td><td>Se desconecta un dispositivo.</td></tr>
+            <tr><td><code>pygame.JOYAXISMOTION</code></td><td>Se mueve un eje.</td></tr>
+            <tr><td><code>pygame.JOYBUTTONDOWN</code></td><td>Se pulsa un botón.</td></tr>
+            <tr><td><code>pygame.JOYBUTTONUP</code></td><td>Se libera un botón.</td></tr>
+            <tr><td><code>pygame.JOYHATMOTION</code></td><td>Cambia la dirección de un control hat.</td></tr>
+            <tr><td><code>pygame.JOYBALLMOTION</code></td><td>Se mueve una bola de seguimiento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>joystick.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pygame.joystick.<span class="tok-fn">init</span>()
+cantidad = pygame.joystick.<span class="tok-fn">get_count</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">"Mandos detectados:"</span>, cantidad)
+<span class="tok-kw">if</span> cantidad > <span class="tok-num">0</span>:
+    mando = pygame.joystick.<span class="tok-fn">Joystick</span>(<span class="tok-num">0</span>)
+    mando.<span class="tok-fn">init</span>()
+    <span class="tok-fn">print</span>(<span class="tok-str">"Nombre:"</span>, mando.<span class="tok-fn">get_name</span>())
+    <span class="tok-fn">print</span>(<span class="tok-str">"Número de ejes:"</span>, mando.<span class="tok-fn">get_numaxes</span>())
+    <span class="tok-fn">print</span>(<span class="tok-str">"Número de botones:"</span>, mando.<span class="tok-fn">get_numbuttons</span>())
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Este ejemplo permite comprobar si hay un mando conectado y consultar algunas de sus
+        características. Para leer correctamente sus valores durante el juego, se deben
+        procesar los eventos y actualizar las consultas dentro del ciclo principal.
+      </p>
+    </article>
+
+    <!-- A.14 pygame.math -->
+    <article class="module-card reveal" data-tags="math Vector2 vector normalize length distance rotate movimiento">
+      <div class="module-head">
+        <span class="module-badge">A.14</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.math</code></div>
+          <div class="module-sub">Vectores y operaciones geométricas</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Proporciona herramientas matemáticas para trabajar con vectores y operaciones
+        geométricas. Es especialmente útil para calcular movimientos, direcciones, distancias
+        y rotaciones en videojuegos bidimensionales. Su clase más utilizada es
+        <code>pygame.Vector2</code>.
+      </p>
+      <h4>Clase <code>pygame.Vector2</code></h4>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Representa un vector de dos dimensiones mediante sus componentes X e Y:
+        <code>vector = pygame.Vector2(x, y)</code>.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Operación o método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.Vector2(x, y)</code></td><td>Crea un vector bidimensional.</td></tr>
+            <tr><td><code>vector.length()</code></td><td>Calcula la longitud del vector.</td></tr>
+            <tr><td><code>vector.length_squared()</code></td><td>Calcula el cuadrado de su longitud.</td></tr>
+            <tr><td><code>vector.normalize()</code></td><td>Devuelve una versión normalizada del vector.</td></tr>
+            <tr><td><code>vector.normalize_ip()</code></td><td>Normaliza el vector original.</td></tr>
+            <tr><td><code>vector.distance_to(otro)</code></td><td>Calcula la distancia hasta otro vector.</td></tr>
+            <tr><td><code>vector.dot(otro)</code></td><td>Calcula el producto escalar.</td></tr>
+            <tr><td><code>vector.rotate(angulo)</code></td><td>Devuelve el vector girado un ángulo determinado.</td></tr>
+            <tr><td><code>vector.rotate_ip(angulo)</code></td><td>Gira el vector original.</td></tr>
+            <tr><td><code>vector.angle_to(otro)</code></td><td>Calcula el ángulo entre dos vectores.</td></tr>
+            <tr><td><code>vector.scale_to_length(longitud)</code></td><td>Ajusta la longitud del vector.</td></tr>
+            <tr><td><code>vector.lerp(otro, porcentaje)</code></td><td>Interpola entre dos vectores.</td></tr>
+            <tr><td><code>vector.reflect(normal)</code></td><td>Devuelve el vector reflejado respecto a una normal.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">También se pueden utilizar operadores matemáticos: <code>v1 + v2</code>, <code>v1 - v2</code>, <code>v1 * 2</code>, <code>v1 / 2</code>, <code>-v1</code>.</p>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>vectores.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+posicion = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">100</span>, <span class="tok-num">150</span>)
+destino = pygame.<span class="tok-fn">Vector2</span>(<span class="tok-num">400</span>, <span class="tok-num">300</span>)
+direccion = destino - posicion
+distancia = direccion.<span class="tok-fn">length</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">"Distancia:"</span>, distancia)
+<span class="tok-kw">if</span> distancia > <span class="tok-num">0</span>:
+    direccion = direccion.<span class="tok-fn">normalize</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">"Dirección:"</span>, direccion)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        En este ejemplo se calcula la dirección desde una posición inicial hasta un destino.
+        La normalización permite obtener un vector de longitud uno que conserva la dirección
+        original.
+      </p>
+      <h4>Aplicaciones en videojuegos</h4>
+      <ul class="pill-list">
+        <li>Movimiento de personajes.</li>
+        <li>Desplazamiento de proyectiles.</li>
+        <li>Seguimiento de enemigos.</li>
+        <li>Cálculo de distancias entre objetos.</li>
+        <li>Movimiento de cámaras.</li>
+        <li>Rebotes y cambios de dirección.</li>
+        <li>Interpolación entre posiciones.</li>
+      </ul>
+      <div class="capsule ojo">
+        <span class="cap-label">⚠️ Ojo con esto</span>
+        <p style="margin:0">
+          Antes de normalizar un vector, conviene comprobar que su longitud sea mayor que cero.
+          Un vector nulo no tiene una dirección que pueda normalizarse.
+        </p>
+      </div>
+    </article>
+
+    <!-- A.15 pygame.mask -->
+    <article class="module-card reveal" data-tags="mask máscara colisión píxeles overlap from_surface">
+      <div class="module-head">
+        <span class="module-badge">A.15</span>
+        <div>
+          <div class="module-title">Módulo <code>pygame.mask</code></div>
+          <div class="module-sub">Colisiones por píxeles</div>
+        </div>
+      </div>
+      <p class="module-desc">
+        Permite trabajar con máscaras de píxeles para detectar colisiones considerando las
+        partes visibles de las imágenes. A diferencia de las colisiones rectangulares, que
+        utilizan los límites completos de una superficie, las máscaras permiten comprobar si
+        dos imágenes se superponen en determinados píxeles. Esto resulta especialmente útil
+        cuando los personajes tienen formas irregulares.
+      </p>
+      <h4>Funciones y clases principales</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Función o clase</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>pygame.mask.Mask((ancho, alto))</code></td><td>Crea una máscara con las dimensiones indicadas.</td></tr>
+            <tr><td><code>pygame.mask.from_surface(superficie)</code></td><td>Crea una máscara a partir de los píxeles visibles de una superficie.</td></tr>
+            <tr><td><code>pygame.mask.from_threshold()</code></td><td>Crea una máscara seleccionando píxeles según un color y una tolerancia.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Métodos principales de Mask</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code>mascara.overlap(otra, desplazamiento)</code></td><td>Comprueba si dos máscaras se superponen y devuelve un punto de contacto o None.</td></tr>
+            <tr><td><code>mascara.overlap_area(otra, desplazamiento)</code></td><td>Devuelve la cantidad de píxeles superpuestos.</td></tr>
+            <tr><td><code>mascara.overlap_mask(otra, desplazamiento)</code></td><td>Genera una máscara que representa la superposición.</td></tr>
+            <tr><td><code>mascara.count()</code></td><td>Cuenta los píxeles activos de la máscara.</td></tr>
+            <tr><td><code>mascara.get_size()</code></td><td>Devuelve sus dimensiones.</td></tr>
+            <tr><td><code>mascara.get_at((x, y))</code></td><td>Consulta si un píxel está activo.</td></tr>
+            <tr><td><code>mascara.set_at((x, y), valor)</code></td><td>Modifica el estado de un píxel.</td></tr>
+            <tr><td><code>mascara.clear()</code></td><td>Desactiva todos los píxeles.</td></tr>
+            <tr><td><code>mascara.fill()</code></td><td>Activa todos los píxeles.</td></tr>
+            <tr><td><code>mascara.invert()</code></td><td>Invierte los píxeles activos e inactivos.</td></tr>
+            <tr><td><code>mascara.erase(otra, desplazamiento)</code></td><td>Elimina de una máscara los píxeles correspondientes a otra.</td></tr>
+            <tr><td><code>mascara.draw(otra, desplazamiento)</code></td><td>Dibuja una máscara sobre otra.</td></tr>
+            <tr><td><code>mascara.scale((ancho, alto))</code></td><td>Genera una máscara con otras dimensiones.</td></tr>
+            <tr><td><code>mascara.to_surface()</code></td><td>Convierte la máscara en una superficie para visualizarla.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codeblock">
+        <div class="codeblock-head"><span class="dots"><i></i><i></i><i></i></span><span>mascaras.py</span></div>
+        <pre><code><span class="tok-kw">import</span> pygame
+pygame.<span class="tok-fn">init</span>()
+pantalla = pygame.display.<span class="tok-fn">set_mode</span>((<span class="tok-num">800</span>, <span class="tok-num">600</span>))
+<span class="tok-com"># Crear dos superficies circulares</span>
+imagen1 = pygame.<span class="tok-fn">Surface</span>((<span class="tok-num">100</span>, <span class="tok-num">100</span>), pygame.SRCALPHA)
+imagen2 = pygame.<span class="tok-fn">Surface</span>((<span class="tok-num">100</span>, <span class="tok-num">100</span>), pygame.SRCALPHA)
+pygame.draw.<span class="tok-fn">circle</span>(imagen1, (<span class="tok-num">255</span>, <span class="tok-num">0</span>, <span class="tok-num">0</span>), (<span class="tok-num">50</span>, <span class="tok-num">50</span>), <span class="tok-num">45</span>)
+pygame.draw.<span class="tok-fn">circle</span>(imagen2, (<span class="tok-num">0</span>, <span class="tok-num">0</span>, <span class="tok-num">255</span>), (<span class="tok-num">50</span>, <span class="tok-num">50</span>), <span class="tok-num">45</span>)
+<span class="tok-com"># Crear las máscaras</span>
+mascara1 = pygame.mask.<span class="tok-fn">from_surface</span>(imagen1)
+mascara2 = pygame.mask.<span class="tok-fn">from_surface</span>(imagen2)
+<span class="tok-com"># Posiciones de las imágenes</span>
+posicion1 = (<span class="tok-num">200</span>, <span class="tok-num">200</span>)
+posicion2 = (<span class="tok-num">270</span>, <span class="tok-num">220</span>)
+<span class="tok-com"># Calcular el desplazamiento entre máscaras</span>
+desplazamiento = (
+    posicion2[<span class="tok-num">0</span>] - posicion1[<span class="tok-num">0</span>],
+    posicion2[<span class="tok-num">1</span>] - posicion1[<span class="tok-num">1</span>]
+)
+<span class="tok-com"># Comprobar la colisión</span>
+colision = mascara1.<span class="tok-fn">overlap</span>(mascara2, desplazamiento)
+<span class="tok-fn">print</span>(<span class="tok-str">"¿Colisionan?"</span>, colision <span class="tok-kw">is not</span> <span class="tok-kw">None</span>)
+pygame.<span class="tok-fn">quit</span>()</code></pre>
+      </div>
+      <div class="capsule idea">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Las máscaras permiten colisiones precisas cuando los personajes tienen formas
+          irregulares. En lugar de comparar rectángulos completos, comparan los píxeles
+          visibles de cada imagen.
+        </p>
+      </div>
+      <div class="capsule piensa">
+        <span class="cap-label">📌 Nota sobre el documento fuente</span>
+        <p style="margin:0">
+          El documento proporcionado se interrumpe en el ejemplo del módulo <code>pygame.mask</code>.
+          La información presentada aquí se basa únicamente en el contenido disponible. Si el
+          documento original continúa con más módulos o ejemplos, conviene consultarlo para
+          completar la referencia.
+        </p>
+      </div>
+    </article>
+
+    <!-- CIERRE DE MÓDULOS -->
+    <div class="card reveal" style="margin-top:24px;border-color:rgba(79,209,197,.4)">
+      <h3>🔎 ¿Cómo elegir el módulo adecuado?</h3>
+      <p style="color:var(--txt-soft)">
+        Ante una necesidad concreta, pregúntate qué tipo de tarea vas a realizar y consulta
+        esta tabla de referencia rápida:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Necesidad</th><th>Módulo</th><th>Función clave</th></tr></thead>
+          <tbody>
+            <tr><td>Iniciar la biblioteca</td><td><code>pygame</code></td><td><code>pygame.init()</code></td></tr>
+            <tr><td>Crear la ventana</td><td><code>pygame.display</code></td><td><code>set_mode()</code></td></tr>
+            <tr><td>Detectar teclas y clics</td><td><code>pygame.event</code></td><td><code>event.get()</code></td></tr>
+            <tr><td>Dibujar figuras</td><td><code>pygame.draw</code></td><td><code>draw.rect()</code></td></tr>
+            <tr><td>Cargar imágenes</td><td><code>pygame.image</code></td><td><code>image.load()</code></td></tr>
+            <tr><td>Mostrar texto</td><td><code>pygame.font</code></td><td><code>font.SysFont()</code></td></tr>
+            <tr><td>Controlar fotogramas</td><td><code>pygame.time</code></td><td><code>time.Clock()</code></td></tr>
+            <tr><td>Organizar personajes</td><td><code>pygame.sprite</code></td><td><code>sprite.Group</code></td></tr>
+            <tr><td>Escalar o girar</td><td><code>pygame.transform</code></td><td><code>transform.scale()</code></td></tr>
+            <tr><td>Reproducir sonidos</td><td><code>pygame.mixer</code></td><td><code>mixer.Sound()</code></td></tr>
+            <tr><td>Saber si una tecla está presionada</td><td><code>pygame.key</code></td><td><code>key.get_pressed()</code></td></tr>
+            <tr><td>Conocer la posición del ratón</td><td><code>pygame.mouse</code></td><td><code>mouse.get_pos()</code></td></tr>
+            <tr><td>Usar un mando</td><td><code>pygame.joystick</code></td><td><code>joystick.Joystick()</code></td></tr>
+            <tr><td>Calcular direcciones</td><td><code>pygame.math</code></td><td><code>Vector2</code></td></tr>
+            <tr><td>Colisiones por píxeles</td><td><code>pygame.mask</code></td><td><code>mask.from_surface()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section class="section" id="laboratorio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Laboratorio práctico</span>
+      <h2>Simulador de vectores con pygame.Vector2</h2>
+      <p class="lead">
+        Este laboratorio te permite experimentar con la lógica de <code>pygame.Vector2</code>
+        sin necesidad de instalar Pygame. Edita el código, ejecútalo y observa cómo cambian
+        los resultados.
+      </p>
+    </div>
+
+    <div class="lab reveal">
+      <div class="lab-head">
+        <h3 style="margin-bottom:4px">🧪 Calculadora de vectores bidimensionales</h3>
+        <p class="muted" style="margin:0">
+          Objetivo: practicar el cálculo de distancia, dirección y normalización entre dos
+          puntos, conceptos fundamentales para el movimiento en videojuegos.
+        </p>
+      </div>
+      <div class="lab-body">
+
+        <h4>Contextualización</h4>
+        <p style="color:var(--txt-soft);font-size:.94rem;margin-bottom:16px">
+          En un videojuego, un enemigo debe moverse hacia el jugador. Para lograrlo, se
+          calcula el vector desde la posición del enemigo hasta la del jugador, se obtiene la
+          distancia y se normaliza para obtener una dirección. Este laboratorio simula ese
+          cálculo con JavaScript, replicando la lógica de <code>pygame.Vector2</code>.
+        </p>
+
+        <div class="lab-editor">
+          <div class="lab-pane">
+            <div class="lab-pane-head">📝 Código editable (JavaScript)</div>
+            <textarea id="labCode" spellcheck="false" aria-label="Código editable del laboratorio"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">🖥️ Resultado</div>
+            <div class="lab-output" id="labOutput" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn btn-primary btn-small" id="labRun">▶ Ejecutar</button>
+          <button class="btn btn-ghost btn-small" id="labReset">↺ Restaurar código</button>
+          <button class="btn btn-ghost btn-small" id="labHint">💡 Ver pista</button>
+        </div>
+        <div class="lab-note">
+          <strong>Variables modificables:</strong> las posiciones <code>posicion</code> y
+          <code>destino</code>. Cambia sus valores para ver cómo varían la distancia y la
+          dirección.
+        </div>
+
+        <h4 style="margin-top:24px">Preguntas de análisis</h4>
+        <ul class="pill-list" style="margin-top:10px">
+          <li>¿Qué ocurre con la dirección si <code>posicion</code> y <code>destino</code> son iguales?</li>
+          <li>¿Por qué es importante comprobar que la distancia sea mayor que cero antes de normalizar?</li>
+          <li>¿Cómo cambiaría el cálculo si el enemigo se moviera a velocidad constante?</li>
+          <li>¿Qué relación encuentras entre <code>length()</code> y <code>normalize()</code>?</li>
+        </ul>
+
+        <div class="capsule conexion" style="margin-top:18px">
+          <span class="cap-label">🔗 Conexión digital</span>
+          <p style="margin:0">
+            El cálculo de vectores es la base de muchos sistemas: seguimiento de enemigos,
+            movimiento de cámaras, física de rebotes, trayectorias de proyectiles y
+            animaciones interpoladas. Dominar <code>Vector2</code> es dominar el movimiento
+            en 2D.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section class="section" id="desafio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Desafío integrador</span>
+      <h2>Mapa de módulos para tu videojuego</h2>
+      <p class="lead">
+        El siguiente desafío te pide aplicar la referencia de módulos a un proyecto concreto:
+        identificar qué módulo resuelve cada necesidad de tu videojuego.
+      </p>
+    </div>
+
+    <div class="grid grid-2 reveal">
+      <div class="card" style="border-color:rgba(246,173,85,.4)">
+        <h3 style="color:var(--accent-3)">🏆 Proyecto: «Mapa de módulos»</h3>
+        <p style="color:var(--txt-soft)">
+          <strong>Problema:</strong> Necesitas construir un videojuego sencillo (o mejorar uno
+          existente) y no sabes con claridad qué módulos de Pygame intervienen en cada
+          funcionalidad.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Objetivo:</strong> Elaborar un mapa que relacione cada funcionalidad de tu
+          videojuego con el módulo de Pygame que la resuelve y la función o clase principal
+          que utilizarías.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:10px">
+          <strong>Producto esperado:</strong> Un documento (tabla o diagrama) que muestre al
+          menos <strong>10 funcionalidades</strong> con su módulo y función asociados.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Requisitos técnicos</h3>
+        <ul class="pill-list">
+          <li>Incluir al menos 10 funcionalidades distintas.</li>
+          <li>Relacionar cada funcionalidad con un módulo de Pygame.</li>
+          <li>Indicar la función, clase o constante principal.</li>
+          <li>Incluir un ejemplo de código mínimo para tres funcionalidades.</li>
+          <li>Explicar con tus palabras por qué elegiste ese módulo.</li>
+          <li>Citar la referencia del Anexo A como fuente.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:18px">
+      <h3>Instrucciones paso a paso</h3>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:10px;margin-top:12px">
+        <li><strong>Describe tu videojuego:</strong> escribe en cinco líneas qué se hace en él.</li>
+        <li><strong>Enumera las funcionalidades:</strong> ventana, controles, movimiento, colisiones, puntuación, sonidos, estados, etc.</li>
+        <li><strong>Consulta la referencia:</strong> recorre la sección de módulos y asigna cada funcionalidad a un módulo.</li>
+        <li><strong>Identifica la función clave:</strong> anota la función, clase o constante principal de cada módulo.</li>
+        <li><strong>Escribe ejemplos:</strong> redacta un fragmento mínimo para tres funcionalidades.</li>
+        <li><strong>Justifica:</strong> explica por qué ese módulo es el adecuado.</li>
+        <li><strong>Revisa y entrega:</strong> verifica que todas las funcionalidades estén cubiertas.</li>
+      </ol>
+    </div>
+
+    <div class="grid grid-3 reveal" style="margin-top:18px">
+      <div class="card">
+        <h4>Evidencias</h4>
+        <ul class="pill-list">
+          <li>Mapa de módulos completo.</li>
+          <li>Tabla de funcionalidades y módulos.</li>
+          <li>Tres fragmentos de código.</li>
+          <li>Justificación escrita.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Criterios de evaluación</h4>
+        <ul class="pill-list">
+          <li>Correspondencia correcta módulo-funcionalidad.</li>
+          <li>Uso adecuado de funciones y clases.</li>
+          <li>Claridad de la justificación.</li>
+          <li>Calidad de los ejemplos.</li>
+          <li>Cita de la referencia.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Preguntas de reflexión</h4>
+        <ul class="pill-list">
+          <li>¿Qué módulo te resultó más difícil de comprender y por qué?</li>
+          <li>¿Cómo te ayudó la referencia a resolver dudas?</li>
+          <li>¿Qué módulo usarías para mejorar tu videojuego?</li>
+          <li>¿Cómo consultarías la documentación oficial?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RÚBRICA -->
+    <div class="section-head reveal" style="margin-top:50px">
+      <span class="kicker">Rúbrica de evaluación por competencias</span>
+      <h2>¿Cómo se valora tu mapa de módulos?</h2>
+    </div>
+    <div class="table-wrap reveal">
+      <table class="rubric-table">
+        <thead>
+          <tr>
+            <th>Criterio</th>
+            <th>Excelente</th>
+            <th>Satisfactorio</th>
+            <th>En proceso</th>
+            <th>Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comprensión conceptual (20%)</strong></td>
+            <td class="level-exc">Explica con precisión el propósito de cada módulo y su relación con las funcionalidades.</td>
+            <td class="level-sat">Explica correctamente la mayoría de los módulos.</td>
+            <td class="level-pro">Describe los módulos de forma general, con confusiones en algunos casos.</td>
+            <td class="level-ini">No identifica correctamente el propósito de los módulos.</td>
+          </tr>
+          <tr>
+            <td><strong>Aplicación técnica (30%)</strong></td>
+            <td class="level-exc">Asigna correctamente los módulos y funciones a cada funcionalidad, con ejemplos funcionales.</td>
+            <td class="level-sat">Asigna correctamente la mayoría de las funcionalidades, con ejemplos adecuados.</td>
+            <td class="level-pro">Asigna parcialmente las funcionalidades, con ejemplos incompletos.</td>
+            <td class="level-ini">No logra relacionar módulos con funcionalidades.</td>
+          </tr>
+          <tr>
+            <td><strong>Resolución de problemas (20%)</strong></td>
+            <td class="level-exc">Consulta la referencia con autonomía y justifica sus elecciones técnicas.</td>
+            <td class="level-sat">Consulta la referencia y justifica la mayoría de sus elecciones.</td>
+            <td class="level-pro">Consulta la referencia con ayuda del docente o de compañeros.</td>
+            <td class="level-ini">No consulta la referencia ni justifica sus elecciones.</td>
+          </tr>
+          <tr>
+            <td><strong>Creatividad e innovación (15%)</strong></td>
+            <td class="level-exc">El mapa incluye funcionalidades adicionales y propone mejoras al videojuego.</td>
+            <td class="level-sat">El mapa cubre las funcionalidades solicitadas y algunas adicionales.</td>
+            <td class="level-pro">El mapa cubre solo las funcionalidades mínimas.</td>
+            <td class="level-ini">El mapa está incompleto o no incluye las funcionalidades mínimas.</td>
+          </tr>
+          <tr>
+            <td><strong>Responsabilidad y presentación (15%)</strong></td>
+            <td class="level-exc">Cumple con los plazos, cita la referencia y presenta un documento claro y organizado.</td>
+            <td class="level-sat">Cumple con los plazos y presenta un documento organizado.</td>
+            <td class="level-pro">Cumple parcialmente los plazos o la presentación es mejorable.</td>
+            <td class="level-ini">No cumple plazos ni presenta un documento organizado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted reveal" style="margin-top:10px">
+      La rúbrica orienta la mejora. No se trata de asignar una calificación, sino de saber
+      dónde estás y qué puedes hacer para avanzar.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 9. EVALUACIÓN LÚDICA ===================== -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Evaluación lúdica final</span>
+      <h2>Demuestra lo que aprendiste</h2>
+      <p class="lead">
+        Cinco preguntas, cuatro alternativas cada una. Recibirás retroalimentación inmediata y
+        podrás ver tu resultado final. No avances sin responder.
+      </p>
+    </div>
+
+    <div class="eval-wrap reveal" id="evalWrap">
+      <div class="eval-top">
+        <div class="eval-progress" aria-label="Progreso de la evaluación">
+          <span id="evalProgressBar"></span>
+        </div>
+        <div class="eval-score">Puntaje: <b id="evalScore">0</b> / 5</div>
+      </div>
+
+      <div id="evalQuestionArea">
+        <p class="eval-question" id="evalQuestion"></p>
+        <div class="eval-opts" id="evalOptions"></div>
+        <div class="eval-feedback" id="evalFeedback"></div>
+        <div class="eval-footer">
+          <span class="muted" id="evalCounter">Pregunta 1 de 5</span>
+          <button class="btn btn-primary btn-small" id="evalNext" disabled>Avanzar →</button>
+        </div>
+      </div>
+
+      <div class="eval-final" id="evalFinal">
+        <div class="big" id="evalFinalScore">0/5</div>
+        <h3 id="evalFinalTitle">Resultado</h3>
+        <p id="evalFinalMsg"></p>
+        <button class="btn btn-primary" id="evalRestart">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. DIARIO ===================== -->
+<section class="section" id="diario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diario de aprendizaje</span>
+      <h2>Reflexiona sobre tu propio proceso</h2>
+      <p class="lead">
+        Este espacio es voluntario. No se guarda en ningún servidor: tus respuestas permanecen
+        en tu navegador mientras trabajas.
+      </p>
+    </div>
+    <div class="grid grid-2 diary reveal">
+      <div class="card">
+        <label for="d1">¿Qué aprendí sobre los módulos de Pygame?</label>
+        <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d2">¿Qué fue lo más difícil de comprender?</label>
+        <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d3">¿Qué módulo usaría para mejorar mi videojuego y por qué?</label>
+        <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+      <div class="card">
+        <label for="d4">¿Cómo consultaría la documentación oficial si necesitara más información?</label>
+        <textarea id="d4" placeholder="Escribe aquí tu reflexión..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. CIERRE ===================== -->
+<section class="section" id="cierre">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Cierre pedagógico</span>
+      <h2>Lo que permanece después de la consulta</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p style="color:var(--txt-soft)">
+          Pygame está organizado en módulos especializados que colaboran entre sí. Cada uno
+          resuelve una necesidad concreta: crear la ventana, detectar eventos, dibujar
+          figuras, cargar imágenes, reproducir sonidos, controlar el tiempo, gestionar
+          personajes o calcular movimientos. Conocer esta organización te permite elegir la
+          herramienta adecuada y consultar la referencia con criterio.
+        </p>
+        <h4 style="margin-top:16px">Habilidades desarrolladas</h4>
+        <ul class="pill-list">
+          <li>Selección del módulo adecuado según la necesidad.</li>
+          <li>Consulta de documentación técnica.</li>
+          <li>Relación entre teoría y práctica.</li>
+          <li>Autonomía en la búsqueda de información.</li>
+          <li>Comunicación técnica clara.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Actividad de transferencia</h3>
+        <p style="color:var(--txt-soft)">
+          Elige un videojuego que te guste (de cualquier plataforma) y escribe una lista de
+          cinco funcionalidades que observas en él. Para cada una, imagina qué módulo de
+          Pygame usarías para implementarla y por qué. Comparte tu lista con un compañero y
+          comparen sus respuestas.
+        </p>
+        <h4 style="margin-top:16px">Reflexión final</h4>
+        <p style="color:var(--txt-soft)">
+          La referencia de módulos no es un texto para memorizar: es una herramienta para
+          consultar. Un buen programador no lo sabe todo: sabe dónde buscar, cómo leer y cómo
+          aplicar. Este anexo te entrenó en esa competencia.
+        </p>
+        <div class="capsule mentalidad" style="margin-top:16px">
+          <span class="cap-label">🚀 Mensaje inspirador</span>
+          <p style="margin:0">
+            Cada módulo es una pieza de un rompecabezas. Cuando aprendes a reconocerlas,
+            dejas de ver código aislado y empiezas a ver sistemas. Esa mirada es la que
+            convierte a un estudiante en un creador de tecnología.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12. PANEL DOCENTE ===================== -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+      <p class="lead">Sección complementaria: orientaciones, planificación, evaluación y adaptaciones.</p>
+    </div>
+    <div class="teacher-panel reveal">
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📘 Orientaciones metodológicas</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Propósito:</strong> que el estudiante comprenda la organización modular
+          de Pygame y desarrolle autonomía para consultar la referencia ante dudas concretas.</p>
+          <p style="margin-top:8px"><strong>Recomendaciones:</strong></p>
+          <ul class="pill-list" style="margin-top:6px">
+            <li>Presente el anexo como <strong>guía de consulta</strong>, no como texto para memorizar.</li>
+            <li>Proponga actividades que requieran buscar en la referencia ante problemas concretos.</li>
+            <li>Fomente el uso del buscador interactivo para que los estudiantes se familiaricen con la terminología.</li>
+            <li>Relacione cada módulo con proyectos ya desarrollados en el libro.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🗓️ Planificación sugerida</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fase</th><th>Actividades</th><th>Tiempo estimado</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Exploración</strong></td><td>Recorrido general por los módulos, diagnóstico inicial.</td><td>1 hora</td></tr>
+                <tr><td><strong>2. Estudio dirigido</strong></td><td>Análisis de módulos seleccionados según el proyecto del estudiante.</td><td>2 horas</td></tr>
+                <tr><td><strong>3. Laboratorio</strong></td><td>Experimentación con vectores y simulaciones.</td><td>1 hora</td></tr>
+                <tr><td><strong>4. Desafío</strong></td><td>Elaboración del mapa de módulos.</td><td>2 horas</td></tr>
+                <tr><td><strong>5. Evaluación</strong></td><td>Evaluación lúdica, reflexión final, cierre.</td><td>1 hora</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📊 Evaluación</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Rúbrica:</strong> la rúbrica de competencias presentada en la sección
+          «Desafío integrador» con sus cuatro niveles y porcentajes.</p>
+          <p style="margin-top:8px"><strong>Evidencias sugeridas:</strong> mapa de módulos,
+          tabla de funcionalidades, fragmentos de código, justificación escrita.</p>
+          <p style="margin-top:8px"><strong>Indicadores:</strong> correspondencia módulo-funcionalidad,
+          uso adecuado de funciones, claridad de la justificación, calidad de los ejemplos,
+          cita de la referencia.</p>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>♿ Adaptaciones y atención a la diversidad</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li><strong>Mayor acompañamiento:</strong> ofrezca plantillas de tabla para el mapa de módulos; permita trabajar con un compañero.</li>
+            <li><strong>Conectividad limitada:</strong> el anexo puede imprimirse o consultarse sin conexión; las actividades no requieren internet.</li>
+            <li><strong>Ritmo diverso:</strong> los niveles «Explora, Experimenta, Crea» permiten que cada estudiante avance según su propio proceso.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🔗 Extensiones y conexiones futuras</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li>Conectar con <strong>Matemáticas</strong>: vectores, distancias y normalización.</li>
+            <li>Conectar con <strong>Física</strong>: movimiento, velocidad y aceleración.</li>
+            <li>Conectar con <strong>Lengua y Literatura</strong>: redacción de fichas técnicas y documentación.</li>
+            <li>Conectar con <strong>Artes</strong>: diseño de recursos gráficos y sonoros.</li>
+            <li>Conectar con <strong>Emprendimiento</strong>: desarrollo de videojuegos como producto.</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⟳</div>
+        <div>Bucle creativo<small>Taller diseñado con el corazón de un docente y la mente de un programador.</small></div>
+      </div>
+      <p>Aprender. Experimentar. Reflexionar. Crear.</p>
+    </div>
+    <div class="footer-meta">
+      <p>Diseñado por: <b>Edwin Méndez J.</b></p>
+      <p style="margin-top:6px">Anexo A · Módulos de Pygame</p>
+      <p style="margin-top:6px">Bachillerato ecuatoriano</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- MENÚ MÓVIL ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function(){
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+        menuBtn.textContent = '☰';
+      });
+    });
+  }
+
+  /* ---------- BARRA DE PROGRESO ---------- */
+  var progressFill = document.getElementById('progressFill');
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ---------- NAVEGACIÓN ACTIVA ---------- */
+  var sections = document.querySelectorAll('main section[id]');
+  var navAnchors = document.querySelectorAll('.nav-links a');
+  function updateActiveNav(){
+    var pos = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s){
+      if (s.offsetTop <= pos) current = s.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
+
+  /* ---------- REVELAR AL DESPLAZAR ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.08});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  /* ---------- ACORDEONES ---------- */
+  document.querySelectorAll('.accordion-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.accordion');
+      var body = acc.querySelector('.accordion-body');
+      var isOpen = acc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    });
+  });
+
+  /* ---------- BUSCADOR DE MÓDULOS ---------- */
+  (function(){
+    var search = document.getElementById('moduleSearch');
+    var count = document.getElementById('moduleCount');
+    var cards = document.querySelectorAll('.module-card');
+    if (!search) return;
+    function updateCount(n){
+      count.textContent = n + (n === 1 ? ' módulo' : ' módulos');
+    }
+    search.addEventListener('input', function(){
+      var q = search.value.toLowerCase().trim();
+      var visible = 0;
+      cards.forEach(function(c){
+        var text = (c.textContent + ' ' + (c.dataset.tags || '')).toLowerCase();
+        var match = q === '' || text.indexOf(q) !== -1;
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      updateCount(visible);
+    });
+    updateCount(cards.length);
+  })();
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  (function(){
+    var box = document.getElementById('diagBox');
+    if (!box) return;
+    var total = box.querySelectorAll('.q-item').length;
+    var answered = 0;
+    var correct = 0;
+
+    box.querySelectorAll('.q-item').forEach(function(item){
+      var opts = item.querySelectorAll('.q-opt');
+      var fb = item.querySelector('.q-feedback');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          if (item.dataset.done === '1') return;
+          item.dataset.done = '1';
+          var ok = opt.dataset.ok === 'true';
+          opts.forEach(function(o){
+            o.disabled = true;
+            if (o.dataset.ok === 'true') o.classList.add('correct');
+          });
+          if (!ok) opt.classList.add('wrong');
+          fb.classList.add('show');
+          if (ok) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>✓ Correcto.</strong> ' + fbText(item.dataset.q, true);
+            correct++;
+          } else {
+            fb.classList.add('no');
+            fb.innerHTML = '<strong>✗ Revisa.</strong> ' + fbText(item.dataset.q, false);
+          }
+          answered++;
+          if (answered === total) showDiagResult(correct, total);
+        });
+      });
+    });
+
+    function fbText(q, ok){
+      var map = {
+        '0': 'El módulo pygame.display administra la ventana del videojuego y permite crear la superficie principal con set_mode().',
+        '1': 'pygame.key.get_pressed() devuelve el estado actual de todas las teclas, permitiendo saber si una tecla permanece presionada.',
+        '2': 'blit() dibuja una superficie sobre otra. En pygame.sprite, los grupos se dibujan con grupo.draw(pantalla), que internamente usa blit.',
+        '3': 'pygame.Vector2 representa un vector bidimensional con componentes X e Y, y permite calcular distancias, direcciones y rotaciones.',
+        '4': 'pygame.mask permite detectar colisiones considerando los píxeles visibles de las imágenes, útiles cuando los personajes tienen formas irregulares.'
+      };
+      return map[q] || '';
+    }
+
+    function showDiagResult(c, t){
+      var res = document.getElementById('diagResult');
+      var msg = '';
+      if (c === t) msg = '¡Excelente punto de partida! Ya reconoces los módulos principales. Aprovecha esta referencia para profundizar en funciones, clases y constantes.';
+      else if (c >= t/2) msg = 'Tienes una buena base. Durante el recorrido encontrarás explicaciones detalladas que te ayudarán a consolidar los conceptos que aún necesitas reforzar.';
+      else msg = 'Este es un buen momento para comenzar. No te preocupes: la referencia está diseñada para que construyas los conceptos paso a paso.';
+      res.innerHTML = '<strong>Resultado del diagnóstico: ' + c + ' de ' + t + ' correctas.</strong><br>' + msg;
+      res.classList.add('show');
+    }
+  })();
+
+  /* ---------- LABORATORIO ---------- */
+  (function(){
+    var codeArea = document.getElementById('labCode');
+    var output = document.getElementById('labOutput');
+    var runBtn = document.getElementById('labRun');
+    var resetBtn = document.getElementById('labReset');
+    var hintBtn = document.getElementById('labHint');
+    if (!codeArea) return;
+
+    var initialCode = [
+      '// Simulador de pygame.Vector2 en JavaScript',
+      '// Modificá las posiciones y ejecutá el código.',
+      '',
+      'function vector2(x, y) {',
+      '  return { x: x, y: y };',
+      '}',
+      '',
+      'function restar(a, b) {',
+      '  return vector2(a.x - b.x, a.y - b.y);',
+      '}',
+      '',
+      'function longitud(v) {',
+      '  return Math.sqrt(v.x * v.x + v.y * v.y);',
+      '}',
+      '',
+      'function normalizar(v) {',
+      '  var len = longitud(v);',
+      '  if (len === 0) return vector2(0, 0);',
+      '  return vector2(v.x / len, v.y / len);',
+      '}',
+      '',
+      '// === DATOS MODIFICABLES ===',
+      'var posicion = vector2(100, 150);',
+      'var destino  = vector2(400, 300);',
+      '',
+      '// === CÁLCULOS ===',
+      'var direccion = restar(destino, posicion);',
+      'var distancia = longitud(direccion);',
+      'var direccionNormalizada = normalizar(direccion);',
+      '',
+      'console.log("=== CALCULADORA DE VECTORES ===");',
+      'console.log("Posición:  " + posicion.x + ", " + posicion.y);',
+      'console.log("Destino:   " + destino.x + ", " + destino.y);',
+      'console.log("");',
+      'console.log("Distancia: " + distancia.toFixed(2));',
+      'console.log("Dirección (sin normalizar): " + direccion.x.toFixed(2) + ", " + direccion.y.toFixed(2));',
+      'console.log("Dirección normalizada:      " + direccionNormalizada.x.toFixed(4) + ", " + direccionNormalizada.y.toFixed(4));',
+      'console.log("");',
+      '',
+      'if (distancia === 0) {',
+      '  console.log("ATENCIÓN: la distancia es 0. No se puede normalizar un vector nulo.");',
+      '} else {',
+      '  console.log("La dirección normalizada conserva la dirección original.");',
+      '  console.log("Longitud de la dirección normalizada: " + longitud(direccionNormalizada).toFixed(4));',
+      '}',
+      ''
+    ].join('\n');
+
+    codeArea.value = initialCode;
+
+    function safeRun(){
+      output.innerHTML = '';
+      var logs = [];
+      var fakeConsole = {
+        log: function(){
+          var args = Array.prototype.slice.call(arguments);
+          logs.push(args.join(' '));
+        }
+      };
+      try {
+        var runner = new Function('console', '"use strict";\n' + codeArea.value);
+        runner(fakeConsole);
+        if (logs.length === 0) {
+          output.innerHTML = '<span class="err">Sin salida. Usa console.log() para mostrar resultados.</span>';
+        } else {
+          output.textContent = logs.join('\n');
+        }
+      } catch (err) {
+        output.innerHTML = '<span class="err">Error: ' + (err && err.message ? err.message : String(err)) + '</span>';
+      }
+    }
+
+    runBtn.addEventListener('click', safeRun);
+    resetBtn.addEventListener('click', function(){
+      codeArea.value = initialCode;
+      output.innerHTML = '';
+    });
+    hintBtn.addEventListener('click', function(){
+      output.innerHTML = '<span class="ok">Pista: probá cambiar destino a (100, 150) para ver qué ocurre cuando la distancia es cero. Observá el mensaje de advertencia.</span>';
+    });
+
+    safeRun();
+  })();
+
+  /* ---------- EVALUACIÓN LÚDICA FINAL ---------- */
+  (function(){
+    var questions = [
+      {
+        q: '¿Qué módulo de Pygame se utiliza para crear la ventana del videojuego?',
+        opts: [
+          'pygame.event',
+          'pygame.display',
+          'pygame.draw',
+          'pygame.time'
+        ],
+        correct: 1,
+        explain: 'pygame.display administra la ventana donde se presenta el videojuego. Su función principal es set_mode((ancho, alto)), que crea la superficie principal de visualización.'
+      },
+      {
+        q: 'Un estudiante quiere que su personaje se mueva mientras mantiene presionada la flecha derecha. ¿Qué función debe utilizar?',
+        opts: [
+          'pygame.event.get() para detectar KEYDOWN una sola vez.',
+          'pygame.key.get_pressed() para consultar el estado actual de las teclas.',
+          'pygame.mouse.get_pos() para conocer la posición del cursor.',
+          'pygame.key.name() para obtener el nombre de la tecla.'
+        ],
+        correct: 1,
+        explain: 'pygame.key.get_pressed() devuelve el estado actual de todas las teclas, permitiendo saber si una tecla permanece presionada. Es ideal para movimiento continuo.'
+      },
+      {
+        q: '¿Qué función de pygame.sprite comprueba las colisiones de un sprite con los elementos de un grupo?',
+        opts: [
+          'pygame.sprite.groupcollide()',
+          'pygame.sprite.spritecollide()',
+          'pygame.sprite.collide_rect()',
+          'pygame.sprite.spritecollideany()'
+        ],
+        correct: 1,
+        explain: 'pygame.sprite.spritecollide() comprueba las colisiones de un sprite con los elementos de un grupo. groupcollide() compara dos grupos; spritecollideany() busca si un sprite colisiona con algún elemento de un grupo.'
+      },
+      {
+        q: '¿Qué método de pygame.Vector2 permite obtener un vector de longitud uno que conserva la dirección original?',
+        opts: [
+          'length()',
+          'distance_to()',
+          'normalize()',
+          'rotate()'
+        ],
+        correct: 2,
+        explain: 'normalize() devuelve una versión normalizada del vector, es decir, un vector de longitud uno que conserva la dirección original. Es fundamental para calcular direcciones de movimiento.'
+      },
+      {
+        q: 'Un videojuego tiene personajes con formas irregulares y se necesitan colisiones precisas. ¿Qué módulo es más adecuado?',
+        opts: [
+          'pygame.draw',
+          'pygame.transform',
+          'pygame.mask',
+          'pygame.font'
+        ],
+        correct: 2,
+        explain: 'pygame.mask permite trabajar con máscaras de píxeles para detectar colisiones considerando las partes visibles de las imágenes, lo que resulta útil cuando los personajes tienen formas irregulares.'
+      }
+    ];
+
+    var wrap = document.getElementById('evalWrap');
+    if (!wrap) return;
+
+    var qArea = document.getElementById('evalQuestionArea');
+    var qEl = document.getElementById('evalQuestion');
+    var optsEl = document.getElementById('evalOptions');
+    var fbEl = document.getElementById('evalFeedback');
+    var nextBtn = document.getElementById('evalNext');
+    var counterEl = document.getElementById('evalCounter');
+    var scoreEl = document.getElementById('evalScore');
+    var barEl = document.getElementById('evalProgressBar');
+    var finalEl = document.getElementById('evalFinal');
+    var finalScoreEl = document.getElementById('evalFinalScore');
+    var finalTitleEl = document.getElementById('evalFinalTitle');
+    var finalMsgEl = document.getElementById('evalFinalMsg');
+    var restartBtn = document.getElementById('evalRestart');
+
+    var current = 0;
+    var score = 0;
+    var answeredCurrent = false;
+
+    function renderQuestion(){
+      var q = questions[current];
+      qEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      fbEl.classList.remove('show','ok','no');
+      fbEl.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Avanzar →';
+      answeredCurrent = false;
+
+      q.opts.forEach(function(text, i){
+        var btn = document.createElement('button');
+        btn.className = 'eval-opt';
+        btn.innerHTML = '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + text + '</span>';
+        btn.addEventListener('click', function(){ selectOption(i, btn); });
+        optsEl.appendChild(btn);
+      });
+
+      counterEl.textContent = 'Pregunta ' + (current + 1) + ' de ' + questions.length;
+      barEl.style.width = ((current) / questions.length * 100) + '%';
+    }
+
+    function selectOption(index, btn){
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      var q = questions[current];
+      var allOpts = optsEl.querySelectorAll('.eval-opt');
+      allOpts.forEach(function(o){ o.disabled = true; });
+
+      var isCorrect = index === q.correct;
+      if (isCorrect) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      allOpts[q.correct].classList.add('correct');
+      if (!isCorrect) btn.classList.add('wrong');
+
+      fbEl.classList.add('show');
+      if (isCorrect) {
+        fbEl.classList.add('ok');
+        fbEl.innerHTML = '<b>✓ ¡Correcto!</b>' + q.explain;
+      } else {
+        fbEl.classList.add('no');
+        fbEl.innerHTML = '<b>✗ No exactamente.</b>' + q.explain;
+      }
+
+      nextBtn.disabled = false;
+      barEl.style.width = ((current + 1) / questions.length * 100) + '%';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if (!answeredCurrent) return;
+      current++;
+      if (current >= questions.length) {
+        showFinal();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function showFinal(){
+      qArea.style.display = 'none';
+      finalEl.classList.add('show');
+      finalScoreEl.textContent = score + '/' + questions.length;
+
+      var msg = '';
+      if (score === questions.length) {
+        finalTitleEl.textContent = '¡Excelente!';
+        msg = 'Dominas la organización modular de Pygame. Estás listo para consultar la referencia con criterio y aplicar cada módulo en tus proyectos. Sigue explorando la documentación oficial.';
+      } else if (score >= 4) {
+        finalTitleEl.textContent = '¡Muy bien!';
+        msg = 'Tienes una comprensión sólida de los módulos. Revisa las preguntas en las que fallaste y vuelve a intentarlo para afianzar tus conocimientos.';
+      } else if (score >= 2) {
+        finalTitleEl.textContent = 'Buen avance';
+        msg = 'Vas por buen camino. Te recomendamos repasar las secciones de los módulos y el laboratorio, y luego volver a intentarlo. Cada intento te acerca más a dominar el tema.';
+      } else {
+        finalTitleEl.textContent = 'Sigue adelante';
+        msg = 'Este es un buen momento para volver a recorrer los módulos con calma. Lee cada sección, experimenta en el laboratorio y vuelve a intentarlo. Aprender es un proceso, y cada error es una oportunidad.';
+      }
+      finalMsgEl.textContent = msg;
+    }
+
+    restartBtn.addEventListener('click', function(){
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      finalEl.classList.remove('show');
+      qArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    renderQuestion();
+  })();
+
+})();
+</script>
+</body>
+</html>

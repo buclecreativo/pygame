@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bucle creativo: Glosario de términos del desarrollo de videojuegos con Pygame. Guía interactiva para bachillerato ecuatoriano.">
+<title>Bucle creativo · Glosario de Pygame (Anexo E)</title>
+<style>
+:root{
+  --bg-0:#0b1020; --bg-1:#111827; --bg-2:#161f33;
+  --surface:#1a2440; --surface-2:#212e4f; --line:#2c3a5e;
+  --txt:#e8eefc; --txt-soft:#a9b6d3; --txt-dim:#7c8ab0;
+  --accent:#4fd1c5; --accent-2:#7c9cff; --accent-3:#f6ad55;
+  --accent-4:#f26d8f; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --grad-1:linear-gradient(135deg,#4fd1c5 0%,#7c9cff 100%);
+  --grad-2:linear-gradient(135deg,#f6ad55 0%,#f26d8f 100%);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --shadow-sm:0 8px 20px -12px rgba(0,0,0,.6);
+  --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --mono:'Consolas','SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  font-family:var(--font);background:var(--bg-0);color:var(--txt);
+  line-height:1.7;font-size:16px;overflow-x:hidden;
+  background-image:
+    radial-gradient(900px 500px at 8% -5%,rgba(79,209,197,.10),transparent 60%),
+    radial-gradient(800px 500px at 95% 8%,rgba(124,156,255,.10),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(246,173,85,.07),transparent 60%);
+  background-attachment:fixed;
+}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+::selection{background:var(--accent);color:#06231f}
+
+.container{width:min(1180px,92vw);margin-inline:auto}
+.section{padding:74px 0}
+.section-head{margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:.74rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;background:rgba(79,209,197,.10);
+  border:1px solid rgba(79,209,197,.28);padding:6px 14px;
+  border-radius:999px;margin-bottom:14px;
+}
+h1,h2,h3,h4{line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:10px}
+h3{font-size:clamp(1.2rem,2.2vw,1.55rem);margin-bottom:8px}
+h4{font-size:1.06rem;margin-bottom:6px;color:var(--txt)}
+.lead{color:var(--txt-soft);font-size:1.06rem;max-width:78ch}
+.muted{color:var(--txt-dim);font-size:.92rem}
+.card{
+  background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  box-shadow:var(--shadow-sm);
+}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(11,16,32,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.02rem}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;background:var(--grad-1);
+  display:grid;place-items:center;color:#06231f;font-size:1.1rem;
+  font-weight:900;box-shadow:0 6px 18px -6px rgba(79,209,197,.7);flex:0 0 auto;
+}
+.brand small{display:block;font-size:.68rem;color:var(--txt-dim);font-weight:600;letter-spacing:.06em}
+.nav-links{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.nav-links a{
+  color:var(--txt-soft);font-size:.86rem;font-weight:600;
+  padding:8px 12px;border-radius:9px;text-decoration:none;transition:.2s;
+}
+.nav-links a:hover{background:var(--surface-2);color:var(--txt);text-decoration:none}
+.nav-links a.active{background:rgba(79,209,197,.14);color:var(--accent)}
+.menu-btn{
+  display:none;width:44px;height:44px;border-radius:11px;background:var(--surface-2);
+  border:1px solid var(--line);font-size:1.2rem;align-items:center;justify-content:center;
+}
+.progress-bar{height:3px;background:rgba(255,255,255,.06)}
+.progress-fill{height:100%;width:0;background:var(--grad-1);transition:width .15s linear}
+
+.hero{position:relative;padding:86px 0 70px;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -10%;height:520px;
+  background:radial-gradient(600px 320px at 30% 10%,rgba(79,209,197,.18),transparent 65%),
+             radial-gradient(600px 320px at 78% 30%,rgba(124,156,255,.16),transparent 65%);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.2rem,5.2vw,3.7rem);margin-bottom:16px}
+.hero h1 span{background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .tagline{
+  font-size:1.02rem;color:var(--accent);font-weight:600;
+  border-left:3px solid var(--accent);padding-left:14px;margin:18px 0 24px;font-style:italic;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:13px 24px;border-radius:12px;font-weight:700;font-size:.95rem;
+  transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--grad-1);color:#06231f;box-shadow:0 14px 30px -14px rgba(79,209,197,.8)}
+.btn-primary:hover{transform:translateY(-2px);text-decoration:none}
+.btn-ghost{background:var(--surface-2);border-color:var(--line);color:var(--txt)}
+.btn-ghost:hover{background:var(--surface);border-color:var(--accent);text-decoration:none}
+.btn-small{padding:9px 16px;font-size:.84rem;border-radius:10px}
+.hero-visual{
+  position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);background:linear-gradient(160deg,#1b2745,#0e1526);padding:22px;
+}
+.game-mock{
+  font-family:var(--mono);font-size:.78rem;color:var(--accent);background:#0a1120;
+  border:1px solid var(--line);border-radius:12px;padding:16px;
+  line-height:1.75;overflow-x:auto;
+}
+.mock-hud{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:.72rem;color:var(--txt-dim);margin-bottom:10px;
+}
+.mock-hud b{color:var(--accent)}
+.hero-stats{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.hero-stat b{
+  display:block;font-size:1.5rem;background:var(--grad-1);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-stat span{font-size:.76rem;color:var(--txt-dim);letter-spacing:.05em}
+
+.capsule{
+  border-left:4px solid var(--accent);background:rgba(79,209,197,.07);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:16px 18px;
+  margin:18px 0;font-size:.94rem;
+}
+.capsule .cap-label{
+  display:inline-flex;align-items:center;gap:7px;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin-bottom:6px;
+}
+.capsule.idea{border-color:var(--accent-2);background:rgba(124,156,255,.08)}
+.capsule.idea .cap-label{color:var(--accent-2)}
+.capsule.vida{border-color:var(--ok);background:rgba(52,211,153,.08)}
+.capsule.vida .cap-label{color:var(--ok)}
+.capsule.ojo{border-color:var(--accent-4);background:rgba(242,109,143,.08)}
+.capsule.ojo .cap-label{color:var(--accent-4)}
+.capsule.piensa{border-color:var(--accent-3);background:rgba(246,173,85,.08)}
+.capsule.piensa .cap-label{color:var(--accent-3)}
+.capsule.conexion{border-color:#a78bfa;background:rgba(167,139,250,.08)}
+.capsule.conexion .cap-label{color:#a78bfa}
+.capsule.mentalidad{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.capsule.mentalidad .cap-label{color:#38bdf8}
+.capsule.reto{border-color:var(--accent);background:rgba(79,209,197,.09)}
+.capsule.reto .cap-label{color:var(--accent)}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line);margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:460px}
+thead{background:rgba(79,209,197,.09)}
+th{
+  text-align:left;padding:12px 15px;font-size:.74rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);font-weight:800;
+  border-bottom:1px solid var(--line);
+}
+td{padding:12px 15px;border-bottom:1px solid rgba(44,58,94,.6);color:var(--txt-soft);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(124,156,255,.05)}
+td strong{color:var(--txt)}
+td code{font-family:var(--mono);font-size:.8rem;color:var(--accent);background:rgba(79,209,197,.08);padding:1px 5px;border-radius:4px}
+
+/* ---------- GLOSARIO ---------- */
+.glossary-nav{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;
+  padding:16px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+}
+.glossary-nav a{
+  font-family:var(--mono);font-size:.8rem;font-weight:800;
+  padding:6px 12px;border-radius:8px;background:var(--surface-2);
+  color:var(--txt-soft);text-decoration:none;transition:.18s;
+  border:1px solid var(--line);
+}
+.glossary-nav a:hover{background:var(--accent);color:#06231f;border-color:var(--accent)}
+.glossary-nav a.active{background:var(--accent);color:#06231f;border-color:var(--accent)}
+
+.letter-block{margin-bottom:34px;scroll-margin-top:100px}
+.letter-head{
+  display:flex;align-items:center;gap:14px;margin-bottom:14px;
+  padding-bottom:10px;border-bottom:2px solid rgba(79,209,197,.3);
+}
+.letter-symbol{
+  width:52px;height:52px;border-radius:14px;
+  background:var(--grad-1);color:#06231f;
+  display:grid;place-items:center;
+  font-size:1.6rem;font-weight:900;font-family:var(--mono);
+  flex:0 0 auto;box-shadow:0 8px 20px -8px rgba(79,209,197,.7);
+}
+.letter-title{font-size:1.15rem;font-weight:800;color:var(--txt)}
+.letter-count{font-size:.78rem;color:var(--txt-dim);font-family:var(--mono)}
+
+.term-list{display:grid;gap:10px}
+.term{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:16px 18px;transition:.2s;
+}
+.term:hover{border-color:rgba(79,209,197,.45)}
+.term.hidden{display:none}
+.term-name{
+  font-weight:800;color:var(--accent);font-size:.98rem;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.term-name code{
+  font-family:var(--mono);font-size:.86rem;
+  background:rgba(79,209,197,.14);padding:2px 8px;border-radius:6px;
+  color:var(--accent);
+}
+.term-def{
+  color:var(--txt-soft);font-size:.92rem;margin-top:6px;line-height:1.65;
+}
+.term-def code{
+  font-family:var(--mono);font-size:.82rem;color:var(--accent-2);
+  background:rgba(124,156,255,.1);padding:1px 5px;border-radius:4px;
+}
+
+.filter-bar{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;align-items:center;
+  position:sticky;top:70px;z-index:40;
+  background:rgba(11,16,32,.92);backdrop-filter:blur(12px);
+  padding:12px 0;border-radius:var(--radius-sm);
+}
+.filter-bar input{
+  flex:1;min-width:220px;padding:12px 16px;border-radius:12px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--txt);
+  font-family:var(--font);font-size:.92rem;outline:none;
+}
+.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar .count{font-size:.82rem;color:var(--txt-dim);font-family:var(--mono)}
+
+/* ---------- AUTOEVALUACIÓN E.6 ---------- */
+.quiz-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.q-item{padding:16px 0;border-bottom:1px dashed rgba(44,58,94,.7)}
+.q-item:last-of-type{border-bottom:none}
+.q-title{font-weight:700;margin-bottom:12px;font-size:.95rem}
+.q-title span{color:var(--accent);margin-right:6px}
+.q-options{display:grid;gap:8px}
+.q-opt{
+  display:flex;align-items:flex-start;gap:10px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+  font-size:.9rem;text-align:left;transition:.18s;width:100%;
+}
+.q-opt:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.q-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.q-opt:disabled{cursor:default}
+.q-feedback{margin-top:10px;font-size:.86rem;padding:11px 14px;border-radius:10px;display:none}
+.q-feedback.show{display:block}
+.q-feedback.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.q-feedback.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.diag-result{margin-top:18px;padding:16px;border-radius:12px;background:rgba(124,156,255,.1);border:1px solid rgba(124,156,255,.3);display:none}
+.diag-result.show{display:block}
+
+/* ---------- E.5 ACTIVIDADES ---------- */
+.match-activity{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}
+.match-col h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;color:var(--txt-dim);margin-bottom:10px}
+.match-item{
+  padding:11px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface-2);font-size:.88rem;margin-bottom:8px;
+  transition:.18s;cursor:pointer;width:100%;text-align:left;color:var(--txt-soft);
+}
+.match-item:hover{border-color:var(--accent);background:rgba(79,209,197,.07)}
+.match-item.selected{border-color:var(--accent-2);background:rgba(124,156,255,.14);color:var(--txt)}
+.match-item.matched{border-color:var(--ok);background:rgba(52,211,153,.14);color:#a7f3d0;cursor:default}
+.match-item.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.match-status{margin-top:14px;font-size:.88rem;padding:11px 14px;border-radius:10px;display:none}
+.match-status.show{display:block}
+.match-status.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.match-status.no{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#fecaca}
+
+.fill-input{
+  padding:8px 12px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--txt);font-family:var(--font);
+  font-size:.9rem;min-width:160px;outline:none;
+}
+.fill-input:focus{border-color:var(--accent)}
+.fill-input.correct{border-color:var(--ok);background:rgba(52,211,153,.1)}
+.fill-input.wrong{border-color:var(--bad);background:rgba(248,113,113,.1)}
+
+/* ---------- E.3 / E.4 ---------- */
+.confusion-card{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px;
+  margin-bottom:12px;
+}
+.confusion-pair{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.confusion-pair .term-a{
+  font-weight:800;color:var(--accent);font-size:.95rem;
+}
+.confusion-pair .vs{
+  font-family:var(--mono);font-size:.72rem;color:var(--txt-dim);
+  background:var(--surface-2);padding:2px 8px;border-radius:6px;
+}
+.confusion-pair .term-b{
+  font-weight:800;color:var(--accent-3);font-size:.95rem;
+}
+.confusion-diff{font-size:.9rem;color:var(--txt-soft);line-height:1.65}
+
+.symbol-row{
+  display:flex;align-items:baseline;gap:14px;padding:10px 0;
+  border-bottom:1px dashed rgba(44,58,94,.6);
+}
+.symbol-row:last-child{border-bottom:none}
+.symbol-code{
+  font-family:var(--mono);font-size:.86rem;font-weight:800;
+  color:var(--accent);min-width:130px;flex:0 0 auto;
+}
+.symbol-desc{font-size:.9rem;color:var(--txt-soft)}
+
+/* ---------- EVALUACIÓN FINAL ---------- */
+.eval-wrap{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.eval-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eval-progress{flex:1;min-width:180px;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.eval-progress span{display:block;height:100%;width:0;background:var(--grad-1);transition:width .3s}
+.eval-score{font-family:var(--mono);font-size:.85rem;color:var(--txt-soft)}
+.eval-score b{color:var(--accent);font-size:1.1rem}
+.eval-question{font-size:1.08rem;font-weight:700;margin-bottom:16px;line-height:1.5}
+.eval-opts{display:grid;gap:10px}
+.eval-opt{
+  display:flex;gap:12px;align-items:flex-start;padding:14px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  text-align:left;font-size:.94rem;transition:.18s;width:100%;
+}
+.eval-opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,209,197,.08)}
+.eval-opt .letter{
+  width:24px;height:24px;border-radius:7px;background:rgba(124,156,255,.15);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;
+  font-weight:800;color:var(--accent-2);flex:0 0 auto;
+}
+.eval-opt.correct{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.eval-opt.correct .letter{background:var(--ok);color:#052e22}
+.eval-opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.14)}
+.eval-opt.wrong .letter{background:var(--bad);color:#3b0a0a}
+.eval-opt:disabled{cursor:default}
+.eval-feedback{margin-top:16px;padding:16px;border-radius:12px;font-size:.92rem;display:none}
+.eval-feedback.show{display:block}
+.eval-feedback.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+.eval-feedback.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35)}
+.eval-feedback b{display:block;margin-bottom:5px}
+.eval-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.eval-final{display:none;text-align:center;padding:20px 0}
+.eval-final.show{display:block}
+.eval-final .big{font-size:3.2rem;font-weight:900;background:var(--grad-1);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.eval-final p{color:var(--txt-soft);max-width:60ch;margin:12px auto}
+
+.diary textarea{
+  width:100%;min-height:78px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:12px;color:var(--txt);font-family:var(--font);
+  font-size:.9rem;resize:vertical;margin-top:8px;
+}
+.diary textarea:focus{outline:none;border-color:var(--accent)}
+.diary label{font-size:.86rem;font-weight:700;color:var(--txt-soft)}
+
+.teacher-panel{border:1px dashed rgba(246,173,85,.4);border-radius:var(--radius);background:rgba(246,173,85,.05);padding:24px}
+.teacher-panel .kicker{color:var(--accent-3);background:rgba(246,173,85,.1);border-color:rgba(246,173,85,.3)}
+
+footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px;background:rgba(11,16,32,.6)}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.footer-brand{max-width:420px}
+.footer-brand .brand{margin-bottom:10px}
+.footer-brand p{font-size:.86rem;color:var(--txt-dim);font-style:italic}
+.footer-meta{font-size:.84rem;color:var(--txt-dim);text-align:right}
+.footer-meta b{color:var(--accent)}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .match-activity{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .menu-btn{display:flex}
+  .nav-links{
+    position:absolute;top:100%;left:0;right:0;background:var(--bg-1);
+    border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;
+    padding:10px 14px;gap:2px;display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:11px 12px}
+  .section{padding:54px 0}
+  .footer-inner{flex-direction:column}
+  .footer-meta{text-align:left}
+  .card{padding:20px}
+  .letter-symbol{width:44px;height:44px;font-size:1.35rem}
+  .filter-bar{position:static}
+  .confusion-pair{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⟳</div>
+      <div>
+        Bucle creativo
+        <small>Anexo E · Glosario de Pygame</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#glosario">Glosario</a>
+      <a href="#actividades">Actividades</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section class="hero" id="inicio">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Anexo E · Glosario técnico</span>
+      <h1>Glosario de términos<br><span>del desarrollo de videojuegos con Pygame</span></h1>
+      <p class="tagline">Taller diseñado con el corazón de un docente y la mente de un programador.</p>
+      <p class="lead">
+        El desarrollo de videojuegos habla su propio idioma: sprite, hitbox, FPS, dt, tile,
+        colisión, HUD. Conocer estos términos te permite comprender el código, interpretar
+        los ejemplos y comunicarte con precisión cuando explicas tus proyectos. Este glosario
+        reúne los conceptos esenciales, ordenados alfabéticamente y explicados con ejemplos.
+      </p>
+      <div class="hero-actions">
+        <a href="#objetivo" class="btn btn-primary">Comenzar el recorrido →</a>
+        <a href="#glosario" class="btn btn-ghost">Explorar el glosario</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>26</b><span>LETRAS DEL ABECEDARIO</span></div>
+        <div class="hero-stat"><b>120+</b><span>TÉRMINOS</span></div>
+        <div class="hero-stat"><b>9</b><span>PARES QUE SE CONFUNDEN</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="mock-hud">
+        <span>glosario_pygame.txt</span>
+        <span>términos <b>120+</b></span>
+      </div>
+      <div class="game-mock">
+<span class="tok-com"># Términos que usarás una y otra vez</span>
+
+sprite  →  elemento gráfico independiente
+hitbox  →  área de colisión de un objeto
+FPS     →  fotogramas por segundo
+dt      →  delta time (segundos por fotograma)
+tile    →  pieza gráfica para construir mapas
+HUD     →  información visual en pantalla
+colisión →  contacto entre dos elementos
+Vector2 →  vector bidimensional (x, y)
+Rect    →  rectángulo de colisión
+máscara →  colisión por píxeles opacos
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section class="section" id="objetivo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Objetivo de aprendizaje</span>
+      <h2>¿Hacia dónde nos lleva este anexo?</h2>
+    </div>
+    <div class="card reveal">
+      <p class="lead" style="font-size:1.08rem;color:var(--txt)">
+        Reconocer y comprender los términos fundamentales del desarrollo de videojuegos con
+        Pygame, identificando sus significados, sus relaciones y las diferencias entre
+        conceptos que suelen confundirse, para interpretar con precisión el código y los
+        ejemplos del libro, comunicarse con claridad técnica al documentar y explicar
+        proyectos, y construir un lenguaje propio como base para seguir aprendiendo de forma
+        autónoma.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section class="section" id="competencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Competencia a desarrollar</span>
+      <h2>Lo que serás capaz de demostrar</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p style="color:var(--txt-soft)">
+          Utilizar correctamente los términos técnicos del desarrollo de videojuegos con
+          Pygame para interpretar el código, explicar el funcionamiento de los elementos de
+          un videojuego, distinguir conceptos que suelen confundirse y documentar proyectos
+          con precisión terminológica.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Componentes que integra</h3>
+        <ul class="pill-list">
+          <li><strong>Conocimientos:</strong> definiciones de términos, módulos, clases, funciones y conceptos técnicos.</li>
+          <li><strong>Habilidades técnicas:</strong> identificar términos en el código y relacionarlos con su significado.</li>
+          <li><strong>Aplicación práctica:</strong> usar los términos correctamente al documentar y explicar.</li>
+          <li><strong>Resolución de problemas:</strong> distinguir conceptos confundibles (FPS vs. velocidad, evento vs. acción).</li>
+          <li><strong>Responsabilidad y ética digital:</strong> comunicar con precisión técnica y respetar el lenguaje común.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section class="section" id="activacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Activación de conocimientos previos</span>
+      <h2>El idioma de los videojuegos</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Una situación real en un foro de programación</h3>
+        <p style="color:var(--txt-soft)">
+          Un estudiante pregunta en un foro: «¿Por qué mi personaje se mueve más rápido en
+          diagonal?». Las respuestas hablan de <em>normalizar</em>, <em>Vector2</em>,
+          <em>dt</em> y <em>velocidad independiente de los FPS</em>. El estudiante no entiende
+          ninguna de esas palabras.
+        </p>
+        <p style="color:var(--txt-soft);margin-top:12px">
+          El problema no es el código: es el <strong>vocabulario técnico</strong>. Cuando
+          conoces los términos, las respuestas se vuelven comprensibles, las explicaciones se
+          vuelven útiles y la comunicación se vuelve precisa.
+        </p>
+        <div class="capsule piensa">
+          <span class="cap-label">⚡ Pregunta detonante</span>
+          <p style="margin:0;color:var(--txt)">
+            ¿Cuántas veces has leído una explicación sobre programación y no has entendido
+            nada porque no conocías las palabras? ¿Qué términos del desarrollo de videojuegos
+            escuchas con frecuencia sin estar seguro de su significado?
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tu participación</h3>
+        <p style="color:var(--txt-soft);margin-bottom:14px">
+          Escribe en tu cuaderno (o en el diario de aprendizaje al final de esta página) una
+          breve respuesta:
+        </p>
+        <ul class="pill-list">
+          <li>¿Qué significa para ti «sprite»? ¿Y «hitbox»?</li>
+          <li>¿Qué diferencia hay entre un evento y una acción?</li>
+          <li>¿Qué es un FPS y por qué importa?</li>
+          <li>¿Qué términos del glosario ya conoces y cuáles te resultan nuevos?</li>
+        </ul>
+        <div class="capsule vida" style="margin-top:18px">
+          <span class="cap-label">🌱 En la vida real</span>
+          <p style="margin:0">
+            Cada profesión tiene su vocabulario. Médicos, abogados, ingenieros y programadores
+            usan términos técnicos que permiten comunicarse con precisión. Aprender el
+            vocabulario de los videojuegos es parte de aprender a ser desarrollador.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section class="section" id="diagnostico">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Diagnóstico inicial</span>
+      <h2>¿Cuál es tu punto de partida?</h2>
+      <p class="lead">
+        No hay respuestas que se califiquen negativamente. Cada respuesta te muestra qué
+        términos ya conoces y cuáles conviene reforzar antes de recorrer el glosario.
+      </p>
+    </div>
+    <div class="quiz-box reveal" id="diagBox">
+      <div class="q-item" data-q="0">
+        <p class="q-title"><span>1.</span> ¿Qué significa FPS?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Fuerza por segundo.</button>
+          <button class="q-opt" data-ok="true">Fotogramas por segundo.</button>
+          <button class="q-opt" data-ok="false">Funciones principales del sistema.</button>
+          <button class="q-opt" data-ok="false">Frames por sonido.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="1">
+        <p class="q-title"><span>2.</span> ¿Qué es un sprite?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Un archivo de música.</button>
+          <button class="q-opt" data-ok="true">Un elemento gráfico independiente del videojuego.</button>
+          <button class="q-opt" data-ok="false">Una instrucción para cerrar Pygame.</button>
+          <button class="q-opt" data-ok="false">Un tipo de fuente tipográfica.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="2">
+        <p class="q-title"><span>3.</span> ¿Qué representa <code>dt</code> en un videojuego?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="true">El tiempo transcurrido entre actualizaciones.</button>
+          <button class="q-opt" data-ok="false">El tamaño de la ventana.</button>
+          <button class="q-opt" data-ok="false">La cantidad de enemigos.</button>
+          <button class="q-opt" data-ok="false">El nivel de dificultad.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="3">
+        <p class="q-title"><span>4.</span> ¿Qué es el HUD?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">Una herramienta para editar imágenes.</button>
+          <button class="q-opt" data-ok="true">La información visual que aparece durante la partida.</button>
+          <button class="q-opt" data-ok="false">Un tipo de enemigo.</button>
+          <button class="q-opt" data-ok="false">Un formato de archivo de sonido.</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="q-item" data-q="4">
+        <p class="q-title"><span>5.</span> ¿Qué clase de Pygame representa un rectángulo?</p>
+        <div class="q-options">
+          <button class="q-opt" data-ok="false">pygame.Surface</button>
+          <button class="q-opt" data-ok="false">pygame.Vector2</button>
+          <button class="q-opt" data-ok="true">pygame.Rect</button>
+          <button class="q-opt" data-ok="false">pygame.Color</button>
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+
+      <div class="diag-result" id="diagResult"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. GLOSARIO ===================== -->
+<section class="section" id="glosario">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.1 · Glosario alfabético</span>
+      <h2>Los términos del desarrollo de videojuegos con Pygame</h2>
+      <p class="lead">
+        Los términos aparecen en orden alfabético. Se incluyen tanto conceptos generales del
+        desarrollo de videojuegos como nombres de funciones, clases y módulos de Pygame.
+        Usa el buscador o la barra de letras para navegar rápidamente.
+      </p>
+    </div>
+
+    <div class="filter-bar reveal">
+      <input type="search" id="glosSearch" placeholder="🔍 Buscar término o palabra clave (ej: sprite, colisión, tiempo)..." aria-label="Buscar término">
+      <span class="count" id="glosCount">Cargando...</span>
+    </div>
+
+    <nav class="glossary-nav" id="glossaryNav" aria-label="Navegación alfabética">
+      <a href="#letra-A">A</a><a href="#letra-B">B</a><a href="#letra-C">C</a>
+      <a href="#letra-D">D</a><a href="#letra-E">E</a><a href="#letra-F">F</a>
+      <a href="#letra-G">G</a><a href="#letra-H">H</a><a href="#letra-I">I</a>
+      <a href="#letra-J">J</a><a href="#letra-K">K</a><a href="#letra-L">L</a>
+      <a href="#letra-M">M</a><a href="#letra-N">N</a><a href="#letra-O">O</a>
+      <a href="#letra-P">P</a><a href="#letra-R">R</a><a href="#letra-S">S</a>
+      <a href="#letra-T">T</a><a href="#letra-U">U</a><a href="#letra-V">V</a>
+      <a href="#letra-W">W</a><a href="#letra-X">X</a><a href="#letra-Y">Y</a>
+      <a href="#letra-Z">Z</a>
+    </nav>
+
+    <!-- LETRA A -->
+    <div class="letter-block" id="letra-A">
+      <div class="letter-head">
+        <div class="letter-symbol">A</div>
+        <div>
+          <div class="letter-title">Términos con A</div>
+          <div class="letter-count" data-count="A">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Aceleración</div><div class="term-def">Cambio de velocidad de un objeto durante un intervalo de tiempo. En un videojuego puede utilizarse para simular vehículos, saltos o movimientos progresivos.</div></div>
+        <div class="term"><div class="term-name">Acción</div><div class="term-def">Operación que realiza un personaje o jugador dentro del videojuego, como saltar, correr, atacar, recoger objetos o abrir una puerta.</div></div>
+        <div class="term"><div class="term-name">Actualización</div><div class="term-def">Proceso mediante el cual se modifican las posiciones, estados y características de los elementos del videojuego en cada fotograma.</div></div>
+        <div class="term"><div class="term-name">Animación</div><div class="term-def">Representación de movimiento mediante una sucesión de imágenes o fotogramas que se muestran rápidamente.</div></div>
+        <div class="term"><div class="term-name">Antialiasing</div><div class="term-def">Técnica que suaviza los bordes de las figuras para reducir su apariencia escalonada. Pygame incluye funciones como <code>pygame.draw.aaline()</code> para dibujar líneas suavizadas.</div></div>
+        <div class="term"><div class="term-name">API</div><div class="term-def">Conjunto de funciones, clases y herramientas que una biblioteca ofrece para que otros programas puedan utilizar sus capacidades. Pygame proporciona una API para desarrollar videojuegos.</div></div>
+        <div class="term"><div class="term-name">Archivo de recursos</div><div class="term-def">Archivo externo que utiliza el videojuego, como una imagen, un sonido, una pista musical o un mapa.</div></div>
+        <div class="term"><div class="term-name">Atributo</div><div class="term-def">Característica almacenada en un objeto de programación. Por ejemplo, un personaje puede tener atributos como posición, velocidad, energía y vidas.</div></div>
+        <div class="term"><div class="term-name">Audio</div><div class="term-def">Información sonora utilizada en un videojuego, como efectos, voces, música y sonidos ambientales.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA B -->
+    <div class="letter-block" id="letra-B">
+      <div class="letter-head">
+        <div class="letter-symbol">B</div>
+        <div>
+          <div class="letter-title">Términos con B</div>
+          <div class="letter-count" data-count="B">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Background (fondo)</div><div class="term-def">Imagen o conjunto de elementos que representan el escenario situado detrás de los personajes y objetos principales.</div></div>
+        <div class="term"><div class="term-name">Banda sonora</div><div class="term-def">Conjunto de piezas musicales que acompañan al videojuego.</div></div>
+        <div class="term"><div class="term-name">Barra de energía</div><div class="term-def">Elemento de la interfaz que representa visualmente la energía o resistencia disponible de un personaje.</div></div>
+        <div class="term"><div class="term-name">Bucle</div><div class="term-def">Estructura de ejecución que permite repetir instrucciones. En Pygame, el bucle principal mantiene el videojuego activo mientras se procesan eventos, actualizan elementos y dibuja la escena.</div></div>
+        <div class="term"><div class="term-name">Bucle principal (Game Loop)</div><div class="term-def">Ciclo central del videojuego que organiza el procesamiento de eventos, la actualización de la lógica y el dibujo de los elementos en pantalla.</div></div>
+        <div class="term"><div class="term-name">Botón</div><div class="term-def">Elemento de una interfaz que permite realizar una acción al ser seleccionado mediante el ratón o el teclado.</div></div>
+        <div class="term"><div class="term-name">Bounding Box</div><div class="term-def">Rectángulo que delimita un personaje u objeto para facilitar la detección de colisiones.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA C -->
+    <div class="letter-block" id="letra-C">
+      <div class="letter-head">
+        <div class="letter-symbol">C</div>
+        <div>
+          <div class="letter-title">Términos con C</div>
+          <div class="letter-count" data-count="C">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Cámara</div><div class="term-def">Sistema que determina qué parte del mundo del videojuego se muestra en la ventana. Puede seguir al jugador mientras este se desplaza por un escenario más grande.</div></div>
+        <div class="term"><div class="term-name">Canal alfa</div><div class="term-def">Componente de un color que representa su nivel de transparencia. En Pygame se utiliza habitualmente en superficies con transparencia, como las creadas con <code>pygame.SRCALPHA</code>.</div></div>
+        <div class="term"><div class="term-name">Carga de recursos</div><div class="term-def">Proceso de lectura de archivos externos para utilizarlos durante el videojuego.</div></div>
+        <div class="term"><div class="term-name">Ciclo de animación</div><div class="term-def">Secuencia de fotogramas que se repite para representar una acción continua, como caminar o correr.</div></div>
+        <div class="term"><div class="term-name">Clase</div><div class="term-def">Estructura utilizada para definir las características y comportamientos de un tipo de objeto. En Pygame puede utilizarse para representar jugadores, enemigos, proyectiles y otros elementos.</div></div>
+        <div class="term"><div class="term-name">Colisión</div><div class="term-def">Contacto o intersección entre dos elementos del videojuego. Puede provocar consecuencias como perder energía, recoger un objeto o destruir un enemigo.</div></div>
+        <div class="term"><div class="term-name">Colisión por rectángulos</div><div class="term-def">Método que comprueba si dos áreas rectangulares se superponen. En Pygame se realiza, por ejemplo, mediante <code>pygame.Rect.colliderect()</code>.</div></div>
+        <div class="term"><div class="term-name">Colisión por máscaras</div><div class="term-def">Técnica que comprueba la superposición de píxeles opacos de dos imágenes, ofreciendo mayor precisión que una colisión rectangular en determinados casos.</div></div>
+        <div class="term"><div class="term-name">Color RGB</div><div class="term-def">Sistema de representación de colores mediante tres componentes: rojo, verde y azul. En Pygame suele expresarse como una tupla de tres valores entre 0 y 255.</div></div>
+        <div class="term"><div class="term-name">Color RGBA</div><div class="term-def">Representación de color que incorpora un cuarto componente, el canal alfa, para indicar transparencia.</div></div>
+        <div class="term"><div class="term-name">Comportamiento</div><div class="term-def">Conjunto de acciones y reglas que determinan cómo actúa un personaje, enemigo u objeto dentro del videojuego.</div></div>
+        <div class="term"><div class="term-name">Configuración</div><div class="term-def">Conjunto de parámetros que definen aspectos del videojuego, como resolución, volumen, controles, dificultad y velocidad.</div></div>
+        <div class="term"><div class="term-name">Control</div><div class="term-def">Dispositivo o mecanismo que permite al jugador interactuar con el videojuego, como el teclado, el ratón o un mando.</div></div>
+        <div class="term"><div class="term-name">Coordenadas</div><div class="term-def">Valores numéricos que indican la posición de un elemento en el espacio. En la ventana de Pygame, el origen (0, 0) está situado en la esquina superior izquierda.</div></div>
+        <div class="term"><div class="term-name">Cuadro de texto</div><div class="term-def">Área visual donde se muestra información escrita, como instrucciones, diálogos o mensajes.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA D -->
+    <div class="letter-block" id="letra-D">
+      <div class="letter-head">
+        <div class="letter-symbol">D</div>
+        <div>
+          <div class="letter-title">Términos con D</div>
+          <div class="letter-count" data-count="D">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Depuración (Debugging)</div><div class="term-def">Proceso de localizar, analizar y corregir errores en un programa.</div></div>
+        <div class="term"><div class="term-name">Desarrollo de videojuegos</div><div class="term-def">Proceso de planificación, diseño, programación, prueba y publicación de un videojuego.</div></div>
+        <div class="term"><div class="term-name">Detección de colisiones</div><div class="term-def">Comprobación de si dos o más elementos han entrado en contacto o se han superpuesto.</div></div>
+        <div class="term"><div class="term-name">Dirección</div><div class="term-def">Orientación o sentido en el que se desplaza un personaje, enemigo o proyectil.</div></div>
+        <div class="term"><div class="term-name">Diseño de niveles</div><div class="term-def">Planificación y construcción de escenarios, obstáculos, desafíos y objetivos que componen las distintas etapas de un videojuego.</div></div>
+        <div class="term"><div class="term-name">Dificultad</div><div class="term-def">Nivel de desafío que presenta un videojuego. Puede modificarse mediante la velocidad de los enemigos, el número de obstáculos, el tiempo disponible o la cantidad de vidas.</div></div>
+        <div class="term"><div class="term-name">Display</div><div class="term-def">Término inglés utilizado para referirse a la pantalla o dispositivo de visualización. En Pygame, el módulo <code>pygame.display</code> gestiona la ventana del videojuego.</div></div>
+        <div class="term"><div class="term-name">dt (Delta Time)</div><div class="term-def">Intervalo de tiempo transcurrido entre dos actualizaciones consecutivas. Se utiliza para calcular movimientos y otros cambios independientes de la frecuencia de fotogramas.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA E -->
+    <div class="letter-block" id="letra-E">
+      <div class="letter-head">
+        <div class="letter-symbol">E</div>
+        <div>
+          <div class="letter-title">Términos con E</div>
+          <div class="letter-count" data-count="E">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Efecto de sonido</div><div class="term-def">Archivo o señal sonora que representa una acción o acontecimiento, como un salto, una explosión o la recolección de una moneda.</div></div>
+        <div class="term"><div class="term-name">Efecto visual</div><div class="term-def">Recurso gráfico que destaca una acción o acontecimiento, como una explosión, un destello, humo o una estela.</div></div>
+        <div class="term"><div class="term-name">Enemigo</div><div class="term-def">Personaje controlado por el programa que representa un obstáculo o adversario para el jugador.</div></div>
+        <div class="term"><div class="term-name">Escenario</div><div class="term-def">Espacio visual donde transcurre el videojuego. Puede contener fondos, plataformas, paredes, objetos y elementos decorativos.</div></div>
+        <div class="term"><div class="term-name">Estado</div><div class="term-def">Condición en la que se encuentra un elemento o el videojuego en un momento determinado. Por ejemplo, una partida puede estar en estado de inicio, jugando, pausa, victoria o derrota.</div></div>
+        <div class="term"><div class="term-name">Evento</div><div class="term-def">Acontecimiento que ocurre durante la ejecución del videojuego y que puede requerir una respuesta del programa. Pygame utiliza eventos para detectar acciones como pulsaciones de teclas, clics y cierre de ventanas.</div></div>
+        <div class="term"><div class="term-name">Experiencia de usuario</div><div class="term-def">Percepción que tiene el jugador al interactuar con el videojuego, considerando aspectos como facilidad de uso, claridad, comodidad y diversión.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA F -->
+    <div class="letter-block" id="letra-F">
+      <div class="letter-head">
+        <div class="letter-symbol">F</div>
+        <div>
+          <div class="letter-title">Términos con F</div>
+          <div class="letter-count" data-count="F">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">FPS (Frames Per Second)</div><div class="term-def">Cantidad de fotogramas que se muestran por segundo. Un valor de 60 FPS significa que se representan aproximadamente 60 fotogramas cada segundo.</div></div>
+        <div class="term"><div class="term-name">Física del videojuego</div><div class="term-def">Conjunto de reglas que simulan fenómenos como gravedad, aceleración, fricción, velocidad y rebotes.</div></div>
+        <div class="term"><div class="term-name">Fotograma (Frame)</div><div class="term-def">Imagen individual que forma parte de una animación o de la representación continua del videojuego.</div></div>
+        <div class="term"><div class="term-name">Fotograma clave</div><div class="term-def">Imagen seleccionada como referencia dentro de una animación para definir una postura o un momento importante del movimiento.</div></div>
+        <div class="term"><div class="term-name">Fuente tipográfica</div><div class="term-def">Diseño de los caracteres utilizados para representar textos en pantalla. En Pygame se administra mediante <code>pygame.font.Font()</code> o <code>pygame.font.SysFont()</code>.</div></div>
+        <div class="term"><div class="term-name">Función</div><div class="term-def">Bloque de código que realiza una tarea específica. En Pygame se utilizan funciones para dibujar, actualizar personajes, reproducir sonidos y gestionar eventos.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA G -->
+    <div class="letter-block" id="letra-G">
+      <div class="letter-head">
+        <div class="letter-symbol">G</div>
+        <div>
+          <div class="letter-title">Términos con G</div>
+          <div class="letter-count" data-count="G">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Game Design (diseño de videojuegos)</div><div class="term-def">Proceso de definir las reglas, mecánicas, objetivos, personajes y experiencias que tendrá un videojuego.</div></div>
+        <div class="term"><div class="term-name">Game Loop</div><div class="term-def">Véase <strong>Bucle principal</strong>.</div></div>
+        <div class="term"><div class="term-name">Game Over</div><div class="term-def">Expresión utilizada para indicar que la partida ha terminado, generalmente porque el jugador ha perdido todas sus vidas o ha incumplido una condición de éxito.</div></div>
+        <div class="term"><div class="term-name">Gamepad</div><div class="term-def">Mando de videojuegos que dispone de botones, ejes y, en algunos casos, palancas analógicas.</div></div>
+        <div class="term"><div class="term-name">Generación aleatoria</div><div class="term-def">Creación de posiciones, valores o acontecimientos mediante procedimientos que producen resultados variables. En Python se puede utilizar el módulo <code>random</code>.</div></div>
+        <div class="term"><div class="term-name">Gravedad</div><div class="term-def">Aceleración que provoca que los objetos tiendan a caer hacia una superficie. En un videojuego de plataformas suele aplicarse una aceleración vertical hacia abajo.</div></div>
+        <div class="term"><div class="term-name">Grupo de sprites</div><div class="term-def">Colección de sprites administrada mediante <code>pygame.sprite.Group</code>, que permite actualizar, dibujar y gestionar varios elementos.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA H -->
+    <div class="letter-block" id="letra-H">
+      <div class="letter-head">
+        <div class="letter-symbol">H</div>
+        <div>
+          <div class="letter-title">Términos con H</div>
+          <div class="letter-count" data-count="H">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">HUD (Heads-Up Display)</div><div class="term-def">Conjunto de elementos informativos que aparecen durante la partida, como puntuación, vidas, energía, munición y tiempo restante.</div></div>
+        <div class="term"><div class="term-name">Hoja de sprites (Sprite Sheet)</div><div class="term-def">Imagen que contiene varios fotogramas de un personaje, objeto o animación organizados en filas y columnas.</div></div>
+        <div class="term"><div class="term-name">Hitbox</div><div class="term-def">Área utilizada para detectar colisiones entre personajes, objetos y otros elementos del videojuego. Puede coincidir con la imagen visible o tener dimensiones diferentes.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA I -->
+    <div class="letter-block" id="letra-I">
+      <div class="letter-head">
+        <div class="letter-symbol">I</div>
+        <div>
+          <div class="letter-title">Términos con I</div>
+          <div class="letter-count" data-count="I">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Imagen</div><div class="term-def">Recurso gráfico que puede utilizarse para representar personajes, objetos, fondos y elementos de la interfaz.</div></div>
+        <div class="term"><div class="term-name">Interfaz gráfica</div><div class="term-def">Conjunto de elementos visuales mediante los cuales el jugador recibe información y realiza acciones, como menús, botones, indicadores y pantallas de pausa.</div></div>
+        <div class="term"><div class="term-name">Interpolación</div><div class="term-def">Técnica que calcula valores intermedios entre dos estados para producir transiciones o movimientos más suaves.</div></div>
+        <div class="term"><div class="term-name">Inventario</div><div class="term-def">Sistema que permite almacenar y administrar objetos que el jugador recoge durante una partida.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA J -->
+    <div class="letter-block" id="letra-J">
+      <div class="letter-head">
+        <div class="letter-symbol">J</div>
+        <div>
+          <div class="letter-title">Términos con J</div>
+          <div class="letter-count" data-count="J">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Joystick</div><div class="term-def">Dispositivo de entrada que permite controlar movimientos y acciones mediante palancas, botones u otros controles. Pygame dispone del módulo <code>pygame.joystick</code>.</div></div>
+        <div class="term"><div class="term-name">Juego arcade</div><div class="term-def">Género caracterizado habitualmente por reglas directas, partidas dinámicas, objetivos concretos y puntuaciones.</div></div>
+        <div class="term"><div class="term-name">Jugador</div><div class="term-def">Persona que controla un personaje o interactúa con el videojuego.</div></div>
+        <div class="term"><div class="term-name">JSON</div><div class="term-def">Formato de texto utilizado para almacenar e intercambiar datos estructurados. Puede emplearse para guardar puntuaciones, configuraciones y progreso.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA K -->
+    <div class="letter-block" id="letra-K">
+      <div class="letter-head">
+        <div class="letter-symbol">K</div>
+        <div>
+          <div class="letter-title">Términos con K</div>
+          <div class="letter-count" data-count="K">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Keydown</div><div class="term-def">Evento de Pygame que se genera cuando se presiona una tecla del teclado. Se identifica mediante <code>pygame.KEYDOWN</code>.</div></div>
+        <div class="term"><div class="term-name">Keyup</div><div class="term-def">Evento de Pygame que se genera cuando se libera una tecla. Se identifica mediante <code>pygame.KEYUP</code>.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA L -->
+    <div class="letter-block" id="letra-L">
+      <div class="letter-head">
+        <div class="letter-symbol">L</div>
+        <div>
+          <div class="letter-title">Términos con L</div>
+          <div class="letter-count" data-count="L">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Latencia</div><div class="term-def">Retraso entre una acción realizada por el jugador y la respuesta que muestra el videojuego.</div></div>
+        <div class="term"><div class="term-name">Librería</div><div class="term-def">Conjunto de herramientas de programación que facilita la creación de aplicaciones. Pygame es una biblioteca que proporciona funciones para desarrollar videojuegos con Python.</div></div>
+        <div class="term"><div class="term-name">Límite del escenario</div><div class="term-def">Frontera que establece hasta dónde pueden desplazarse los personajes u objetos.</div></div>
+        <div class="term"><div class="term-name">Lista de sprites</div><div class="term-def">Colección de elementos gráficos que puede administrarse para actualizar y dibujar varios personajes u objetos.</div></div>
+        <div class="term"><div class="term-name">Loop</div><div class="term-def">Término inglés utilizado para referirse a un bucle o ciclo de repetición.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA M -->
+    <div class="letter-block" id="letra-M">
+      <div class="letter-head">
+        <div class="letter-symbol">M</div>
+        <div>
+          <div class="letter-title">Términos con M</div>
+          <div class="letter-count" data-count="M">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Mapa</div><div class="term-def">Representación organizada del escenario de un videojuego. Puede construirse mediante una cuadrícula, una matriz, un conjunto de imágenes o elementos colocados en el espacio.</div></div>
+        <div class="term"><div class="term-name">Mapa de bits</div><div class="term-def">Imagen digital formada por una cuadrícula de píxeles.</div></div>
+        <div class="term"><div class="term-name">Máscara (Mask)</div><div class="term-def">Estructura que representa las áreas opacas de una imagen y permite detectar colisiones con mayor precisión.</div></div>
+        <div class="term"><div class="term-name">Mecánica de juego</div><div class="term-def">Regla o sistema de interacción que determina qué puede hacer el jugador y cómo responde el videojuego. Por ejemplo, saltar, disparar, recoger objetos o resolver acertijos.</div></div>
+        <div class="term"><div class="term-name">Memoria</div><div class="term-def">Espacio utilizado por el programa para almacenar temporalmente imágenes, sonidos, variables y otros datos durante la ejecución.</div></div>
+        <div class="term"><div class="term-name">Menú</div><div class="term-def">Pantalla que permite seleccionar opciones antes o durante una partida.</div></div>
+        <div class="term"><div class="term-name">Módulo</div><div class="term-def">Archivo o componente que agrupa funcionalidades relacionadas. En Pygame existen módulos como <code>pygame.display</code>, <code>pygame.draw</code>, <code>pygame.image</code> y <code>pygame.mixer</code>.</div></div>
+        <div class="term"><div class="term-name">Movimiento</div><div class="term-def">Cambio de posición de un elemento a lo largo del tiempo.</div></div>
+        <div class="term"><div class="term-name">Música de fondo</div><div class="term-def">Composición sonora que acompaña al videojuego durante una partida o en determinadas pantallas.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA N -->
+    <div class="letter-block" id="letra-N">
+      <div class="letter-head">
+        <div class="letter-symbol">N</div>
+        <div>
+          <div class="letter-title">Términos con N</div>
+          <div class="letter-count" data-count="N">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Nivel</div><div class="term-def">Etapa o sección de un videojuego que presenta un escenario, objetivos y desafíos específicos.</div></div>
+        <div class="term"><div class="term-name">NPC (Non-Player Character)</div><div class="term-def">Personaje no controlado directamente por el jugador. Puede actuar como comerciante, guía, aliado, enemigo o personaje de apoyo.</div></div>
+        <div class="term"><div class="term-name">Normalización</div><div class="term-def">Operación matemática que ajusta la longitud de un vector a un valor determinado, conservando su dirección. Se utiliza, por ejemplo, para evitar que el movimiento diagonal sea más rápido que el horizontal o vertical.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA O -->
+    <div class="letter-block" id="letra-O">
+      <div class="letter-head">
+        <div class="letter-symbol">O</div>
+        <div>
+          <div class="letter-title">Términos con O</div>
+          <div class="letter-count" data-count="O">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Objeto</div><div class="term-def">Elemento del videojuego que puede tener una representación visual y un comportamiento, como una moneda, una llave, una puerta o una plataforma.</div></div>
+        <div class="term"><div class="term-name">Objeto coleccionable</div><div class="term-def">Elemento que el jugador puede recoger para obtener puntos, recursos, recompensas o cumplir un objetivo.</div></div>
+        <div class="term"><div class="term-name">Optimización</div><div class="term-def">Proceso de mejorar el rendimiento de un videojuego reduciendo operaciones innecesarias y utilizando de forma eficiente los recursos del equipo.</div></div>
+        <div class="term"><div class="term-name">Overlapping (superposición)</div><div class="term-def">Situación en la que dos elementos ocupan una parte común del espacio visual o de sus áreas de colisión.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA P -->
+    <div class="letter-block" id="letra-P">
+      <div class="letter-head">
+        <div class="letter-symbol">P</div>
+        <div>
+          <div class="letter-title">Términos con P</div>
+          <div class="letter-count" data-count="P">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Partícula</div><div class="term-def">Elemento gráfico pequeño utilizado para crear efectos como fuego, humo, polvo, lluvia, explosiones o destellos.</div></div>
+        <div class="term"><div class="term-name">Persistencia de datos</div><div class="term-def">Capacidad de conservar información después de cerrar un videojuego, por ejemplo, mediante archivos de puntuaciones o configuraciones.</div></div>
+        <div class="term"><div class="term-name">Píxel</div><div class="term-def">Unidad mínima de una imagen digital. Cada píxel contiene información de color.</div></div>
+        <div class="term"><div class="term-name">Plataforma</div><div class="term-def">Superficie sobre la que un personaje puede caminar, saltar o aterrizar en un videojuego.</div></div>
+        <div class="term"><div class="term-name">Pausa</div><div class="term-def">Estado temporal en el que se detiene o suspende la actualización de la partida, aunque la ventana continúa respondiendo a los eventos.</div></div>
+        <div class="term"><div class="term-name">Puntuación</div><div class="term-def">Valor numérico que representa el resultado o progreso del jugador.</div></div>
+        <div class="term"><div class="term-name"><code>pygame</code></div><div class="term-def">Biblioteca de Python utilizada para desarrollar videojuegos y aplicaciones multimedia.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.display</code></div><div class="term-def">Módulo de Pygame encargado de crear y administrar la ventana de visualización.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.draw</code></div><div class="term-def">Módulo que contiene funciones para dibujar figuras geométricas como rectángulos, círculos, líneas y polígonos.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.event</code></div><div class="term-def">Módulo que permite recibir y gestionar acontecimientos generados por el sistema y los dispositivos de entrada.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.font</code></div><div class="term-def">Módulo utilizado para crear fuentes y representar texto en pantalla.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.image</code></div><div class="term-def">Módulo encargado de cargar y guardar imágenes.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.joystick</code></div><div class="term-def">Módulo que permite detectar y utilizar joysticks y mandos compatibles.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.key</code></div><div class="term-def">Módulo que proporciona herramientas para consultar el estado del teclado.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.mask</code></div><div class="term-def">Módulo que permite crear y utilizar máscaras para realizar detecciones de colisión basadas en píxeles.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.math</code></div><div class="term-def">Módulo que contiene herramientas matemáticas, entre ellas la clase <code>Vector2</code>.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.mixer</code></div><div class="term-def">Módulo utilizado para reproducir y controlar sonidos y música.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.mouse</code></div><div class="term-def">Módulo que permite consultar la posición y los botones del ratón.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.sprite</code></div><div class="term-def">Módulo que proporciona clases y herramientas para organizar y gestionar sprites.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.time</code></div><div class="term-def">Módulo que ofrece funciones para controlar el tiempo, medir intervalos y gestionar temporizadores.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.transform</code></div><div class="term-def">Módulo que permite transformar imágenes y superficies, por ejemplo, escalarlas, girarlas o voltearlas.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.Vector2</code></div><div class="term-def">Clase que representa un vector bidimensional y facilita operaciones relacionadas con posiciones, velocidades y direcciones.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.Rect</code></div><div class="term-def">Clase que representa un rectángulo mediante su posición y dimensiones. Se utiliza para dibujar, delimitar objetos y detectar colisiones.</div></div>
+        <div class="term"><div class="term-name"><code>pygame.Surface</code></div><div class="term-def">Clase que representa una superficie de imagen sobre la que se puede dibujar, cargar contenido o realizar transformaciones.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA R -->
+    <div class="letter-block" id="letra-R">
+      <div class="letter-head">
+        <div class="letter-symbol">R</div>
+        <div>
+          <div class="letter-title">Términos con R</div>
+          <div class="letter-count" data-count="R">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Rectángulo de colisión</div><div class="term-def">Área rectangular utilizada para comprobar si dos elementos se superponen.</div></div>
+        <div class="term"><div class="term-name">Renderizado</div><div class="term-def">Proceso de generar y representar imágenes, textos y otros elementos visuales en la pantalla.</div></div>
+        <div class="term"><div class="term-name">Resolución</div><div class="term-def">Cantidad de píxeles que forman la imagen mostrada en pantalla. Una resolución de 800 × 600 contiene 800 píxeles de ancho y 600 de alto.</div></div>
+        <div class="term"><div class="term-name">Recurso</div><div class="term-def">Archivo o elemento utilizado por el videojuego, como una imagen, sonido, música, fuente o mapa.</div></div>
+        <div class="term"><div class="term-name">Reiniciar</div><div class="term-def">Acción que devuelve una partida a sus condiciones iniciales.</div></div>
+        <div class="term"><div class="term-name">Rendimiento</div><div class="term-def">Capacidad de un videojuego para ejecutarse de manera fluida y eficiente.</div></div>
+        <div class="term"><div class="term-name">Resolución de colisiones</div><div class="term-def">Proceso de determinar qué debe suceder después de detectar una colisión, por ejemplo, detener un personaje, restar una vida o eliminar un proyectil.</div></div>
+        <div class="term"><div class="term-name">RGB</div><div class="term-def">Véase <strong>Color RGB</strong>.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA S -->
+    <div class="letter-block" id="letra-S">
+      <div class="letter-head">
+        <div class="letter-symbol">S</div>
+        <div>
+          <div class="letter-title">Términos con S</div>
+          <div class="letter-count" data-count="S">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Salto</div><div class="term-def">Movimiento en el que un personaje se eleva y posteriormente desciende, normalmente debido a una velocidad inicial vertical y a la gravedad.</div></div>
+        <div class="term"><div class="term-name">Scroll</div><div class="term-def">Desplazamiento de la vista del escenario para mostrar distintas zonas de un mundo más grande que la ventana.</div></div>
+        <div class="term"><div class="term-name">Shader</div><div class="term-def">Programa especializado que se ejecuta en la GPU para procesar efectos gráficos. No forma parte del flujo básico de dibujo de Pygame.</div></div>
+        <div class="term"><div class="term-name">Sistema de partículas</div><div class="term-def">Conjunto de elementos gráficos pequeños que se crean, actualizan y eliminan para representar efectos visuales.</div></div>
+        <div class="term"><div class="term-name">Sistema de puntuación</div><div class="term-def">Conjunto de reglas que asigna y actualiza puntos según las acciones realizadas por el jugador.</div></div>
+        <div class="term"><div class="term-name">Sprite</div><div class="term-def">Elemento gráfico independiente que representa un personaje, objeto u otro componente visual del videojuego. En Pygame puede organizarse mediante la clase <code>pygame.sprite.Sprite</code>.</div></div>
+        <div class="term"><div class="term-name">Superficie (Surface)</div><div class="term-def">Estructura de Pygame que almacena una imagen o área gráfica sobre la que se puede dibujar.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA T -->
+    <div class="letter-block" id="letra-T">
+      <div class="letter-head">
+        <div class="letter-symbol">T</div>
+        <div>
+          <div class="letter-title">Términos con T</div>
+          <div class="letter-count" data-count="T">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Tecla</div><div class="term-def">Botón físico del teclado que puede generar eventos o utilizarse para controlar un personaje.</div></div>
+        <div class="term"><div class="term-name">Tile</div><div class="term-def">Pieza gráfica utilizada para construir escenarios mediante una cuadrícula. Puede representar suelo, paredes, agua, vegetación u otros elementos.</div></div>
+        <div class="term"><div class="term-name">Tileset</div><div class="term-def">Colección de piezas gráficas que se utilizan para construir mapas o escenarios.</div></div>
+        <div class="term"><div class="term-name">Tiempo de ejecución</div><div class="term-def">Periodo durante el cual el videojuego está funcionando.</div></div>
+        <div class="term"><div class="term-name">Temporizador</div><div class="term-def">Mecanismo que permite medir el tiempo o activar una acción después de un intervalo determinado.</div></div>
+        <div class="term"><div class="term-name">Textura</div><div class="term-def">Imagen utilizada como superficie visual de un objeto o elemento gráfico. En un videojuego 2D puede utilizarse para representar materiales y detalles.</div></div>
+        <div class="term"><div class="term-name">Transparencia</div><div class="term-def">Propiedad que permite ver parcialmente o completamente los elementos situados detrás de una imagen o superficie.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA U -->
+    <div class="letter-block" id="letra-U">
+      <div class="letter-head">
+        <div class="letter-symbol">U</div>
+        <div>
+          <div class="letter-title">Términos con U</div>
+          <div class="letter-count" data-count="U">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">UI (User Interface)</div><div class="term-def">Abreviatura de User Interface, que significa interfaz de usuario. Comprende los elementos que permiten al jugador interactuar con el videojuego.</div></div>
+        <div class="term"><div class="term-name">Update</div><div class="term-def">Término inglés que significa actualizar. En el desarrollo de videojuegos se refiere al proceso de modificar la lógica y el estado de los elementos.</div></div>
+        <div class="term"><div class="term-name">Usuario</div><div class="term-def">Persona que utiliza una aplicación o videojuego.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA V -->
+    <div class="letter-block" id="letra-V">
+      <div class="letter-head">
+        <div class="letter-symbol">V</div>
+        <div>
+          <div class="letter-title">Términos con V</div>
+          <div class="letter-count" data-count="V">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Vector</div><div class="term-def">Entidad matemática que representa una magnitud y una dirección. Se utiliza para calcular desplazamientos, velocidades y fuerzas.</div></div>
+        <div class="term"><div class="term-name">Vector2</div><div class="term-def">Vector de dos dimensiones, compuesto por dos componentes, generalmente X e Y. En Pygame se representa mediante <code>pygame.Vector2</code>.</div></div>
+        <div class="term"><div class="term-name">Velocidad</div><div class="term-def">Cambio de posición de un objeto por unidad de tiempo. En un videojuego determina qué tan rápido se mueve un personaje u objeto.</div></div>
+        <div class="term"><div class="term-name">Ventana</div><div class="term-def">Área de visualización donde se representa el videojuego. Se crea mediante <code>pygame.display.set_mode()</code>.</div></div>
+        <div class="term"><div class="term-name">Vida</div><div class="term-def">Unidad que representa la capacidad de un personaje para continuar participando en una partida. Al perder todas sus vidas puede producirse la derrota.</div></div>
+        <div class="term"><div class="term-name">Victoria</div><div class="term-def">Estado que indica que el jugador ha cumplido las condiciones necesarias para completar una partida o nivel.</div></div>
+        <div class="term"><div class="term-name">Volumen</div><div class="term-def">Nivel de intensidad de un sonido o música reproducidos por el videojuego.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA W -->
+    <div class="letter-block" id="letra-W">
+      <div class="letter-head">
+        <div class="letter-symbol">W</div>
+        <div>
+          <div class="letter-title">Términos con W</div>
+          <div class="letter-count" data-count="W">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">WASD</div><div class="term-def">Conjunto de teclas W, A, S y D que se utiliza frecuentemente para controlar el movimiento de personajes: arriba, izquierda, abajo y derecha.</div></div>
+        <div class="term"><div class="term-name">World (mundo)</div><div class="term-def">Espacio completo del videojuego, que puede ser más grande que la parte visible en la ventana.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA X -->
+    <div class="letter-block" id="letra-X">
+      <div class="letter-head">
+        <div class="letter-symbol">X</div>
+        <div>
+          <div class="letter-title">Términos con X</div>
+          <div class="letter-count" data-count="X">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Eje X</div><div class="term-def">Eje horizontal del sistema de coordenadas. En Pygame, sus valores aumentan de izquierda a derecha.</div></div>
+        <div class="term"><div class="term-name">Coordenada X</div><div class="term-def">Valor que indica la posición horizontal de un elemento.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA Y -->
+    <div class="letter-block" id="letra-Y">
+      <div class="letter-head">
+        <div class="letter-symbol">Y</div>
+        <div>
+          <div class="letter-title">Términos con Y</div>
+          <div class="letter-count" data-count="Y">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Eje Y</div><div class="term-def">Eje vertical del sistema de coordenadas. En Pygame, sus valores aumentan de arriba hacia abajo.</div></div>
+        <div class="term"><div class="term-name">Coordenada Y</div><div class="term-def">Valor que indica la posición vertical de un elemento.</div></div>
+      </div>
+    </div>
+
+    <!-- LETRA Z -->
+    <div class="letter-block" id="letra-Z">
+      <div class="letter-head">
+        <div class="letter-symbol">Z</div>
+        <div>
+          <div class="letter-title">Términos con Z</div>
+          <div class="letter-count" data-count="Z">—</div>
+        </div>
+      </div>
+      <div class="term-list">
+        <div class="term"><div class="term-name">Zona de colisión</div><div class="term-def">Región de un elemento que se utiliza para comprobar el contacto con otros objetos.</div></div>
+        <div class="term"><div class="term-name">Zoom</div><div class="term-def">Modificación de la escala de visualización de un escenario o imagen para acercar o alejar la vista.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E.2 REFERENCIA RÁPIDA ===================== -->
+<section class="section" id="referencia" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.2 · Referencia rápida</span>
+      <h2>Conceptos de Pygame de un vistazo</h2>
+      <p class="lead">
+        La siguiente tabla reúne algunas de las clases, funciones y métodos más utilizados
+        durante el desarrollo de videojuegos.
+      </p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Elemento</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>pygame.init()</code></td><td>Inicializa los módulos de Pygame.</td></tr>
+          <tr><td><code>pygame.quit()</code></td><td>Finaliza los módulos de Pygame.</td></tr>
+          <tr><td><code>pygame.display.set_mode()</code></td><td>Crea la ventana del videojuego.</td></tr>
+          <tr><td><code>pygame.display.set_caption()</code></td><td>Establece el título de la ventana.</td></tr>
+          <tr><td><code>pygame.display.flip()</code></td><td>Actualiza toda la pantalla.</td></tr>
+          <tr><td><code>pygame.event.get()</code></td><td>Recupera los eventos pendientes.</td></tr>
+          <tr><td><code>pygame.key.get_pressed()</code></td><td>Consulta las teclas que están presionadas.</td></tr>
+          <tr><td><code>pygame.mouse.get_pos()</code></td><td>Obtiene la posición del ratón.</td></tr>
+          <tr><td><code>pygame.draw.rect()</code></td><td>Dibuja un rectángulo.</td></tr>
+          <tr><td><code>pygame.draw.circle()</code></td><td>Dibuja un círculo.</td></tr>
+          <tr><td><code>pygame.image.load()</code></td><td>Carga una imagen.</td></tr>
+          <tr><td><code>pygame.font.Font()</code></td><td>Crea una fuente tipográfica.</td></tr>
+          <tr><td><code>pygame.time.Clock()</code></td><td>Crea un reloj para controlar el tiempo.</td></tr>
+          <tr><td><code>pygame.time.get_ticks()</code></td><td>Obtiene los milisegundos transcurridos desde la inicialización de Pygame.</td></tr>
+          <tr><td><code>pygame.Rect()</code></td><td>Crea un rectángulo.</td></tr>
+          <tr><td><code>pygame.Vector2()</code></td><td>Crea un vector bidimensional.</td></tr>
+          <tr><td><code>pygame.sprite.Sprite</code></td><td>Clase base para crear sprites.</td></tr>
+          <tr><td><code>pygame.sprite.Group</code></td><td>Administra grupos de sprites.</td></tr>
+          <tr><td><code>pygame.mixer.Sound()</code></td><td>Carga un efecto de sonido.</td></tr>
+          <tr><td><code>pygame.mixer.music.load()</code></td><td>Carga una pista musical.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E.3 DIFERENCIAS ===================== -->
+<section class="section" id="diferencias" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.3 · Términos que suelen confundirse</span>
+      <h2>Diferencias que importan</h2>
+      <p class="lead">
+        Algunos términos del desarrollo de videojuegos tienen significados relacionados,
+        pero no deben utilizarse como si fueran equivalentes.
+      </p>
+    </div>
+    <div class="reveal">
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Sprite</span><span class="vs">vs</span><span class="term-b">Imagen</span></div>
+        <div class="confusion-diff">La imagen es un recurso gráfico; el sprite es un elemento del videojuego que puede utilizar esa imagen y tener posición y comportamiento.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">FPS</span><span class="vs">vs</span><span class="term-b">Velocidad</span></div>
+        <div class="confusion-diff">Los FPS indican cuántos fotogramas se representan por segundo; la velocidad indica cuánto cambia la posición de un objeto por unidad de tiempo.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Evento</span><span class="vs">vs</span><span class="term-b">Acción</span></div>
+        <div class="confusion-diff">El evento es un acontecimiento detectado por el programa; la acción es la respuesta que realiza el videojuego.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Superficie</span><span class="vs">vs</span><span class="term-b">Ventana</span></div>
+        <div class="confusion-diff">Una superficie almacena contenido gráfico; la ventana es el espacio de visualización donde se presenta el videojuego.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Animación</span><span class="vs">vs</span><span class="term-b">Fotograma</span></div>
+        <div class="confusion-diff">La animación es una secuencia de imágenes; el fotograma es cada imagen individual de esa secuencia.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Colisión</span><span class="vs">vs</span><span class="term-b">Resolución de colisión</span></div>
+        <div class="confusion-diff">La detección identifica el contacto; la resolución determina qué ocurre como consecuencia.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Mapa</span><span class="vs">vs</span><span class="term-b">Escenario</span></div>
+        <div class="confusion-diff">El mapa representa la organización espacial; el escenario es el espacio visual que aparece en el videojuego.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Música</span><span class="vs">vs</span><span class="term-b">Efecto de sonido</span></div>
+        <div class="confusion-diff">La música acompaña una escena o partida; el efecto de sonido representa una acción o acontecimiento concreto.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Interfaz</span><span class="vs">vs</span><span class="term-b">HUD</span></div>
+        <div class="confusion-diff">La interfaz comprende los elementos de interacción e información; el HUD es la información que se presenta durante la partida.</div>
+      </div>
+      <div class="confusion-card">
+        <div class="confusion-pair"><span class="term-a">Velocidad</span><span class="vs">vs</span><span class="term-b">Aceleración</span></div>
+        <div class="confusion-diff">La velocidad mide el cambio de posición; la aceleración mide el cambio de velocidad.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E.4 SÍMBOLOS ===================== -->
+<section class="section" id="simbolos" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.4 · Símbolos y convenciones</span>
+      <h2>Lo que significan los nombres en los ejemplos</h2>
+      <p class="lead">
+        En los ejemplos de código del libro aparecen nombres, abreviaturas y expresiones que
+        conviene reconocer.
+      </p>
+    </div>
+    <div class="card reveal">
+      <div class="symbol-row"><span class="symbol-code">x</span><span class="symbol-desc">Coordenada horizontal.</span></div>
+      <div class="symbol-row"><span class="symbol-code">y</span><span class="symbol-desc">Coordenada vertical.</span></div>
+      <div class="symbol-row"><span class="symbol-code">dt</span><span class="symbol-desc">Tiempo transcurrido entre actualizaciones, expresado normalmente en segundos.</span></div>
+      <div class="symbol-row"><span class="symbol-code">FPS</span><span class="symbol-desc">Fotogramas por segundo.</span></div>
+      <div class="symbol-row"><span class="symbol-code">ANCHO</span><span class="symbol-desc">Anchura de la ventana o escenario.</span></div>
+      <div class="symbol-row"><span class="symbol-code">ALTO</span><span class="symbol-desc">Altura de la ventana o escenario.</span></div>
+      <div class="symbol-row"><span class="symbol-code">rect</span><span class="symbol-desc">Variable que suele almacenar un rectángulo.</span></div>
+      <div class="symbol-row"><span class="symbol-code">posicion</span><span class="symbol-desc">Variable que representa la ubicación de un elemento.</span></div>
+      <div class="symbol-row"><span class="symbol-code">velocidad</span><span class="symbol-desc">Valor que determina el desplazamiento por unidad de tiempo.</span></div>
+      <div class="symbol-row"><span class="symbol-code">direccion</span><span class="symbol-desc">Vector o valor que representa el sentido del movimiento.</span></div>
+      <div class="symbol-row"><span class="symbol-code">puntos</span><span class="symbol-desc">Puntuación acumulada.</span></div>
+      <div class="symbol-row"><span class="symbol-code">vidas</span><span class="symbol-desc">Cantidad de oportunidades restantes.</span></div>
+      <div class="symbol-row"><span class="symbol-code">estado</span><span class="symbol-desc">Situación actual del videojuego o de un personaje.</span></div>
+      <div class="symbol-row"><span class="symbol-code">True</span><span class="symbol-desc">Valor lógico verdadero.</span></div>
+      <div class="symbol-row"><span class="symbol-code">False</span><span class="symbol-desc">Valor lógico falso.</span></div>
+      <div class="symbol-row"><span class="symbol-code">None</span><span class="symbol-desc">Ausencia de un valor asignado.</span></div>
+      <div class="symbol-row"><span class="symbol-code">(0, 0)</span><span class="symbol-desc">Coordenada situada en la esquina superior izquierda de la ventana.</span></div>
+      <div class="symbol-row"><span class="symbol-code">(255, 255, 255)</span><span class="symbol-desc">Color blanco en formato RGB.</span></div>
+      <div class="symbol-row"><span class="symbol-code">(0, 0, 0)</span><span class="symbol-desc">Color negro en formato RGB.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E.5 ACTIVIDADES ===================== -->
+<section class="section" id="actividades">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.5 · Actividad de consulta del glosario</span>
+      <h2>Comprueba que comprendes y utilizas los términos</h2>
+      <p class="lead">
+        Tres actividades para practicar el vocabulario técnico del desarrollo de videojuegos.
+      </p>
+    </div>
+
+    <!-- ACTIVIDAD 1: RELACIONAR -->
+    <div class="card reveal" style="margin-bottom:20px">
+      <h3>Actividad 1 · Relacionar conceptos</h3>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Haz clic en un término y luego en su definición correspondiente. Si aciertas, ambos
+        se marcan en verde.
+      </p>
+      <div class="match-activity" id="matchActivity">
+        <div class="match-col">
+          <h4>Términos</h4>
+          <button class="match-item" data-id="sprite">Sprite</button>
+          <button class="match-item" data-id="fps">FPS</button>
+          <button class="match-item" data-id="hud">HUD</button>
+          <button class="match-item" data-id="colision">Colisión</button>
+          <button class="match-item" data-id="camara">Cámara</button>
+          <button class="match-item" data-id="particula">Partícula</button>
+          <button class="match-item" data-id="tile">Tile</button>
+          <button class="match-item" data-id="npc">NPC</button>
+        </div>
+        <div class="match-col">
+          <h4>Definiciones</h4>
+          <button class="match-item" data-id="hud">Información visual presentada durante la partida.</button>
+          <button class="match-item" data-id="sprite">Elemento gráfico independiente del videojuego.</button>
+          <button class="match-item" data-id="colision">Contacto o superposición entre elementos.</button>
+          <button class="match-item" data-id="fps">Cantidad de fotogramas representados por segundo.</button>
+          <button class="match-item" data-id="npc">Personaje que no controla directamente el jugador.</button>
+          <button class="match-item" data-id="camara">Sistema que determina qué parte del mundo se muestra.</button>
+          <button class="match-item" data-id="tile">Pieza gráfica para construir escenarios en cuadrícula.</button>
+          <button class="match-item" data-id="particula">Elemento pequeño utilizado para crear efectos visuales.</button>
+        </div>
+      </div>
+      <div class="match-status" id="matchStatus"></div>
+    </div>
+
+    <!-- ACTIVIDAD 2: COMPLETAR -->
+    <div class="card reveal" style="margin-bottom:20px">
+      <h3>Actividad 2 · Completar las oraciones</h3>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Escribe la palabra que falta en cada oración. Pulsa «Comprobar» para verificar tus
+        respuestas.
+      </p>
+      <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:14px;margin-top:12px">
+        <li>El módulo <code>pygame.display</code> permite administrar la <input class="fill-input" data-answer="ventana" aria-label="Respuesta 1"> del videojuego.</li>
+        <li>La clase <code>pygame.Rect</code> representa un <input class="fill-input" data-answer="rectángulo" aria-label="Respuesta 2">.</li>
+        <li>El método <code>colliderect()</code> permite comprobar una <input class="fill-input" data-answer="colisión" aria-label="Respuesta 3">.</li>
+        <li>El módulo <code>pygame.mixer</code> se utiliza para gestionar el <input class="fill-input" data-answer="sonido" aria-label="Respuesta 4">.</li>
+        <li>La variable <code>dt</code> representa el <input class="fill-input" data-answer="tiempo" aria-label="Respuesta 5"> transcurrido entre actualizaciones.</li>
+        <li>Una hoja de sprites contiene varios <input class="fill-input" data-answer="fotogramas" aria-label="Respuesta 6"> de una animación.</li>
+        <li>El sistema de coordenadas de Pygame aumenta el eje Y hacia <input class="fill-input" data-answer="abajo" aria-label="Respuesta 7">.</li>
+        <li>La función <code>pygame.display.flip()</code> actualiza la <input class="fill-input" data-answer="pantalla" aria-label="Respuesta 8">.</li>
+      </ol>
+      <div class="lab-controls" style="margin-top:16px">
+        <button class="btn btn-primary btn-small" id="fillCheck">✓ Comprobar</button>
+        <button class="btn btn-ghost btn-small" id="fillReset">↺ Reiniciar</button>
+      </div>
+      <div class="match-status" id="fillStatus"></div>
+    </div>
+
+    <!-- ACTIVIDAD 3: APLICACIÓN PRÁCTICA -->
+    <div class="card reveal">
+      <h3>Actividad 3 · Aplicación práctica</h3>
+      <p style="color:var(--txt-soft);font-size:.93rem">
+        Abre en Thonny uno de los proyectos desarrollados durante el libro y localiza los
+        siguientes elementos. Después, explica con palabras propias la función de cada uno.
+      </p>
+      <ul class="pill-list" style="margin-top:12px">
+        <li>Una función de Pygame.</li>
+        <li>Una clase de Pygame.</li>
+        <li>Una variable que almacene una posición.</li>
+        <li>Una instrucción que detecte eventos.</li>
+        <li>Una instrucción que dibuje un elemento.</li>
+        <li>Una operación relacionada con las colisiones.</li>
+        <li>Una instrucción que controle el tiempo.</li>
+        <li>Una instrucción que actualice la pantalla.</li>
+      </ul>
+      <div class="capsule idea" style="margin-top:16px">
+        <span class="cap-label">💡 Idea clave</span>
+        <p style="margin:0">
+          Reconocer estos elementos en un proyecto real es la mejor forma de comprobar que
+          el vocabulario del glosario se ha convertido en conocimiento aplicable.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9. AUTOEVALUACIÓN E.6 ===================== -->
+<section class="section" id="evaluacion">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.6 · Autoevaluación</span>
+      <h2>Cuestionario de conceptos</h2>
+      <p class="lead">
+        Ocho preguntas para comprobar tu comprensión del glosario. Recibirás
+        retroalimentación inmediata.
+      </p>
+    </div>
+
+    <div class="eval-wrap reveal" id="evalWrap">
+      <div class="eval-top">
+        <div class="eval-progress" aria-label="Progreso de la autoevaluación">
+          <span id="evalProgressBar"></span>
+        </div>
+        <div class="eval-score">Puntaje: <b id="evalScore">0</b> / 8</div>
+      </div>
+
+      <div id="evalQuestionArea">
+        <p class="eval-question" id="evalQuestion"></p>
+        <div class="eval-opts" id="evalOptions"></div>
+        <div class="eval-feedback" id="evalFeedback"></div>
+        <div class="eval-footer">
+          <span class="muted" id="evalCounter">Pregunta 1 de 8</span>
+          <button class="btn btn-primary btn-small" id="evalNext" disabled>Avanzar →</button>
+        </div>
+      </div>
+
+      <div class="eval-final" id="evalFinal">
+        <div class="big" id="evalFinalScore">0/8</div>
+        <h3 id="evalFinalTitle">Resultado</h3>
+        <p id="evalFinalMsg"></p>
+        <button class="btn btn-primary" id="evalRestart">↺ Volver a intentarlo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== E.7 RECOMENDACIONES ===================== -->
+<section class="section" id="recomendaciones" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">E.7 · Recomendaciones para utilizar el glosario</span>
+      <h2>Cómo aprovechar este anexo al máximo</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <p style="color:var(--txt-soft)">
+          El glosario puede consultarse durante la lectura de los capítulos, la programación
+          de los ejemplos y el desarrollo de proyectos personales. Se recomienda:
+        </p>
+        <ol style="padding-left:20px;color:var(--txt-soft);display:flex;flex-direction:column;gap:8px;margin-top:12px">
+          <li>Consultar los términos desconocidos antes de continuar con una actividad.</li>
+          <li>Relacionar cada definición con un ejemplo práctico de Pygame.</li>
+          <li>Identificar las funciones y clases mencionadas en el código.</li>
+          <li>Utilizar los términos técnicos correctamente al documentar un proyecto.</li>
+          <li>Incorporar nuevos conceptos al glosario personal conforme se avance en el aprendizaje.</li>
+        </ol>
+      </div>
+      <div class="card" style="border-color:rgba(246,173,85,.4)">
+        <h3 style="color:var(--accent-3)">📝 Tu glosario personal</h3>
+        <p style="color:var(--txt-soft)">
+          Este anexo es un punto de partida. Conforme avances, encontrarás términos nuevos que
+          no aparecen aquí. Lleva un cuaderno o un archivo propio con tus definiciones y
+          ejemplos. Ese glosario personal será tu mejor herramienta de consulta.
+        </p>
+        <div class="capsule reto" style="margin-top:16px">
+          <span class="cap-label">🎯 Reto rápido</span>
+          <p style="margin:0">
+            Elige tres términos del glosario y escribe una definición con tus propias
+            palabras, acompañada de un ejemplo de código o de una situación de videojuego.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section class="section" id="cierre" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Síntesis del anexo</span>
+      <h2>Lo que permanece después de la consulta</h2>
+    </div>
+    <div class="grid grid-2 reveal">
+      <div class="card">
+        <h3>Síntesis conceptual</h3>
+        <p style="color:var(--txt-soft)">
+          Este glosario reunió los principales términos utilizados en el desarrollo de
+          videojuegos con Pygame. Incluye conceptos de programación gráfica, animación,
+          movimiento, física, colisiones, sonido, interfaz, almacenamiento y organización de
+          proyectos. Su propósito es servir como material de consulta para facilitar la
+          comprensión del lenguaje técnico empleado en el libro y reforzar el aprendizaje.
+        </p>
+        <h4 style="margin-top:16px">Logro final</h4>
+        <p style="color:var(--txt-soft)">
+          El estudiante reconoce y comprende los términos fundamentales del desarrollo de
+          videojuegos con Pygame y puede utilizarlos correctamente al diseñar, programar,
+          probar y explicar sus propios proyectos.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Diario de aprendizaje</h3>
+        <div class="diary">
+          <label for="d1">¿Qué término nuevo aprendí hoy?</label>
+          <textarea id="d1" placeholder="Escribe aquí tu reflexión..."></textarea>
+          <label for="d2" style="display:block;margin-top:12px">¿Qué término me resultó más difícil y por qué?</label>
+          <textarea id="d2" placeholder="Escribe aquí tu reflexión..."></textarea>
+          <label for="d3" style="display:block;margin-top:12px">¿Cómo usaría estos términos al explicar mi videojuego?</label>
+          <textarea id="d3" placeholder="Escribe aquí tu reflexión..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="capsule mentalidad reveal" style="margin-top:24px">
+      <span class="cap-label">🚀 Mensaje inspirador</span>
+      <p style="margin:0">
+        Cada término que aprendes es una herramienta para pensar con más claridad. El
+        vocabulario técnico no es un adorno: es la forma en que los desarrolladores se
+        comunican, colaboran y construyen juntos. Conocerlo te permite entrar a esa
+        conversación.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section class="section" id="docente">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="kicker">Recursos de apoyo para el docente</span>
+      <h2>Panel docente</h2>
+      <p class="lead">Sección complementaria: orientaciones, planificación, evaluación y adaptaciones.</p>
+    </div>
+    <div class="teacher-panel reveal">
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📘 Orientaciones metodológicas</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Propósito:</strong> que el estudiante construya un vocabulario técnico
+          sólido que le permita comprender el código, explicar sus proyectos y comunicarse
+          con precisión.</p>
+          <p style="margin-top:8px"><strong>Recomendaciones:</strong></p>
+          <ul class="pill-list" style="margin-top:6px">
+            <li>Presente el glosario como <strong>herramienta de consulta</strong>, no como texto para memorizar.</li>
+            <li>Proponga actividades que requieran buscar términos en el glosario ante dudas concretas.</li>
+            <li>Fomente la elaboración de un <strong>glosario personal</strong> con definiciones propias.</li>
+            <li>Relacione cada término con ejemplos reales del libro y de los proyectos de los estudiantes.</li>
+            <li>Dedique momentos breves en clase para reforzar términos nuevos que aparezcan en el código.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🗓️ Planificación sugerida</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fase</th><th>Actividades</th><th>Tiempo estimado</th></tr></thead>
+              <tbody>
+                <tr><td><strong>1. Exploración</strong></td><td>Recorrido por el glosario, diagnóstico inicial.</td><td>1 hora</td></tr>
+                <tr><td><strong>2. Consulta dirigida</strong></td><td>Búsqueda de términos en ejemplos del libro.</td><td>1 hora</td></tr>
+                <tr><td><strong>3. Actividades</strong></td><td>Relacionar conceptos, completar oraciones, aplicación práctica.</td><td>2 horas</td></tr>
+                <tr><td><strong>4. Autoevaluación</strong></td><td>Cuestionario de 8 preguntas, reflexión sobre resultados.</td><td>1 hora</td></tr>
+                <tr><td><strong>5. Glosario personal</strong></td><td>Elaboración de definiciones propias con ejemplos.</td><td>1 hora</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>📊 Evaluación</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <p><strong>Autoevaluación:</strong> el cuestionario de 8 preguntas de la sección E.6
+          con retroalimentación inmediata.</p>
+          <p style="margin-top:8px"><strong>Evidencias sugeridas:</strong> actividades 1, 2 y 3
+          completadas, glosario personal, explicación escrita de los términos elegidos.</p>
+          <p style="margin-top:8px"><strong>Indicadores:</strong> identificación correcta de
+          términos, comprensión de definiciones, distinción de conceptos confundibles, uso
+          correcto del vocabulario al explicar proyectos.</p>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>♿ Adaptaciones y atención a la diversidad</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li><strong>Mayor acompañamiento:</strong> ofrezca una lista reducida de términos prioritarios; permita consultar el glosario durante las actividades.</li>
+            <li><strong>Conectividad limitada:</strong> el glosario puede imprimirse o consultarse sin conexión; las actividades no requieren internet.</li>
+            <li><strong>Ritmo diverso:</strong> los niveles «Explora, Experimenta, Crea» permiten que cada estudiante avance según su propio proceso.</li>
+            <li><strong>Diversidad lingüística:</strong> algunos términos provienen del inglés (sprite, FPS, hitbox). Puede ser útil permitir su traducción o explicación en lengua materna.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="accordion" style="background:rgba(246,173,85,.04)">
+        <button class="accordion-head" aria-expanded="false">
+          <span>🔗 Extensiones y conexiones futuras</span><span class="chev">▾</span>
+        </button>
+        <div class="accordion-body"><div class="accordion-body-inner">
+          <ul class="pill-list">
+            <li>Conectar con <strong>Lengua y Literatura</strong>: elaboración de definiciones propias y uso preciso del lenguaje técnico.</li>
+            <li>Conectar con <strong>Matemáticas</strong>: conceptos de vector, coordenada, aceleración y velocidad.</li>
+            <li>Conectar con <strong>Física</strong>: gravedad, fricción, movimiento y colisiones.</li>
+            <li>Conectar con <strong>Artes</strong>: términos de animación, fotograma, canal alfa y color RGB.</li>
+            <li>Conectar con <strong>Emprendimiento</strong>: vocabulario técnico para describir productos y comunicarse con clientes o colaboradores.</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⟳</div>
+        <div>Bucle creativo<small>Taller diseñado con el corazón de un docente y la mente de un programador.</small></div>
+      </div>
+      <p>Aprender. Experimentar. Reflexionar. Crear.</p>
+    </div>
+    <div class="footer-meta">
+      <p>Diseñado por: <b>Edwin Méndez J.</b></p>
+      <p style="margin-top:6px">Anexo E · Glosario de términos de Pygame</p>
+      <p style="margin-top:6px">Bachillerato ecuatoriano</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- MENÚ MÓVIL ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var navLinks = document.getElementById('navLinks');
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener('click', function(){
+      var open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        navLinks.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded','false');
+        menuBtn.textContent = '☰';
+      });
+    });
+  }
+
+  /* ---------- BARRA DE PROGRESO ---------- */
+  var progressFill = document.getElementById('progressFill');
+  function updateProgress(){
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  /* ---------- NAVEGACIÓN ACTIVA ---------- */
+  var sections = document.querySelectorAll('main section[id]');
+  var navAnchors = document.querySelectorAll('.nav-links a');
+  function updateActiveNav(){
+    var pos = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function(s){
+      if (s.offsetTop <= pos) current = s.id;
+    });
+    navAnchors.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+  updateActiveNav();
+
+  /* ---------- REVELAR AL DESPLAZAR ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, {threshold: 0.08});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('visible'); });
+  }
+
+  /* ---------- ACORDEONES ---------- */
+  document.querySelectorAll('.accordion-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var acc = btn.closest('.accordion');
+      var body = acc.querySelector('.accordion-body');
+      var isOpen = acc.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen) {
+        body.style.maxHeight = body.scrollHeight + 'px';
+      } else {
+        body.style.maxHeight = '0px';
+      }
+    });
+  });
+
+  /* ---------- CONTADOR DE TÉRMINOS POR LETRA ---------- */
+  document.querySelectorAll('.letter-block').forEach(function(block){
+    var letter = block.id.replace('letra-', '');
+    var terms = block.querySelectorAll('.term');
+    var counter = block.querySelector('[data-count="' + letter + '"]');
+    if (counter) {
+      counter.textContent = terms.length + (terms.length === 1 ? ' término' : ' términos');
+    }
+  });
+
+  /* ---------- BUSCADOR DEL GLOSARIO ---------- */
+  (function(){
+    var search = document.getElementById('glosSearch');
+    var count = document.getElementById('glosCount');
+    var terms = document.querySelectorAll('.term');
+    var blocks = document.querySelectorAll('.letter-block');
+    if (!search) return;
+
+    function updateCount(){
+      var visible = 0;
+      terms.forEach(function(t){
+        if (!t.classList.contains('hidden')) visible++;
+      });
+      count.textContent = visible + (visible === 1 ? ' término visible' : ' términos visibles');
+    }
+
+    search.addEventListener('input', function(){
+      var q = search.value.toLowerCase().trim();
+      terms.forEach(function(t){
+        var text = t.textContent.toLowerCase();
+        var match = q === '' || text.indexOf(q) !== -1;
+        t.classList.toggle('hidden', !match);
+      });
+      blocks.forEach(function(b){
+        var anyVisible = b.querySelector('.term:not(.hidden)');
+        b.style.display = anyVisible ? '' : 'none';
+      });
+      updateCount();
+    });
+
+    updateCount();
+  })();
+
+  /* ---------- ACTIVIDAD 1: RELACIONAR ---------- */
+  (function(){
+    var container = document.getElementById('matchActivity');
+    var status = document.getElementById('matchStatus');
+    if (!container) return;
+
+    var selected = null;
+    var matched = 0;
+    var total = 8;
+
+    container.querySelectorAll('.match-item').forEach(function(item){
+      item.addEventListener('click', function(){
+        if (item.classList.contains('matched')) return;
+        if (!selected) {
+          container.querySelectorAll('.match-item').forEach(function(i){ i.classList.remove('selected'); });
+          item.classList.add('selected');
+          selected = item;
+          return;
+        }
+        if (selected === item) {
+          selected.classList.remove('selected');
+          selected = null;
+          return;
+        }
+        // Debe ser de la columna opuesta
+        var colA = selected.closest('.match-col');
+        var colB = item.closest('.match-col');
+        if (colA === colB) {
+          container.querySelectorAll('.match-item').forEach(function(i){ i.classList.remove('selected'); });
+          item.classList.add('selected');
+          selected = item;
+          return;
+        }
+        // Comparar ids
+        if (selected.dataset.id === item.dataset.id) {
+          selected.classList.remove('selected');
+          selected.classList.add('matched');
+          item.classList.add('matched');
+          matched++;
+          selected = null;
+          if (matched === total) {
+            status.classList.add('show','ok');
+            status.classList.remove('no');
+            status.textContent = '¡Excelente! Has relacionado todos los términos correctamente.';
+          }
+        } else {
+          selected.classList.remove('selected');
+          selected.classList.add('wrong');
+          item.classList.add('wrong');
+          var a = selected, b = item;
+          setTimeout(function(){
+            a.classList.remove('wrong');
+            b.classList.remove('wrong');
+          }, 600);
+          selected = null;
+        }
+      });
+    });
+  })();
+
+  /* ---------- ACTIVIDAD 2: COMPLETAR ---------- */
+  (function(){
+    var checkBtn = document.getElementById('fillCheck');
+    var resetBtn = document.getElementById('fillReset');
+    var status = document.getElementById('fillStatus');
+    var inputs = document.querySelectorAll('.fill-input');
+    if (!checkBtn) return;
+
+    function normalize(s){
+      return s.toLowerCase().trim()
+        .replace(/[áàäâ]/g,'a').replace(/[éèëê]/g,'e')
+        .replace(/[íìïî]/g,'i').replace(/[óòöô]/g,'o')
+        .replace(/[úùüû]/g,'u').replace(/ñ/g,'n');
+    }
+
+    checkBtn.addEventListener('click', function(){
+      var correct = 0;
+      inputs.forEach(function(inp){
+        inp.classList.remove('correct','wrong');
+        var val = normalize(inp.value);
+        var ans = normalize(inp.dataset.answer);
+        if (val === ans || val === ans + 's' || val === ans.replace(/s$/,'')) {
+          inp.classList.add('correct');
+          correct++;
+        } else {
+          inp.classList.add('wrong');
+        }
+      });
+      status.classList.add('show');
+      if (correct === inputs.length) {
+        status.classList.add('ok');
+        status.classList.remove('no');
+        status.textContent = '¡Excelente! Has completado todas las oraciones correctamente.';
+      } else {
+        status.classList.add('no');
+        status.classList.remove('ok');
+        status.textContent = 'Has acertado ' + correct + ' de ' + inputs.length + '. Revisa las que están en rojo y vuelve a intentarlo.';
+      }
+    });
+
+    resetBtn.addEventListener('click', function(){
+      inputs.forEach(function(inp){
+        inp.value = '';
+        inp.classList.remove('correct','wrong');
+      });
+      status.classList.remove('show','ok','no');
+    });
+  })();
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  (function(){
+    var box = document.getElementById('diagBox');
+    if (!box) return;
+    var total = box.querySelectorAll('.q-item').length;
+    var answered = 0;
+    var correct = 0;
+
+    box.querySelectorAll('.q-item').forEach(function(item){
+      var opts = item.querySelectorAll('.q-opt');
+      var fb = item.querySelector('.q-feedback');
+      opts.forEach(function(opt){
+        opt.addEventListener('click', function(){
+          if (item.dataset.done === '1') return;
+          item.dataset.done = '1';
+          var ok = opt.dataset.ok === 'true';
+          opts.forEach(function(o){
+            o.disabled = true;
+            if (o.dataset.ok === 'true') o.classList.add('correct');
+          });
+          if (!ok) opt.classList.add('wrong');
+          fb.classList.add('show');
+          if (ok) {
+            fb.classList.add('ok');
+            fb.innerHTML = '<strong>✓ Correcto.</strong> ' + fbText(item.dataset.q, true);
+            correct++;
+          } else {
+            fb.classList.add('no');
+            fb.innerHTML = '<strong>✗ Revisa.</strong> ' + fbText(item.dataset.q, false);
+          }
+          answered++;
+          if (answered === total) showDiagResult(correct, total);
+        });
+      });
+    });
+
+    function fbText(q, ok){
+      var map = {
+        '0': 'FPS significa "Frames Per Second" (fotogramas por segundo). Indica cuántos fotogramas se representan cada segundo.',
+        '1': 'Un sprite es un elemento gráfico independiente que representa un personaje, objeto u otro componente visual del videojuego.',
+        '2': 'dt (Delta Time) es el intervalo de tiempo transcurrido entre dos actualizaciones consecutivas. Se usa para movimientos independientes de los FPS.',
+        '3': 'El HUD (Heads-Up Display) es el conjunto de elementos informativos que aparecen durante la partida: puntuación, vidas, energía, tiempo.',
+        '4': 'pygame.Rect es la clase que representa un rectángulo mediante su posición y dimensiones. Se usa para dibujar, delimitar objetos y detectar colisiones.'
+      };
+      return map[q] || '';
+    }
+
+    function showDiagResult(c, t){
+      var res = document.getElementById('diagResult');
+      var msg = '';
+      if (c === t) msg = '¡Excelente punto de partida! Ya dominas los términos clave del glosario. Aprovecha esta guía para profundizar en los conceptos que aún no conoces.';
+      else if (c >= t/2) msg = 'Tienes una buena base. Durante el recorrido encontrarás definiciones detalladas que te ayudarán a consolidar los términos que aún necesitas reforzar.';
+      else msg = 'Este es un buen momento para comenzar. No te preocupes: el glosario está diseñado para que construyas el vocabulario paso a paso.';
+      res.innerHTML = '<strong>Resultado del diagnóstico: ' + c + ' de ' + t + ' correctas.</strong><br>' + msg;
+      res.classList.add('show');
+    }
+  })();
+
+  /* ---------- AUTOEVALUACIÓN E.6 ---------- */
+  (function(){
+    var questions = [
+      {
+        q: '¿Qué significa FPS?',
+        opts: [
+          'Fuerza por segundo.',
+          'Fotogramas por segundo.',
+          'Funciones principales del sistema.'
+        ],
+        correct: 1,
+        explain: 'FPS significa "Frames Per Second" (fotogramas por segundo). Un valor de 60 FPS indica que se representan aproximadamente 60 fotogramas cada segundo.'
+      },
+      {
+        q: '¿Qué representa un sprite?',
+        opts: [
+          'Un elemento gráfico independiente del videojuego.',
+          'Un archivo de música.',
+          'Una instrucción para cerrar Pygame.'
+        ],
+        correct: 0,
+        explain: 'Un sprite es un elemento gráfico independiente que representa un personaje, objeto u otro componente visual del videojuego. En Pygame puede organizarse mediante pygame.sprite.Sprite.'
+      },
+      {
+        q: '¿Qué módulo gestiona los eventos?',
+        opts: [
+          'pygame.draw',
+          'pygame.event',
+          'pygame.font'
+        ],
+        correct: 1,
+        explain: 'pygame.event permite recibir y gestionar acontecimientos generados por el sistema y los dispositivos de entrada, como pulsaciones de teclas, clics y cierre de ventanas.'
+      },
+      {
+        q: '¿Qué clase representa un rectángulo en Pygame?',
+        opts: [
+          'pygame.Surface',
+          'pygame.Vector2',
+          'pygame.Rect'
+        ],
+        correct: 2,
+        explain: 'pygame.Rect representa un rectángulo mediante su posición y dimensiones. Se utiliza para dibujar, delimitar objetos y detectar colisiones.'
+      },
+      {
+        q: '¿Qué es el HUD?',
+        opts: [
+          'Una herramienta para editar imágenes.',
+          'La información visual que aparece durante la partida.',
+          'Un tipo de enemigo.'
+        ],
+        correct: 1,
+        explain: 'El HUD (Heads-Up Display) es el conjunto de elementos informativos que aparecen durante la partida: puntuación, vidas, energía, munición y tiempo restante.'
+      },
+      {
+        q: '¿Qué representa dt en un videojuego?',
+        opts: [
+          'El tiempo transcurrido entre actualizaciones.',
+          'El tamaño de la ventana.',
+          'La cantidad de enemigos.'
+        ],
+        correct: 0,
+        explain: 'dt (Delta Time) es el intervalo de tiempo transcurrido entre dos actualizaciones consecutivas. Se utiliza para calcular movimientos independientes de la frecuencia de fotogramas.'
+      },
+      {
+        q: '¿Qué módulo permite reproducir sonidos?',
+        opts: [
+          'pygame.mixer',
+          'pygame.mask',
+          'pygame.transform'
+        ],
+        correct: 0,
+        explain: 'pygame.mixer permite reproducir y controlar sonidos y música. Incluye objetos Sound para efectos y pygame.mixer.music para música de fondo.'
+      },
+      {
+        q: '¿Qué es un tileset?',
+        opts: [
+          'Una colección de piezas gráficas para construir escenarios.',
+          'Una lista de puntuaciones.',
+          'Una técnica de sonido.'
+        ],
+        correct: 0,
+        explain: 'Un tileset es una colección de piezas gráficas (tiles) que se utilizan para construir mapas o escenarios mediante una cuadrícula.'
+      }
+    ];
+
+    var wrap = document.getElementById('evalWrap');
+    if (!wrap) return;
+
+    var qArea = document.getElementById('evalQuestionArea');
+    var qEl = document.getElementById('evalQuestion');
+    var optsEl = document.getElementById('evalOptions');
+    var fbEl = document.getElementById('evalFeedback');
+    var nextBtn = document.getElementById('evalNext');
+    var counterEl = document.getElementById('evalCounter');
+    var scoreEl = document.getElementById('evalScore');
+    var barEl = document.getElementById('evalProgressBar');
+    var finalEl = document.getElementById('evalFinal');
+    var finalScoreEl = document.getElementById('evalFinalScore');
+    var finalTitleEl = document.getElementById('evalFinalTitle');
+    var finalMsgEl = document.getElementById('evalFinalMsg');
+    var restartBtn = document.getElementById('evalRestart');
+
+    var current = 0;
+    var score = 0;
+    var answeredCurrent = false;
+
+    function renderQuestion(){
+      var q = questions[current];
+      qEl.textContent = q.q;
+      optsEl.innerHTML = '';
+      fbEl.classList.remove('show','ok','no');
+      fbEl.innerHTML = '';
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado →' : 'Avanzar →';
+      answeredCurrent = false;
+
+      q.opts.forEach(function(text, i){
+        var btn = document.createElement('button');
+        btn.className = 'eval-opt';
+        btn.innerHTML = '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + text + '</span>';
+        btn.addEventListener('click', function(){ selectOption(i, btn); });
+        optsEl.appendChild(btn);
+      });
+
+      counterEl.textContent = 'Pregunta ' + (current + 1) + ' de ' + questions.length;
+      barEl.style.width = ((current) / questions.length * 100) + '%';
+    }
+
+    function selectOption(index, btn){
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      var q = questions[current];
+      var allOpts = optsEl.querySelectorAll('.eval-opt');
+      allOpts.forEach(function(o){ o.disabled = true; });
+
+      var isCorrect = index === q.correct;
+      if (isCorrect) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      allOpts[q.correct].classList.add('correct');
+      if (!isCorrect) btn.classList.add('wrong');
+
+      fbEl.classList.add('show');
+      if (isCorrect) {
+        fbEl.classList.add('ok');
+        fbEl.innerHTML = '<b>✓ ¡Correcto!</b>' + q.explain;
+      } else {
+        fbEl.classList.add('no');
+        fbEl.innerHTML = '<b>✗ No exactamente.</b>' + q.explain;
+      }
+
+      nextBtn.disabled = false;
+      barEl.style.width = ((current + 1) / questions.length * 100) + '%';
+    }
+
+    nextBtn.addEventListener('click', function(){
+      if (!answeredCurrent) return;
+      current++;
+      if (current >= questions.length) {
+        showFinal();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function showFinal(){
+      qArea.style.display = 'none';
+      finalEl.classList.add('show');
+      finalScoreEl.textContent = score + '/' + questions.length;
+
+      var msg = '';
+      if (score === questions.length) {
+        finalTitleEl.textContent = '¡Excelente!';
+        msg = 'Dominas el vocabulario técnico del desarrollo de videojuegos con Pygame. Estás listo para comunicarte con precisión y documentar tus proyectos. Sigue ampliando tu glosario personal.';
+      } else if (score >= 6) {
+        finalTitleEl.textContent = '¡Muy bien!';
+        msg = 'Tienes una comprensión sólida del glosario. Revisa los términos en los que fallaste y vuelve a intentarlo para afianzar tus conocimientos.';
+      } else if (score >= 4) {
+        finalTitleEl.textContent = 'Buen avance';
+        msg = 'Vas por buen camino. Te recomendamos repasar el glosario y realizar nuevamente las actividades, y luego volver a intentarlo. Cada intento te acerca más a dominar el tema.';
+      } else {
+        finalTitleEl.textContent = 'Sigue adelante';
+        msg = 'Este es un buen momento para volver a recorrer el glosario con calma. Lee cada definición, relaciona los términos con ejemplos y vuelve a intentarlo. Aprender es un proceso, y cada error es una oportunidad.';
+      }
+      finalMsgEl.textContent = msg;
+    }
+
+    restartBtn.addEventListener('click', function(){
+      current = 0;
+      score = 0;
+      scoreEl.textContent = '0';
+      finalEl.classList.remove('show');
+      qArea.style.display = 'block';
+      renderQuestion();
+    });
+
+    renderQuestion();
+  })();
+
+})();
+</script>
+</body>
+</html>
